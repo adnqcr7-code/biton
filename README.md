@@ -16,16 +16,18 @@ Use BITON at https://biton.is-a.dev — a free, open library of real, working we
 
 ## Current release
 
-The current catalog release is **0.25.0**. It includes 20 live references across websites and mobile app UIs. See [CHANGELOG.md](./CHANGELOG.md) for the 0.25 update.
+The current catalog release is **0.26.0**. It includes 27 live references (24 websites, 3 mobile app UIs) — counted from the real files, never typed by hand. See [CHANGELOG.md](./CHANGELOG.md).
 
 ## Run locally
 
-Open `index.html` in a browser, or serve this folder with any static file server. There is no package installation, build step, database, or server-side runtime.
+Serve this folder with any static file server (for example `python3 -m http.server`) and open it — cards render from `catalog.json`. For full auto-discovery of new pages, run the Vercel functions (`vercel dev`), which serve `/api/pages`. There is no build step or database. Run the catalog tests with `node --test`.
 
 ## Project files
 
-- `index.html` contains the home page: only real live sites as cards, a short search bar, and the agent prompt. It fetches `/api/pages` for its cards, with the same 8 sites as a fallback.
-- `api/pages.js` scans `sites/` and `categories/` at deploy time and returns every page it finds as JSON — that is how cards appear automatically.
+- `index.html` contains the home page. It renders its cards, palettes and counts from `/api/pages` (falling back to `catalog.json` on a plain static server) — no card is hardcoded, so counts can never go stale. Every card has **Open live site** and **Copy prompt** buttons.
+- `catalog.json` holds curated metadata per slug: name, job, category, keywords, palette, and preview copy. It enriches cards; it is not required for a page to appear.
+- `api/_catalog.js` is the shared catalog: it discovers every page in `sites/` and `categories/`, merges `catalog.json`, and for uncurated pages extracts the title, headline and palette from the page's own HTML. It also builds each card's copyable agent prompt.
+- `api/pages.js` returns that catalog as JSON; `api/mcp.js` exposes the same data to agents (`list_pages`, `search_designs`, `get_design`, `get_stats`), including each page's prompt.
 - `api/page.js` serves a page at its clean address: `/<slug>` checks `sites/<slug>.html`, then `sites/<slug>/index.html`, then `categories/*/<slug>.html`.
 - `sites/` holds complete, working websites. A page such as `sites/pulse-fitness.html` is served at `/pulse-fitness`.
 - `categories/` holds complete HTML pages, organized by category. A page such as `categories/mobile-apps/vault-x.html` is served at `/vault-x` after it is merged to the main branch.
@@ -33,4 +35,4 @@ Open `index.html` in a browser, or serve this folder with any static file server
 
 ## Add a webpage without installing anything
 
-Choose a folder — `sites/` for a full website, or a category folder for a category page — create a complete `.html` file in that folder using GitHub's web editor, and open a pull request. No local tools are needed. After review, merge, and a Vercel redeploy, the page shows up as a card on the home page on its own, at a clean URL based on its filename: `pulse-fitness.html` becomes `/pulse-fitness`.
+Choose a folder — `sites/` for a full website, or a category folder for a category page — create a complete `.html` file in that folder using GitHub's web editor, and open a pull request. No local tools are needed. After review, merge, and a Vercel redeploy, the page shows up as a card on the home page on its own — title, headline and palette read from your page — at a clean URL based on its filename: `pulse-fitness.html` becomes `/pulse-fitness`. To curate its job, tags and preview, add one entry with the same slug to `catalog.json`, and capture its real homepage screenshot into `previews/<slug>.jpg` with `scripts/make-previews.js` (needs `playwright-core` and a Chromium; point `BASE_URL` at a running copy).

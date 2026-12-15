@@ -1,0 +1,563 @@
+{
+  "version": "0.26.0",
+  "sites": [
+    {
+      "slug": "nxtgen-ai",
+      "name": "NxtGen AI",
+      "category": "Live websites",
+      "job": "Making growth decisions",
+      "cat": "AI",
+      "search": "nxtgen ai growth intelligence analytics signals teams live website",
+      "palette": [
+        "#0E1512",
+        "#9CF8D6"
+      ],
+      "theme": "dark",
+      "eyebrow": "NXTGEN AI / GROWTH INTELLIGENCE",
+      "headline": "Turn noisy data into clear momentum.",
+      "sub": "Growth signals for ambitious teams.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/nxtgen-ai.jpg",
+        "alt": "NxtGen AI homepage preview"
+      }
+    },
+    {
+      "slug": "onyx-audio",
+      "name": "ONYX One",
+      "category": "Live websites",
+      "job": "Blocking the world out",
+      "cat": "Audio",
+      "search": "onyx one headphones audio 3d product showcase wireless noise cancelling live website",
+      "palette": [
+        "#0B0D0F",
+        "#7EF0FF"
+      ],
+      "theme": "dark",
+      "eyebrow": "ONYX ONE / WIRELESS HEADPHONES",
+      "headline": "Hear the dark.",
+      "sub": "Spin it in 3D. Then buy it.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/onyx-audio.jpg",
+        "alt": "ONYX One homepage preview"
+      }
+    },
+    {
+      "slug": "atlas-coast",
+      "name": "Atlas Coast",
+      "category": "Live websites",
+      "job": "Planning a coastal trip",
+      "cat": "Travel",
+      "search": "atlas coast coastal escapes travel live website",
+      "palette": [
+        "#FDF8F0",
+        "#C96F4A"
+      ],
+      "theme": "slate",
+      "eyebrow": "ATLAS COAST / COASTAL ESCAPES",
+      "headline": "Slow days, warm sand.",
+      "sub": "Coastal escapes, open sea.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/atlas-coast.jpg",
+        "alt": "Atlas Coast homepage preview"
+      }
+    },
+    {
+      "slug": "coffee-roasters",
+      "name": "Ember & Oak",
+      "category": "Live websites",
+      "job": "Ordering coffee",
+      "cat": "Food & Drink",
+      "search": "ember oak coffee roasters cafe live website",
+      "palette": [
+        "#F7F1E8",
+        "#9A4A1F"
+      ],
+      "theme": "warm",
+      "eyebrow": "EMBER & OAK / COFFEE ROASTERS",
+      "headline": "Good coffee, roasted slowly.",
+      "sub": "Delivered fresh, every week.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/coffee-roasters.jpg",
+        "alt": "Ember & Oak homepage preview"
+      }
+    },
+    {
+      "slug": "ledgerly-dashboard",
+      "name": "Ledgerly",
+      "category": "Live websites",
+      "job": "Checking business finances",
+      "cat": "Finance",
+      "search": "ledgerly finance dashboard small business bakery live website",
+      "palette": [
+        "#F4F7F9",
+        "#0F766E"
+      ],
+      "theme": "blue",
+      "eyebrow": "LEDGERLY / FINANCE",
+      "headline": "Your money, in focus.",
+      "sub": "Small-business finance at a glance.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/ledgerly-dashboard.jpg",
+        "alt": "Ledgerly homepage preview"
+      }
+    },
+    {
+      "slug": "neon-nights",
+      "name": "Neon Nights",
+      "category": "Live websites",
+      "job": "Finding a festival",
+      "cat": "Music",
+      "search": "neon nights music festival live website",
+      "palette": [
+        "#14101E",
+        "#F2C14E"
+      ],
+      "theme": "violet",
+      "eyebrow": "NEON NIGHTS / FESTIVAL",
+      "headline": "Live and loud.",
+      "sub": "A music festival site.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/neon-nights.jpg",
+        "alt": "Neon Nights homepage preview"
+      }
+    },
+    {
+      "slug": "northbound",
+      "name": "Northbound",
+      "category": "Live websites",
+      "job": "Booking a slow rail trip",
+      "cat": "Travel",
+      "search": "northbound rail journeys slow travel live website",
+      "palette": [
+        "#FDF8F0",
+        "#1E4D3B"
+      ],
+      "theme": "green",
+      "eyebrow": "NORTHBOUND / RAIL JOURNEYS",
+      "headline": "Rail journeys, slowed down.",
+      "sub": "Slow travel, done properly.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/northbound.jpg",
+        "alt": "Northbound homepage preview"
+      }
+    },
+    {
+      "slug": "pulse-fitness",
+      "name": "Pulse Fitness",
+      "category": "Live websites",
+      "job": "Planning a workout week",
+      "cat": "Fitness",
+      "search": "pulse fitness workout app landing live website",
+      "palette": [
+        "#F2F7F2",
+        "#1F7A4D"
+      ],
+      "theme": "green",
+      "eyebrow": "PULSE FITNESS / FITNESS",
+      "headline": "Fitness that fits your week.",
+      "sub": "Not the other way round.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/pulse-fitness.jpg",
+        "alt": "Pulse Fitness homepage preview"
+      }
+    },
+    {
+      "slug": "saffron-kitchen",
+      "name": "Saffron Kitchen",
+      "category": "Live websites",
+      "job": "Ordering food delivery",
+      "cat": "Food & Drink",
+      "search": "saffron kitchen food delivery restaurant live website",
+      "palette": [
+        "#FFF7ED",
+        "#9A3412"
+      ],
+      "theme": "warm",
+      "eyebrow": "SAFFRON KITCHEN / FOOD DELIVERY",
+      "headline": "Real saffron. Real comfort.",
+      "sub": "At your door.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/saffron-kitchen.jpg",
+        "alt": "Saffron Kitchen homepage preview"
+      }
+    },
+    {
+      "slug": "tempo",
+      "name": "Tempo",
+      "category": "Live websites",
+      "job": "Focusing for 25 minutes",
+      "cat": "Productivity",
+      "search": "tempo focus timer pomodoro 25 minutes productivity live website",
+      "palette": [
+        "#0B0B0F",
+        "#FE2C55"
+      ],
+      "theme": "dark",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/tempo.jpg",
+        "alt": "Tempo homepage preview"
+      }
+    },
+    {
+      "slug": "palette-studio",
+      "name": "Palette Studio",
+      "category": "Live websites",
+      "job": "Building a color palette",
+      "cat": "Design tools",
+      "search": "palette studio color palette hex design tools live website",
+      "palette": [
+        "#0B0B0F",
+        "#FF5938"
+      ],
+      "theme": "dark",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/palette-studio.jpg",
+        "alt": "Palette Studio homepage preview"
+      }
+    },
+    {
+      "slug": "wanderlust-travel",
+      "name": "Wanderlust Travel",
+      "category": "Live websites",
+      "job": "Planning a trip",
+      "cat": "Travel",
+      "search": "wanderlust travel plan pick book live website",
+      "palette": [
+        "#EEF4F7",
+        "#0E6E8C"
+      ],
+      "theme": "blue",
+      "eyebrow": "WANDERLUST / TRAVEL",
+      "headline": "Go somewhere worth it.",
+      "sub": "Plan, pick, book.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/wanderlust-travel.jpg",
+        "alt": "Wanderlust Travel homepage preview"
+      }
+    },
+    {
+      "slug": "drift",
+      "name": "Drift",
+      "category": "Live websites",
+      "job": "Watching short video",
+      "cat": "Video",
+      "search": "drift vertical video tiktok feed still standing live website",
+      "palette": [
+        "#0B0B0F",
+        "#FE2C55"
+      ],
+      "theme": "dark",
+      "preview": {
+        "kind": "video",
+        "src": "/sites/drift/assets/clip1.mp4",
+        "poster": "/sites/drift/assets/poster.jpg"
+      }
+    },
+    {
+      "slug": "field-notes",
+      "name": "Field Notes",
+      "category": "Live websites",
+      "job": "Writing a note",
+      "cat": "Productivity",
+      "search": "field notes write notes app live website",
+      "palette": [
+        "#F6F1E7",
+        "#D97706"
+      ],
+      "theme": "warm",
+      "eyebrow": "FIELD NOTES / NOTES APP",
+      "headline": "Write it down, find it later.",
+      "sub": "Notes that save in your browser.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/field-notes.jpg",
+        "alt": "Field Notes homepage preview"
+      }
+    },
+    {
+      "slug": "streak-habits",
+      "name": "Streak",
+      "category": "Live websites",
+      "job": "Tracking a habit",
+      "cat": "Productivity",
+      "search": "streak habits tracker one day at a time live website",
+      "palette": [
+        "#F1F5F9",
+        "#22C55E"
+      ],
+      "theme": "green",
+      "eyebrow": "STREAK / HABIT TRACKER",
+      "headline": "One day at a time.",
+      "sub": "Real-date habit streaks.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/streak-habits.jpg",
+        "alt": "Streak homepage preview"
+      }
+    },
+    {
+      "slug": "vault-bank",
+      "name": "Vault Bank",
+      "category": "Mobile apps",
+      "job": "Checking your balance",
+      "cat": "Finance",
+      "search": "vault bank mobile banking app send money cards",
+      "palette": [
+        "#F0FDF4",
+        "#166534"
+      ],
+      "theme": "green",
+      "eyebrow": "VAULT BANK / MOBILE BANKING",
+      "headline": "Money, handled.",
+      "sub": "Send, freeze a card, watch it update.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/vault-bank.jpg",
+        "alt": "Vault Bank homepage preview"
+      }
+    },
+    {
+      "slug": "apex-fitness",
+      "name": "Apex Fitness",
+      "category": "Mobile apps",
+      "job": "Logging a workout",
+      "cat": "Fitness",
+      "search": "apex fitness workout app sets progress mobile",
+      "palette": [
+        "#111827",
+        "#EA580C"
+      ],
+      "theme": "dark",
+      "eyebrow": "APEX FITNESS / WORKOUT APP",
+      "headline": "Tap sets done. Watch it fill.",
+      "sub": "Progress from your real taps.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/apex-fitness.jpg",
+        "alt": "Apex Fitness homepage preview"
+      }
+    },
+    {
+      "slug": "crave-food-delivery",
+      "name": "Crave",
+      "category": "Mobile apps",
+      "job": "Ordering food delivery",
+      "cat": "Food & Drink",
+      "search": "crave food delivery restaurant cart order mobile",
+      "palette": [
+        "#FEF2F2",
+        "#DC2626"
+      ],
+      "theme": "red",
+      "eyebrow": "CRAVE / FOOD DELIVERY",
+      "headline": "Hungry? Sorted.",
+      "sub": "Working cart, real totals.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/crave-food-delivery.jpg",
+        "alt": "Crave homepage preview"
+      }
+    },
+    {
+      "slug": "echo-archive",
+      "name": "Echo Archive",
+      "category": "Live websites",
+      "job": "Listening to a set",
+      "cat": "Culture",
+      "search": "echo archive field recordings music culture live website",
+      "palette": [
+        "#111113",
+        "#FF5D3D"
+      ],
+      "theme": "dark",
+      "eyebrow": "ECHO ARCHIVE / FIELD NOTES",
+      "headline": "Sound, saved slowly.",
+      "sub": "Independent listening archive.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/echo-archive.jpg",
+        "alt": "Echo Archive homepage preview"
+      }
+    },
+    {
+      "slug": "orbit-studio",
+      "name": "Orbit Studio",
+      "category": "Live websites",
+      "job": "Starting a studio",
+      "cat": "Studio",
+      "search": "orbit studio agency brand systems digital product creative studio live website",
+      "palette": [
+        "#E9EEF3",
+        "#4264FF"
+      ],
+      "theme": "blue",
+      "eyebrow": "ORBIT STUDIO / SELECTED WORK",
+      "headline": "Systems with a point of view.",
+      "sub": "Independent digital studio.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/orbit-studio.jpg",
+        "alt": "Orbit Studio homepage preview"
+      }
+    },
+    {
+      "slug": "cinder-forms",
+      "name": "Cinder Forms",
+      "category": "Live websites",
+      "job": "Collecting responses",
+      "cat": "Productivity",
+      "search": "cinder forms survey form builder questions productivity live website",
+      "palette": [
+        "#F6F2EC",
+        "#D8492F"
+      ],
+      "theme": "warm",
+      "eyebrow": "CINDER FORMS / QUESTION BUILDER",
+      "headline": "Ask better questions.",
+      "sub": "Forms that feel like a conversation.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/cinder-forms.jpg",
+        "alt": "Cinder Forms homepage preview"
+      }
+    },
+    {
+      "slug": "haven-home",
+      "name": "Haven Home",
+      "category": "Live websites",
+      "job": "Furnishing a room",
+      "cat": "Home",
+      "search": "haven home furniture objects interiors home shopping live website",
+      "palette": [
+        "#E8E2D7",
+        "#607052"
+      ],
+      "theme": "green",
+      "eyebrow": "HAVEN HOME / OBJECTS",
+      "headline": "Make room for living.",
+      "sub": "Objects for everyday rituals.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/haven-home.jpg",
+        "alt": "Haven Home homepage preview"
+      }
+    },
+    {
+      "slug": "orbit-defender",
+      "name": "Orbit Defender",
+      "category": "Live websites",
+      "job": "Playing a quick game",
+      "cat": "Games",
+      "search": "orbit defender arcade game space shooter planet asteroids waves playable live website",
+      "palette": [
+        "#07090D",
+        "#FFB02E"
+      ],
+      "theme": "dark",
+      "eyebrow": "ORBIT DEFENDER / ARCADE GAME",
+      "headline": "They are coming for your planet.",
+      "sub": "Orbit the planet, blast what falls in, hold the shield.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/orbit-defender.jpg",
+        "alt": "Orbit Defender homepage preview"
+      }
+    },
+    {
+      "slug": "maison-arlo",
+      "name": "Maison Arlo",
+      "category": "Live websites",
+      "job": "Shopping for clothes",
+      "cat": "Shopping",
+      "search": "maison arlo fashion clothing store ecommerce shop coat knitwear tailoring dress cart checkout live website",
+      "palette": [
+        "#F4EFE7",
+        "#A8502A"
+      ],
+      "theme": "warm",
+      "eyebrow": "MAISON ARLO / FASHION STORE",
+      "headline": "Clothes that outlast seasons.",
+      "sub": "Editorial clothing store with a real cart and checkout.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/maison-arlo.jpg",
+        "alt": "Maison Arlo homepage preview"
+      }
+    },
+    {
+      "slug": "lingua-loop",
+      "name": "Lingua Loop",
+      "category": "Live websites",
+      "job": "Learning French words",
+      "cat": "Education",
+      "search": "lingua loop french flashcards vocabulary language learning deck flip cards education live website",
+      "palette": [
+        "#FFF6E9",
+        "#E4572E"
+      ],
+      "theme": "warm",
+      "eyebrow": "LINGUA LOOP / FRENCH FLASHCARDS",
+      "headline": "French words that loop until they stick.",
+      "sub": "24 real words, flip cards, honest progress.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/lingua-loop.jpg",
+        "alt": "Lingua Loop homepage preview"
+      }
+    },
+    {
+      "slug": "clearcast",
+      "name": "Clearcast",
+      "category": "Live websites",
+      "job": "Checking the weather",
+      "cat": "Weather",
+      "search": "clearcast weather forecast temperature hourly chart cities celsius fahrenheit dashboard live website",
+      "palette": [
+        "#D7E4EE",
+        "#4A7FA5"
+      ],
+      "theme": "blue",
+      "eyebrow": "CLEARCAST / WEATHER",
+      "headline": "Weather, clearly.",
+      "sub": "Five cities, an hourly chart, honestly labelled sample data.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/clearcast.jpg",
+        "alt": "Clearcast homepage preview"
+      }
+    },
+    {
+      "slug": "june-park",
+      "name": "June Park",
+      "category": "Live websites",
+      "job": "Booking a photographer",
+      "cat": "Photography",
+      "search": "june park photography photographer portfolio gallery landscape city portrait booking session prints live website",
+      "palette": [
+        "#F7F3EC",
+        "#B5502A"
+      ],
+      "theme": "warm",
+      "eyebrow": "JUNE PARK / PHOTOGRAPHY",
+      "headline": "Quiet light, honest places.",
+      "sub": "Landscapes, city light and quiet portraits \u2014 every frame opens full-size.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/june-park.jpg",
+        "alt": "June Park homepage preview"
+      }
+    }
+  ]
+}

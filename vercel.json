@@ -7,10 +7,10 @@
       "includeFiles": "{sites,categories}/**/*.html"
     },
     "api/pages.js": {
-      "includeFiles": "{sites,categories}/**/*.html"
+      "includeFiles": "{sites,categories}/**/*.html,catalog.json"
     },
     "api/mcp.js": {
-      "includeFiles": "{sites,categories}/**/*.html"
+      "includeFiles": "{sites,categories}/**/*.html,{sites,categories}/**/*.js,{sites,categories}/**/*.css,{sites,categories}/**/*.svg,catalog.json"
     }
   },
   "rewrites": [

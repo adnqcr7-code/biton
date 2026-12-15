@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.26.0 — 2026-12-15
+
+- Cards are now truly automatic: the home page renders cards, palettes and counts from `/api/pages`, which discovers every page in `sites/` and `categories/`. No card or count is hardcoded in `index.html` anymore (75 KB → 59 KB).
+- New `catalog.json` holds curated metadata per slug (job, category, keywords, palette, preview). Uncurated pages still get a card, with title, headline and palette extracted from their own HTML.
+- Every card gets **Open live site** and **Copy prompt** buttons; the prompt names the site, its palette, and the `get_design` call for its whole code.
+- MCP `list_pages`/`search_designs`/`get_design` now return the same enriched catalog (job, category, palette, prompt), and search matches job/category/keywords, not just title.
+- Fixed stale counts (README said 20, hero sidebar said 11 websites), added favicon + social preview tags, loading skeletons, keyboard focus rings, and a poster frame for the Drift card.
+- Added catalog tests (`node --test`).
+- Five new working sites: Orbit Defender (playable arcade game), Maison Arlo (fashion store with real cart/checkout), Lingua Loop (French flashcards), Clearcast (weather dashboard, labelled sample data), June Park (photography portfolio with lightbox + booking form). Library is now 27 sites.
+- Bug fix: MCP `get_design` now returns every text file of folder sites in `files` (JS/CSS included), with binary/large assets listed — agents no longer get an HTML shell missing its code.
+- Every card now shows a real screenshot of the site's homepage (`previews/<slug>.jpg`, ~40 KB each, hover to zoom) instead of a drawn mock window. Drift keeps its live video. Regenerate with `scripts/make-previews.js`.
+- Bug fix: added missing meta descriptions to 14 pages. Drift clips re-encoded 22 MB → 6.6 MB total at the same 720×1280 size.
+
 ## 0.25.0 — 2026-11-08
 
 - Added four new real, working reference sites: Echo Archive, Orbit Studio, Cinder Forms, and Haven Home.
