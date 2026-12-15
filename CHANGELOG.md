@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.26.1 — 2026-12-15
+
+- ONYX Audio headphone redesigned: twin steel rails with suspended knit-mesh canopy, oval domed cups, metal fork yokes, knurled crown dial, brushed faceplate with logo, L/R cushion letters, studio environment reflections and soft contact shadow. Bone (white) is the default finish; Obsidian/Storm lightened to graphite/blue with contrast stitching. Card preview recaptured.
+
 ## 0.26.0 — 2026-12-15
 
 - Cards are now truly automatic: the home page renders cards, palettes and counts from `/api/pages`, which discovers every page in `sites/` and `categories/`. No card or count is hardcoded in `index.html` anymore (75 KB → 59 KB).

@@ -1,5 +1,5 @@
 {
-  "version": "0.26.0",
+  "version": "0.26.1",
   "sites": [
     {
       "slug": "nxtgen-ai",
@@ -30,10 +30,10 @@
       "cat": "Audio",
       "search": "onyx one headphones audio 3d product showcase wireless noise cancelling live website",
       "palette": [
-        "#0B0D0F",
-        "#7EF0FF"
+        "#ECE9E3",
+        "#22D3EE"
       ],
-      "theme": "dark",
+      "theme": "light",
       "eyebrow": "ONYX ONE / WIRELESS HEADPHONES",
       "headline": "Hear the dark.",
       "sub": "Spin it in 3D. Then buy it.",
