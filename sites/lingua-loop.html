@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Lingua Loop — learn French vocabulary with flip cards, topic decks, and progress that only counts your real answers." />
+<title>Lingua Loop — French flashcards</title>
+<style>
+  :root{
+    --bg:#FFF6E9; --paper:#FFFDF8; --ink:#1C2430; --muted:#6B7280;
+    --accent:#E4572E; --accent-dark:#C7431F; --accent-soft:#FDE9E1;
+    --green:#1F7A4D; --green-soft:#E2F2E8; --line:#EADFCB; --radius:20px;
+    font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh;
+    background-image:radial-gradient(#EADFCB 1.2px,transparent 1.2px);background-size:26px 26px}
+  button{font:inherit;cursor:pointer}
+  button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .wrap{max-width:1080px;margin:0 auto;padding:22px 20px 56px}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:44px;height:44px;border-radius:13px;background:var(--accent);display:grid;place-items:center;
+    box-shadow:0 8px 20px rgba(228,87,46,.35)}
+  .mark svg{width:26px;height:26px}
+  .brand h1{font-size:23px;margin:0;letter-spacing:-.02em}
+  .brand p{margin:0;color:var(--muted);font-size:13px}
+  .mastered-pill{display:flex;align-items:center;gap:8px;background:var(--paper);border:1.5px solid var(--line);
+    border-radius:99px;padding:9px 16px;font-weight:700;font-size:14px}
+  .mastered-pill svg{width:17px;height:17px;color:var(--green)}
+  .mastered-pill span{color:var(--muted);font-weight:500}
+
+  .layout{display:grid;grid-template-columns:250px 1fr;gap:22px;margin-top:26px;align-items:start}
+  .panel{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius);padding:20px}
+  .panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 14px}
+  .topics{display:flex;flex-direction:column;gap:8px}
+  .topic{display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--line);
+    background:transparent;border-radius:13px;padding:11px 14px;font-weight:650;font-size:14px;color:var(--ink);
+    transition:.15s;text-align:left}
+  .topic small{color:var(--muted);font-weight:600}
+  .topic:hover{border-color:var(--accent)}
+  .topic.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .topic.on small{color:#C9D2DE}
+  .stats{margin-top:22px;border-top:1.5px dashed var(--line);padding-top:18px}
+  .stat-row{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}
+  .stat-row b{font-variant-numeric:tabular-nums}
+  .stat-row span{color:var(--muted)}
+  .streak{display:flex;align-items:center;gap:7px}
+  .streak svg{width:16px;height:16px;color:var(--accent)}
+  .hint{margin-top:18px;color:var(--muted);font-size:12.5px;line-height:1.65}
+  kbd{background:var(--bg);border:1px solid var(--line);border-bottom-width:2.5px;border-radius:6px;
+    padding:1px 6px;font-family:inherit;font-size:11.5px;font-weight:700}
+
+  .stage{min-width:0}
+  .progress-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px;gap:12px}
+  .progress-head strong{font-size:15px}
+  .progress-head span{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+  .bar{height:12px;background:#F1E4CC;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .45s cubic-bezier(.22,1,.36,1)}
+
+  .card-scene{perspective:1400px;margin-top:18px}
+  .card{position:relative;height:430px;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.22,1,.36,1);cursor:pointer}
+  .card.flipped{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:26px;border:1.5px solid var(--line);background:var(--paper);
+    box-shadow:0 24px 50px rgba(90,60,20,.13);padding:34px;display:flex;flex-direction:column}
+  .face.back{transform:rotateY(180deg);background:var(--ink);color:#FFF6E9;border-color:var(--ink)}
+  .face-top{display:flex;justify-content:space-between;align-items:center}
+  .tag{background:var(--accent-soft);color:var(--accent-dark);font-weight:750;font-size:12px;
+    letter-spacing:.08em;text-transform:uppercase;border-radius:99px;padding:6px 12px}
+  .back .tag{background:rgba(255,246,233,.14);color:#FFC9B3}
+  .card-count{color:var(--muted);font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+  .back .card-count{color:#9AA7B8}
+  .word-zone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:10px 0}
+  .lang{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);font-weight:750}
+  .back .lang{color:#9AA7B8}
+  .word{font-size:clamp(46px,8vw,76px);font-weight:820;letter-spacing:-.03em;line-height:1.02;margin:0}
+  .pron{color:var(--muted);font-size:17px;font-style:italic}
+  .meaning{font-size:clamp(34px,6vw,52px);font-weight:800;letter-spacing:-.02em;margin:0}
+  .example{max-width:520px}
+  .example .fr{font-size:20px;font-weight:650;line-height:1.45}
+  .example .en{color:#B9C4D2;font-size:15px;margin-top:5px;line-height:1.5}
+  .flip-hint{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:13.5px;font-weight:600}
+  .flip-hint svg{width:16px;height:16px;color:var(--accent)}
+  .back .flip-hint{color:#9AA7B8}
+
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+  .answer{border-radius:17px;padding:18px 16px;font-size:16.5px;font-weight:780;display:flex;
+    align-items:center;justify-content:center;gap:10px;transition:.15s;border:2px solid transparent}
+  .answer svg{width:20px;height:20px}
+  .answer:active{transform:scale(.98)}
+  .still{background:var(--paper);border-color:var(--accent);color:var(--accent-dark)}
+  .still:hover{background:var(--accent-soft)}
+  .know{background:var(--green);color:#fff;box-shadow:0 12px 26px rgba(31,122,77,.3)}
+  .know:hover{background:#186B42}
+  .tools{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .tool{flex:1;min-width:120px;background:transparent;border:1.5px solid var(--line);border-radius:13px;
+    padding:12px;font-weight:700;font-size:14px;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px}
+  .tool:hover{border-color:var(--ink)}
+  .tool svg{width:16px;height:16px}
+  .tool:disabled{opacity:.4;cursor:default}
+
+  .results{display:none;background:var(--paper);border:1.5px solid var(--line);border-radius:26px;
+    padding:40px 34px;box-shadow:0 24px 50px rgba(90,60,20,.13);text-align:center;margin-top:18px}
+  .results.show{display:block}
+  .ring{width:132px;height:132px;margin:6px auto 14px;position:relative}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .track{stroke:#F1E4CC}
+  .ring .fill{stroke:var(--green);transition:stroke-dashoffset .8s cubic-bezier(.22,1,.36,1)}
+  .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;letter-spacing:-.02em}
+  .results h2{font-size:30px;margin:0 0 8px;letter-spacing:-.02em}
+  .results p{color:var(--muted);margin:0 auto;max-width:440px;line-height:1.65}
+  .tricky{text-align:left;max-width:460px;margin:24px auto 0}
+  .tricky h3{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 10px}
+  .tricky li{display:flex;justify-content:space-between;gap:14px;padding:10px 2px;border-bottom:1px dashed var(--line);font-size:15px}
+  .tricky ul{list-style:none;margin:0;padding:0}
+  .tricky li span{color:var(--muted)}
+  .results .tools{max-width:460px;margin:26px auto 0}
+  .primary{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 12px 26px rgba(228,87,46,.3)}
+  .primary:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  @media(max-width:760px){
+    .wrap{padding:16px 14px 44px}
+    .layout{display:flex;flex-direction:column;gap:16px}
+    .stage{order:-1;width:100%}
+    .panel{padding:16px}
+    .topics{flex-direction:row;flex-wrap:wrap}
+    .topic{flex:1 1 auto;justify-content:center;gap:7px;padding:10px 12px}
+    .stats{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+    .stats h2{grid-column:1/-1}
+    .hint{display:none}
+    .card{height:400px}
+    .face{padding:24px 20px}
+    .answer{padding:16px 10px;font-size:15.5px}
+    .brand p{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){.card,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FFF6E9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+      </div>
+      <div>
+        <h1>Lingua Loop</h1>
+        <p>French words, one honest loop at a time.</p>
+      </div>
+    </div>
+    <div class="mastered-pill" title="Words you have marked Know at least once">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      <span id="masteredCount">0 / 24</span> mastered
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="panel" aria-label="Deck and session stats">
+      <h2>Deck</h2>
+      <div class="topics" id="topics"></div>
+      <div class="stats">
+        <h2>This session</h2>
+        <div class="stat-row"><span>Answered</span><b id="statAnswered">0</b></div>
+        <div class="stat-row"><span>Known</span><b id="statKnown">0</b></div>
+        <div class="stat-row"><span>Accuracy</span><b id="statAccuracy">—</b></div>
+        <div class="stat-row"><span class="streak">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4-3.5 5.6-3.5 9a3.5 3.5 0 0 0 7 0c0-1.2-.5-2.2-1.2-3.2C16.9 9.5 18 11.4 18 13.7A6 6 0 0 1 6 13.7C6 8.6 11 6.4 12 2Z"/></svg>
+          Streak</span><b id="statStreak">0</b></div>
+        <div class="stat-row"><span>Best streak</span><b id="statBest">0</b></div>
+        <div class="stat-row"><span>Sessions done</span><b id="statSessions">0</b></div>
+      </div>
+      <p class="hint">Keyboard: <kbd>Space</kbd> flip &nbsp;<kbd>←</kbd> still learning &nbsp;<kbd>→</kbd> know it.<br>
+      Words you miss loop back until they stick — three misses and they wait for next time.</p>
+    </aside>
+
+    <main class="stage">
+      <div id="playArea">
+        <div class="progress-head">
+          <strong id="deckLabel">All topics</strong>
+          <span id="progressLabel">0 of 24 known</span>
+        </div>
+        <div class="bar" role="progressbar" aria-label="Deck progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barWrap"><i id="barFill"></i></div>
+
+        <div class="card-scene">
+          <div class="card" id="card" role="button" tabindex="0" aria-label="Flashcard. Activate to flip.">
+            <section class="face front" aria-label="French word">
+              <div class="face-top"><span class="tag" id="frontTag">Food</span><span class="card-count" id="frontCount"></span></div>
+              <div class="word-zone">
+                <div class="lang">Français</div>
+                <p class="word" id="frontWord">le pain</p>
+                <div class="pron" id="frontPron">luh pan</div>
+              </div>
+              <div class="flip-hint">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+                Tap the card to flip
+              </div>
+            </section>
+            <section class="face back" aria-label="English meaning">
+              <div class="face-top"><span class="tag" id="backTag">Food</span><span class="card-count" id="backCount"></span></div>
+              <div class="word-zone">
+                <div class="lang">English</div>
+                <p class="meaning" id="backWord">bread</p>
+                <div class="example">
+                  <div class="fr" id="backExampleFr"></div>
+                  <div class="en" id="backExampleEn"></div>
+                </div>
+              </div>
+              <div class="flip-hint">How did you do?</div>
+            </section>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="answer still" id="stillBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+            Still learning
+          </button>
+          <button class="answer know" id="knowBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            Know it
+          </button>
+        </div>
+        <div class="tools">
+          <button class="tool" id="shuffleBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+            Shuffle
+          </button>
+          <button class="tool" id="undoBtn" type="button" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+            Undo
+          </button>
+          <button class="tool" id="restartBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 3v6h6"/></svg>
+            Restart deck
+          </button>
+        </div>
+      </div>
+
+      <section class="results" id="results" aria-label="Session results">
+        <div class="ring" aria-hidden="true">
+          <svg width="132" height="132" viewBox="0 0 132 132">
+            <circle class="track" cx="66" cy="66" r="58" fill="none" stroke-width="11"/>
+            <circle class="fill" id="ringFill" cx="66" cy="66" r="58" fill="none" stroke-width="11"
+              stroke-linecap="round" stroke-dasharray="364.4" stroke-dashoffset="364.4"/>
+          </svg>
+          <b id="ringPct">0%</b>
+        </div>
+        <h2 id="resultsTitle">Loop complete</h2>
+        <p id="resultsSummary"></p>
+        <div class="tricky" id="trickyWrap" hidden>
+          <h3>Still tricky — saved for next time</h3>
+          <ul id="trickyList"></ul>
+        </div>
+        <div class="tools">
+          <button class="tool primary" id="againBtn" type="button">Loop this deck again</button>
+          <button class="tool" id="reviewBtn" type="button" hidden>Review tricky words</button>
+        </div>
+      </section>
+      <p class="sr" aria-live="polite" id="live"></p>
+    </main>
+  </div>
+</div>
+
+<script>
+const WORDS = [
+  // Food
+  {fr:"le pain", pron:"luh pan", en:"bread", topic:"Food", exFr:"Je mange du pain avec du beurre.", exEn:"I eat bread with butter."},
+  {fr:"le fromage", pron:"luh froh-MAHZH", en:"cheese", topic:"Food", exFr:"Ce fromage vient d'une petite ferme.", exEn:"This cheese comes from a small farm."},
+  {fr:"la pomme", pron:"lah pom", en:"apple", topic:"Food", exFr:"Elle croque dans une pomme rouge.", exEn:"She bites into a red apple."},
+  {fr:"le café", pron:"luh kah-FAY", en:"coffee", topic:"Food", exFr:"Un café, s'il vous plaît.", exEn:"A coffee, please."},
+  {fr:"le poisson", pron:"luh pwah-SON", en:"fish", topic:"Food", exFr:"Le poisson est frais aujourd'hui.", exEn:"The fish is fresh today."},
+  {fr:"le miel", pron:"luh mee-EL", en:"honey", topic:"Food", exFr:"J'ajoute du miel dans mon thé.", exEn:"I add honey to my tea."},
+  // Travel
+  {fr:"le train", pron:"luh tran", en:"train", topic:"Travel", exFr:"Le train arrive à huit heures.", exEn:"The train arrives at eight o'clock."},
+  {fr:"la gare", pron:"lah gar", en:"train station", topic:"Travel", exFr:"La gare est près de l'hôtel.", exEn:"The station is near the hotel."},
+  {fr:"le billet", pron:"luh bee-YAY", en:"ticket", topic:"Travel", exFr:"J'ai acheté mon billet en ligne.", exEn:"I bought my ticket online."},
+  {fr:"la valise", pron:"lah vah-LEEZ", en:"suitcase", topic:"Travel", exFr:"Ma valise est trop lourde.", exEn:"My suitcase is too heavy."},
+  {fr:"le pont", pron:"luh pon", en:"bridge", topic:"Travel", exFr:"Nous traversons le pont à pied.", exEn:"We cross the bridge on foot."},
+  {fr:"la carte", pron:"lah kart", en:"map", topic:"Travel", exFr:"Regarde la carte avant de partir.", exEn:"Look at the map before leaving."},
+  // Home
+  {fr:"la fenêtre", pron:"lah fuh-NETR", en:"window", topic:"Home", exFr:"Ouvre la fenêtre, il fait chaud.", exEn:"Open the window, it's warm."},
+  {fr:"la chaise", pron:"lah shez", en:"chair", topic:"Home", exFr:"Cette chaise est très confortable.", exEn:"This chair is very comfortable."},
+  {fr:"le jardin", pron:"luh zhar-DAN", en:"garden", topic:"Home", exFr:"Les enfants jouent dans le jardin.", exEn:"The children play in the garden."},
+  {fr:"la clé", pron:"lah klay", en:"key", topic:"Home", exFr:"J'ai perdu la clé de la maison.", exEn:"I lost the house key."},
+  {fr:"le lit", pron:"luh lee", en:"bed", topic:"Home", exFr:"Je vais au lit à dix heures.", exEn:"I go to bed at ten o'clock."},
+  {fr:"la porte", pron:"lah port", en:"door", topic:"Home", exFr:"Ferme la porte doucement.", exEn:"Close the door gently."},
+  // Feelings
+  {fr:"heureux", pron:"uh-RUH", en:"happy", topic:"Feelings", exFr:"Je suis heureux de te voir.", exEn:"I am happy to see you."},
+  {fr:"fatigué", pron:"fah-tee-GAY", en:"tired", topic:"Feelings", exFr:"Après le travail, il est fatigué.", exEn:"After work, he is tired."},
+  {fr:"fier", pron:"fee-AIR", en:"proud", topic:"Feelings", exFr:"Elle est fière de son fils.", exEn:"She is proud of her son."},
+  {fr:"calme", pron:"kalm", en:"calm", topic:"Feelings", exFr:"Respire et reste calme.", exEn:"Breathe and stay calm."},
+  {fr:"courageux", pron:"koo-rah-ZHUH", en:"brave", topic:"Feelings", exFr:"Le pompier est courageux.", exEn:"The firefighter is brave."},
+  {fr:"reconnaissant", pron:"ruh-ko-neh-SAN", en:"grateful", topic:"Feelings", exFr:"Je suis reconnaissant pour ton aide.", exEn:"I am grateful for your help."},
+];
+const TOPICS = ["All topics", "Food", "Travel", "Home", "Feelings"];
+const STORE_KEY = "lingua-loop-v1";
+
+const $ = id => document.getElementById(id);
+const store = loadStore();
+let topic = TOPICS.includes(store.topic) ? store.topic : "All topics";
+let queue = [], deckSize = 0, knownThisSession = new Set(), tricky = [];
+let answered = 0, knownAnswers = 0, streak = 0, misses = new Map(), history = [];
+let flipped = false, finished = false;
+
+function loadStore(){
+  try { return Object.assign({mastered:[], bestStreak:0, sessions:0, topic:"All topics"},
+    JSON.parse(localStorage.getItem(STORE_KEY) || "{}")); }
+  catch(e){ return {mastered:[], bestStreak:0, sessions:0, topic:"All topics"}; }
+}
+function saveStore(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch(e){} }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function buildTopics(){
+  $("topics").innerHTML = TOPICS.map(t => {
+    const n = t === "All topics" ? WORDS.length : WORDS.filter(w => w.topic === t).length;
+    return `<button type="button" class="topic${t===topic?" on":""}" data-topic="${t}">${t}<small>${n} words</small></button>`;
+  }).join("");
+  $("topics").querySelectorAll(".topic").forEach(b =>
+    b.addEventListener("click", () => { topic = b.dataset.topic; store.topic = topic; saveStore(); startSession(); }));
+}
+
+function startSession(onlyWords){
+  const pool = onlyWords || (topic === "All topics" ? WORDS : WORDS.filter(w => w.topic === topic));
+  queue = shuffle([...pool]);
+  deckSize = queue.length;
+  knownThisSession = new Set(); tricky = []; misses = new Map(); history = [];
+  answered = 0; knownAnswers = 0; streak = 0; finished = false;
+  $("results").classList.remove("show");
+  $("playArea").style.display = "";
+  $("deckLabel").textContent = onlyWords ? "Tricky words review" : topic;
+  buildTopics(); render();
+}
+
+function current(){ return queue[0]; }
+
+function render(){
+  const w = current();
+  flipped = false;
+  $("card").classList.remove("flipped");
+  if (w){
+    $("frontTag").textContent = w.topic;
+    $("backTag").textContent = w.topic;
+    $("frontWord").textContent = w.fr;
+    $("frontPron").textContent = w.pron;
+    $("backWord").textContent = w.en;
+    $("backExampleFr").textContent = "« " + w.exFr + " »";
+    $("backExampleEn").textContent = w.exEn;
+    const label = `${knownThisSession.size + tricky.length + 1} of ${deckSize}`;
+    $("frontCount").textContent = label;
+    $("backCount").textContent = label;
+  }
+  const done = knownThisSession.size;
+  const pct = deckSize ? Math.round(done / deckSize * 100) : 0;
+  $("barFill").style.width = pct + "%";
+  $("barWrap").setAttribute("aria-valuenow", pct);
+  $("progressLabel").textContent = `${done} of ${deckSize} known`;
+  $("statAnswered").textContent = answered;
+  $("statKnown").textContent = knownAnswers;
+  $("statAccuracy").textContent = answered ? Math.round(knownAnswers / answered * 100) + "%" : "—";
+  $("statStreak").textContent = streak;
+  $("statBest").textContent = store.bestStreak;
+  $("statSessions").textContent = store.sessions;
+  $("masteredCount").textContent = `${store.mastered.length} / ${WORDS.length}`;
+  $("undoBtn").disabled = history.length === 0;
+}
+
+function flip(){
+  if (finished || !current()) return;
+  flipped = !flipped;
+  $("card").classList.toggle("flipped", flipped);
+}
+
+function answer(knew){
+  const w = current();
+  if (!w || finished) return;
+  history.push({ queue:[...queue], known:[...knownThisSession], tricky:[...tricky],
+    misses:new Map(misses), answered, knownAnswers, streak,
+    mastered:[...store.mastered] });
+  answered++;
+  queue.shift();
+  if (knew){
+    knownAnswers++;
+    streak++;
+    store.bestStreak = Math.max(store.bestStreak, streak);
+    knownThisSession.add(w.fr);
+    if (!store.mastered.includes(w.fr)) store.mastered.push(w.fr);
+    $("live").textContent = `Known: ${w.fr} means ${w.en}.`;
+  } else {
+    streak = 0;
+    store.mastered = store.mastered.filter(fr => fr !== w.fr);
+    const n = (misses.get(w.fr) || 0) + 1;
+    misses.set(w.fr, n);
+    if (n >= 3){ tricky.push(w); $("live").textContent = `${w.fr} saved for next time.`; }
+    else { queue.splice(Math.min(3, queue.length), 0, w); $("live").textContent = `${w.fr} will loop back.`; }
+  }
+  saveStore();
+  if (queue.length === 0) finish();
+  else render();
+}
+
+function finish(){
+  finished = true;
+  store.sessions++;
+  saveStore();
+  render();
+  $("playArea").style.display = "none";
+  const pct = deckSize ? Math.round(knownThisSession.size / deckSize * 100) : 0;
+  $("ringPct").textContent = pct + "%";
+  $("ringFill").style.strokeDashoffset = (364.4 * (1 - pct / 100)).toFixed(1);
+  $("resultsTitle").textContent = pct === 100 ? "Perfect loop" : "Loop complete";
+  $("resultsSummary").textContent =
+    `You knew ${knownThisSession.size} of ${deckSize} words in ${answered} answer${answered === 1 ? "" : "s"}` +
+    (answered ? ` (${Math.round(knownAnswers / answered * 100)}% accuracy)` : "") +
+    `. ${store.mastered.length} of ${WORDS.length} words mastered overall.`;
+  $("trickyWrap").hidden = tricky.length === 0;
+  $("reviewBtn").hidden = tricky.length === 0;
+  $("trickyList").innerHTML = tricky.map(w =>
+    `<li><b>${w.fr}</b><span>${w.en}</span></li>`).join("");
+  $("results").classList.add("show");
+  $("live").textContent = `Session complete. ${knownThisSession.size} of ${deckSize} known.`;
+}
+
+$("card").addEventListener("click", flip);
+$("card").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " "){ e.preventDefault(); flip(); }
+});
+$("knowBtn").addEventListener("click", () => answer(true));
+$("stillBtn").addEventListener("click", () => answer(false));
+$("shuffleBtn").addEventListener("click", () => {
+  if (queue.length > 1){ const [head, ...rest] = queue; queue = [head, ...shuffle(rest)]; render(); }
+  $("live").textContent = "Upcoming cards shuffled.";
+});
+$("undoBtn").addEventListener("click", () => {
+  const h = history.pop();
+  if (!h) return;
+  queue = h.queue; knownThisSession = new Set(h.known); tricky = h.tricky;
+  misses = h.misses; answered = h.answered; knownAnswers = h.knownAnswers;
+  streak = h.streak; store.mastered = h.mastered; finished = false;
+  saveStore(); render();
+});
+$("restartBtn").addEventListener("click", () => startSession());
+$("againBtn").addEventListener("click", () => startSession());
+$("reviewBtn").addEventListener("click", () => startSession(tricky));
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input, textarea, select")) return;
+  if (e.key === " " && e.target === document.body){ e.preventDefault(); flip(); }
+  else if (e.key === "ArrowRight") answer(true);
+  else if (e.key === "ArrowLeft") answer(false);
+});
+
+startSession();
+</script>
+</body>
+</html>

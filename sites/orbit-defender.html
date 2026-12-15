@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="description" content="Orbit Defender — a playable arcade game. Pilot a ship around your planet, blast incoming asteroids and drones, and survive wave after wave." />
+<title>Orbit Defender — Play</title>
+<style>
+  :root{
+    --bg:#07090d; --panel:#0e1218; --line:rgba(255,255,255,.1);
+    --text:#f2f5f7; --muted:#98a2ad; --accent:#ffb02e; --accent-ink:#1a1204;
+    --danger:#ff5d47; --good:#57e6a9;
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text)}
+  body{min-height:100dvh;display:flex;flex-direction:column}
+  a{color:inherit}
+  button{font:inherit;cursor:pointer}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  header{
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    padding:14px 20px;border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:11px;margin-right:auto}
+  .brand svg{flex:none}
+  .brand h1{font-size:17px;letter-spacing:.14em;margin:0;font-weight:800}
+  .brand p{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.04em}
+  .hud{display:flex;gap:8px;flex-wrap:wrap}
+  .stat{
+    min-width:86px;padding:7px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);text-align:center;
+  }
+  .stat b{display:block;font-size:17px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat span{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .stat.warn b{color:var(--danger)}
+  .icon-btn{
+    width:42px;height:42px;border-radius:12px;border:1px solid var(--line);
+    background:var(--panel);color:var(--text);display:grid;place-items:center;
+  }
+  .icon-btn:hover{border-color:rgba(255,176,46,.55);color:var(--accent)}
+
+  main{
+    flex:1;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;
+    padding:16px 20px 20px;max-width:1240px;width:100%;margin:0 auto;align-items:start;
+  }
+  .stage{
+    position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+    background:#05070a;aspect-ratio:4/3;max-height:calc(100dvh - 150px);margin:0 auto;width:100%;
+  }
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  .overlay{
+    position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+    background:rgba(5,7,10,.72);backdrop-filter:blur(3px);padding:24px;
+  }
+  .overlay[hidden]{display:none}
+  .overlay .kicker{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+  .overlay h2{font-size:clamp(30px,6vw,52px);line-height:1.02;letter-spacing:-.03em;margin:0 0 12px}
+  .overlay p{color:var(--muted);max-width:420px;margin:0 auto 22px;line-height:1.65;font-size:14px}
+  .overlay .final{font-size:15px;color:var(--text)}
+  .overlay .final b{color:var(--accent)}
+  .btn{
+    border:0;border-radius:999px;padding:14px 28px;font-weight:750;font-size:15px;
+    background:var(--accent);color:var(--accent-ink);transition:transform .15s ease,background .15s ease;
+  }
+  .btn:hover{background:#ffc35c;transform:translateY(-1px)}
+  .wave-banner{
+    position:absolute;top:18px;left:50%;transform:translateX(-50%);
+    padding:8px 18px;border-radius:999px;border:1px solid rgba(255,176,46,.45);
+    background:rgba(10,12,16,.82);color:var(--accent);font-size:12px;font-weight:700;
+    letter-spacing:.22em;text-transform:uppercase;pointer-events:none;opacity:0;transition:opacity .3s ease;
+    white-space:nowrap;
+  }
+  .wave-banner.show{opacity:1}
+
+  aside{display:flex;flex-direction:column;gap:12px}
+  .card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px}
+  .card h3{margin:0 0 12px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .keys{display:grid;gap:9px;font-size:13px;color:var(--muted)}
+  .keys div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  kbd{
+    font-family:ui-monospace,monospace;font-size:11px;color:var(--text);
+    border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 7px;background:#151b23;
+    white-space:nowrap;
+  }
+  .legend{display:grid;gap:11px;font-size:13px;color:var(--muted)}
+  .legend div{display:flex;gap:10px;align-items:center}
+  .dot{width:14px;height:14px;border-radius:50%;flex:none}
+  .dot.asteroid{background:#8a7f72;border-radius:42% 58% 55% 45%}
+  .dot.drone{background:var(--danger);clip-path:polygon(50% 0,100% 100%,0 100%)}
+  .dot.tank{background:#c7432f;border-radius:4px}
+  .dot.power{background:var(--good);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+  .planet-bar{height:8px;border-radius:99px;background:#1a212b;overflow:hidden;margin-top:8px}
+  .planet-bar i{display:block;height:100%;background:var(--good);border-radius:99px;transition:width .25s ease,background .25s ease}
+  .planet-row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .planet-row b{color:var(--text);font-variant-numeric:tabular-nums}
+
+  .touch-controls{display:none;gap:10px;padding:0 20px 18px;max-width:1240px;width:100%;margin:0 auto}
+  .touch-controls button{
+    flex:1;padding:16px 10px;border-radius:16px;border:1px solid var(--line);
+    background:var(--panel);color:var(--text);font-weight:700;font-size:14px;
+    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;
+  }
+  .touch-controls button:active{border-color:var(--accent);color:var(--accent)}
+  .touch-controls .fire{background:var(--accent);color:var(--accent-ink);border-color:transparent;flex:1.3}
+  .touch-controls .fire:active{background:#ffc35c;color:var(--accent-ink)}
+
+  footer{padding:0 20px 18px;text-align:center;color:var(--muted);font-size:12px}
+
+  @media (max-width:860px){
+    main{grid-template-columns:1fr;padding:12px 12px 8px}
+    aside{display:none}
+    .stage{aspect-ratio:3/4;max-height:none}
+    .touch-controls{display:flex;padding:10px 12px 14px}
+    header{padding:12px}
+    .stat{min-width:70px;padding:6px 8px}
+    .stat b{font-size:15px}
+    .brand p{display:none}
+    footer{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="7" fill="#ffb02e"/>
+      <circle cx="20" cy="20" r="15" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <path d="M33 9 L38 5 L36 13 Z" fill="#f2f5f7"/>
+    </svg>
+    <div>
+      <h1>ORBIT DEFENDER</h1>
+      <p>Hold the orbit. Protect the planet.</p>
+    </div>
+  </div>
+  <div class="hud" aria-live="polite">
+    <div class="stat"><b id="hudScore">0</b><span>Score</span></div>
+    <div class="stat"><b id="hudWave">1</b><span>Wave</span></div>
+    <div class="stat" id="statLives"><b id="hudLives">3</b><span>Ships</span></div>
+    <div class="stat"><b id="hudBest">0</b><span>Best</span></div>
+  </div>
+  <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause game">
+    <svg id="pauseIcon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2" width="4" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="4" height="12" rx="1" fill="currentColor"/></svg>
+  </button>
+</header>
+
+<main>
+  <section class="stage" id="stage">
+    <canvas id="game" aria-label="Orbit Defender game canvas"></canvas>
+    <div class="wave-banner" id="waveBanner">Wave 1</div>
+
+    <div class="overlay" id="startOverlay">
+      <div>
+        <p class="kicker">Arcade defence</p>
+        <h2>They are coming<br/>for your planet.</h2>
+        <p>Your ship rides the orbit ring. Swing around the planet, blast everything falling in, and do not let the planet's shield hit zero.</p>
+        <button class="btn" id="startBtn" type="button">Launch defence</button>
+        <p style="margin:16px auto 0;font-size:12px">← → or A / D to orbit · Space to fire · P to pause</p>
+      </div>
+    </div>
+
+    <div class="overlay" id="pauseOverlay" hidden>
+      <div>
+        <p class="kicker">Paused</p>
+        <h2>Holding position.</h2>
+        <p>The wave waits for no one. Well — except now.</p>
+        <button class="btn" id="resumeBtn" type="button">Resume</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="overOverlay" hidden>
+      <div>
+        <p class="kicker" id="overKicker">Planet lost</p>
+        <h2 id="overTitle">The orbit falls silent.</h2>
+        <p class="final" id="overStats"></p>
+        <button class="btn" id="restartBtn" type="button">Defend again</button>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h3>Planet shield</h3>
+      <div class="planet-row"><span>Integrity</span><b id="planetPct">100%</b></div>
+      <div class="planet-bar"><i id="planetBar" style="width:100%"></i></div>
+    </div>
+    <div class="card">
+      <h3>Controls</h3>
+      <div class="keys">
+        <div><span>Orbit ship</span><span><kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd></span></div>
+        <div><span>Fire</span><kbd>Space</kbd></div>
+        <div><span>Pause</span><kbd>P</kbd></div>
+        <div><span>Restart</span><kbd>R</kbd></div>
+        <div><span>Touch</span><span>Drag to orbit, hold FIRE</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Incoming</h3>
+      <div class="legend">
+        <div><span class="dot asteroid"></span><span>Asteroid — slow, splits in two</span></div>
+        <div><span class="dot drone"></span><span>Drone — fast, weaves side to side</span></div>
+        <div><span class="dot tank"></span><span>Tank — armoured, heavy damage</span></div>
+        <div><span class="dot power"></span><span>Star core — rapid fire / shield repair</span></div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div class="touch-controls" aria-label="Touch controls">
+  <button type="button" id="touchLeft" aria-label="Orbit left">◀ Orbit</button>
+  <button type="button" class="fire" id="touchFire" aria-label="Fire">FIRE</button>
+  <button type="button" id="touchRight" aria-label="Orbit right">Orbit ▶</button>
+</div>
+
+<footer>One ship. One planet. Every wave is faster than the last.</footer>
+
+<script>
+"use strict";
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const stage = document.getElementById("stage");
+const $ = id => document.getElementById(id);
+
+const TAU = Math.PI * 2;
+const ACCENT = "#ffb02e", DANGER = "#ff5d47", GOOD = "#57e6a9";
+
+let W = 0, H = 0, CX = 0, CY = 0, ORBIT = 0, PLANET_R = 0;
+function resize() {
+  const rect = stage.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = rect.width; H = rect.height;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  CX = W / 2; CY = H / 2;
+  ORBIT = Math.min(W, H) * 0.34;
+  PLANET_R = Math.min(W, H) * 0.115;
+}
+window.addEventListener("resize", resize);
+
+// Deterministic starfield so it never flickers between frames.
+const stars = [];
+for (let i = 0; i < 170; i++) {
+  const a = (i * 137.508) % 360, r = ((i * 7919) % 1000) / 1000;
+  stars.push({ a: a * Math.PI / 180, r: 0.12 + r * 0.95, s: (i % 3) * 0.55 + 0.6, tw: i * 0.7 });
+}
+
+const state = {
+  mode: "menu", // menu | playing | paused | over
+  score: 0, wave: 1, lives: 3, planet: 100,
+  best: Number(localStorage.getItem("orbit-defender-best") || 0),
+  shipAngle: -Math.PI / 2, shipVel: 0, invuln: 0, rapidUntil: 0,
+  bullets: [], enemies: [], particles: [], powerups: [], floaters: [],
+  spawnLeft: 0, spawnTimer: 0, fireCooldown: 0, shake: 0, time: 0,
+};
+const keys = { left: false, right: false, fire: false };
+let dragAngle = null;
+
+function wavePlan(w) {
+  return {
+    count: 6 + w * 3,
+    interval: Math.max(0.4, 0.98 - w * 0.07),
+    speed: 44 + w * 7,
+    droneChance: Math.min(0.42, 0.1 + w * 0.045),
+    tankChance: w < 3 ? 0 : Math.min(0.2, 0.04 + w * 0.02),
+  };
+}
+
+function startGame() {
+  state.mode = "playing";
+  state.score = 0; state.wave = 0; state.lives = 3; state.planet = 100;
+  state.bullets = []; state.enemies = []; state.particles = [];
+  state.powerups = []; state.floaters = [];
+  state.shipAngle = -Math.PI / 2; state.shipVel = 0;
+  state.invuln = 1.2; state.rapidUntil = 0; state.shake = 0;
+  $("startOverlay").hidden = true;
+  $("overOverlay").hidden = true;
+  $("pauseOverlay").hidden = true;
+  nextWave();
+  syncHud();
+}
+
+function nextWave() {
+  state.wave += 1;
+  const plan = wavePlan(state.wave);
+  state.spawnLeft = plan.count;
+  state.spawnTimer = 0.7;
+  const banner = $("waveBanner");
+  banner.textContent = "Wave " + state.wave;
+  banner.classList.add("show");
+  setTimeout(() => banner.classList.remove("show"), 1600);
+  syncHud();
+}
+
+function gameOver(reason) {
+  state.mode = "over";
+  state.best = Math.max(state.best, state.score);
+  localStorage.setItem("orbit-defender-best", String(state.best));
+  $("overKicker").textContent = reason === "planet" ? "Planet shield down" : "Last ship destroyed";
+  $("overTitle").textContent = reason === "planet" ? "The planet goes dark." : "The orbit falls silent.";
+  $("overStats").innerHTML =
+    "Score <b>" + state.score.toLocaleString() + "</b> · reached wave <b>" + state.wave +
+    "</b> · best <b>" + state.best.toLocaleString() + "</b>";
+  $("overOverlay").hidden = false;
+  burst(CX, CY, ACCENT, 60, 220);
+  syncHud();
+}
+
+function syncHud() {
+  $("hudScore").textContent = state.score.toLocaleString();
+  $("hudWave").textContent = state.wave;
+  $("hudLives").textContent = state.lives;
+  $("hudBest").textContent = Math.max(state.best, state.score).toLocaleString();
+  $("statLives").classList.toggle("warn", state.lives <= 1);
+  const pct = Math.max(0, Math.round(state.planet));
+  $("planetPct").textContent = pct + "%";
+  const bar = $("planetBar");
+  bar.style.width = pct + "%";
+  bar.style.background = pct > 50 ? GOOD : pct > 25 ? ACCENT : DANGER;
+}
+
+function spawnEnemy() {
+  const plan = wavePlan(state.wave);
+  const roll = Math.random();
+  const type = roll < plan.tankChance ? "tank" : roll < plan.tankChance + plan.droneChance ? "drone" : "asteroid";
+  const angle = Math.random() * TAU;
+  // Spawn just outside the visible edge in that direction, so the
+  // action starts immediately instead of drifting in from far away.
+  const edge = Math.min(
+    Math.abs(Math.cos(angle)) > 0.01 ? (W / 2) / Math.abs(Math.cos(angle)) : Infinity,
+    Math.abs(Math.sin(angle)) > 0.01 ? (H / 2) / Math.abs(Math.sin(angle)) : Infinity
+  );
+  const dist = edge + 36;
+  const base = {
+    type, angle, dist,
+    x: CX + Math.cos(angle) * dist, y: CY + Math.sin(angle) * dist,
+    spin: (Math.random() - 0.5) * 2.4, rot: Math.random() * TAU,
+    wobble: Math.random() * TAU, flash: 0,
+  };
+  if (type === "asteroid") Object.assign(base, { r: 17 + Math.random() * 9, hp: 2, speed: plan.speed * (0.8 + Math.random() * 0.45), score: 50, damage: 9 });
+  if (type === "drone") Object.assign(base, { r: 12, hp: 1, speed: plan.speed * 1.55, score: 90, damage: 7 });
+  if (type === "tank") Object.assign(base, { r: 24, hp: 6 + Math.floor(state.wave / 3), speed: plan.speed * 0.55, score: 220, damage: 20 });
+  base.maxHp = base.hp;
+  state.enemies.push(base);
+}
+
+function burst(x, y, colour, n, power) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * TAU, v = (0.25 + Math.random() * 0.75) * power;
+    state.particles.push({
+      x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+      life: 0.45 + Math.random() * 0.55, maxLife: 1, r: 1.4 + Math.random() * 2.4, colour,
+    });
+  }
+}
+
+function floater(x, y, text, colour) {
+  state.floaters.push({ x, y, text, colour, life: 0.9 });
+}
+
+function shipPos() {
+  return { x: CX + Math.cos(state.shipAngle) * ORBIT, y: CY + Math.sin(state.shipAngle) * ORBIT };
+}
+
+function fire() {
+  const p = shipPos();
+  const spread = state.time < state.rapidUntil ? 0.045 : 0.012;
+  const a = state.shipAngle + (Math.random() - 0.5) * spread;
+  state.bullets.push({
+    x: p.x + Math.cos(a) * 16, y: p.y + Math.sin(a) * 16,
+    vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, life: 1.15,
+  });
+  state.fireCooldown = state.time < state.rapidUntil ? 0.085 : 0.17;
+}
+
+function damagePlanet(amount, x, y) {
+  state.planet -= amount;
+  state.shake = Math.min(14, state.shake + amount * 0.55);
+  burst(x, y, DANGER, 22, 170);
+  floater(x, y - 14, "-" + amount + " shield", DANGER);
+  syncHud();
+  if (state.planet <= 0) { state.planet = 0; gameOver("planet"); }
+}
+
+function killEnemy(e, index) {
+  state.enemies.splice(index, 1);
+  state.score += e.score;
+  burst(e.x, e.y, e.type === "drone" ? DANGER : e.type === "tank" ? "#ff8a5c" : "#cbb99e",
+        e.type === "tank" ? 34 : 18, 190);
+  floater(e.x, e.y - e.r - 6, "+" + e.score, ACCENT);
+  if (e.type === "asteroid" && e.r > 20) {
+    for (const s of [-1, 1]) {
+      const a = e.angle + s * 0.35;
+      state.enemies.push({
+        type: "asteroid", angle: a, dist: e.dist, x: e.x + Math.cos(a) * 8, y: e.y + Math.sin(a) * 8,
+        r: 11, hp: 1, maxHp: 1, speed: e.speed * 1.35, score: 30, damage: 6,
+        spin: s * 2, rot: Math.random() * TAU, wobble: Math.random() * TAU, flash: 0,
+      });
+    }
+  }
+  if (Math.random() < 0.09) {
+    state.powerups.push({
+      x: e.x, y: e.y, vx: -Math.cos(e.angle) * 34, vy: -Math.sin(e.angle) * 34,
+      kind: Math.random() < 0.55 ? "rapid" : "repair", life: 7, rot: 0,
+    });
+  }
+  syncHud();
+}
+
+function update(dt) {
+  state.time += dt;
+  state.shake = Math.max(0, state.shake - dt * 34);
+  for (const p of state.particles) {
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    p.vx *= 0.94; p.vy *= 0.94; p.life -= dt;
+  }
+  state.particles = state.particles.filter(p => p.life > 0);
+  for (const f of state.floaters) { f.y -= 34 * dt; f.life -= dt; }
+  state.floaters = state.floaters.filter(f => f.life > 0);
+  if (state.mode !== "playing") return;
+
+  // Ship movement: snappy orbit with a little inertia.
+  const accel = 13, maxVel = 3.1;
+  if (keys.left) state.shipVel -= accel * dt;
+  if (keys.right) state.shipVel += accel * dt;
+  if (dragAngle !== null) {
+    let diff = dragAngle - state.shipAngle;
+    while (diff > Math.PI) diff -= TAU;
+    while (diff < -Math.PI) diff += TAU;
+    state.shipVel = diff * 9;
+  }
+  state.shipVel = Math.max(-maxVel, Math.min(maxVel, state.shipVel));
+  state.shipVel *= Math.pow(0.0018, dt); // strong damping when no input
+  if (keys.left || keys.right || dragAngle !== null) state.shipVel *= Math.pow(0.25, dt);
+  state.shipAngle = (state.shipAngle + state.shipVel * dt + TAU) % TAU;
+  state.invuln = Math.max(0, state.invuln - dt);
+
+  state.fireCooldown -= dt;
+  if (keys.fire && state.fireCooldown <= 0) fire();
+
+  // Spawning + wave flow.
+  const plan = wavePlan(state.wave);
+  if (state.spawnLeft > 0) {
+    state.spawnTimer -= dt;
+    if (state.spawnTimer <= 0) {
+      spawnEnemy();
+      state.spawnLeft -= 1;
+      state.spawnTimer = plan.interval * (0.65 + Math.random() * 0.7);
+    }
+  } else if (state.enemies.length === 0) {
+    state.score += 100 * state.wave;
+    floater(CX, CY - PLANET_R - 34, "Wave clear +" + 100 * state.wave, GOOD);
+    nextWave();
+  }
+
+  // Bullets.
+  for (const b of state.bullets) { b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; }
+  state.bullets = state.bullets.filter(b => b.life > 0 && b.x > -30 && b.x < W + 30 && b.y > -30 && b.y < H + 30);
+
+  // Enemies fall toward the planet.
+  const ship = shipPos();
+  for (let i = state.enemies.length - 1; i >= 0; i--) {
+    const e = state.enemies[i];
+    e.dist -= e.speed * dt;
+    e.rot += e.spin * dt;
+    e.flash = Math.max(0, e.flash - dt * 6);
+    let a = e.angle;
+    if (e.type === "drone") a += Math.sin(state.time * 3.4 + e.wobble) * 0.16;
+    e.x = CX + Math.cos(a) * e.dist;
+    e.y = CY + Math.sin(a) * e.dist;
+
+    if (e.dist <= PLANET_R + e.r * 0.55) {
+      state.enemies.splice(i, 1);
+      damagePlanet(e.damage, e.x, e.y);
+      if (state.mode !== "playing") return;
+      continue;
+    }
+    // Ship collision costs a ship, not planet shield.
+    const dx = e.x - ship.x, dy = e.y - ship.y;
+    if (state.invuln <= 0 && dx * dx + dy * dy < (e.r + 13) * (e.r + 13)) {
+      state.enemies.splice(i, 1);
+      state.lives -= 1;
+      state.invuln = 2;
+      state.shake = 12;
+      burst(ship.x, ship.y, ACCENT, 30, 210);
+      floater(ship.x, ship.y - 24, "Ship lost", DANGER);
+      syncHud();
+      if (state.lives <= 0) { gameOver("ships"); return; }
+      continue;
+    }
+    // Bullet hits.
+    for (let j = state.bullets.length - 1; j >= 0; j--) {
+      const b = state.bullets[j];
+      const bx = b.x - e.x, by = b.y - e.y;
+      if (bx * bx + by * by < (e.r + 4) * (e.r + 4)) {
+        state.bullets.splice(j, 1);
+        e.hp -= 1; e.flash = 1;
+        burst(b.x, b.y, "#ffe2ae", 4, 90);
+        if (e.hp <= 0) killEnemy(e, i);
+        break;
+      }
+    }
+  }
+
+  // Powerups drift inward; collect by flying through them.
+  for (let i = state.powerups.length - 1; i >= 0; i--) {
+    const p = state.powerups[i];
+    p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.rot += dt * 2.4;
+    const dx = p.x - ship.x, dy = p.y - ship.y;
+    if (dx * dx + dy * dy < 30 * 30) {
+      if (p.kind === "rapid") { state.rapidUntil = state.time + 8; floater(ship.x, ship.y - 26, "Rapid fire", GOOD); }
+      else { state.planet = Math.min(100, state.planet + 18); floater(ship.x, ship.y - 26, "+18 shield", GOOD); }
+      burst(p.x, p.y, GOOD, 16, 140);
+      state.powerups.splice(i, 1);
+      syncHud();
+    } else if (p.life <= 0) state.powerups.splice(i, 1);
+  }
+}
+
+function drawPlanet() {
+  const shieldPct = state.planet / 100;
+  // Shield ring.
+  ctx.beginPath();
+  ctx.arc(CX, CY, PLANET_R + 13, 0, TAU);
+  ctx.strokeStyle = "rgba(87,230,169," + (0.14 + shieldPct * 0.4) + ")";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 7]);
+  ctx.lineDashOffset = -state.time * 14;
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // Body.
+  const g = ctx.createRadialGradient(CX - PLANET_R * 0.4, CY - PLANET_R * 0.45, PLANET_R * 0.15, CX, CY, PLANET_R);
+  g.addColorStop(0, "#7fd8c8"); g.addColorStop(0.55, "#2e8f86"); g.addColorStop(1, "#14504f");
+  ctx.beginPath(); ctx.arc(CX, CY, PLANET_R, 0, TAU); ctx.fillStyle = g; ctx.fill();
+  // Continents (fixed shapes, clipped to the disc).
+  ctx.save();
+  ctx.beginPath(); ctx.arc(CX, CY, PLANET_R, 0, TAU); ctx.clip();
+  ctx.fillStyle = "rgba(255,176,46,.34)";
+  const blobs = [[-0.35, -0.25, 0.42], [0.3, 0.05, 0.5], [-0.05, 0.48, 0.36], [0.48, -0.5, 0.3]];
+  for (const [bx, by, br] of blobs) {
+    ctx.beginPath();
+    ctx.ellipse(CX + bx * PLANET_R, CY + by * PLANET_R, br * PLANET_R, br * PLANET_R * 0.62, bx * 2, 0, TAU);
+    ctx.fill();
+  }
+  ctx.fillStyle = "rgba(0,0,0,.28)";
+  ctx.beginPath(); ctx.ellipse(CX + PLANET_R * 0.55, CY, PLANET_R * 0.75, PLANET_R, 0, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+
+function drawShip() {
+  if (state.mode === "over") return;
+  const p = shipPos();
+  const blink = state.invuln > 0 && Math.floor(state.time * 12) % 2 === 0;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(state.shipAngle + Math.PI / 2); // nose points outward, away from planet
+  ctx.globalAlpha = blink ? 0.35 : 1;
+  // Engine flame.
+  const flame = 9 + Math.sin(state.time * 34) * 3 + Math.abs(state.shipVel) * 3;
+  ctx.beginPath();
+  ctx.moveTo(-4.5, 10); ctx.lineTo(0, 10 + flame); ctx.lineTo(4.5, 10); ctx.closePath();
+  ctx.fillStyle = ACCENT; ctx.fill();
+  // Hull.
+  ctx.beginPath();
+  ctx.moveTo(0, -17); ctx.lineTo(5, -2); ctx.lineTo(14, 9); ctx.lineTo(6, 7);
+  ctx.lineTo(4, 12); ctx.lineTo(-4, 12); ctx.lineTo(-6, 7); ctx.lineTo(-14, 9);
+  ctx.lineTo(-5, -2); ctx.closePath();
+  ctx.fillStyle = "#eef3f6"; ctx.fill();
+  ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, -4, 3.6, 0, TAU); ctx.fillStyle = ACCENT; ctx.fill();
+  ctx.restore();
+  if (state.time < state.rapidUntil && state.mode === "playing") {
+    ctx.beginPath(); ctx.arc(p.x, p.y, 24 + Math.sin(state.time * 8) * 2, 0, TAU);
+    ctx.strokeStyle = "rgba(87,230,169,.65)"; ctx.lineWidth = 1.6; ctx.stroke();
+  }
+}
+
+function drawEnemy(e) {
+  ctx.save();
+  ctx.translate(e.x, e.y);
+  ctx.rotate(e.rot);
+  const flash = e.flash > 0.4;
+  if (e.type === "asteroid") {
+    ctx.beginPath();
+    for (let i = 0; i < 9; i++) {
+      const a = i / 9 * TAU, r = e.r * (0.78 + ((i * 37 + Math.floor(e.wobble * 10)) % 5) * 0.09);
+      const x = Math.cos(a) * r, y = Math.sin(a) * r;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = flash ? "#fff2df" : "#6f6257"; ctx.fill();
+    ctx.strokeStyle = "#a4917d"; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.beginPath(); ctx.arc(-e.r * 0.3, -e.r * 0.2, e.r * 0.22, 0, TAU);
+    ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.fill();
+  } else if (e.type === "drone") {
+    ctx.rotate(-e.rot + e.angle + Math.PI / 2); // nose toward planet
+    ctx.beginPath();
+    ctx.moveTo(0, 14); ctx.lineTo(11, -9); ctx.lineTo(0, -4); ctx.lineTo(-11, -9); ctx.closePath();
+    ctx.fillStyle = flash ? "#ffffff" : DANGER; ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 1, 3.4, 0, TAU); ctx.fillStyle = "#fff"; ctx.fill();
+  } else {
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * TAU + Math.PI / 6;
+      const x = Math.cos(a) * e.r, y = Math.sin(a) * e.r;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = flash ? "#ffe9e2" : "#8f3122"; ctx.fill();
+    ctx.strokeStyle = "#ff8a5c"; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, e.r * 0.42, 0, TAU);
+    ctx.fillStyle = "#571d13"; ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, e.r * 0.2, 0, TAU);
+    ctx.fillStyle = ACCENT; ctx.fill();
+  }
+  ctx.restore();
+  if (e.maxHp > 1 && e.hp < e.maxHp) {
+    const w = e.r * 1.7;
+    ctx.fillStyle = "rgba(255,255,255,.18)";
+    ctx.fillRect(e.x - w / 2, e.y - e.r - 11, w, 4);
+    ctx.fillStyle = ACCENT;
+    ctx.fillRect(e.x - w / 2, e.y - e.r - 11, w * Math.max(0, e.hp / e.maxHp), 4);
+  }
+}
+
+function draw() {
+  ctx.save();
+  if (state.shake > 0) {
+    ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+  }
+  const bg = ctx.createRadialGradient(CX, CY, 0, CX, CY, Math.max(W, H) * 0.75);
+  bg.addColorStop(0, "#0a0f16"); bg.addColorStop(1, "#04060a");
+  ctx.fillStyle = bg;
+  ctx.fillRect(-20, -20, W + 40, H + 40);
+
+  const maxR = Math.hypot(W, H) / 2;
+  for (const s of stars) {
+    const x = CX + Math.cos(s.a) * s.r * maxR, y = CY + Math.sin(s.a) * s.r * maxR;
+    if (x < 0 || x > W || y < 0 || y > H) continue;
+    ctx.globalAlpha = 0.35 + 0.4 * (0.5 + 0.5 * Math.sin(state.time * 1.6 + s.tw));
+    ctx.fillStyle = "#dfe9f2";
+    ctx.beginPath(); ctx.arc(x, y, s.s, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Orbit ring.
+  ctx.beginPath(); ctx.arc(CX, CY, ORBIT, 0, TAU);
+  ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 1.4;
+  ctx.setLineDash([3, 8]); ctx.stroke(); ctx.setLineDash([]);
+
+  drawPlanet();
+
+  for (const p of state.powerups) {
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * TAU, r = i % 2 === 0 ? 11 : 4.5;
+      const x = Math.cos(a) * r, y = Math.sin(a) * r;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = GOOD; ctx.fill();
+    ctx.restore();
+  }
+
+  for (const e of state.enemies) drawEnemy(e);
+
+  ctx.lineCap = "round";
+  for (const b of state.bullets) {
+    ctx.beginPath();
+    ctx.moveTo(b.x - b.vx * 0.022, b.y - b.vy * 0.022);
+    ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 3.4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(b.x, b.y, 2.2, 0, TAU); ctx.fillStyle = "#fff6e0"; ctx.fill();
+  }
+
+  drawShip();
+
+  for (const p of state.particles) {
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU);
+    ctx.fillStyle = p.colour; ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.font = "700 13px Inter, system-ui, sans-serif";
+  ctx.textAlign = "center";
+  for (const f of state.floaters) {
+    ctx.globalAlpha = Math.min(1, f.life * 2);
+    ctx.fillStyle = f.colour;
+    ctx.fillText(f.text, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.033, (now - last) / 1000);
+  last = now;
+  update(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+
+function setPaused(paused) {
+  if (paused && state.mode === "playing") {
+    state.mode = "paused";
+    $("pauseOverlay").hidden = false;
+  } else if (!paused && state.mode === "paused") {
+    state.mode = "playing";
+    $("pauseOverlay").hidden = true;
+  }
+  $("pauseBtn").setAttribute("aria-label", state.mode === "paused" ? "Resume game" : "Pause game");
+}
+
+window.addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  if (["arrowleft", "arrowright", " "].includes(k)) e.preventDefault();
+  if (k === "arrowleft" || k === "a") keys.left = true;
+  if (k === "arrowright" || k === "d") keys.right = true;
+  if (k === " " || k === "arrowup" || k === "w") keys.fire = true;
+  if (k === "p" || k === "escape") setPaused(state.mode !== "paused");
+  if (k === "r" && state.mode !== "menu") startGame();
+  if (k === "enter" && state.mode !== "playing") startGame();
+});
+window.addEventListener("keyup", e => {
+  const k = e.key.toLowerCase();
+  if (k === "arrowleft" || k === "a") keys.left = false;
+  if (k === "arrowright" || k === "d") keys.right = false;
+  if (k === " " || k === "arrowup" || k === "w") keys.fire = false;
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) setPaused(true);
+});
+
+// Pointer drag orbits the ship toward your finger / cursor.
+function pointerAngle(e) {
+  const rect = canvas.getBoundingClientRect();
+  return Math.atan2(e.clientY - rect.top - CY, e.clientX - rect.left - CX);
+}
+canvas.addEventListener("pointerdown", e => {
+  if (state.mode !== "playing") return;
+  dragAngle = pointerAngle(e);
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove", e => {
+  if (dragAngle !== null) dragAngle = pointerAngle(e);
+});
+for (const ev of ["pointerup", "pointercancel"]) {
+  canvas.addEventListener(ev, () => { dragAngle = null; });
+}
+
+// Touch buttons (also work with a mouse).
+function bindHold(id, prop) {
+  const el = $(id);
+  const on = e => { e.preventDefault(); keys[prop] = true; };
+  const off = e => { e.preventDefault(); keys[prop] = false; };
+  el.addEventListener("pointerdown", on);
+  el.addEventListener("pointerup", off);
+  el.addEventListener("pointerleave", off);
+  el.addEventListener("pointercancel", off);
+  el.addEventListener("contextmenu", e => e.preventDefault());
+}
+bindHold("touchLeft", "left");
+bindHold("touchRight", "right");
+bindHold("touchFire", "fire");
+
+$("startBtn").addEventListener("click", startGame);
+$("restartBtn").addEventListener("click", startGame);
+$("resumeBtn").addEventListener("click", () => setPaused(false));
+$("pauseBtn").addEventListener("click", () => setPaused(state.mode !== "paused"));
+
+resize();
+syncHud();
+// A few decorative enemies behind the start overlay so the scene reads instantly.
+state.wave = 1;
+for (let i = 0; i < 5; i++) { spawnEnemy(); const e = state.enemies[i]; e.dist = ORBIT * (1.3 + i * 0.2); e.x = CX + Math.cos(e.angle) * e.dist; e.y = CY + Math.sin(e.angle) * e.dist; }
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

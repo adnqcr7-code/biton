@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="June Park — photography portfolio. Landscapes, city light and quiet portraits, with booking for commissions and sessions." />
+<title>June Park — Photography</title>
+<style>
+  :root{
+    --paper:#f7f3ec; --paper2:#efe8dc; --ink:#1a1713; --muted:#6f675c;
+    --line:rgba(26,23,19,.14); --accent:#b5502a; --accent-dark:#93401f;
+    --serif:Georgia,"Times New Roman",Times,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer}
+  .wrap{width:min(1180px,calc(100% - 48px));margin:0 auto}
+
+  header{position:sticky;top:0;z-index:30;background:rgba(247,243,236,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:20px}
+  .brand{font-family:var(--serif);font-size:21px;letter-spacing:.02em}
+  .brand em{color:var(--accent);font-style:normal}
+  .navlinks{display:flex;gap:30px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .navlinks a:hover{color:var(--ink)}
+  .nav .book-btn{border:1px solid var(--ink);border-radius:99px;padding:9px 18px;font-size:13px;background:var(--ink);color:var(--paper);transition:.2s}
+  .nav .book-btn:hover{background:var(--accent);border-color:var(--accent)}
+  @media(max-width:640px){.navlinks{display:none}}
+
+  .hero{padding:84px 0 54px}
+  .eyebrow{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent);margin:0 0 22px}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(46px,7.5vw,92px);line-height:1.02;letter-spacing:-.015em;margin:0;max-width:820px}
+  h1 i{color:var(--accent)}
+  .hero-row{display:flex;justify-content:space-between;align-items:flex-end;gap:36px;flex-wrap:wrap;margin-top:34px}
+  .hero p.lede{max-width:470px;color:var(--muted);font-size:16px;margin:0}
+  .hero-meta{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:right;line-height:2}
+  .hero-meta b{color:var(--ink);font-weight:600}
+  @media(max-width:640px){.hero{padding:52px 0 36px}.hero-meta{text-align:left}}
+
+  .filters{display:flex;gap:8px;flex-wrap:wrap;padding:26px 0 8px;border-top:1px solid var(--line)}
+  .filter-btn{border:1px solid var(--line);background:transparent;border-radius:99px;padding:8px 18px;font-size:13px;color:var(--muted);transition:.2s}
+  .filter-btn:hover{color:var(--ink);border-color:var(--ink)}
+  .filter-btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .count{margin-left:auto;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);align-self:center}
+
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding:22px 0 90px}
+  @media(max-width:900px){.gallery{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.gallery{grid-template-columns:1fr;gap:18px}}
+  .photo{margin:0;cursor:zoom-in}
+  .photo .frame{overflow:hidden;border-radius:4px;aspect-ratio:4/5;background:var(--paper2)}
+  .photo svg{display:block;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+  .photo:hover svg,.photo:focus-visible svg{transform:scale(1.045)}
+  .photo:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+  .photo figcaption{display:flex;justify-content:space-between;gap:14px;padding:12px 2px 0;font-size:13px}
+  .photo figcaption .t{font-family:var(--serif);font-size:15px}
+  .photo figcaption .c{color:var(--muted);letter-spacing:.1em;text-transform:uppercase;font-size:11px;padding-top:3px;white-space:nowrap}
+  .photo.hide{display:none}
+
+  section{padding:84px 0}
+  .section-head{display:flex;justify-content:space-between;align-items:baseline;gap:24px;border-top:1px solid var(--line);padding-top:26px;margin-bottom:44px;flex-wrap:wrap}
+  .section-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(30px,4vw,44px);margin:0;letter-spacing:-.01em}
+  .section-head span{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--accent)}
+
+  .about-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
+  @media(max-width:820px){.about-grid{grid-template-columns:1fr;gap:34px}}
+  .about-portrait{border-radius:4px;overflow:hidden;aspect-ratio:4/5;background:var(--paper2)}
+  .about-portrait svg{display:block;width:100%;height:100%}
+  .about-copy p{color:var(--muted);font-size:16px;margin:0 0 20px;max-width:560px}
+  .about-copy p strong{color:var(--ink);font-weight:600}
+  .services{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+  @media(max-width:640px){.services{grid-template-columns:1fr}}
+  .service{border:1px solid var(--line);border-radius:6px;padding:20px;background:rgba(255,255,255,.35)}
+  .service h3{font-family:var(--serif);font-weight:400;font-size:19px;margin:0 0 8px}
+  .service p{font-size:13px;margin:0}
+
+  .book-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:56px;align-items:start}
+  @media(max-width:820px){.book-grid{grid-template-columns:1fr;gap:34px}}
+  .book-copy p{color:var(--muted);font-size:16px;margin:0 0 18px;max-width:440px}
+  .book-copy .direct{font-family:var(--serif);font-size:20px;color:var(--ink)}
+  form{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .field{display:flex;flex-direction:column;gap:7px}
+  .field.full{grid-column:1/-1}
+  label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  input,select,textarea{font:inherit;font-size:15px;color:var(--ink);background:#fffdf8;border:1px solid var(--line);border-radius:6px;padding:12px 14px;width:100%}
+  textarea{min-height:118px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  .field .err{display:none;color:#a52a1c;font-size:12.5px}
+  .field.invalid input,.field.invalid select,.field.invalid textarea{border-color:#a52a1c}
+  .field.invalid .err{display:block}
+  .submit{grid-column:1/-1;background:var(--ink);color:var(--paper);border:0;border-radius:99px;padding:16px;font-size:15px;font-weight:600;transition:.2s}
+  .submit:hover{background:var(--accent)}
+  .success{display:none;border:1px solid rgba(181,80,42,.45);background:rgba(181,80,42,.07);border-radius:8px;padding:30px}
+  .success.show{display:block}
+  .success h3{font-family:var(--serif);font-weight:400;font-size:28px;margin:0 0 10px}
+  .success p{color:var(--muted);margin:0 0 8px}
+  .success .again{margin-top:18px;border:1px solid var(--ink);background:transparent;border-radius:99px;padding:10px 20px;font-size:13px}
+  .success .again:hover{background:var(--ink);color:var(--paper)}
+
+  footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);font-size:13px}
+  .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .foot .brand{color:var(--ink);font-size:18px}
+
+  .lightbox{position:fixed;inset:0;z-index:60;background:#120f0c;display:none;flex-direction:column;color:#f3ede2}
+  .lightbox.open{display:flex}
+  .lb-top{display:flex;justify-content:space-between;align-items:center;padding:20px 28px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(243,237,226,.65)}
+  .lb-close{background:none;border:1px solid rgba(243,237,226,.35);color:#f3ede2;border-radius:99px;width:42px;height:42px;font-size:17px;line-height:1}
+  .lb-close:hover{border-color:#f3ede2}
+  .lb-stage{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 18px;min-height:0}
+  .lb-art{height:min(100%,72vh);aspect-ratio:4/5;max-width:min(88vw,560px);border-radius:4px;overflow:hidden;background:#241f19}
+  .lb-art svg{display:block;width:100%;height:100%}
+  .lb-nav{background:none;border:1px solid rgba(243,237,226,.35);color:#f3ede2;border-radius:99px;width:48px;height:48px;font-size:19px;flex:none}
+  .lb-nav:hover{border-color:#f3ede2;background:rgba(243,237,226,.08)}
+  .lb-caption{text-align:center;padding:22px 24px 34px}
+  .lb-caption .t{font-family:var(--serif);font-size:23px}
+  .lb-caption .d{color:rgba(243,237,226,.65);font-size:14px;margin-top:5px}
+  @media(max-width:560px){.lb-nav{width:40px;height:40px}.lb-art{max-width:76vw}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top">June Park<em>.</em></a>
+    <nav class="navlinks">
+      <a href="#gallery">Gallery</a>
+      <a href="#about">About</a>
+      <a href="#book">Book</a>
+    </nav>
+    <a class="book-btn" href="#book">Book a session</a>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+  <div class="hero">
+    <p class="eyebrow">Photography — Landscapes · City · Portraits</p>
+    <h1>Quiet light,<br />honest <i>places.</i></h1>
+    <div class="hero-row">
+      <p class="lede">I photograph the hour most people sleep through — first light on a ridge, a street just after rain, a face before it remembers the camera. Every frame below opens full-size.</p>
+      <div class="hero-meta">
+        <b>Based in Toronto</b><br />Commissions &amp; sessions<br />Prints on request
+      </div>
+    </div>
+  </div>
+
+  <div id="gallery">
+    <div class="filters" role="group" aria-label="Filter gallery">
+      <button type="button" class="filter-btn on" data-filter="All">All work</button>
+      <button type="button" class="filter-btn" data-filter="Landscape">Landscape</button>
+      <button type="button" class="filter-btn" data-filter="City">City</button>
+      <button type="button" class="filter-btn" data-filter="Portrait">Portrait</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="gallery" id="grid"></div>
+  </div>
+
+  <section id="about">
+    <div class="section-head"><h2>About June</h2><span>Behind the camera</span></div>
+    <div class="about-grid">
+      <div class="about-portrait" aria-hidden="true">
+        <svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">
+          <defs><linearGradient id="abg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e8dcc8"/><stop offset="1" stop-color="#c9b18e"/>
+          </linearGradient></defs>
+          <rect width="400" height="500" fill="url(#abg)"/>
+          <circle cx="292" cy="118" r="52" fill="#f4e9d2"/>
+          <path d="M0 500 L0 372 Q120 318 220 356 Q330 396 400 352 L400 500 Z" fill="#8a6f4d"/>
+          <ellipse cx="196" cy="238" rx="58" ry="70" fill="#2b2119"/>
+          <path d="M96 500 Q104 366 196 352 Q288 366 296 500 Z" fill="#3a2c20"/>
+          <rect x="238" y="330" width="76" height="52" rx="7" fill="#1a1713"/>
+          <circle cx="276" cy="356" r="17" fill="#f7f3ec"/><circle cx="276" cy="356" r="9" fill="#b5502a"/>
+          <rect x="252" y="318" width="26" height="14" rx="3" fill="#1a1713"/>
+        </svg>
+      </div>
+      <div class="about-copy">
+        <p><strong>I'm June Park, a photographer working between the city and the places it can't reach.</strong> My work is about patience: waiting for fog to lift off a lake, for a stranger to cross a stripe of evening sun, for a sitter to stop performing.</p>
+        <p>I shoot commissions for people who want pictures that still feel true in twenty years — no heavy retouching, no borrowed poses. If you have a place, a person, or a morning that matters, I'd like to photograph it.</p>
+        <div class="services">
+          <div class="service"><h3>Portraits</h3><p>One person, one location, natural light. Unhurried sessions, honest frames.</p></div>
+          <div class="service"><h3>Places</h3><p>Homes, studios and landscapes photographed the way they feel to stand in.</p></div>
+          <div class="service"><h3>Editorial</h3><p>Photo essays and assignments, from a single image to a full series.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="book">
+    <div class="section-head"><h2>Book a session</h2><span>Start a conversation</span></div>
+    <div class="book-grid">
+      <div class="book-copy">
+        <p>Tell me what you'd like photographed and roughly when. I'll reply with availability, a plan for the light, and a quote — no obligation.</p>
+        <p>Prefer email? Write to<br /><span class="direct">hello@junepark.photo</span></p>
+      </div>
+      <div>
+        <form id="bookForm" novalidate>
+          <div class="field">
+            <label for="fName">Your name</label>
+            <input id="fName" name="name" type="text" autocomplete="name" placeholder="Alex Rivera" />
+            <span class="err">Please tell me your name.</span>
+          </div>
+          <div class="field">
+            <label for="fEmail">Email</label>
+            <input id="fEmail" name="email" type="email" autocomplete="email" placeholder="alex@example.com" />
+            <span class="err">That email doesn't look complete.</span>
+          </div>
+          <div class="field">
+            <label for="fType">Session type</label>
+            <select id="fType" name="type">
+              <option value="">Choose one…</option>
+              <option>Portrait session</option>
+              <option>Place / home</option>
+              <option>Editorial commission</option>
+              <option>Print enquiry</option>
+              <option>Something else</option>
+            </select>
+            <span class="err">Pick the closest match.</span>
+          </div>
+          <div class="field">
+            <label for="fDate">Preferred date</label>
+            <input id="fDate" name="date" type="date" />
+            <span class="err">Choose a date from today onward.</span>
+          </div>
+          <div class="field full">
+            <label for="fMsg">About the shoot</label>
+            <textarea id="fMsg" name="message" placeholder="Where, who, and what it should feel like…"></textarea>
+            <span class="err">A sentence or two helps me plan (10+ characters).</span>
+          </div>
+          <button class="submit" type="submit">Send booking request</button>
+        </form>
+        <div class="success" id="success" role="status">
+          <h3>Thank you — request received.</h3>
+          <p id="successText"></p>
+          <p>I'll reply within two working days with availability and next steps.</p>
+          <button type="button" class="again" id="againBtn">Send another request</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span class="brand">June Park<em style="color:var(--accent);font-style:normal">.</em></span>
+    <span>Landscapes · City · Portraits — Toronto</span>
+    <span>© <span id="year"></span> June Park. All photographs original.</span>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="lb-top">
+    <span id="lbCounter"></span>
+    <button type="button" class="lb-close" id="lbClose" aria-label="Close viewer">×</button>
+  </div>
+  <div class="lb-stage">
+    <button type="button" class="lb-nav" id="lbPrev" aria-label="Previous photo">←</button>
+    <div class="lb-art" id="lbArt"></div>
+    <button type="button" class="lb-nav" id="lbNext" aria-label="Next photo">→</button>
+  </div>
+  <div class="lb-caption">
+    <div class="t" id="lbTitle"></div>
+    <div class="d" id="lbDesc"></div>
+  </div>
+</div>
+
+<script>
+// Each "photo" is an original SVG scene drawn in code — no external images.
+const S = (inner) => `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg>`;
+const PHOTOS = [
+  { title:"First Light, Ridge Line", cat:"Landscape", desc:"Dawn breaking over a cold ridge, shot before the wind woke up.",
+    art:S(`<defs><linearGradient id="p1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2d8b8"/><stop offset=".55" stop-color="#e5a06b"/><stop offset="1" stop-color="#b5502a"/></linearGradient></defs>
+      <rect width="400" height="500" fill="url(#p1)"/><circle cx="200" cy="300" r="58" fill="#fbeed3"/>
+      <path d="M0 500 L0 330 L110 238 L205 322 L300 226 L400 318 L400 500Z" fill="#5d3a2c"/>
+      <path d="M0 500 L0 402 L130 318 L245 398 L400 316 L400 500Z" fill="#2e1f18"/>
+      <path d="M96 250 L110 238 L126 252 L114 256 L104 250Z" fill="#f7ead2"/><path d="M286 238 L300 226 L316 240 L302 244Z" fill="#f7ead2"/>`) },
+  { title:"Rain, King Street", cat:"City", desc:"Wet pavement doubling the city lights after an evening storm.",
+    art:S(`<defs><linearGradient id="p2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c3542"/><stop offset=".62" stop-color="#46536a"/><stop offset=".63" stop-color="#1d242f"/><stop offset="1" stop-color="#141a22"/></linearGradient></defs>
+      <rect width="400" height="500" fill="url(#p2)"/>
+      <rect x="18" y="96" width="72" height="220" fill="#232c38"/><rect x="104" y="52" width="86" height="264" fill="#1b232f"/>
+      <rect x="206" y="118" width="64" height="198" fill="#27313f"/><rect x="284" y="70" width="96" height="246" fill="#202a36"/>
+      ${[0,1,2,3,4,5].map(r=>[0,1,2].map(c=>`<rect x="${118+c*24}" y="${74+r*38}" width="13" height="19" fill="${(r+c)%3?'#f4c95d':'#39465a'}" opacity=".92"/>`).join('')).join('')}
+      ${[0,1,2,3].map(r=>[0,1,2].map(c=>`<rect x="${298+c*26}" y="${94+r*46}" width="14" height="22" fill="${(r*2+c)%3?'#ffd98a':'#333f50'}"/>`).join('')).join('')}
+      <ellipse cx="150" cy="392" rx="86" ry="13" fill="#f4c95d" opacity=".28"/><ellipse cx="322" cy="432" rx="70" ry="11" fill="#ffd98a" opacity=".22"/>
+      <path d="M196 316 q14-26 30 0 l-4 62 h-22Z" fill="#0e1218"/><circle cx="211" cy="300" r="9" fill="#0e1218"/>
+      <path d="M172 292 q39-34 78 0 q-39-13-78 0Z" fill="#b5502a"/>`) },
+  { title:"Mara, Window Light", cat:"Portrait", desc:"One window, no backdrop. Mara between thoughts.",
+    art:S(`<defs><linearGradient id="p3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9d9bd"/><stop offset="1" stop-color="#b98d5f"/></linearGradient></defs>
+      <rect width="400" height="500" fill="url(#p3)"/>
+      <rect x="238" y="0" width="162" height="500" fill="#f6ecd7" opacity=".55"/>
+      <path d="M400 0 L238 0 L120 500 L400 500Z" fill="#fff6e0" opacity=".28"/>
+      <ellipse cx="196" cy="216" rx="66" ry="82" fill="#3a2a1e"/>
+      <path d="M124 320 q-14-190 74-218 q88 28 74 218 l-34 6 q8-118-40-122 q-48 4-40 122Z" fill="#211812"/><circle cx="262" cy="262" r="6" fill="#d9b98a"/>
+      <path d="M84 500 Q96 352 196 338 Q296 352 308 500Z" fill="#7a3b22"/>
+      <path d="M168 338 h56 l-28 44Z" fill="#e9d9bd"/>`) },
+  { title:"Still Water", cat:"Landscape", desc:"A lake holding the sky so carefully it barely ripples.",
+    art:S(`<defs><linearGradient id="p4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe9e4"/><stop offset=".5" stop-color="#a9c4bb"/><stop offset=".51" stop-color="#7fa398"/><stop offset="1" stop-color="#4d6f66"/></linearGradient></defs>
+      <rect width="400" height="500" fill="url(#p4)"/><circle cx="306" cy="104" r="34" fill="#f6efdc"/>
+      <path d="M0 256 L92 168 L168 232 L252 150 L400 248 L400 256Z" fill="#5d7d72"/>
+      <path d="M0 500 L0 262 L92 330 L168 278 L252 348 L400 264 L400 500Z" fill="#42615a" opacity=".55"/>
+      ${[0,1,2,3,4].map(i=>`<rect x="${52+i*16}" y="${300+i*34}" width="${120-i*14}" height="3" rx="2" fill="#e8f0ea" opacity="${.5-i*.08}"/>`).join('')}
+      <path d="M286 356 l44 0 l-9 14 h-27Z" fill="#2c2119"/><rect x="306" y="330" width="4" height="27" fill="#2c2119"/>`) },
+  { title:"Arches, Old Town", cat:"City", desc:"Midday geometry — shadow doing most of the drawing.",
+    art:S(`<rect width="400" height="500" fill="#e6d3ae"/>
+      <rect y="380" width="400" height="120" fill="#c8a878"/>
+      ${[0,1,2].map(i=>`<path d="M${28+i*128} 420 L${28+i*128} 210 Q${80+i*128} 128 ${132+i*128} 210 L${132+i*128} 420 L${104+i*128} 420 L${104+i*128} 228 Q${80+i*128} 176 ${56+i*128} 228 L${56+i*128} 420Z" fill="#a97c4c"/>`).join('')}
+      ${[0,1,2].map(i=>`<path d="M${56+i*128} 420 L${56+i*128} 228 Q${80+i*128} 176 ${104+i*128} 228 L${104+i*128} 420Z" fill="#4a3421"/>`).join('')}
+      <path d="M56 420 L150 500 L250 500 L104 420Z" fill="#8a653c" opacity=".65"/>
+      <circle cx="352" cy="74" r="30" fill="#f7e8c4"/>`) },
+  { title:"The Cartographer", cat:"Portrait", desc:"Hands that have drawn a thousand coastlines, resting.",
+    art:S(`<rect width="400" height="500" fill="#ded2bc"/>
+      <rect x="36" y="70" width="328" height="300" rx="4" fill="#f2ead8" transform="rotate(-3 200 220)"/>
+      <path d="M70 300 Q140 210 205 252 Q285 300 336 196" fill="none" stroke="#8a6f4d" stroke-width="3" stroke-dasharray="7 8"/>
+      <path d="M66 150 Q160 196 238 148 Q300 112 340 140" fill="none" stroke="#b5502a" stroke-width="3"/>
+      <circle cx="238" cy="148" r="7" fill="#b5502a"/><circle cx="205" cy="252" r="6" fill="#8a6f4d"/>
+      <ellipse cx="128" cy="408" rx="66" ry="34" fill="#8a5a3b" transform="rotate(-14 128 408)"/>
+      <ellipse cx="282" cy="420" rx="62" ry="32" fill="#7c4f33" transform="rotate(10 282 420)"/>
+      <rect x="196" y="372" width="8" height="86" rx="4" fill="#2b2119" transform="rotate(24 200 415)"/>`) },
+  { title:"Fog, Pine Forest", cat:"Landscape", desc:"Trees appearing and disappearing as the fog decides.",
+    art:S(`<defs><linearGradient id="p7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4e7dd"/><stop offset="1" stop-color="#9aa78f"/></linearGradient></defs>
+      <rect width="400" height="500" fill="url(#p7)"/>
+      ${[[40,300,150],[120,330,190],[205,310,165],[290,340,205],[360,315,155]].map(([x,y,h])=>`<path d="M${x} ${y-h} L${x+34} ${y} L${x-34} ${y}Z" fill="#5d6f57" opacity=".55"/><rect x="${x-4}" y="${y}" width="8" height="42" fill="#4a3a2a" opacity=".55"/>`).join('')}
+      <rect y="238" width="400" height="66" fill="#eef0e6" opacity=".72"/>
+      ${[[76,470,250],[196,486,292],[322,466,238]].map(([x,y,h])=>`<path d="M${x} ${y-h} L${x+52} ${y} L${x-52} ${y}Z" fill="#2f4230"/><rect x="${x-6}" y="${y-6}" width="12" height="40" fill="#33271c"/>`).join('')}
+      <rect y="404" width="400" height="96" fill="#e8ebdd" opacity=".5"/>`) },
+  { title:"Last Train Home", cat:"City", desc:"An empty platform, one lit window, the city exhaling.",
+    art:S(`<defs><linearGradient id="p8" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e2430"/><stop offset="1" stop-color="#39445a"/></linearGradient></defs>
+      <rect width="400" height="500" fill="url(#p8)"/>
+      <rect x="0" y="150" width="400" height="118" fill="#12161f"/>
+      <rect x="26" y="176" width="348" height="66" rx="10" fill="#232c3b"/>
+      ${[0,1,2,3,4,5].map(i=>`<rect x="${48+i*56}" y="190" width="38" height="38" rx="4" fill="${i===3?'#f4c95d':'#39465a'}"/>`).join('')}
+      <rect y="268" width="400" height="10" fill="#b5502a"/>
+      <path d="M0 500 L150 330 L250 330 L400 500Z" fill="#161c26"/>
+      <path d="M92 500 L178 330 M308 500 L222 330" stroke="#5a6a84" stroke-width="5"/>
+      ${[0,1,2,3].map(i=>`<rect x="${128-i*22}" y="${356+i*38}" width="${144+i*44}" height="7" fill="#2c3648"/>`).join('')}
+      <circle cx="338" cy="82" r="24" fill="#e9e2cf"/>`) },
+  { title:"Sister, Laughing", cat:"Portrait", desc:"Caught mid-laugh, which is the only honest way.",
+    art:S(`<defs><linearGradient id="p9" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0dfC2"/><stop offset="1" stop-color="#d9b98a"/></linearGradient></defs>
+      <rect width="400" height="500" fill="url(#p9)"/>
+      <circle cx="200" cy="196" r="118" fill="#e7cba0"/>
+      <ellipse cx="200" cy="222" rx="64" ry="78" fill="#6b4226"/>
+      <path d="M132 216 q-8-104 68-106 q76 2 68 106 q-14-70-68-70 q-54 0-68 70Z" fill="#1d130c"/>
+      <path d="M160 222 q12-10 24 0 M216 222 q12-10 24 0" stroke="#1d130c" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M172 262 q28 24 56 0 q-8 26-28 26 q-20 0-28-26Z" fill="#f7f3ec"/>
+      <path d="M84 500 Q98 368 200 354 Q302 368 316 500Z" fill="#31556b"/>
+      <circle cx="126" cy="252" r="7" fill="#b5502a"/><circle cx="274" cy="252" r="7" fill="#b5502a"/>`) },
+  { title:"Dunes, Late Afternoon", cat:"Landscape", desc:"Wind writing and erasing the same line all day.",
+    art:S(`<defs><linearGradient id="p10" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4e3c2"/><stop offset="1" stop-color="#e0aa6e"/></linearGradient></defs>
+      <rect width="400" height="500" fill="url(#p10)"/><circle cx="92" cy="96" r="36" fill="#fbf0d4"/>
+      <path d="M0 300 Q160 210 400 292 L400 500 L0 500Z" fill="#d99a58"/>
+      <path d="M0 300 Q160 210 400 292 Q230 292 120 356 Q40 400 0 398Z" fill="#c07f3e"/>
+      <path d="M0 428 Q190 348 400 420 L400 500 L0 500Z" fill="#a96a30"/>
+      <path d="M40 452 Q170 396 330 440" fill="none" stroke="#f0cd96" stroke-width="4" opacity=".8"/>
+      <path d="M286 330 q6-16 14-18 M300 332 q10-12 20-12" stroke="#5d3a1e" stroke-width="4" fill="none" stroke-linecap="round"/>`) },
+  { title:"Market Morning", cat:"City", desc:"Awnings up, crates out, the day before it gets loud.",
+    art:S(`<rect width="400" height="500" fill="#e8dcc4"/>
+      <rect x="24" y="84" width="110" height="196" fill="#b98d5f"/><rect x="150" y="52" width="104" height="228" fill="#a97c4c"/><rect x="270" y="96" width="106" height="184" fill="#c39a68"/>
+      ${[0,1,2,3].map(r=>[0,1].map(c=>`<rect x="${48+c*44}" y="${112+r*42}" width="24" height="30" fill="#8a653c"/>`).join('')).join('')}
+      ${[0,1,2,3].map(r=>[0,1].map(c=>`<rect x="${174+c*44}" y="${82+r*44}" width="24" height="30" fill="#7c5836"/>`).join('')).join('')}
+      ${[0,1,2].map(r=>[0,1].map(c=>`<rect x="${294+c*44}" y="${124+r*42}" width="24" height="30" fill="#96703f"/>`).join('')).join('')}
+      ${[0,1,2].map(i=>`<path d="M${16+i*128} 300 L${80+i*128} 252 L${144+i*128} 300Z" fill="${['#b5502a','#31556b','#7a6a35'][i]}"/><path d="M${48+i*128} 300 L${80+i*128} 252 L${112+i*128} 300Z" fill="#f2ead8" opacity=".85"/>`).join('')}
+      ${[0,1,2].map(i=>`<rect x="${30+i*128}" y="300" width="100" height="86" fill="#6b4a2c"/>`).join('')}
+      ${[0,1,2].map(i=>[0,1,2,3].map(j=>`<circle cx="${50+i*128+j*22}" cy="${330+(j%2)*22}" r="10" fill="${['#d97b36','#b5502a','#7a9a4d','#e0aa3e'][(i+j)%4]}"/>`).join('')).join('')}
+      <rect y="386" width="400" height="114" fill="#9a7c56"/>
+      <path d="M0 430 H400 M0 466 H400" stroke="#85683f" stroke-width="5"/>`) },
+  { title:"Grandfather's Hands", cat:"Portrait", desc:"Ninety years of work, photographed like a landscape.",
+    art:S(`<rect width="400" height="500" fill="#3a2e24"/>
+      <ellipse cx="200" cy="252" rx="168" ry="190" fill="#54402f"/>
+      <path d="M86 356 Q120 250 196 244 L196 420 Q120 428 86 356Z" fill="#9a6a44"/>
+      <path d="M314 356 Q280 250 204 244 L204 420 Q280 428 314 356Z" fill="#8a5c3a"/>
+      ${[0,1,2,3].map(i=>`<path d="M${118+i*20} 268 q4 60-4 118" stroke="#6f4a2e" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}
+      ${[0,1,2,3].map(i=>`<path d="M${282-i*20} 268 q-4 60 4 118" stroke="#634126" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}
+      <circle cx="200" cy="252" r="17" fill="none" stroke="#d9b98a" stroke-width="7"/>
+      <rect y="420" width="400" height="80" fill="#2b2119"/>`) },
+];
+
+// ---- Gallery ----
+const grid = document.getElementById('grid');
+const countEl = document.getElementById('count');
+let visible = PHOTOS.map((_, i) => i);
+
+grid.innerHTML = PHOTOS.map((p, i) => `
+  <figure class="photo" data-cat="${p.cat}" data-index="${i}" tabindex="0" role="button"
+          aria-label="Open ${p.title} full size">
+    <div class="frame">${p.art}</div>
+    <figcaption><span class="t">${p.title}</span><span class="c">${p.cat}</span></figcaption>
+  </figure>`).join('');
+
+function applyFilter(cat) {
+  visible = [];
+  grid.querySelectorAll('.photo').forEach(el => {
+    const show = cat === 'All' || el.dataset.cat === cat;
+    el.classList.toggle('hide', !show);
+    if (show) visible.push(Number(el.dataset.index));
+  });
+  countEl.textContent = visible.length + (visible.length === 1 ? ' photograph' : ' photographs');
+  document.querySelectorAll('.filter-btn').forEach(b =>
+    b.classList.toggle('on', b.dataset.filter === cat));
+}
+document.querySelectorAll('.filter-btn').forEach(b =>
+  b.addEventListener('click', () => applyFilter(b.dataset.filter)));
+applyFilter('All');
+
+// ---- Lightbox ----
+const lb = document.getElementById('lightbox');
+const lbArt = document.getElementById('lbArt');
+let lbPos = 0;
+let lastFocus = null;
+
+function showLb() {
+  const p = PHOTOS[visible[lbPos]];
+  lbArt.innerHTML = p.art;
+  document.getElementById('lbTitle').textContent = p.title;
+  document.getElementById('lbDesc').textContent = p.cat + ' — ' + p.desc;
+  document.getElementById('lbCounter').textContent = (lbPos + 1) + ' / ' + visible.length;
+}
+function openLb(index) {
+  lbPos = Math.max(0, visible.indexOf(index));
+  lastFocus = document.activeElement;
+  lb.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  showLb();
+  document.getElementById('lbClose').focus();
+}
+function closeLb() {
+  lb.classList.remove('open');
+  document.body.style.overflow = '';
+  if (lastFocus) lastFocus.focus();
+}
+function stepLb(d) {
+  lbPos = (lbPos + d + visible.length) % visible.length;
+  showLb();
+}
+grid.addEventListener('click', e => {
+  const fig = e.target.closest('.photo');
+  if (fig) openLb(Number(fig.dataset.index));
+});
+grid.addEventListener('keydown', e => {
+  const fig = e.target.closest('.photo');
+  if (fig && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openLb(Number(fig.dataset.index)); }
+});
+document.getElementById('lbClose').addEventListener('click', closeLb);
+document.getElementById('lbPrev').addEventListener('click', () => stepLb(-1));
+document.getElementById('lbNext').addEventListener('click', () => stepLb(1));
+lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+document.addEventListener('keydown', e => {
+  if (!lb.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLb();
+  if (e.key === 'ArrowRight') stepLb(1);
+  if (e.key === 'ArrowLeft') stepLb(-1);
+});
+
+// ---- Booking form ----
+const form = document.getElementById('bookForm');
+const dateInput = document.getElementById('fDate');
+dateInput.min = new Date().toISOString().slice(0, 10);
+
+const RULES = {
+  fName: v => v.trim().length >= 2,
+  fEmail: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()),
+  fType: v => v !== '',
+  fDate: v => v !== '' && v >= dateInput.min,
+  fMsg: v => v.trim().length >= 10,
+};
+function validateField(id) {
+  const input = document.getElementById(id);
+  const ok = RULES[id](input.value);
+  input.closest('.field').classList.toggle('invalid', !ok);
+  return ok;
+}
+Object.keys(RULES).forEach(id => {
+  const input = document.getElementById(id);
+  input.addEventListener('blur', () => validateField(id));
+  input.addEventListener('input', () => {
+    if (input.closest('.field').classList.contains('invalid')) validateField(id);
+  });
+});
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const results = Object.keys(RULES).map(validateField);
+  if (results.includes(false)) {
+    document.querySelector('.field.invalid input, .field.invalid select, .field.invalid textarea').focus();
+    return;
+  }
+  const name = document.getElementById('fName').value.trim().split(' ')[0];
+  const type = document.getElementById('fType').value;
+  const date = new Date(dateInput.value + 'T12:00:00')
+    .toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  document.getElementById('successText').textContent =
+    `Thanks, ${name} — your ${type.toLowerCase()} request for ${date} is in.`;
+  form.style.display = 'none';
+  document.getElementById('success').classList.add('show');
+});
+document.getElementById('againBtn').addEventListener('click', () => {
+  form.reset();
+  form.style.display = '';
+  document.getElementById('success').classList.remove('show');
+});
+
+document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
