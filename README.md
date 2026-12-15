@@ -20,7 +20,7 @@ The current catalog release is **0.26.0**. It includes 27 live references (24 we
 
 ## Run locally
 
-Serve this folder with any static file server (for example `python3 -m http.server`) and open it — cards render from `catalog.json`. For full auto-discovery of new pages, run the Vercel functions (`vercel dev`), which serve `/api/pages`. There is no build step or database. Run the catalog tests with `node --test`.
+Serve this folder with any static file server (for example `python3 -m http.server`) and open it — cards render from `catalog.json`. On Vercel, `scripts/build-catalog.js` runs as the build command and bakes the discovered catalog into the API functions, so auto-discovery works in production too. There is no build step or database. Run the catalog tests with `node --test`.
 
 ## Project files
 
