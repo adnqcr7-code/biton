@@ -8,7 +8,7 @@ const { listPages, extract } = require("../api/_catalog.js");
 const root = path.join(__dirname, "..");
 
 test("every page file becomes a card, with prompt + palette", () => {
-  const { pages } = listPages(root);
+  const { pages } = listPages(root, { forceScan: true });
   const files = [
     ...fs.readdirSync(path.join(root, "sites")).filter((f) => f.endsWith(".html")),
     ...fs.readdirSync(path.join(root, "sites"), { withFileTypes: true })
