@@ -88,7 +88,17 @@ function loadCatalog(root) {
 
 // Every live page, enriched. Catalog order first (curated), then any
 // newly discovered pages alphabetically — so adding a file adds a card.
-function listPages(root = process.cwd()) {
+// On Vercel the catalog is baked at build time into _generated.js
+// (scripts/build-catalog.js); locally we scan the filesystem.
+function generated() {
+  try { return require("./_generated.js"); } catch (e) { return null; }
+}
+
+function listPages(root = process.cwd(), opts = {}) {
+  if (!opts.forceScan) {
+    const gen = generated();
+    if (gen) return { version: gen.version, pages: gen.pages };
+  }
   const catalog = loadCatalog(root);
   const pages = discover(root).map(({ slug, file, category }) => {
     let html = "";
@@ -146,7 +156,12 @@ function findPageFile(root, slug) {
 // the whole working site, not just the HTML shell. Binary assets and
 // vendored bundles over 300 KB are listed, not inlined.
 const TEXT_EXT = new Set([".html", ".js", ".css", ".json", ".svg", ".md", ".txt"]);
-function pageFiles(root, slug) {
+function pageFiles(root, slug, opts = {}) {
+  if (!opts.forceScan) {
+    const gen = generated();
+    if (gen && gen.bundles[slug]) return { main: slug, ...gen.bundles[slug] };
+    if (gen) return null;
+  }
   const main = findPageFile(root, slug);
   if (!main) return null;
   const files = {};
