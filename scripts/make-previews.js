@@ -1,0 +1,64 @@
+// Capture the best-looking real screenshot of every catalog site into
+// previews/<slug>.jpg — these are the card preview images. Sites are
+// framed at card aspect (1024x600) and a few are put into their best
+// state first (timer running, notes written, game in play, card flipped).
+// Usage: BASE_URL=http://localhost:4173 node scripts/make-previews.js
+// Needs playwright-core + a Chromium (CHROME_PATH to override the binary).
+const fs = require("node:fs");
+const path = require("node:path");
+const { chromium } = require("playwright-core");
+
+const root = path.join(__dirname, "..");
+const base = process.env.BASE_URL || "https://biton.is-a.dev";
+const catalog = JSON.parse(fs.readFileSync(path.join(root, "catalog.json"), "utf8"));
+
+// Per-site best shot: viewport, scroll, and/or actions before capture.
+const BEST = {
+  "tempo": { w: 760, h: 560, act: async (p) => { await p.click('button:has-text("Start focus")'); await p.waitForTimeout(1400); } },
+  "palette-studio": { w: 820, h: 560 },
+  "field-notes": { w: 820, h: 560, act: async (p) => {
+    const box = p.getByPlaceholder(/Write a note/);
+    for (const t of ["Ideas for Saturday", "Packing list — camera, charger, snacks", "Quote: make it simple, but significant"]) {
+      await box.fill(t); await p.click('button:has-text("Add note")'); await p.waitForTimeout(300);
+    } } },
+  "streak-habits": { w: 860, h: 560, act: async (p) => {
+    for (const t of ["Read 10 pages", "Morning walk", "No phone after 10pm"]) {
+      await p.fill('input[placeholder^="New habit"]', t); await p.click('button:has-text("Add")'); await p.waitForTimeout(250);
+    } } },
+  "orbit-defender": { w: 1024, h: 600, act: async (p) => {
+    await p.click('button:has-text("Launch defence")'); await p.waitForTimeout(3200);
+    await p.keyboard.down("Space"); await p.waitForTimeout(900); await p.keyboard.up("Space"); } },
+  "june-park": { w: 1024, h: 600, scroll: 430 },
+  "ledgerly-dashboard": { w: 1024, h: 600, scroll: 60 },
+  "lingua-loop": { w: 1024, h: 600, act: async (p) => { await p.keyboard.press("Space"); await p.waitForTimeout(700); } },
+  "maison-arlo": { w: 1024, h: 640 },
+};
+
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME_PATH || undefined,
+    args: ["--no-sandbox"],
+  });
+  fs.mkdirSync(path.join(root, "previews"), { recursive: true });
+  for (const site of catalog.sites) {
+    if (site.slug === "drift") continue; // card keeps its live video
+    const mobile = site.category === "Mobile apps";
+    const best = BEST[site.slug] || {};
+    const page = await browser.newPage({
+      viewport: mobile ? { width: 430, height: 860 } : { width: best.w || 1024, height: best.h || 600 },
+      deviceScaleFactor: 1.25,
+    });
+    await page.goto(`${base}/${site.slug}`, { waitUntil: "networkidle", timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    if (best.act) await best.act(page).catch((e) => console.log("act fail", site.slug, e.message));
+    if (best.scroll) { await page.evaluate((y) => window.scrollTo(0, y), best.scroll); await page.waitForTimeout(500); }
+    await page.screenshot({
+      path: path.join(root, "previews", `${site.slug}.jpg`),
+      type: "jpeg",
+      quality: 85,
+    });
+    console.log("shot", site.slug);
+    await page.close();
+  }
+  await browser.close();
+})();
