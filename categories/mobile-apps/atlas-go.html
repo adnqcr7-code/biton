@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="description" content="Atlas Go — find a stay worth the trip. Search, save, and book real-feeling homes with honest CAD pricing. A working travel reference on BITON.">
+<title>Atlas Go — Stays worth the trip</title>
+<style>
+:root{--ink:#222;--muted:#6a6a6a;--line:#ddd;--brand:#ff385c;--brand2:#e31c5f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f7f7f7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink)}
+.phone{max-width:430px;margin:0 auto;min-height:100dvh;background:#fff;position:relative;box-shadow:0 0 40px rgba(0,0,0,.08)}
+header{position:sticky;top:0;z-index:30;background:#fff;padding:14px 20px 0}
+.searchpill{display:flex;align-items:center;gap:12px;background:#fff;border-radius:999px;box-shadow:0 3px 12px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.04);padding:9px 10px 9px 18px}
+.searchpill input{border:0;outline:0;font:inherit;font-size:15px;font-weight:600;width:100%;color:var(--ink);background:none}
+.searchpill input::placeholder{color:var(--ink)}
+.searchsub{font-size:12px;color:var(--muted);margin-top:1px}
+.filterbtn{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cats{display:flex;gap:26px;overflow-x:auto;padding:16px 2px 10px;scrollbar-width:none;border-bottom:1px solid #eee}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;background:none;border:0;font:inherit;cursor:pointer;text-align:center;color:var(--muted);padding:0 0 8px;border-bottom:2px solid transparent}
+.cat svg{display:block;margin:0 auto 5px}
+.cat span{font-size:12px;font-weight:600}
+.cat.on{color:var(--ink);border-bottom-color:var(--ink)}
+main{padding:20px 20px 110px}
+.screen{display:none}.screen.on{display:block}
+.card{margin-bottom:34px;cursor:pointer}
+.photo{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1/0.95;background:#eee}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.heart{position:absolute;top:14px;right:14px;background:none;border:0;cursor:pointer;padding:4px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45));z-index:2}
+.heart svg path{fill:rgba(0,0,0,.45);stroke:#fff;stroke-width:1.6}
+.heart.saved svg path{fill:var(--brand)}
+.guestfav{position:absolute;top:14px;left:14px;background:#fff;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:5px}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55)}
+.dots i.on{background:#fff}
+.card .row1{display:flex;justify-content:space-between;gap:12px;margin-top:12px}
+.card h3{margin:0;font-size:16px;font-weight:700}
+.rating{display:flex;align-items:center;gap:4px;font-size:15px;flex:none}
+.card .sub{color:var(--muted);font-size:15px;margin-top:2px;line-height:1.45}
+.card .price{margin-top:7px;font-size:15px;color:var(--muted)}
+.card .price b{color:var(--ink)}
+.empty{text-align:center;color:var(--muted);padding:60px 20px;font-size:15px;line-height:1.6}
+.empty b{color:var(--ink);display:block;font-size:18px;margin-bottom:6px}
+h2.page{font-size:26px;margin:4px 0 18px}
+.note{color:#b0b0b0;font-size:12px;text-align:center;padding:8px 30px 0;line-height:1.5}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;background:#fff;border-top:1px solid #ebebeb;display:grid;grid-template-columns:repeat(3,1fr);padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:40}
+.tabbar button{border:0;background:none;font:inherit;font-size:11px;font-weight:600;color:#9a9a9a;cursor:pointer;padding:4px 0;position:relative}
+.tabbar button.on{color:var(--brand)}
+.tabbar svg{display:block;margin:0 auto 3px}
+.badge{position:absolute;top:0;right:calc(50% - 22px);background:var(--brand);color:#fff;font-size:10px;font-weight:700;border-radius:999px;min-width:17px;height:17px;line-height:17px;padding:0 4px}
+.detail{position:fixed;inset:0;z-index:50;background:#fff;overflow-y:auto;display:none}
+.detail.on{display:block}
+.detail .wrap{max-width:430px;margin:0 auto;padding-bottom:120px}
+.gallery{position:relative;aspect-ratio:1/0.82;background:#eee}
+.gallery img{width:100%;height:100%;object-fit:cover;display:block}
+.gbtn{position:absolute;top:16px;width:34px;height:34px;border-radius:50%;border:0;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.2);z-index:2}
+.dbody{padding:22px 20px}
+.dbody h1{font-size:25px;margin:0 0 8px;line-height:1.2}
+.dmeta{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600}
+.dmeta .muted{color:var(--muted);font-weight:400}
+.dsub{color:var(--muted);font-size:15px;margin-top:4px}
+.hr{border:0;border-top:1px solid #ebebeb;margin:22px 0}
+.host{display:flex;align-items:center;gap:14px}
+.host .ava{width:48px;height:48px;border-radius:50%;background:#222;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+.host b{font-size:16px}.host div div{color:var(--muted);font-size:14px;margin-top:2px}
+.perk{display:flex;gap:16px;padding:11px 0}
+.perk b{display:block;font-size:15px}
+.perk span{color:var(--muted);font-size:14px}
+.amen{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.amen div{display:flex;align-items:center;gap:12px;font-size:15px}
+.dbody h2{font-size:20px;margin:0 0 16px}
+.bookbox{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.bookgrid{display:grid;grid-template-columns:1fr 1fr}
+.bookgrid label{padding:10px 12px;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.bookgrid label:first-child{border-right:1px solid var(--line)}
+.bookgrid input{border:0;outline:0;font:inherit;font-size:14px;width:100%;margin-top:2px;color:var(--ink)}
+.guests{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:12px}
+.guests b{font-size:14px;display:block}.guests span{color:var(--muted);font-size:13px}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper button{width:32px;height:32px;border-radius:50%;border:1px solid #b0b0b0;background:#fff;font-size:17px;cursor:pointer;color:var(--muted)}
+.stepper button:disabled{opacity:.3}
+.lines{margin-top:18px;font-size:15px}
+.lines div{display:flex;justify-content:space-between;padding:6px 0;color:#333}
+.lines .u{text-decoration:underline}
+.lines .total{border-top:1px solid #ebebeb;margin-top:10px;padding-top:14px;font-weight:700;color:var(--ink)}
+.reservebar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;background:#fff;border-top:1px solid #ebebeb;padding:14px 20px calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;z-index:55}
+.reservebar .p{font-size:16px}.reservebar .d{color:var(--muted);font-size:13px;text-decoration:underline;margin-top:2px}
+.reserve{background:linear-gradient(90deg,var(--brand2),var(--brand));color:#fff;border:0;border-radius:10px;padding:14px 30px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.confirm{text-align:center;padding:70px 30px}
+.confirm .ring{width:76px;height:76px;border-radius:50%;background:#e8f7ee;display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+.confirm h1{font-size:26px;margin:0 0 10px}
+.confirm p{color:var(--muted);font-size:15px;line-height:1.6}
+.code{display:inline-block;background:#f7f7f7;border:1px dashed #ccc;border-radius:10px;padding:10px 18px;font-family:ui-monospace,monospace;font-weight:700;letter-spacing:.1em;margin:14px 0 24px}
+.trip{display:flex;gap:14px;border:1px solid #ebebeb;border-radius:14px;padding:12px;margin-bottom:14px;align-items:center}
+.trip img{width:76px;height:76px;border-radius:10px;object-fit:cover}
+.trip b{font-size:15px}.trip div div{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.5}
+.confirmed{margin-left:auto;flex:none;background:#e8f7ee;color:#137333;font-size:12px;font-weight:700;border-radius:999px;padding:5px 10px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header id="hdr">
+    <div class="searchpill">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <div style="flex:1;min-width:0">
+        <input id="q" type="search" placeholder="Where to?" autocomplete="off">
+        <div class="searchsub">Any week · Add guests</div>
+      </div>
+      <button class="filterbtn" aria-label="Sort by price" onclick="cycleSort()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+      </button>
+    </div>
+    <nav class="cats" id="cats"></nav>
+  </header>
+  <main>
+    <section class="screen on" id="scr-explore"><div id="list"></div>
+      <p class="note">Atlas Go is a design reference on BITON. Listings, prices and ratings are sample data — no real booking happens here.</p>
+    </section>
+    <section class="screen" id="scr-saved"><h2 class="page">Wishlists</h2><div id="savedList"></div></section>
+    <section class="screen" id="scr-trips"><h2 class="page">Trips</h2><div id="tripList"></div></section>
+  </main>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+<div class="detail" id="detail"></div>
+<script>
+const A='assets/atlas/';
+const STAYS=[
+ {id:1,img:A+'stay1.jpg',gal:[A+'stay1.jpg',A+'extra1.jpg',A+'stay8.jpg'],title:'Malibu, California',name:'Glass house on the sand',cat:'Beach',host:'Maya',km:'4,182 kilometres away',dates:'Dec 20 – 25',price:612,rating:'4.97',fav:true,beds:'3 bedrooms · 4 beds · 2 baths',max:6,amen:['Beach access','Ocean view','Fast wifi','Kitchen','Free parking','Hot tub']},
+ {id:2,img:A+'stay2.jpg',gal:[A+'stay2.jpg',A+'extra2.jpg',A+'stay7.jpg'],title:'Banff, Alberta',name:'Timber cabin under the peaks',cat:'Mountains',host:'Jonas',km:'2,914 kilometres away',dates:'Jan 9 – 14',price:248,rating:'4.92',fav:true,beds:'2 bedrooms · 3 beds · 1 bath',max:5,amen:['Mountain view','Wood stove','Fast wifi','Kitchen','Free parking','Ski-in access']},
+ {id:3,img:A+'stay3.jpg',gal:[A+'stay3.jpg',A+'extra3.jpg',A+'stay1.jpg'],title:'Toronto, Ontario',name:'Skyline corner suite, 38th floor',cat:'City',host:'Priya',km:'182 kilometres away',dates:'Dec 18 – 21',price:189,rating:'4.88',fav:false,beds:'1 bedroom · 2 beds · 1 bath',max:4,amen:['City skyline view','Fast wifi','Workspace','Gym','Kitchen','Washer']},
+ {id:4,img:A+'stay4.jpg',gal:[A+'stay4.jpg',A+'extra4.jpg',A+'stay6.jpg'],title:'Scottsdale, Arizona',name:'Desert villa, infinity edge pool',cat:'Desert',host:'Sofia',km:'3,204 kilometres away',dates:'Feb 2 – 7',price:431,rating:'4.95',fav:true,beds:'4 bedrooms · 5 beds · 3 baths',max:8,amen:['Private pool','Desert view','Fast wifi','Kitchen','Free parking','Fire pit']},
+ {id:5,img:A+'stay5.jpg',gal:[A+'stay5.jpg',A+'stay2.jpg',A+'extra2.jpg'],title:'Muskoka, Ontario',name:'Quiet dock on glassy water',cat:'Lake',host:'Erik',km:'312 kilometres away',dates:'Dec 27 – Jan 1',price:276,rating:'4.94',fav:false,beds:'3 bedrooms · 4 beds · 2 baths',max:7,amen:['Lake access','Canoe included','Fast wifi','Kitchen','Free parking','Fire pit']},
+ {id:6,img:A+'stay6.jpg',gal:[A+'stay6.jpg',A+'extra5.jpg',A+'stay4.jpg'],title:'Marrakech, Morocco',name:'Riad courtyard with plunge pool',cat:'City',host:'Yasmine',km:'6,540 kilometres away',dates:'Mar 6 – 11',price:164,rating:'4.91',fav:true,beds:'5 bedrooms · 6 beds · 4 baths',max:10,amen:['Courtyard pool','Breakfast included','Fast wifi','Kitchen','Air conditioning','Rooftop terrace']},
+ {id:7,img:A+'stay7.jpg',gal:[A+'stay7.jpg',A+'stay2.jpg',A+'extra2.jpg'],title:'Zermatt, Switzerland',name:'Snowed-in chalet, Matterhorn side',cat:'Mountains',host:'Lukas',km:'6,118 kilometres away',dates:'Jan 16 – 21',price:538,rating:'4.98',fav:true,beds:'4 bedrooms · 6 beds · 3 baths',max:9,amen:['Mountain view','Fireplace','Fast wifi','Kitchen','Ski storage','Sauna']},
+ {id:8,img:A+'stay8.jpg',gal:[A+'stay8.jpg',A+'extra6.jpg',A+'extra1.jpg'],title:'Ubud, Bali',name:'Jungle villa, 20-metre lap pool',cat:'Beach',host:'Ayu',km:'14,902 kilometres away',dates:'Apr 3 – 10',price:142,rating:'4.93',fav:false,beds:'3 bedrooms · 3 beds · 3 baths',max:6,amen:['Private pool','Garden view','Fast wifi','Kitchen','Air conditioning','Daily cleaning']}
+];
+const CATS=[['All','M4 12a8 8 0 1 0 16 0 8 8 0 0 0-16 0Zm0 0h16M12 4c2.5 2.3 3.8 5 3.8 8S14.5 17.7 12 20c-2.5-2.3-3.8-5-3.8-8S9.5 6.3 12 4Z'],
+['Beach','M3 18c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0M3 21c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0M12 15V6m0 0C10 4 7.5 3.4 5 4c1.8.8 3 2 3.6 3.6C9.4 6 10.6 5.4 12 6Zm0 0c2-2 4.5-2.6 7-2-1.8.8-3 2-3.6 3.6C14.6 6 13.4 5.4 12 6Z'],
+['Mountains','m3 19 6-11 4 6 3-4 5 9H3Z'],
+['City','M5 21V8h6v13M11 21V4h8v17M3 21h18M8 12h.01M8 16h.01M15 8h.01M15 12h.01M15 16h.01'],
+['Desert','M12 21v-8m0 0c-2.5 0-4-1.8-4-4V6m4 7c2.5 0 4-1.8 4-4V6'],
+['Lake','M3 16c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0M3 20c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0M6 13l6-8 6 8H6Z']];
+const AMEN_ICON={'Beach access':'M3 18c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0M12 15V6','Ocean view':'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z','Fast wifi':'M2.5 9a15 15 0 0 1 19 0M5.5 12.5a10 10 0 0 1 13 0M8.6 16a5.5 5.5 0 0 1 6.8 0M12 19.5h.01','Kitchen':'M6 3v7a2 2 0 0 0 2 2v9M10 3v4a2 2 0 0 1-2 2M17 3c-1.7 1-2.5 3-2.5 5.5S15.8 13 17 13v8','Free parking':'M5 21V4h7a5 5 0 0 1 0 10H5','Hot tub':'M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-2Z','Mountain view':'m3 19 6-11 4 6 3-4 5 9H3Z','Wood stove':'M7 21V10h10v11M12 17.5c1.8-1.4 1.8-3.4 0-5-1.8 1.6-1.8 3.6 0 5Z','Ski-in access':'M4 20 20 6M7 17l-1.5 2.5M14 10l-1.5 2.5','City skyline view':'M5 21V8h6v13M11 21V4h8v17M3 21h18','Workspace':'M4 5h16v11H4zM2 20h20','Gym':'M7 8v8M17 8v8M4 10v4M20 10v4M7 12h10','Washer':'M5 3h14v18H5zM12 17a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Z','Private pool':'M3 18c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0M8 15V6a2 2 0 0 1 4 0M14 15V6a2 2 0 0 1 4 0','Desert view':'M12 21v-8m0 0c-2.5 0-4-1.8-4-4V6m4 7c2.5 0 4-1.8 4-4V6','Fire pit':'M12 3c2 3.5 5 5.5 5 9a5 5 0 0 1-10 0c0-3.5 3-5.5 5-9Z','Lake access':'M3 16c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0M6 13l6-8 6 8H6Z','Canoe included':'M3 15h18l-2.5 4h-13L3 15Zm9-9v9','Courtyard pool':'M3 18c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0M6 15V5m12 10V5M6 5h12','Breakfast included':'M4 17h16M5 17a7 7 0 0 1 14 0M12 8V6','Air conditioning':'M12 3v18M5 7l14 10M19 7L5 17','Rooftop terrace':'M4 21V10l8-6 8 6v11M9 21v-6h6v6','Fireplace':'M5 21V5h14v16M12 17.5c1.8-1.4 1.8-3.4 0-5-1.8 1.6-1.8 3.6 0 5Z','Ski storage':'M6 21 18 4M9 21 21 4','Sauna':'M5 21V8a7 7 0 0 1 14 0v13M9 21v-6a3 3 0 0 1 6 0v6','Garden view':'M12 21v-8m0 0c0-4-3-6-7-6 0 4 3 6 7 6Zm0 0c0-4 3-6 7-6 0 4-3 6-7 6Z','Daily cleaning':'m5 19 9-9m3-5 2 2-2.5 2.5-2-2L17 5Z'};
+const $=s=>document.querySelector(s);
+const money=n=>'$'+n.toLocaleString('en-CA');
+let cat='All',sortMode=0,saved=new Set(JSON.parse(localStorage.getItem('atlas-saved')||'[]')),
+    trips=JSON.parse(localStorage.getItem('atlas-trips')||'[]'),tab='explore',cur=null,guests=2,galIdx=0;
+const heartSvg='<svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8Z"/></svg>';
+const starSvg='<svg width="14" height="14" viewBox="0 0 24 24" fill="#222"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z"/></svg>';
+function card(s){return `<article class="card" onclick="openStay(${s.id})">
+ <div class="photo"><img src="${s.img}" alt="${s.name}" loading="lazy">
+ ${s.fav?'<div class="guestfav">Guest favourite</div>':''}
+ <button class="heart ${saved.has(s.id)?'saved':''}" aria-label="Save" onclick="event.stopPropagation();toggleSave(${s.id})">${heartSvg}</button>
+ <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+ <div class="row1"><h3>${s.title}</h3><div class="rating">${starSvg}${s.rating}</div></div>
+ <div class="sub">${s.km}<br>${s.dates}</div>
+ <div class="price"><b>${money(s.price)} CAD</b> night</div></article>`}
+function renderCats(){$('#cats').innerHTML=CATS.map(([n,p])=>`<button class="cat ${cat===n?'on':''}" onclick="setCat('${n}')">
+ <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg><span>${n}</span></button>`).join('')}
+function setCat(c){cat=c;renderCats();renderList()}
+function cycleSort(){sortMode=(sortMode+1)%3;renderList()}
+function visible(){const q=$('#q').value.trim().toLowerCase();
+ let v=STAYS.filter(s=>(cat==='All'||s.cat===cat)&&(!q||(s.title+' '+s.name+' '+s.cat).toLowerCase().includes(q)));
+ if(sortMode===1)v=[...v].sort((a,b)=>a.price-b.price);
+ if(sortMode===2)v=[...v].sort((a,b)=>b.price-a.price);
+ return v}
+function renderList(){const v=visible();
+ $('#list').innerHTML=v.length?v.map(card).join(''):'<div class="empty"><b>No stays match</b>Try another place or category.</div>'}
+function renderSaved(){const v=STAYS.filter(s=>saved.has(s.id));
+ $('#savedList').innerHTML=v.length?v.map(card).join(''):'<div class="empty"><b>Nothing saved yet</b>Tap the heart on a stay and it lands here.</div>'}
+function renderTrips(){$('#tripList').innerHTML=trips.length?trips.map(t=>{const s=STAYS.find(x=>x.id===t.id);
+ return `<div class="trip"><img src="${s.img}" alt=""><div><b>${s.title}</b><div>${t.dates} · ${t.guests} guest${t.guests>1?'s':''}<br>${money(t.total)} CAD · ${t.code}</div></div><span class="confirmed">Confirmed</span></div>`}).join('')
+ :'<div class="empty"><b>No trips booked</b>When you reserve a stay, it shows up here.</div>'}
+const TABS=[['explore','Explore','M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12Zm4.5 10.5L20 20'],
+['saved','Wishlists','M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8Z'],
+['trips','Trips','M4 7h16v13H4zM9 7V5a3 3 0 0 1 6 0v2M4 12h16']];
+function renderTabs(){$('#tabbar').innerHTML=TABS.map(([id,label,p])=>{
+ const badge=id==='saved'&&saved.size?`<span class="badge">${saved.size}</span>`:id==='trips'&&trips.length?`<span class="badge">${trips.length}</span>`:'';
+ return `<button class="${tab===id?'on':''}" onclick="setTab('${id}')">${badge}
+ <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>${label}</button>`}).join('')}
+function setTab(t){tab=t;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+ $('#scr-'+t).classList.add('on');$('#hdr').style.display=t==='explore'?'':'none';
+ renderTabs();window.scrollTo(0,0)}
+function toggleSave(id){saved.has(id)?saved.delete(id):saved.add(id);
+ localStorage.setItem('atlas-saved',JSON.stringify([...saved]));renderList();renderSaved();renderTabs();
+ const b=document.querySelector('#detail .heart');if(b&&cur&&cur.id===id)b.classList.toggle('saved',saved.has(id))}
+const fmt=d=>d.toLocaleDateString('en-CA',{month:'short',day:'numeric'});
+function openStay(id){cur=STAYS.find(s=>s.id===id);guests=2;galIdx=0;
+ const ci=new Date(Date.now()+7*864e5),co=new Date(Date.now()+12*864e5),iso=d=>d.toISOString().slice(0,10);
+ $('#detail').innerHTML=`<div class="wrap">
+  <div class="gallery"><img id="galImg" src="${cur.gal[0]}" alt="${cur.name}">
+   <button class="gbtn" style="left:16px" aria-label="Back" onclick="closeDetail()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <button class="heart ${saved.has(cur.id)?'saved':''}" style="top:16px;right:16px" aria-label="Save" onclick="toggleSave(${cur.id})">${heartSvg}</button>
+   <div class="dots" id="galDots">${cur.gal.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div>
+   <button class="gbtn" style="right:16px;top:auto;bottom:16px" aria-label="Next photo" onclick="nextPhoto()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.4"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+  <div class="dbody">
+   <h1>${cur.name}</h1>
+   <div class="dmeta">${starSvg} ${cur.rating} <span class="muted">· ${cur.fav?'Guest favourite · ':''}${cur.title}</span></div>
+   <div class="dsub">${cur.beds}</div>
+   <hr class="hr">
+   <div class="host"><div class="ava">${cur.host[0]}</div><div><b>Hosted by ${cur.host}</b><div>Superhost · 6 years hosting</div></div></div>
+   <hr class="hr">
+   <div class="perk"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.7"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/></svg><div><b>Free cancellation for 48 hours</b><span>Get a full refund if you change your mind.</span></div></div>
+   <div class="perk"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.7"><path d="M5 12.5a10 10 0 0 1 14 0M8.6 16a5.5 5.5 0 0 1 6.8 0M12 19.5h.01"/></svg><div><b>Fast wifi</b><span>At 480 Mbps, you can take video calls and stream.</span></div></div>
+   <div class="perk"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.7"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg><div><b>Entire place</b><span>You'll have the whole home to yourself.</span></div></div>
+   <hr class="hr">
+   <h2>What this place offers</h2>
+   <div class="amen">${cur.amen.map(a=>`<div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${AMEN_ICON[a]||AMEN_ICON['Fast wifi']}"/></svg>${a}</div>`).join('')}</div>
+   <hr class="hr">
+   <h2>Your trip</h2>
+   <div class="bookbox"><div class="bookgrid">
+     <label>Check-in<input type="date" id="ci" value="${iso(ci)}" onchange="calc()"></label>
+     <label>Checkout<input type="date" id="co" value="${iso(co)}" onchange="calc()"></label>
+    </div>
+    <div class="guests"><div><b>Guests</b><span id="gLabel">2 guests</span></div>
+     <div class="stepper"><button id="gMinus" onclick="stepGuests(-1)">−</button><span id="gNum">2</span><button id="gPlus" onclick="stepGuests(1)">+</button></div>
+    </div></div>
+   <div class="lines" id="lines"></div>
+   <p class="note" style="padding:18px 0 0">Sample listing for design reference — prices in CAD, no real booking.</p>
+  </div>
+  <div class="reservebar"><div><div class="p" id="barPrice"></div><div class="d" id="barDates"></div></div>
+   <button class="reserve" onclick="reserve()">Reserve</button></div>
+ </div>`;
+ $('#detail').classList.add('on');$('#detail').scrollTop=0;calc()}
+function nextPhoto(){galIdx=(galIdx+1)%cur.gal.length;$('#galImg').src=cur.gal[galIdx];
+ document.querySelectorAll('#galDots i').forEach((d,i)=>d.classList.toggle('on',i===galIdx))}
+function stepGuests(d){guests=Math.min(cur.max,Math.max(1,guests+d));calc()}
+function calc(){const ci=new Date($('#ci').value),co=new Date($('#co').value);
+ let nights=Math.round((co-ci)/864e5);if(!(nights>0))nights=1;
+ const base=cur.price*nights,clean=65,service=Math.round(base*.12),tax=Math.round((base+clean+service)*.13),total=base+clean+service+tax;
+ $('#gNum').textContent=guests;$('#gLabel').textContent=guests+(guests>1?' guests':' guest');
+ $('#gMinus').disabled=guests<=1;$('#gPlus').disabled=guests>=cur.max;
+ $('#lines').innerHTML=`<div><span class="u">${money(cur.price)} CAD × ${nights} night${nights>1?'s':''}</span><span>${money(base)} CAD</span></div>
+  <div><span class="u">Cleaning fee</span><span>${money(clean)} CAD</span></div>
+  <div><span class="u">Atlas Go service fee</span><span>${money(service)} CAD</span></div>
+  <div><span class="u">Taxes</span><span>${money(tax)} CAD</span></div>
+  <div class="total"><span>Total (CAD)</span><span>${money(total)} CAD</span></div>`;
+ $('#barPrice').innerHTML=`<b>${money(cur.price)} CAD</b> night`;
+ $('#barDates').textContent=fmt(ci)+' – '+fmt(co);
+ cur._total=total;cur._dates=fmt(ci)+' – '+fmt(co)}
+function reserve(){const code='AG-'+Math.random().toString(36).slice(2,6).toUpperCase();
+ trips.unshift({id:cur.id,guests,total:cur._total,dates:cur._dates,code});
+ localStorage.setItem('atlas-trips',JSON.stringify(trips));renderTrips();renderTabs();
+ $('#detail').innerHTML=`<div class="wrap"><div class="confirm">
+  <div class="ring"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#137333" stroke-width="2.6" stroke-linecap="round"><path d="m4.5 12.5 5 5 10-11"/></svg></div>
+  <h1>You're going to ${cur.title.split(',')[0]}</h1>
+  <p>${cur.name}<br>${cur._dates} · ${guests} guest${guests>1?'s':''} · ${money(cur._total)} CAD total<br>${cur.host} will message you check-in details.</p>
+  <div class="code">${code}</div><br>
+  <button class="reserve" onclick="closeDetail();setTab('trips')">See your trip</button>
+ </div></div>`;$('#detail').scrollTop=0}
+function closeDetail(){$('#detail').classList.remove('on')}
+$('#q').addEventListener('input',renderList);
+renderCats();renderList();renderSaved();renderTrips();renderTabs();
+</script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="description" content="FREEWAVE — full songs, free forever. A real, working music app reference on BITON: play, queue, synced lyrics, Islamic mode."/>
+<title>FREEWAVE — Free Music</title>
+<style>
+:root{--bg:#0a0a0a;--panel:#161616;--panel2:#1f1f1f;--tile:#2a2a2a;--ink:#fff;--mut:#b3b3b3;--lime:#c8f04a;--line:#262626}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#000;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink)}
+.phone{max-width:390px;margin:0 auto;min-height:100dvh;background:var(--bg);position:relative;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+img{display:block;object-fit:cover}
+main{padding:14px 16px 168px}
+.screen{display:none}.screen.on{display:block}
+.top{display:flex;align-items:center;gap:10px;margin:2px 0 14px}
+.logo{width:34px;height:34px;border-radius:9px;background:#141414;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none}
+.top h1{font-size:21px;margin:0;letter-spacing:-.02em}
+.top .sp{flex:1}
+.iconbtn{width:34px;height:34px;border-radius:50%;background:var(--panel2);display:flex;align-items:center;justify-content:center;color:#ddd}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--lime);color:#111;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.chips{display:flex;gap:8px;margin-bottom:16px}
+.chip{padding:7px 14px;border-radius:999px;background:var(--tile);font-size:13px;font-weight:600;color:#eee}
+.chip.on{background:var(--lime);color:#111}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:22px}
+.qtile{display:flex;align-items:center;background:var(--tile);border-radius:6px;overflow:hidden;text-align:left;padding:0;min-height:52px}
+.qtile img{width:52px;height:52px;flex:none}
+.qtile span{font-size:12.5px;font-weight:700;line-height:1.2;padding:6px 8px}
+.qtile:active{background:#3a3a3a}
+h2.sec{font-size:20px;margin:0 0 12px;letter-spacing:-.02em}
+.rail{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px;margin:0 -16px 22px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.card{flex:none;width:148px;text-align:left;padding:0;color:#fff}
+.card img{width:148px;height:148px;border-radius:8px}
+.card .t{font-weight:700;font-size:14px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .s{color:var(--mut);font-size:12.5px;margin-top:2px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.artist{flex:none;width:104px;text-align:center;padding:0;color:#fff}
+.artist img{width:104px;height:104px;border-radius:50%}
+.artist .t{color:#fff;font-weight:600;font-size:13.5px;margin-top:8px}
+.artist .s{color:var(--mut);font-size:12px}
+.row{color:#fff;display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:7px 0}
+.row img{width:48px;height:48px;border-radius:5px;flex:none}
+.row .meta{flex:1;min-width:0}
+.row .t{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.row.playing .t{color:var(--lime)}
+.eq{display:flex;gap:2px;align-items:flex-end;height:14px}
+.eq i{width:3px;background:var(--lime);border-radius:1px;animation:eq .7s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{from{height:4px}to{height:14px}}
+.heart{color:#888;padding:8px}.heart.liked{color:var(--lime)}
+.flag{font-size:10px;font-weight:800;letter-spacing:.04em;color:#111;background:#ffb84d;border-radius:4px;padding:2px 5px;vertical-align:2px;margin-left:6px}
+.searchbox{display:flex;align-items:center;gap:10px;background:#fff;color:#111;border-radius:8px;padding:12px 14px;margin-bottom:16px}
+.searchbox input{border:0;outline:0;font:inherit;font-size:15px;flex:1;background:none;color:#111;min-width:0}
+.browse{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btile{position:relative;height:96px;border-radius:8px;overflow:hidden;text-align:left;padding:12px;font-weight:800;font-size:16px;color:#fff}
+.btile img{position:absolute;right:-18px;bottom:-8px;width:72px;height:72px;border-radius:6px;transform:rotate(24deg);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.libhead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.libhead h1{font-size:22px;margin:0;flex:1}
+.setrow{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.setrow .meta{flex:1}.setrow .t{font-weight:700;font-size:15px}.setrow .s{color:var(--mut);font-size:12.5px;margin-top:2px;line-height:1.4}
+.switch{width:50px;height:29px;border-radius:999px;background:#3a3a3a;position:relative;flex:none;transition:.2s;padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:var(--lime)}.switch.on::after{left:24px;background:#111}
+.foot{color:#666;font-size:11.5px;line-height:1.5;margin-top:22px}
+.mini{position:fixed;left:50%;transform:translateX(-50%);bottom:74px;width:calc(100% - 16px);max-width:374px;background:#232323;border-radius:10px;display:none;align-items:center;gap:10px;padding:8px 10px 10px;z-index:30;box-shadow:0 8px 28px rgba(0,0,0,.6);overflow:hidden}
+.mini.on{display:flex}
+.mini img{width:42px;height:42px;border-radius:6px}
+.mini .meta{flex:1;min-width:0}.mini .t{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .s{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .pbar{position:absolute;left:10px;right:10px;bottom:3px;height:2.5px;background:#444;border-radius:2px}
+.mini .pbar i{display:block;height:100%;background:#fff;border-radius:2px;width:0}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:390px;background:rgba(10,10,10,.96);display:grid;grid-template-columns:repeat(3,1fr);padding:8px 0 calc(10px + env(safe-area-inset-bottom));z-index:29}
+.tabbar button{color:#b3b3b3;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0}
+.tabbar button.on{color:#fff}
+.sheet{position:fixed;top:0;bottom:0;left:50%;transform:translate(-50%,100%);width:100%;max-width:390px;background:linear-gradient(180deg,#2b2b2b,#0a0a0a 55%);z-index:40;transition:transform .32s ease;display:flex;flex-direction:column;padding:16px 22px calc(20px + env(safe-area-inset-bottom));overflow-y:auto}
+.sheet.on{transform:translate(-50%,0)}
+.np-top{display:flex;align-items:center;justify-content:space-between;color:#ddd;font-size:12px;font-weight:700;letter-spacing:.08em}
+.np-cover{width:100%;aspect-ratio:1;border-radius:10px;margin:26px 0 30px;box-shadow:0 18px 50px rgba(0,0,0,.65);transition:transform .3s}
+.np-cover.paused{transform:scale(.92)}
+.np-title{font-size:23px;font-weight:800;letter-spacing:-.02em}
+.np-artist{color:var(--mut);font-size:16px;margin-top:3px}
+.np-head{display:flex;align-items:center;gap:12px}
+.seek{width:100%;margin:22px 0 6px;accent-color:#fff}
+.times{display:flex;justify-content:space-between;color:var(--mut);font-size:12px}
+.controls{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 8px}
+.controls button{color:#ddd;padding:8px}
+.controls button.act{color:var(--lime)}
+.playbig{width:64px;height:64px;border-radius:50%;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;padding:0}
+.np-actions{display:flex;gap:8px;margin-top:16px}
+.np-actions button{flex:1;background:rgba(255,255,255,.09);border-radius:999px;padding:10px;font-size:13px;font-weight:700;color:#eee}
+.np-actions button.on{background:var(--lime);color:#111}
+.lyrics{margin-top:18px;background:rgba(255,255,255,.06);border-radius:14px;padding:18px;display:none}
+.lyrics.on{display:block}
+.lyrics p{margin:0 0 14px;font-size:19px;font-weight:800;line-height:1.35;color:rgba(255,255,255,.35);transition:.25s}
+.lyrics p.cur{color:#fff}
+.queue{margin-top:18px;display:none}.queue.on{display:block}
+.queue h3{margin:0 0 8px;font-size:16px}
+.plist{position:fixed;top:0;bottom:0;left:50%;transform:translate(-50%,100%);width:100%;max-width:390px;background:var(--bg);z-index:35;transition:transform .3s;overflow-y:auto;padding:0 16px 150px}
+.plist.on{transform:translate(-50%,0)}
+.plist-hero{margin:0 -16px 16px;position:relative}
+.plist-hero img{width:100%;height:300px}
+.plist-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 40%,var(--bg))}
+.plist-hero .back{position:absolute;top:14px;left:14px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;color:#fff}
+.plist h1{font-size:27px;margin:0 0 6px;letter-spacing:-.02em}
+.plist .sub{color:var(--mut);font-size:13.5px;line-height:1.45}
+.plist-actions{display:flex;align-items:center;gap:14px;margin:16px 0 10px}
+.bigplay{width:54px;height:54px;border-radius:50%;background:var(--lime);color:#111;display:flex;align-items:center;justify-content:center;margin-left:auto}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.modal-card{background:#1c1c1c;width:100%;max-width:390px;border-radius:20px 20px 0 0;padding:22px}
+.modal-card h3{margin:0 0 6px;font-size:19px}
+.modal-card p{color:var(--mut);font-size:14px;line-height:1.5;margin:0 0 14px}
+.reasons{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.reason{background:#33270f;color:#ffb84d;border:1px solid #5a4517;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:700}
+.modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-btns button{padding:14px;border-radius:999px;font-weight:800;font-size:15px}
+.btn-lime{background:var(--lime);color:#111}.btn-ghost{background:#2c2c2c;color:#fff}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:150px;background:#fff;color:#111;font-weight:700;font-size:13.5px;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:70;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="phone">
+<main>
+ <section class="screen on" id="scr-home">
+  <div class="top">
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 3h12v3.4H9.6v3.2h7v3.3h-7V21H6z" fill="#fff"/><path d="M3 17.5c3-2.6 6-2.6 9 0s6 2.6 9 0" stroke="#c8f04a" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></div>
+    <h1 id="greet">Good evening</h1><div class="sp"></div>
+    <button class="iconbtn" onclick="go('library')" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></button>
+    <div class="avatar">A</div>
+  </div>
+  <div class="chips" id="homeChips">
+    <button class="chip on" data-f="all">All</button><button class="chip" data-f="songs">Songs</button><button class="chip" data-f="playlists">Playlists</button>
+  </div>
+  <div class="quick" id="quick"></div>
+  <div data-kind="playlists"><h2 class="sec">Made for you</h2><div class="rail" id="madeForYou"></div></div>
+  <div data-kind="songs"><h2 class="sec">Your top artists</h2><div class="rail" id="artists"></div></div>
+  <div data-kind="songs"><h2 class="sec">Recently played</h2><div id="recent"></div></div>
+  <p class="foot">FREEWAVE reference build for BITON. Sample catalog with invented artists — the real FREEWAVE plays full songs from real artists, free forever.</p>
+ </section>
+ <section class="screen" id="scr-search">
+  <div class="top"><h1 style="font-size:24px">Search</h1></div>
+  <div class="searchbox"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="q" placeholder="What do you want to listen to?"/></div>
+  <div id="searchResults"></div>
+  <div id="browseWrap"><h2 class="sec" style="font-size:17px">Browse all</h2><div class="browse" id="browse"></div></div>
+ </section>
+ <section class="screen" id="scr-library">
+  <div class="libhead"><div class="avatar">A</div><h1>Your Library</h1></div>
+  <div class="setrow"><div class="meta"><div class="t">Islamic mode</div><div class="s">Lyrics are scanned. Songs with flagged words warn you before they play, and vocals-only nasheeds get their own section.</div></div>
+  <button class="switch" id="islamicSwitch" aria-label="Toggle Islamic mode"></button></div>
+  <div class="setrow"><div class="meta"><div class="t">Crossfade</div><div class="s">Blend the end of one song into the next.</div></div>
+  <button class="switch on" onclick="this.classList.toggle('on');toast('Crossfade '+(this.classList.contains('on')?'on':'off'))" aria-label="Toggle crossfade"></button></div>
+  <h2 class="sec" style="font-size:18px;margin-top:20px">Liked songs</h2><div id="likedList"></div>
+  <h2 class="sec" style="font-size:18px;margin-top:22px">Your playlists</h2><div id="libPlaylists"></div>
+  <p class="foot">Your library lives on this phone, encrypted. Nothing here is sold or tracked.</p>
+ </section>
+</main>
+<div class="plist" id="plist"></div>
+<div class="mini" id="mini" onclick="openNP()">
+  <img id="miniImg" alt=""/><div class="meta"><div class="t" id="miniTitle"></div><div class="s" id="miniArtist"></div></div>
+  <button onclick="event.stopPropagation();toggleLike(cur)" id="miniHeart" class="heart"></button>
+  <button onclick="event.stopPropagation();togglePlay()" id="miniPlay" style="color:#fff;padding:6px"></button>
+  <div class="pbar"><i id="miniBar"></i></div>
+</div>
+<div class="sheet" id="np">
+  <div class="np-top">
+    <button onclick="closeNP()" style="color:#fff;padding:6px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 9 7 7 7-7"/></svg></button>
+    <span id="npFrom">PLAYING FROM PLAYLIST</span>
+    <button onclick="toast('Song options')" style="color:#fff;padding:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+  </div>
+  <img class="np-cover" id="npCover" alt=""/>
+  <div class="np-head"><div style="flex:1;min-width:0"><div class="np-title" id="npTitle"></div><div class="np-artist" id="npArtist"></div></div>
+  <button class="heart" id="npHeart" onclick="toggleLike(cur)"></button></div>
+  <input class="seek" id="seek" type="range" min="0" max="1000" value="0"/>
+  <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+  <div class="controls">
+    <button id="btnShuffle" onclick="toggleShuffle()" aria-label="Shuffle"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+    <button onclick="prev()" aria-label="Previous"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
+    <button class="playbig" id="btnPlay" onclick="togglePlay()" aria-label="Play or pause"></button>
+    <button onclick="next(false)" aria-label="Next"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>
+    <button id="btnRepeat" onclick="toggleRepeat()" aria-label="Repeat"></button>
+  </div>
+  <div class="np-actions">
+    <button id="tabLyrics" onclick="npPanel('lyrics')">Lyrics</button>
+    <button id="tabQueue" onclick="npPanel('queue')">Queue</button>
+    <button onclick="toast('Listen Together link copied')">Listen Together</button>
+  </div>
+  <div class="lyrics" id="lyrics"></div>
+  <div class="queue" id="queue"><h3>Next up</h3><div id="queueList"></div></div>
+</div>
+<div class="modal" id="warn"><div class="modal-card">
+  <h3>Islamic mode flagged this song</h3><p id="warnText"></p>
+  <div class="reasons" id="warnReasons"></div>
+  <div class="modal-btns"><button class="btn-ghost" onclick="warnSkip()">Skip song</button><button class="btn-lime" onclick="warnPlay()">Play anyway</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<nav class="tabbar">
+  <button class="on" data-tab="home" onclick="go('home')"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-tab="search" onclick="go('search')"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Search</button>
+  <button data-tab="library" onclick="go('library')"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V6a2 2 0 0 1 2-2h2v16H6a2 2 0 0 1-2 0zM12 4v16M18.5 5.5l2.8 13.5"/></svg>Your Library</button>
+</nav>
+</div>
+<script>
+const A='assets/freewave/';
+const SONGS=[
+ {t:'Midnight Frequency',a:'Neon Coast',c:1,d:214,g:'Electronic',flags:['Profanity']},
+ {t:'Glass Horizon',a:'Velvet Static',c:2,d:187,g:'Indie',flags:[]},
+ {t:'Night Drive Home',a:'June Cartel',c:3,d:203,g:'Pop',flags:['Romantic themes']},
+ {t:'Vinyl Heart',a:'The Low Sundays',c:4,d:176,g:'Soul',flags:[]},
+ {t:'Bass Cathedral',a:'KAIRO',c:5,d:198,g:'Electronic',flags:['Alcohol references','Profanity']},
+ {t:'Six Strings Burning',a:'Rook & Ember',c:6,d:231,g:'Rock',flags:[]},
+ {t:'Hold The Sound',a:'Amara Vale',c:7,d:194,g:'R&B',flags:['Romantic themes']},
+ {t:'Rain On Neon',a:'Tokyo Weather',c:8,d:209,g:'Lo-fi',flags:[]},
+ {t:'Salt & Gold',a:'Marina Sol',c:9,d:182,g:'Pop',flags:[]},
+ {t:'Hands In The Air',a:'DJ Mira',c:10,d:221,g:'Dance',flags:['Alcohol references']},
+ {t:'Needle Drop',a:'Old Pressing',c:11,d:168,g:'Jazz',flags:[]},
+ {t:'Spotlight Confession',a:'Velvet Static',c:12,d:240,g:'Indie',flags:['Profanity','Romantic themes']},
+];
+const PLAYLISTS=[
+ {name:'Daily Mix 01',desc:'Neon Coast, KAIRO, June Cartel and more',c:13,songs:[0,4,2,9,7,5]},
+ {name:'Night Drive',desc:'Windows down, city lights, no skips',c:3,songs:[2,7,0,6,3]},
+ {name:'On Repeat',desc:'The songs you keep coming back to',c:14,songs:[1,6,8,11,4]},
+ {name:'Golden Hour',desc:'Warm, slow, end-of-day songs',c:9,songs:[8,3,10,1,7]},
+ {name:'Vocals Only',desc:'Nasheeds and voice-only tracks',c:15,songs:[3,10,1,8]},
+];
+const ARTISTS=[['Velvet Static',2],['Neon Coast',1],['Amara Vale',7],['DJ Mira',10],['Rook & Ember',6],['Marina Sol',9]];
+const LYRICS=[
+ ['City lights are calling out my name','Every street is humming the same refrain','I was lost until the rhythm found me','Now the whole night moves around me','Turn it louder, let the speakers breathe','Every heartbeat keeping time with me','If the morning tries to pull us apart','Keep this song playing in your heart'],
+ ['We were glass on a horizon line','Catching colours we could never define','You said hold on, the view gets clearer','Every mile just pulls you nearer','So let the light come through','Everything I am reflects you','If we shatter, let it be in tune','Singing silver underneath the moon'],
+];
+let cur=-1,queue=[],qi=0,playing=false,pos=0,shuffle=false,repeat=0,islamic=false,pending=-1;
+let liked=new Set([1,6,8]);
+const $=id=>document.getElementById(id);
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const cover=s=>A+'cover'+s.c+'.jpg';
+const heartSVG=f=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="'+(f?'currentColor':'none')+'" stroke="currentColor" stroke-width="2"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg>';
+const playSVG='<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
+const pauseSVG='<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+function rowHTML(i,sub){
+ const s=SONGS[i];
+ return '<button class="row'+(i===cur?' playing':'')+'" onclick="playSong('+i+')"><img src="'+cover(s)+'" alt=""/><div class="meta"><div class="t">'+s.t+(islamic&&s.flags.length?'<span class="flag">FLAGGED</span>':'')+'</div><div class="s">'+(sub||s.a)+'</div></div>'+(i===cur&&playing?'<span class="eq"><i></i><i></i><i></i></span>':'')+'</button>';
+}
+function renderHome(){
+ const quick=[['Liked Songs',12,"go('library')"],['Daily Mix 01',13,'openPlaylist(0)'],['Night Drive',3,'openPlaylist(1)'],['On Repeat',14,'openPlaylist(2)'],['Golden Hour',9,'openPlaylist(3)'],['Vocals Only',15,'openPlaylist(4)']];
+ $('quick').innerHTML=quick.map(q=>'<button class="qtile" onclick="'+q[2]+'"><img src="'+A+'cover'+q[1]+'.jpg" alt=""/><span>'+q[0]+'</span></button>').join('');
+ $('madeForYou').innerHTML=PLAYLISTS.map((p,i)=>'<button class="card" onclick="openPlaylist('+i+')"><img src="'+A+'cover'+p.c+'.jpg" alt=""/><div class="t">'+p.name+'</div><div class="s">'+p.desc+'</div></button>').join('');
+ $('artists').innerHTML=ARTISTS.map(a=>'<button class="artist" onclick="searchFor(\''+a[0]+'\')"><img src="'+A+'cover'+a[1]+'.jpg" alt=""/><div class="t">'+a[0]+'</div><div class="s">Artist</div></button>').join('');
+ $('recent').innerHTML=[0,1,6,2,8,4].map(i=>rowHTML(i)).join('');
+}
+function renderLibrary(){
+ $('likedList').innerHTML=liked.size?[...liked].map(i=>rowHTML(i)).join(''):'<p style="color:var(--mut);font-size:14px">Songs you like will live here.</p>';
+ $('libPlaylists').innerHTML=PLAYLISTS.map((p,i)=>'<button class="row" onclick="openPlaylist('+i+')"><img src="'+A+'cover'+p.c+'.jpg" alt=""/><div class="meta"><div class="t">'+p.name+'</div><div class="s">Playlist · '+p.songs.length+' songs</div></div></button>').join('');
+}
+function renderBrowse(){
+ const cats=[['Electronic','#7c3aed',5],['Indie','#b45309',6],['Pop','#db2777',9],['Lo-fi','#0e7490',8],['Rock','#991b1b',6],['Nasheeds','#166534',15]];
+ $('browse').innerHTML=cats.map(c=>'<button class="btile" style="background:'+c[1]+'" onclick="searchFor(\''+c[0]+'\')">'+c[0]+'<img src="'+A+'cover'+c[2]+'.jpg" alt=""/></button>').join('');
+}
+function go(tab){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+ $('scr-'+tab).classList.add('on');
+ document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ window.scrollTo(0,0);
+}
+document.querySelectorAll('#homeChips .chip').forEach(ch=>ch.onclick=()=>{
+ document.querySelectorAll('#homeChips .chip').forEach(c=>c.classList.remove('on'));ch.classList.add('on');
+ const f=ch.dataset.f;
+ document.querySelectorAll('[data-kind]').forEach(el=>el.style.display=(f==='all'||el.dataset.kind===f)?'':'none');
+ $('quick').style.display=f==='songs'?'none':'grid';
+});
+function searchFor(q){go('search');$('q').value=q;doSearch();}
+function doSearch(){
+ const q=$('q').value.trim().toLowerCase();
+ if(!q){$('searchResults').innerHTML='';$('browseWrap').style.display='';return;}
+ $('browseWrap').style.display='none';
+ const hits=SONGS.map((s,i)=>i).filter(i=>{const s=SONGS[i];return (s.t+' '+s.a+' '+s.g).toLowerCase().includes(q)||(q==='nasheeds'&&PLAYLISTS[4].songs.includes(i));});
+ $('searchResults').innerHTML=hits.length?hits.map(i=>rowHTML(i,SONGS[i].a+' · '+SONGS[i].g)).join(''):'<p style="color:var(--mut)">No results for that search.</p>';
+}
+$('q').addEventListener('input',doSearch);
+function openPlaylist(i){
+ const p=PLAYLISTS[i];
+ $('plist').innerHTML='<div class="plist-hero"><img src="'+A+'cover'+p.c+'.jpg" alt=""/><div class="shade"></div><button class="back" onclick="closePlaylist()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m14 6-6 6 6 6"/></svg></button></div>'
+ +'<h1>'+p.name+'</h1><div class="sub">'+p.desc+'</div><div class="sub" style="margin-top:6px">FREEWAVE · '+p.songs.length+' songs</div>'
+ +'<div class="plist-actions"><button class="heart" onclick="toast(\'Saved to Your Library\')">'+heartSVG(false)+'</button><button class="heart" onclick="toast(\'Downloaded for offline\')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v8m0 0 3.5-3.5M12 15 8.5 11.5"/></svg></button>'
+ +'<button class="bigplay" onclick="playFromPlaylist('+i+',0)"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button></div>'
+ +p.songs.map((si,k)=>rowHTML(si).replace('playSong('+si+')','playFromPlaylist('+i+','+k+')')).join('');
+ $('plist').classList.add('on');
+}
+function closePlaylist(){$('plist').classList.remove('on');}
+function playFromPlaylist(pi,k){queue=PLAYLISTS[pi].songs.slice();qi=k;$('npFrom').textContent='PLAYING FROM '+PLAYLISTS[pi].name.toUpperCase();startSong(queue[qi]);}
+function playSong(i){queue=SONGS.map((_,k)=>k);qi=i;$('npFrom').textContent='PLAYING FROM HOME';startSong(i);}
+function startSong(i){
+ const s=SONGS[i];
+ if(islamic&&s.flags.length){pending=i;$('warnText').textContent='\u201C'+s.t+'\u201D by '+s.a+' was flagged by the lyrics scan:';$('warnReasons').innerHTML=s.flags.map(f=>'<span class="reason">'+f+'</span>').join('');$('warn').classList.add('on');return;}
+ loadSong(i);
+}
+function loadSong(i){
+ cur=i;pos=0;playing=true;const s=SONGS[i];
+ $('mini').classList.add('on');
+ $('miniImg').src=cover(s);$('miniTitle').textContent=s.t;$('miniArtist').textContent=s.a;
+ $('npCover').src=cover(s);$('npTitle').textContent=s.t;$('npArtist').textContent=s.a;$('tDur').textContent=fmt(s.d);
+ renderLyrics();renderQueue();syncPlayUI();renderHome();renderLibrary();
+}
+function warnSkip(){$('warn').classList.remove('on');toast('Skipped flagged song');next(true);}
+function warnPlay(){$('warn').classList.remove('on');loadSong(pending);}
+function togglePlay(){if(cur<0){playSong(0);return;}playing=!playing;syncPlayUI();renderHome();}
+function syncPlayUI(){
+ $('btnPlay').innerHTML=playing?pauseSVG:playSVG;
+ $('miniPlay').innerHTML=playing?pauseSVG:playSVG;
+ $('npCover').classList.toggle('paused',!playing);
+ const lc=liked.has(cur);
+ $('npHeart').innerHTML=heartSVG(lc);$('npHeart').classList.toggle('liked',lc);
+ $('miniHeart').innerHTML=heartSVG(lc);$('miniHeart').classList.toggle('liked',lc);
+ $('btnShuffle').classList.toggle('act',shuffle);
+ $('btnRepeat').classList.toggle('act',repeat>0);
+ $('btnRepeat').innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>'+(repeat===2?'<span style="font-size:9px;font-weight:800;vertical-align:top">1</span>':'');
+}
+function next(auto){
+ if(repeat===2&&auto){pos=0;playing=true;syncPlayUI();return;}
+ if(shuffle){qi=Math.floor(Math.random()*queue.length);}
+ else{qi++;if(qi>=queue.length){if(repeat===1)qi=0;else{qi=queue.length-1;playing=false;syncPlayUI();return;}}}
+ startSong(queue[qi]);
+}
+function prev(){if(pos>4){pos=0;return;}qi=Math.max(0,qi-1);startSong(queue[qi]);}
+function toggleShuffle(){shuffle=!shuffle;syncPlayUI();toast('Shuffle '+(shuffle?'on':'off'));}
+function toggleRepeat(){repeat=(repeat+1)%3;syncPlayUI();toast(['Repeat off','Repeat all','Repeat one'][repeat]);}
+function toggleLike(i){if(i<0)return;liked.has(i)?liked.delete(i):liked.add(i);syncPlayUI();renderLibrary();toast(liked.has(i)?'Added to Liked Songs':'Removed from Liked Songs');}
+function openNP(){if(cur>=0)$('np').classList.add('on');}
+function closeNP(){$('np').classList.remove('on');}
+function npPanel(which){
+ const l=$('lyrics'),q=$('queue');
+ const showL=which==='lyrics'&&!l.classList.contains('on');
+ const showQ=which==='queue'&&!q.classList.contains('on');
+ l.classList.toggle('on',showL);q.classList.toggle('on',showQ);
+ $('tabLyrics').classList.toggle('on',showL);$('tabQueue').classList.toggle('on',showQ);
+}
+function renderLyrics(){$('lyrics').innerHTML=LYRICS[cur%LYRICS.length].map(l=>'<p>'+l+'</p>').join('');}
+function renderQueue(){
+ const rest=queue.slice(qi+1).concat(queue.slice(0,qi));
+ $('queueList').innerHTML=rest.length?rest.map(i=>rowHTML(i)).join(''):'<p style="color:var(--mut)">Queue is empty.</p>';
+}
+$('seek').addEventListener('input',e=>{if(cur>=0)pos=SONGS[cur].d*e.target.value/1000;});
+$('islamicSwitch').onclick=function(){islamic=!islamic;this.classList.toggle('on',islamic);toast('Islamic mode '+(islamic?'on — flagged songs will warn you':'off'));renderHome();};
+let toastT;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200);}
+let last=performance.now();
+function tick(now){
+ const dt=(now-last)/1000;last=now;
+ if(playing&&cur>=0){
+  pos+=dt;const d=SONGS[cur].d;
+  if(pos>=d){next(true);}
+  else{
+   $('seek').value=pos/d*1000;$('tCur').textContent=fmt(pos);$('miniBar').style.width=(pos/d*100)+'%';
+   const lines=LYRICS[cur%LYRICS.length],idx=Math.min(lines.length-1,Math.floor(pos/d*lines.length));
+   document.querySelectorAll('#lyrics p').forEach((p,i)=>p.classList.toggle('cur',i===idx));
+  }
+ }
+ requestAnimationFrame(tick);
+}
+const h=new Date().getHours();
+$('greet').textContent=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+renderHome();renderLibrary();renderBrowse();syncPlayUI();requestAnimationFrame(tick);
+</script>
+</body>
+</html>

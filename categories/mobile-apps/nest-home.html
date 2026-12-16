@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="description" content="Nest — control your whole home from one calm screen. Rooms, scenes, lights, locks and energy. A real, working smart-home reference on BITON.">
+<title>Nest — Smart Home</title>
+<style>
+:root{
+  --bg:#F2F2F7; --card:#FFFFFF; --ink:#1C1C1E; --muted:#8E8E93; --muted2:#6E6E73;
+  --amber:#FF9F0A; --amber-bg:#FFF3E0; --blue:#0A84FF; --blue-bg:#E5F1FF;
+  --green:#30D158; --green-bg:#E4F8EA; --red:#FF453A;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);
+  --radius:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#E3E3E8;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink)}
+.phone{max-width:390px;margin:0 auto;min-height:100dvh;background:var(--bg);position:relative;display:flex;flex-direction:column}
+main{flex:1;padding:0 16px 110px;overflow-y:auto}
+.screen{display:none}.screen.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.statusbar{display:flex;justify-content:space-between;align-items:center;padding:14px 22px 4px;font-size:15px;font-weight:600}
+.statusbar .icons{display:flex;gap:6px;align-items:center;color:var(--ink)}
+header{padding:8px 4px 4px;display:flex;justify-content:space-between;align-items:flex-end}
+header h1{margin:0;font-size:34px;font-weight:800;letter-spacing:-.02em}
+header .sub{color:var(--muted2);font-size:14px;margin-top:2px}
+.avatar{width:38px;height:38px;border-radius:50%;background:#1C1C1E;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;display:flex;align-items:center;gap:7px;background:var(--card);border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow)}
+.pill svg{width:16px;height:16px}
+.pill .dim{color:var(--muted);font-weight:500}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 10px}
+.sec h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.sec span{color:var(--muted);font-size:13px;font-weight:500}
+.scenes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scene{background:var(--card);border:0;border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;text-align:left;font:inherit;cursor:pointer;display:flex;align-items:center;gap:11px;transition:transform .12s}
+.scene:active{transform:scale(.97)}
+.scene .ic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;color:#fff}
+.scene .ic svg{width:20px;height:20px}
+.scene b{display:block;font-size:15px}
+.scene small{color:var(--muted);font-size:12.5px}
+.scene.active{outline:2px solid var(--ink);outline-offset:-2px}
+.room-photo{position:relative;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);height:168px}
+.room-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.room-photo .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.55))}
+.room-photo .rname{position:absolute;left:16px;bottom:13px;color:#fff}
+.room-photo .rname b{font-size:21px;font-weight:700;letter-spacing:-.01em;display:block}
+.room-photo .rname small{font-size:13px;opacity:.9}
+.room-photo .chip{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.tile{background:var(--card);border:0;border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;text-align:left;font:inherit;cursor:pointer;transition:transform .12s,background .2s;min-height:104px;display:flex;flex-direction:column}
+.tile:active{transform:scale(.97)}
+.tile .ic{width:38px;height:38px;border-radius:50%;background:#F2F2F7;color:#AEAEB2;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.tile .ic svg{width:20px;height:20px}
+.tile b{font-size:14.5px;margin-top:10px;display:block;line-height:1.25}
+.tile small{color:var(--muted);font-size:12.5px;margin-top:2px}
+.tile.on .ic{background:var(--amber-bg);color:var(--amber)}
+.tile.on small{color:var(--muted2)}
+.tile.warm{background:linear-gradient(160deg,#FFF8EC,#FFFFFF 70%)}
+.tile[data-kind="lock"].on .ic{background:var(--green-bg);color:#1E9E4A}
+.tile[data-kind="lock"]:not(.on) .ic{background:#FFE9E8;color:var(--red)}
+.tile[data-kind="tv"].on .ic,.tile[data-kind="speaker"].on .ic{background:var(--blue-bg);color:var(--blue)}
+.tile[data-kind="fan"].on .ic{background:#E6F7FF;color:#0090D9}
+.tile[data-kind="fan"].on .ic svg{animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tile input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--amber);height:22px}
+.tile .slider-row{display:none}
+.tile.on .slider-row{display:block}
+.thermo{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;min-height:0;cursor:default}
+.thermo:active{transform:none}
+.thermo .ic{background:var(--blue-bg);color:var(--blue);width:44px;height:44px}
+.thermo .tinfo{flex:1}
+.thermo .tinfo b{margin-top:0;font-size:15px}
+.thermo .temp{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.stepper{display:flex;gap:8px}
+.stepper button{width:40px;height:40px;border-radius:50%;border:0;background:#F2F2F7;font-size:20px;font-weight:600;cursor:pointer;color:var(--ink)}
+.stepper button:active{background:#E5E5EA}
+.energy-hero{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:18px;margin-top:14px}
+.energy-hero .lbl{color:var(--muted);font-size:13px;font-weight:600}
+.energy-hero .big{font-size:36px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px}
+.energy-hero .big small{font-size:16px;color:var(--muted);font-weight:600}
+.energy-hero .delta{font-size:13.5px;color:#1E9E4A;font-weight:600}
+.chart{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:18px}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+.bar{width:100%;max-width:30px;border-radius:7px;background:#D8F3DF;transition:height .5s ease}
+.bar.today{background:var(--green)}
+.bar-wrap span{font-size:11.5px;color:var(--muted);font-weight:600}
+.bar-wrap span.today{color:var(--ink)}
+.rows{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:6px 16px;margin-top:12px}
+.row{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #F2F2F7}
+.row:first-child{border-top:0}
+.row .ic{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.row .ic svg{width:18px;height:18px}
+.row b{font-size:15px;display:block}
+.row small{color:var(--muted);font-size:12.5px}
+.row .val{margin-left:auto;font-weight:700;font-size:15px}
+.row .val small{display:block;text-align:right;font-weight:500}
+.auto{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:6px 16px}
+.switch{margin-left:auto;width:51px;height:31px;border-radius:999px;background:#E5E5EA;border:0;position:relative;cursor:pointer;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:left .2s}
+.switch.on{background:var(--green)}
+.switch.on::after{left:22px}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:390px;background:rgba(249,249,251,.88);backdrop-filter:blur(18px);border-top:1px solid rgba(0,0,0,.08);display:grid;grid-template-columns:repeat(3,1fr);padding:8px 0 calc(10px + env(safe-area-inset-bottom));z-index:20}
+.tabbar button{border:0;background:none;font:inherit;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;padding:4px 0 2px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabbar button svg{width:25px;height:25px}
+.tabbar button.on{color:var(--amber)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);background:rgba(28,28,30,.92);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .3s;z-index:30;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.footnote{color:var(--muted);font-size:12px;text-align:center;margin:26px 20px 0;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="statusbar">
+    <span id="clock">9:41</span>
+    <span class="icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>
+    </span>
+  </div>
+
+  <main>
+    <section class="screen on" id="scr-home">
+      <header>
+        <div><h1>My Home</h1><div class="sub">Nest · Alvarez Home</div></div>
+        <div class="avatar">MA</div>
+      </header>
+      <div class="pills" id="pills"></div>
+      <div class="sec"><h2>Scenes</h2><span>One tap, whole home</span></div>
+      <div class="scenes" id="scenes"></div>
+      <div id="rooms"></div>
+      <p class="footnote">Sample home for design reference — every tile, scene and slider really works.</p>
+    </section>
+
+    <section class="screen" id="scr-energy">
+      <header><div><h1>Energy</h1><div class="sub">This week at home</div></div><div class="avatar">MA</div></header>
+      <div class="energy-hero">
+        <div class="lbl">TOTAL THIS WEEK</div>
+        <div class="big">103.1 <small>kWh</small></div>
+        <div class="delta">↓ 12% vs last week · about $18.40</div>
+        <div class="chart" id="chart"></div>
+      </div>
+      <div class="sec"><h2>Where it goes</h2></div>
+      <div class="rows" id="energyRows"></div>
+      <p class="footnote">Sample meter data for design reference.</p>
+    </section>
+
+    <section class="screen" id="scr-auto">
+      <header><div><h1>Automations</h1><div class="sub" id="autoSub"></div></div><div class="avatar">MA</div></header>
+      <div style="height:14px"></div>
+      <div class="auto" id="autoList"></div>
+      <p class="footnote">Automations run on your home hub, even when your phone is away.</p>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar"></nav>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const ICONS={
+ bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+ lamp:'<path d="M8 3h8l3 9H5L8 3zM12 12v6M8 21h8"/>',
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none"/>',
+ fan:'<circle cx="12" cy="12" r="1.6"/><path d="M12 10.4C12 7 13.5 4.5 16 4c1.8 2.2.4 5.6-2.4 6.9M13.6 12c3.4 0 5.9 1.5 6.4 4-2.2 1.8-5.6.4-6.9-2.4M12 13.6c0 3.4-1.5 5.9-4 6.4-1.8-2.2-.4-5.6 2.4-6.9M10.4 12c-3.4 0-5.9-1.5-6.4-4 2.2-1.8 5.6-.4 6.9 2.4"/>',
+ tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6"/>',
+ speaker:'<rect x="7" y="3" width="10" height="18" rx="3"/><circle cx="12" cy="15" r="3"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/>',
+ blinds:'<path d="M4 4h16M5 4v13M19 4v13M5 8.5h14M5 12h14M5 15.5h14M9 20.5h6"/>',
+ thermo:'<path d="M14 4a2 2 0 0 0-4 0v9.3a4.5 4.5 0 1 0 4 0V4z"/><circle cx="12" cy="17.5" r="1.6" fill="currentColor" stroke="none"/>',
+ plug:'<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v4"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ moon:'<path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/>',
+ film:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/>',
+ door:'<path d="M5 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17M3 21h18"/><circle cx="13" cy="12" r="1.1" fill="currentColor" stroke="none"/>',
+ home:'<path d="M4 11l8-7 8 7M6 9.5V20a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9.5M10 21v-6h4v6"/>',
+ zap:'<path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/>',
+ wand:'<path d="M6 21L18 9M15 4l.9 2.1L18 7l-2.1.9L15 10l-.9-2.1L12 7l2.1-.9L15 4zM20 11l.6 1.4L22 13l-1.4.6L20 15l-.6-1.4L18 13l1.4-.6L20 11zM5 3l.6 1.4L7 5l-1.4.6L5 7l-.6-1.4L3 5l1.4-.6L5 3z"/>',
+ shield:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/>',
+ coffee:'<path d="M5 9h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9zM16 10h2a2.5 2.5 0 0 1 0 5h-2M8 3v2M12 3v2"/>',
+ sunrise:'<path d="M6 18a6 6 0 0 1 12 0M12 6V3M5.6 8.6L4.2 7.2M18.4 8.6l1.4-1.4M3 21h18M3 18h2M19 18h2"/>'
+};
+const icon=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
+
+const state={
+ temp:21.5, scene:null,
+ rooms:[
+  {id:'living',name:'Living Room',img:'assets/nest/living.jpg',temp:'21.5°',devices:[
+    {id:'lv-sofa',kind:'lamp',name:'Sofa Lamp',on:true,bright:80},
+    {id:'lv-ceil',kind:'bulb',name:'Ceiling Lights',on:true,bright:100},
+    {id:'lv-tv',kind:'tv',name:'Apple TV',on:false},
+    {id:'lv-blinds',kind:'blinds',name:'Blinds',on:true,bright:65},
+    {id:'lv-lock',kind:'lock',name:'Front Door',on:true},
+    {id:'lv-spk',kind:'speaker',name:'HomePod',on:false}
+  ]},
+  {id:'bedroom',name:'Bedroom',img:'assets/nest/bedroom.jpg',temp:'19.0°',devices:[
+    {id:'bd-lamp',kind:'lamp',name:'Bedside Lamp',on:false,bright:40},
+    {id:'bd-ceil',kind:'bulb',name:'Ceiling Light',on:true,bright:70},
+    {id:'bd-fan',kind:'fan',name:'Ceiling Fan',on:true,speed:2},
+    {id:'bd-blinds',kind:'blinds',name:'Blackout Blinds',on:false,bright:0}
+  ]},
+  {id:'kitchen',name:'Kitchen',img:'assets/nest/kitchen.jpg',temp:'20.5°',devices:[
+    {id:'kt-pend',kind:'bulb',name:'Island Pendants',on:true,bright:90},
+    {id:'kt-coffee',kind:'plug',name:'Coffee Maker',on:false},
+    {id:'kt-under',kind:'bulb',name:'Under-Cabinet',on:true,bright:60},
+    {id:'kt-lock',kind:'lock',name:'Back Door',on:true}
+  ]},
+  {id:'office',name:'Office',img:'assets/nest/office.jpg',temp:'20.0°',devices:[
+    {id:'of-desk',kind:'lamp',name:'Desk Lamp',on:true,bright:85},
+    {id:'of-spk',kind:'speaker',name:'Desk Speaker',on:false},
+    {id:'of-plug',kind:'plug',name:'Monitor Plug',on:true},
+    {id:'of-blinds',kind:'blinds',name:'Blinds',on:true,bright:80}
+  ]}
+ ],
+ autos:[
+  {icon:'sunrise',color:'#FF9F0A',bg:'#FFF3E0',name:'Good Morning',sub:'Weekdays · 7:00 AM · lights fade up, blinds open',on:true},
+  {icon:'door',color:'#0A84FF',bg:'#E5F1FF',name:'Last One Out',sub:'When everyone leaves · lock up, lights off',on:true},
+  {icon:'moon',color:'#BF5AF2',bg:'#F7E8FE',name:'Wind Down',sub:'Every night · 10:30 PM · dim to 20%, doors check',on:true},
+  {icon:'coffee',color:'#AC8E68',bg:'#F5EFE6',name:'Coffee Ready',sub:'Weekdays · 6:45 AM · coffee maker on',on:false},
+  {icon:'shield',color:'#30D158',bg:'#E4F8EA',name:'Vacation Mode',sub:'Random lights while you are away',on:false}
+ ]
+};
+const $=s=>document.querySelector(s);
+const allDevices=()=>state.rooms.flatMap(r=>r.devices);
+const find=id=>allDevices().find(d=>d.id===id);
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+function statusText(d){
+  if(d.kind==='lock')return d.on?'Locked':'Unlocked';
+  if(d.kind==='blinds')return d.on?`Open · ${d.bright}%`:'Closed';
+  if(d.kind==='fan')return d.on?`On · Speed ${d.speed}`:'Off';
+  if(d.kind==='lamp'||d.kind==='bulb')return d.on?`On · ${d.bright}%`:'Off';
+  return d.on?'On':'Off';
+}
+function renderPills(){
+  const lights=allDevices().filter(d=>(d.kind==='lamp'||d.kind==='bulb')&&d.on).length;
+  const locked=allDevices().filter(d=>d.kind==='lock').every(d=>d.on);
+  $('#pills').innerHTML=`
+   <div class="pill" style="color:var(--blue)">${icon('thermo',16)}<span style="color:var(--ink)">${state.temp.toFixed(1)}°</span><span class="dim">Inside</span></div>
+   <div class="pill" style="color:${locked?'#1E9E4A':'var(--red)'}">${icon('lock',16)}<span style="color:var(--ink)">${locked?'All locked':'Door unlocked'}</span></div>
+   <div class="pill" style="color:var(--amber)">${icon('bulb',16)}<span style="color:var(--ink)">${lights} light${lights===1?'':'s'} on</span></div>
+   <div class="pill" style="color:#1E9E4A">${icon('shield',16)}<span style="color:var(--ink)">Home secure</span></div>`;
+}
+const SCENES=[
+ {id:'morning',name:'Morning',sub:'Bright + warm',icon:'sun',color:'#FF9F0A'},
+ {id:'movie',name:'Movie',sub:'Dim + cosy',icon:'film',color:'#BF5AF2'},
+ {id:'away',name:'Away',sub:'All off, locked',icon:'door',color:'#0A84FF'},
+ {id:'night',name:'Night',sub:'Low + quiet',icon:'moon',color:'#5E5CE6'}
+];
+function renderScenes(){
+  $('#scenes').innerHTML=SCENES.map(s=>`
+   <button class="scene ${state.scene===s.id?'active':''}" data-scene="${s.id}">
+     <span class="ic" style="background:${s.color}">${icon(s.icon,20)}</span>
+     <span><b>${s.name}</b><small>${s.sub}</small></span>
+   </button>`).join('');
+  document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>applyScene(b.dataset.scene));
+}
+function applyScene(id){
+  state.scene=id;
+  const set=(dev,on,bright)=>{const d=find(dev);if(!d)return;d.on=on;if(bright!=null)d.bright=bright;};
+  if(id==='morning'){state.temp=21.5;allDevices().forEach(d=>{if(d.kind==='lamp'||d.kind==='bulb'){d.on=true;d.bright=100}if(d.kind==='blinds'){d.on=true;d.bright=100}});set('kt-coffee',true);}
+  if(id==='movie'){allDevices().forEach(d=>{if(d.kind==='lamp'||d.kind==='bulb'){d.on=true;d.bright=15}if(d.kind==='blinds'){d.on=false;d.bright=0}});set('lv-tv',true);set('lv-spk',true);set('kt-coffee',false);}
+  if(id==='away'){allDevices().forEach(d=>{d.on=d.kind==='lock';});state.temp=17;}
+  if(id==='night'){allDevices().forEach(d=>{if(d.kind==='lock')d.on=true;else if(d.id==='bd-lamp'){d.on=true;d.bright=20}else d.on=false;});state.temp=19;}
+  renderAll();
+  toast(SCENES.find(s=>s.id===id).name+' scene is on');
+}
+function tileHTML(d){
+  const slider=(d.kind==='lamp'||d.kind==='bulb'||d.kind==='blinds')
+    ?`<span class="slider-row"><input type="range" min="5" max="100" value="${d.bright||50}" data-slider="${d.id}" aria-label="${d.name} brightness"></span>`:'';
+  return `<button class="tile ${d.on?'on':''} ${d.on&&(d.kind==='lamp'||d.kind==='bulb')?'warm':''}" data-kind="${d.kind}" data-dev="${d.id}">
+    <span class="ic">${icon(d.kind,20)}</span>
+    <b>${d.name}</b><small>${statusText(d)}</small>${slider}</button>`;
+}
+function renderRooms(){
+  $('#rooms').innerHTML=state.rooms.map((r,i)=>{
+    const on=r.devices.filter(d=>d.on).length;
+    const thermo=i===0?`<div class="tile thermo">
+        <span class="ic">${icon('thermo',22)}</span>
+        <span class="tinfo"><b>Thermostat</b><small style="color:var(--muted);font-size:12.5px">Heating to</small></span>
+        <span class="temp">${state.temp.toFixed(1)}°</span>
+        <span class="stepper"><button id="tDown" aria-label="Cooler">−</button><button id="tUp" aria-label="Warmer">+</button></span>
+      </div>`:'';
+    return `<div class="sec"><h2>${r.name}</h2><span>${r.temp}</span></div>
+    <div class="room-photo"><img src="${r.img}" alt="${r.name}">
+      <div class="shade"></div>
+      <div class="chip">${on} on</div>
+      <div class="rname"><b>${r.name}</b><small>${on} of ${r.devices.length} accessories on</small></div>
+    </div>
+    <div class="tiles">${thermo}${r.devices.map(tileHTML).join('')}</div>`;
+  }).join('');
+  document.querySelectorAll('[data-dev]').forEach(t=>{
+    t.addEventListener('click',e=>{
+      if(e.target.matches('input[type=range]'))return;
+      const d=find(t.dataset.dev); d.on=!d.on;
+      if(d.on&&(d.kind==='lamp'||d.kind==='bulb'||d.kind==='blinds')&&!d.bright)d.bright=70;
+      state.scene=null; renderAll();
+      toast(`${d.name} ${statusText(d).toLowerCase()}`);
+    });
+  });
+  document.querySelectorAll('[data-slider]').forEach(s=>{
+    s.addEventListener('click',e=>e.stopPropagation());
+    s.addEventListener('input',()=>{
+      const d=find(s.dataset.slider); d.bright=+s.value; d.on=true;
+      s.closest('.tile').querySelector('small').textContent=statusText(d);
+    });
+  });
+  const up=$('#tUp'),down=$('#tDown');
+  if(up)up.onclick=()=>{state.temp=Math.min(28,+(state.temp+.5).toFixed(1));renderAll();};
+  if(down)down.onclick=()=>{state.temp=Math.max(10,+(state.temp-.5).toFixed(1));renderAll();};
+}
+function renderEnergy(){
+  const days=[['Mon',13.2],['Tue',14.8],['Wed',12.4],['Thu',15.1],['Fri',16.9],['Sat',18.3],['Today',12.4]];
+  const max=Math.max(...days.map(d=>d[1]));
+  $('#chart').innerHTML=days.map(([d,v])=>`
+    <div class="bar-wrap"><div class="bar ${d==='Today'?'today':''}" style="height:${Math.round(v/max*100)}%"></div>
+    <span class="${d==='Today'?'today':''}">${d}</span></div>`).join('');
+  const rows=[
+    ['thermo','#0A84FF','#E5F1FF','Heating','Thermostat + radiators','46.2 kWh','45%'],
+    ['bulb','#FF9F0A','#FFF3E0','Lighting','14 lights across 4 rooms','21.8 kWh','21%'],
+    ['tv','#BF5AF2','#F7E8FE','Entertainment','TV, speakers, office','19.4 kWh','19%'],
+    ['plug','#30D158','#E4F8EA','Appliances','Kitchen + laundry','15.7 kWh','15%']
+  ];
+  $('#energyRows').innerHTML=rows.map(r=>`
+    <div class="row"><span class="ic" style="background:${r[2]};color:${r[1]}">${icon(r[0],18)}</span>
+    <span><b>${r[3]}</b><small>${r[4]}</small></span>
+    <span class="val">${r[5]}<small>${r[6]}</small></span></div>`).join('');
+}
+function renderAutos(){
+  const on=state.autos.filter(a=>a.on).length;
+  $('#autoSub').textContent=`${on} of ${state.autos.length} active`;
+  $('#autoList').innerHTML=state.autos.map((a,i)=>`
+    <div class="row"><span class="ic" style="background:${a.bg};color:${a.color}">${icon(a.icon,18)}</span>
+    <span><b>${a.name}</b><small>${a.sub}</small></span>
+    <button class="switch ${a.on?'on':''}" data-auto="${i}" aria-label="Toggle ${a.name}"></button></div>`).join('');
+  document.querySelectorAll('[data-auto]').forEach(b=>b.onclick=()=>{
+    const a=state.autos[+b.dataset.auto]; a.on=!a.on; renderAutos();
+    toast(`${a.name} ${a.on?'on':'off'}`);
+  });
+}
+const TABS=[['home','home','Home'],['energy','zap','Energy'],['auto','wand','Automations']];
+function renderTabs(active){
+  $('#tabbar').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${t[0]===active?'on':''}">${icon(t[1],25)}${t[2]}</button>`).join('');
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+    $('#scr-'+b.dataset.tab).classList.add('on');
+    renderTabs(b.dataset.tab);
+    document.querySelector('main').scrollTop=0;
+  });
+}
+function renderAll(){renderPills();renderScenes();renderRooms();}
+function tickClock(){const d=new Date();const h=d.getHours()%12||12;$('#clock').textContent=`${h}:${String(d.getMinutes()).padStart(2,'0')}`;}
+tickClock();setInterval(tickClock,30000);
+renderAll();renderEnergy();renderAutos();renderTabs('home');
+</script>
+</body>
+</html>
