@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbitarium — Outer planets</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#efcc90;--muted:#adb6ca;--line:#c6d4fa30}
+body{margin:0;background:#070b14;color:#fbf7eb;font:15px/1.55 Arial,sans-serif}
+main{min-height:100svh;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;padding:0 5vw}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;padding:0}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#space{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+header,footer,.brand,nav,.row,.tools{display:flex;align-items:center}
+header,footer,.row{justify-content:space-between}
+header{height:95px;border-bottom:1px solid var(--line)}
+.brand{font-size:22px;letter-spacing:-1px;gap:12px}
+.brand svg{width:39px;height:39px;color:var(--gold)}
+.micro,dt,.tools button,footer>span{font:11px/1.45 'Courier New',monospace;letter-spacing:1.8px;text-transform:uppercase}
+header .micro{color:var(--muted)}
+.tools{gap:14px}
+.tools button{display:flex;gap:10px;align-items:center;border-radius:30px;border:1px solid var(--line);padding:12px 18px;letter-spacing:1px}
+.tools button:hover,nav button:hover,.orb-controls button:hover{background:#ffffff0c;border-color:#ffffff80}
+#full{padding:11px}
+.scene{flex:1;min-height:max(510px,calc(100svh - 222px));display:flex;align-items:center;position:relative}
+article{z-index:1;width:32%;position:relative;pointer-events:none;padding:52px 0}
+#order{display:flex;gap:15px;align-items:center;color:var(--gold)}
+#order:before{content:'';width:35px;height:1px;background:currentColor}
+h1{font:400 clamp(80px,8.7vw,175px)/1 Georgia,serif;letter-spacing:-.065em;margin:18px 0 22px}
+p{max-width:315px;margin:0 0 36px;color:#bbc2d1;font-size:16px;line-height:1.65}
+dl{display:flex;gap:36px;margin:0}
+dt{font-size:10px;color:var(--muted);letter-spacing:1px}
+dd{margin:5px 0 0;font-size:20px;letter-spacing:-.7px;white-space:nowrap}
+dd span{font-size:13px;color:#bbc2d1;letter-spacing:0}
+.viewport{position:absolute;left:35%;width:70%;height:100%;display:flex;align-items:center;justify-content:center;z-index:0}
+#planet{width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
+#planet:active{cursor:grabbing}
+.orb-controls{position:absolute;bottom:21px;right:5vw;display:flex;align-items:center;gap:7px}
+.orb-controls button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);font-size:19px;background:#11162170}
+.orb-controls .micro{font-size:10px;letter-spacing:1px;margin-right:12px;color:#b9bfd1}
+footer{border-top:1px solid var(--line);min-height:127px;gap:15px}
+footer>span{color:var(--muted)}
+nav{gap:12px;flex-wrap:wrap}
+nav button{border:1px solid transparent;text-align:left;display:flex;align-items:center;gap:14px;padding:12px 23px 12px 12px;border-radius:14px;transition:background .25s}
+nav button[aria-pressed=true]{border-color:#eec58f88;background:#eac6900d;color:#f7dcaf}
+nav .micro{display:block;font-size:10px;color:var(--muted)}
+nav canvas{width:58px;height:50px}
+@media(min-width:761px) and (max-width:1050px){h1{font-size:7.7vw}dd{font-size:16px}dt{font-size:9px}}
+@media(max-width:1050px){footer>span{display:none}footer{justify-content:center}nav{width:100%;justify-content:space-between;gap:4px}nav button{gap:8px;padding:10px}p{font-size:14px}dl{gap:16px}}
+@media(max-width:760px){
+header{height:74px}.brand{font-size:19px;gap:6px}.brand svg{width:30px}header>.micro{display:none}
+.tools{gap:7px}.tools button{font-size:10px;padding:10px}#full{padding:8px}
+main{padding:0 6vw}.scene{min-height:0;flex-direction:column;justify-content:center}
+.viewport{position:relative;left:auto;width:100vw;height:clamp(290px,47svh,500px);order:-1}
+.orb-controls{bottom:5px;right:6vw}
+article{width:100%;padding:16px 0 24px}h1{font-size:64px;margin:9px 0 10px}
+p{margin:0 0 16px;max-width:480px;line-height:1.45}dd{font-size:18px}
+dl{gap:34px}
+footer{min-height:105px}nav button{flex-direction:column;gap:0;font-size:13px;padding:5px 1px;flex:1}
+nav .micro{display:none}nav canvas{width:52px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){nav button{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<canvas id="space" aria-hidden="true"></canvas>
+<header>
+<div class="brand"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="22" cy="22" r="14"/><ellipse cx="22" cy="22" rx="22" ry="6" transform="rotate(-35 22 22)"/><circle cx="31" cy="7" r="2" fill="currentColor"/></svg>Orbitarium</div>
+<span class="micro">Solar atlas &nbsp; / &nbsp; Outer planets</span>
+<div class="tools"><button id="motion"></button><button id="full" aria-label="Enter fullscreen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M1 6V1H6M10 1H15V6M15 10V15H10M6 15H1V10"/></svg></button></div>
+</header>
+<div class="scene">
+<article aria-live="polite"><div id="order" class="micro"></div><h1></h1><p></p>
+<dl><div><dt>Mean diameter</dt><dd id="size"></dd></div><div><dt>Orbital period</dt><dd id="year"></dd></div></dl></article>
+<div class="viewport">
+<canvas id="planet" tabindex="0" aria-label="Planet model. Drag to rotate, or use the arrow keys."></canvas>
+<div class="orb-controls"><span class="micro">Drag to rotate</span><button id="minus" aria-label="Zoom out">−</button><button id="home" aria-label="Reset view">⟲</button><button id="plus" aria-label="Zoom in">+</button></div>
+</div>
+</div>
+<footer><span>Explore the giants</span><nav aria-label="Choose planet"></nav></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), {sin,cos,sqrt,abs,PI}=Math;
+const planets=[
+  ['Jupiter','Gas giant','The largest planet in our solar system. A storm wider than Earth swirls through its striped southern clouds.','139,820','11.86',[209,155,117],-.09],
+  ['Saturn','Gas giant','Billions of ice fragments orbit this pale gold giant. Some are grains of dust, others as large as mountains.','116,460','29.45',[240,196,138],-.36],
+  ['Uranus','Ice giant','Tilted almost onto its side, this blue-green world rolls around the Sun. Each pole sees about 42 years of daylight.','50,724','84.02',[133,220,222],1.3],
+  ['Neptune','Ice giant','Beyond three billion kilometres from the Sun, fierce winds race through an atmosphere rich in hydrogen and helium.','49,244','164.8',[62,124,232],.32]
+];
+let seed=1;
+function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
+const cvs=$('#planet'),ctx=cvs.getContext('2d');
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+let index=1,spin=0,zoom=1,tilt=0,playing=!motion.matches,render,frame=0,last=0;
+function space(){
+  const c=$('#space'),g=c.getContext('2d');
+  seed=99;
+  const w=c.width=c.clientWidth*1.5,h=c.height=c.clientHeight*1.5;
+  const sky=g.createRadialGradient(w*.67,h*.48,0,w*.67,h*.48,w*.65);
+  sky.addColorStop(0,'#293041');sky.addColorStop(.38,'#141c30');sky.addColorStop(1,'#050811');
+  g.fillStyle=sky;g.fillRect(0,0,w,h);
+  for(let i=0;i<w*h/670;i++){
+    const x=rand()*w,y=rand()*h,r=rand()**7*1.55+.33;
+    g.fillStyle='rgba(220,228,255,'+((.1+rand()*.72)*(x<w*.36?.42:1))+')';
+    g.beginPath();g.arc(x,y,r,0,7);g.fill();
+    if(i%140===0){g.fillRect(x-5,y,10,.65);g.fillRect(x,y-5,.65,10)}
+  }
+}
+function layer(n){
+  const c=document.createElement('canvas');c.width=c.height=n;return c;
+}
+// Longitude wraps continuously around each mapped cloud layer.
+function clouds(id){
+  const w=1024,h=512,tex=new Uint32Array(w*h);
+  seed=73+id;
+  const noise=Float32Array.from({length:1024},()=>rand()-.5);
+  const base=planets[id][5];
+  for(let row=0;row<h;row++){
+    const y=(row-h*.5)/256;
+    const bands=noise[row]*.04+noise[row>>2]*.036;
+    for(let col=0;col<w;col++){
+      const a=col/512*PI;
+      const swirl=sin(8*a+14*y)+.4*sin(21*a-33*y)+.19*sin(47*a+21*y);
+      const t=y+swirl*(id===0?.022:.004);
+      const belt=sin(19*t)+.49*sin(51*t)+.23*sin(122*t)+.15*sin(315*t);
+      let intensity=.95+belt*[.16,.056,.025,.06][id]+bands+(rand()-.5)*.03;
+      let white=id<2?Math.max(0,.22+.16*cos(t*13)+.12*sin(49*t)):0;
+      if(id===0){
+        const storm=Math.hypot((col-490)/45,(row-345)/31);
+        if(storm<1.25){white=storm>1?.72:-.58;intensity=.92+.09*sin(storm*30)}
+      }
+      if(id===3 && abs(t+.38)<.014 && sin(4*a)>.25)white=.45;
+      let rgb=0;
+      for(let k=0;k<3;k++)rgb|=clamp((base[k]+(255-base[k])*white)*intensity,0,255)<<(k*8);
+      tex[row*w+col]=rgb;
+    }
+  }
+  return tex;
+}
+// The camera sees the front hemisphere of a sphere, with a fixed light from above left.
+function sphere(id,n){
+  const c=layer(n),g=c.getContext('2d'),image=g.createImageData(n,n),pixels=image.data;
+  const tex=clouds(id),uv=new Uint32Array(n*n),shade=new Float32Array(n*n),rim=new Float32Array(n*n);
+  const angle=planets[id][6];
+  for(let i=0;i<n*n;i++){
+    const x=(i%n+.5)*2/n-1,y=(Math.floor(i/n)+.5)*2/n-1;
+    const z2=1-x*x-y*y;
+    if(z2<=0)continue;
+    const z=sqrt(z2),v=y*.965+z*.262;
+    const u=Math.atan2(x,z*.965-y*.262);
+    uv[i]=(clamp(Math.floor(256+v*255),0,511)<<10)+(512+Math.floor(u*512/PI));
+    const light=-.76*(x*cos(angle)-y*sin(angle))-.58*(x*sin(angle)+y*cos(angle))+.245*z;
+    shade[i]=.055+1.07*Math.pow(clamp(light+.08),.62);
+    rim[i]=Math.pow(1-z,3)*clamp(light+.6)*85;
+    pixels[i*4+3]=255;
+  }
+  return rotation=>{
+    const offset=Math.floor(rotation*1024);
+    for(let i=0;i<uv.length;i++){
+      const s=shade[i];if(!s)continue;
+      const p=uv[i],rgb=tex[(p&~1023)+((p+offset)&1023)],j=i*4,r=rim[i];
+      pixels[j]=(rgb&255)*s+r+2;
+      pixels[j+1]=((rgb>>8)&255)*s+r+4;
+      pixels[j+2]=(rgb>>16)*s+r+10;
+    }
+    g.putImageData(image,0,0);
+    return c;
+  };
+}
+// Each circular ring is projected into the same inclined equatorial plane.
+function ringSystem(){
+  const c=layer(1600);c.height=450;
+  const g=c.getContext('2d');g.translate(800,225);g.scale(1,.262);
+  seed=381;
+  for(let i=380;i<769;i++){
+    const r=i/320;
+    if((r>1.94&&r<2.02)||(r>2.27&&r<2.29)||(r>2.34&&r<2.39))continue;
+    const f=(r<1.49?.25:r<1.94?.97:.63)*(.63+rand()*.37+.1*sin(i*.43));
+    g.strokeStyle='rgba(242,210,168,'+f+')';g.lineWidth=1.15;
+    g.beginPath();g.arc(0,0,i,0,PI*2);g.stroke();
+  }
+  g.globalCompositeOperation='source-atop';
+  const shadow=g.createLinearGradient(130,0,660,0);
+  shadow.addColorStop(0,'#080b1600');shadow.addColorStop(.45,'#080b1677');shadow.addColorStop(1,'#080b1600');
+  g.fillStyle=shadow;g.fillRect(0,-850,800,850);
+  return c;
+}
+const rings=ringSystem();
+function paint(g,id,globe,w,h,mag=1,a=0){
+  const r=(id===1?Math.min(w/4.95,h/2.95):Math.min(w/2.8,h/2.75))*mag;
+  g.imageSmoothingQuality='high';g.clearRect(0,0,w,h);g.save();g.translate(w/2,h*.48);
+  g.rotate(planets[id][6]+a);
+  g.scale(r,r);
+  const glow=g.createRadialGradient(0,0,.92,0,0,1.54);
+  glow.addColorStop(0,'rgba('+planets[id][5].join(',')+',.19)');glow.addColorStop(1,'transparent');
+  g.fillStyle=glow;g.fillRect(-2,-2,4,4);
+  if(id===1)g.drawImage(rings,0,0,1600,225,-2.5,-225/320,5,225/320);
+  g.drawImage(globe,-1,-1,2,2);
+  if(id===1)g.drawImage(rings,0,225,1600,225,-2.5,0,5,225/320);
+  g.restore();
+}
+function draw(){paint(ctx,index,render(spin),cvs.width,cvs.height,zoom,tilt)}
+function loop(now){
+  if(!playing)return;
+  if(now-last>42){spin+=Math.min(now-last,80)*.000037;last=now;draw()}
+  frame=requestAnimationFrame(loop);
+}
+function animate(on){
+  playing=on;cancelAnimationFrame(frame);
+  $('#motion').innerHTML='<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="'+(on?'M2 1h3v10H2zM7 1h3v10H7z':'M2 1l9 5-9 5z')+'"></path></svg>'+(on?'Pause':'Play');
+  if(on)frame=requestAnimationFrame(loop);
+}
+function select(id){
+  index=id;spin=tilt=0;zoom=1;
+  const [name,kind,desc,size,year]=planets[id];
+  $('#order').textContent='0'+(5+id)+' / '+kind;
+  $('h1').textContent=name;$('p').textContent=desc;
+  $('#size').innerHTML=size+' <span>km</span>';
+  $('#year').innerHTML=year+' <span>years</span>';
+  document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===id));
+  render=sphere(id,Math.min(720,Math.max(360,Math.round(cvs.clientWidth*.78))));
+  draw();
+  if(!motion.matches&&playing)cvs.animate([{opacity:.3,transform:'scale(.9)'},{opacity:1,transform:'scale(1)'}],{duration:550,easing:'ease-out'});
+}
+planets.forEach(([name],i)=>{
+  const b=document.createElement('button');
+  b.innerHTML='<canvas aria-hidden="true" width="160" height="138"></canvas><div><span class="micro">0'+(5+i)+'</span>'+name+'</div>';
+  paint(b.querySelector('canvas').getContext('2d'),i,sphere(i,112)(0),160,138,1.16);
+  b.onclick=()=>select(i);$('nav').append(b);
+});
+function resize(){
+  space();
+  const ratio=Math.min(devicePixelRatio,2);
+  cvs.width=cvs.clientWidth*ratio;cvs.height=cvs.clientHeight*ratio;
+  if(render)draw();
+}
+new ResizeObserver(resize).observe(cvs);
+new ResizeObserver(space).observe($('main'));
+$('#motion').onclick=()=>animate(!playing);
+motion.onchange=()=>animate(!motion.matches);
+$('#minus').onclick=()=>{zoom=clamp(zoom-.2,.6,2);draw()};
+$('#plus').onclick=()=>{zoom=clamp(zoom+.2,.6,2);draw()};
+$('#home').onclick=()=>{tilt=spin=0;zoom=1;draw()};
+if(!document.fullscreenEnabled)$('#full').style.display='none';
+$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('main').requestFullscreen();
+document.onfullscreenchange=()=>$('#full').setAttribute('aria-label',document.fullscreenElement?'Exit fullscreen':'Enter fullscreen');
+let prev;
+cvs.onpointerdown=e=>{cvs.setPointerCapture(e.pointerId);prev=[e.clientX,e.clientY]};
+cvs.onpointermove=e=>{
+  if(!cvs.hasPointerCapture(e.pointerId))return;
+  spin+=(prev[0]-e.clientX)/cvs.clientWidth;
+  tilt+=(e.clientY-prev[1])*.006;
+  prev=[e.clientX,e.clientY];draw();
+};
+cvs.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+  e.preventDefault();
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight')spin+=e.key==='ArrowLeft'?.04:-.04;
+  else tilt+=e.key==='ArrowUp'?.08:-.08;
+  draw();
+};
+resize();select(1);animate(playing);
+</script>
+</body>
+</html>

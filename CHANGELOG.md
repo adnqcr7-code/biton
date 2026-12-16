@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.28.0
+
+- Added Folia, Orbitarium and Syncopate. Explore botanical details, rotate the outer planets or compose a drum loop.
+
 ## 0.27.0
 
 - Added Starfall, a three-stage platform game, and Lumen, a 3D lighting configurator.
