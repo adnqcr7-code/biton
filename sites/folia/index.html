@@ -37,6 +37,8 @@ figure:before{content:'';position:absolute;top:48%;left:50%;transform:translate(
 #lens{position:absolute;pointer-events:none;left:0;top:0;width:clamp(142px,17vw,320px);aspect-ratio:1;border-radius:50%;background-color:white;background-repeat:no-repeat;border:2px solid var(--ink);box-shadow:0 10px 44px #281c1330,inset 0 0 25px #3a290923;opacity:0;scale:.55;transition:opacity .2s,scale .24s}
 figure.zoom{cursor:crosshair;touch-action:none}
 .zoom #lens{opacity:1;scale:1}
+figure.zoom:focus-visible{outline:none}
+figure.zoom:focus-visible #lens{outline:2px solid var(--accent);outline-offset:4px}
 aside{grid-column:3;justify-self:end;z-index:1;text-align:right}
 dl{margin:0}
 dt{color:#737164;margin-top:26px}
@@ -81,6 +83,53 @@ footer{height:80px;position:sticky;bottom:0;z-index:4;background:var(--paper)}
 dialog{padding:24px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+#bar{width:16.6667%}
+#tabs{overflow:auto;scrollbar-width:none;padding:8px;min-width:0}
+#tabs button{flex-shrink:0}
+#tabs img{pointer-events:none}
+#photo{transition:filter .6s,opacity .6s;pointer-events:none}
+figure{overflow:hidden}
+.pin{position:absolute;width:28px;height:28px;border:1px solid #fff9;border-radius:100%;background:#211e17cc;color:white;font:12px Georgia;box-shadow:0 0 0 5px #fff3,0 2px 10px #221a1555;transform:translate(-50%,-50%);transition:scale .25s,background .25s}
+.pin:hover,.pin:focus-visible{background:var(--accent);scale:1.14}
+.zoom .pin{display:none}
+.zoom #photo{filter:blur(3px) saturate(.84);opacity:.66}
+#lens{width:min(55%,36vh,330px);border:2px solid #fff;box-shadow:0 0 0 1px #251e1688,0 0 0 7px #fff7,0 18px 50px #39241655,inset 0 0 25px #25160326;transition:opacity .28s,scale .48s cubic-bezier(.2,.7,.12,1)}
+#lens:after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 28% 8%,#fff4,transparent 38%)}
+#lens:before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;border:1px solid white;box-shadow:0 0 3px 1px #251e1644}
+#detail{z-index:2;pointer-events:none}
+#detail button,#detail input{pointer-events:auto}
+#detail h2{font-size:clamp(42px,5.4vw,98px);line-height:1.06;letter-spacing:-.055em;text-wrap:balance;margin:22px 0 12px}
+#detail p{min-height:6.8em;max-width:295px;margin:16px 0 26px}
+#power{display:flex;gap:15px;align-items:center;max-width:270px;border-top:1px solid var(--line);padding-top:18px}
+#scale{width:100%;accent-color:var(--accent);min-width:65px;cursor:pointer}
+#power output{font:italic 22px Georgia;white-space:nowrap}
+#parts button{width:100%;display:flex;justify-content:flex-start;gap:12px;font:18px Georgia;padding:14px 0;border-bottom:1px solid var(--line);text-align:left}
+#parts b{font:11px 'Courier New',monospace;border-radius:50%;border:1px solid var(--line);padding:7px}
+#parts [aria-pressed=true] b{background:var(--accent);color:white}
+#parts button:hover,#parts [aria-pressed=true]{color:var(--accent)}
+#parts{text-align:left}
+#parts small{color:#716c61}
+#zoom{min-height:32px}
+#journal p:after{content:"Illustration created with AI for this atlas.";display:block;margin-top:12px;font:italic 15px Georgia}
+@media(min-width:851px) and (max-width:1100px){.counter .track{width:9vw}#parts button{gap:6px;font-size:16px}}
+@media(max-width:850px){
+ footer{gap:6px}
+ .zoom #lens,#lens{width:min(51%,24svh)}
+ #detail{padding:16px 0 0}
+ #detail h2{font-size:36px;margin:10px 0 0}
+ #detail p{min-height:0;font-size:14px;line-height:1.5;margin:10px 0}
+ #power{max-width:none;padding:6px 0}
+ #parts{display:flex;flex-wrap:wrap;gap:5px}
+ #parts small{display:none}
+ #parts button{width:auto;font-size:15px;border:none;padding:5px 8px 5px 0;gap:5px}
+ body.studying figure{height:clamp(240px,38svh,425px)}
+ body.studying aside{flex-wrap:wrap;gap:4px;margin-bottom:8px}
+ body.studying #zoom{position:absolute;right:0;top:0;background:var(--paper);padding:5px 9px;border:1px solid var(--line);border-radius:25px;font-size:12px}
+ #tabs{gap:9px}
+ #tabs button{width:clamp(31px,8vw,42px);height:auto;aspect-ratio:1}
+ .pin{width:24px;height:24px}
+}
 </style>
 </head>
 <body>
@@ -95,10 +144,14 @@ dialog{padding:24px}
   <p></p>
   <button class="primary" id="notes">Field notes <span>↗</span></button>
  </article>
- <figure tabindex="0" aria-label="Flower photograph. Press Enter to magnify, then use the arrow keys to move.">
+ <section id="detail" hidden>
+   <div id="caption" aria-live="polite"><div class="plate mono"></div><h2></h2><p></p></div>
+   <label id="power"><small>Zoom</small><input id="scale" type="range" min="1.5" max="5" value="2.8" step=".1"><output for="scale"></output></label>
+ </section>
+ <figure tabindex="0" aria-label="Flower illustration. Press Enter to magnify, then use the arrow keys to move.">
    <img id="photo" alt=""><div id="lens"></div>
  </figure>
- <aside>
+ <aside><div id="parts" hidden></div>
   <dl><dt class="mono">Family</dt><dd id="family"></dd>
    <dt class="mono">Bloom</dt><dd id="season"></dd>
    <dt class="mono">Habit</dt><dd id="habit"></dd></dl>
@@ -107,7 +160,7 @@ dialog{padding:24px}
 </main>
 <footer>
  <div id="tabs"></div>
- <div class="counter flex mono"><span id="count"></span><div class="track"><i id="bar"></i></div>03</div>
+ <div class="counter flex mono"><span id="count"></span><div class="track"><i id="bar"></i></div>06</div>
  <div class="flex"><button class="circle" id="prev" aria-label="Previous specimen">←</button><button class="circle" id="next" aria-label="Next specimen">→</button></div>
 </footer>
 <dialog><div class="flex"><small>Folia / Botanical atlas</small><button class="circle" id="close" aria-label="Close">×</button></div>
@@ -118,28 +171,124 @@ dialog{padding:24px}
 const plants=[
  ['Poppy','Papaver rhoeas','Papaveraceae','Late spring','Annual','Vermilion petals unfold like crumpled tissue around a dark ring of stamens.','The common poppy thrives on disturbed ground. Look closely at the central capsule. Its star-shaped top remains after the petals fall, and tiny openings beneath it release seeds as the stem moves.','#f7f4ec','#ad3918','/sites/folia/poppy.webp'],
  ['Iris','Iris germanica','Iridaceae','Late spring','Perennial','Ruffled violet petals curl around a flash of gold, with fine veins tracing the folds.','The three outer segments are called falls. Follow the fuzzy yellow beard toward the center of the flower. Above it, the upright segments are known as standards.','#f1f0f7','#5a438d','/sites/folia/iris.webp'],
- ['Magnolia','Magnolia × soulangeana','Magnoliaceae','Early spring','Deciduous tree','A pale crown rises from a deep pink base, often before the first leaves emerge.','The saucer magnolia is a hybrid. Its petals and sepals look so similar that botanists call them tepals. Compare their thickness and shape with the thin, wrinkled petals of the poppy.','#faf0ed','#9e3559','/sites/folia/magnolia.webp']
+ ['Magnolia','Magnolia × soulangeana','Magnoliaceae','Early spring','Deciduous tree','A pale crown rises from a deep pink base, often before the first leaves emerge.','The saucer magnolia is a hybrid. Its petals and sepals look so similar that botanists call them tepals. Compare their thickness and shape with the thin, wrinkled petals of the poppy.','#faf0ed','#9e3559','/sites/folia/magnolia.webp'],
+ ['Rose','Rosa hybrid','Rosaceae','Spring to fall','Shrub','Layers of pink petals open above a star of pointed green sepals.','Look beneath the bloom. The green sepals once enclosed the bud. The cup below them can become a rose hip, with small dry fruits inside.','#fbf0ee','#a33250','/sites/folia/rose.webp'],
+ ['Lily','Lilium hybrid','Liliaceae','Summer','Bulbous perennial','Six orange anthers stand out against a pale trumpet of curling tepals.','Find the green stigma among the orange anthers. The stigma receives pollen, while the anthers produce it. Notice how far both extend beyond the trumpet.','#f6f5e9','#945420','/sites/folia/lily.webp'],
+ ['Sunflower','Helianthus annuus','Asteraceae','Summer','Annual','A golden fringe surrounds hundreds of tiny flowers packed into spirals.','Look for two sets of spirals running in opposite directions. Each disk floret in this dense arrangement can produce a single fruit containing one seed.','#faf5e4','#874619','/sites/folia/sunflower.webp']
 ];
 const $=s=>document.querySelector(s);
 const fig=$('figure'),pic=$('#photo'),lens=$('#lens'),dialog=$('dialog');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let current=0,zoom=false,x=.5,y=.42;
 $('.brand svg').innerHTML=Array.from({length:12},(_,i)=>'<ellipse cx="0" cy="11" rx="2.4" ry="8" transform="rotate('+i*30+')"/>').join('');
-function position(){
- const w=fig.clientWidth,h=fig.clientHeight,r=lens.offsetWidth/2;
- const ratio=pic.naturalWidth/pic.naturalHeight||.8;
+// Each entry names one detail, its explanation, and focus regions in
+// normalized image coordinates. The first region anchors the guided pan.
+const anatomy=[
+ [
+  ['Stigma','The star on top of the poppy’s seed capsule catches pollen. Each velvety ridge is a receptive surface.',[.442,.337,.089,.05]],
+  ['Anthers','The dark tips around the center make and release pollen. Each tip sits on a slender stalk called a filament.',[.57,.32,.09,.105],[.335,.296,.075,.078],[.49,.425,.13,.045]],
+  ['Petals','Look for light passing through the wrinkles. The petals unfold from a tightly packed bud and help attract pollinators.',[.52,.128,.23,.095],[.24,.408,.13,.15],[.76,.37,.19,.18],[.52,.56,.24,.15]],
+  ['Stem','Fine bristles cover this curving flower stalk. Inside, narrow vessels carry water up to the bloom.',[.237,.815,.045,.11],[.28,.95,.038,.07]]
+ ],[
+  ['Beard','A fuzzy stripe of yellow hairs runs along the lower petal. It gives visiting insects a line to follow toward the flower’s center.',[.617,.427,.079,.038],[.254,.39,.07,.03]],
+  ['Falls','These broad outer segments sweep down. A bee can land on one and move under the arch above it.',[.73,.669,.177,.15],[.18,.562,.133,.154]],
+  ['Standards','The upright inner segments form a crown. Backlighting reveals a network of veins beneath the ruffled edges.',[.441,.147,.15,.104],[.749,.2,.112,.076]]
+ ],[
+  ['Tepals','The outer and inner floral parts look alike in magnolias, so botanists call both tepals. They shelter the flower’s center before it opens.',[.45,.33,.21,.27],[.71,.46,.2,.148],[.225,.474,.1,.16]],
+  ['Leaf','The small green blade is beginning to unfurl. As it expands, chlorophyll helps the leaf use light to make sugars.',[.744,.735,.058,.037]],
+  ['Twig','A woody shoot supports the heavy bloom. Water moves up through conducting tissue beneath the bark.',[.32,.911,.05,.074]]
+ ],
+ [
+  ['Sepals','These pointed green lobes wrapped around the bud, protecting the developing petals. As the rose opened, they folded back. Together they form the calyx.',[.281,.602,.047,.079],[.454,.516,.044,.036],[.535,.59,.034,.048],[.586,.647,.038,.049],[.251,.686,.023,.063],[.208,.55,.047,.023],[.44,.647,.023,.051]],
+  ['Petals','The overlapping pink petals attract pollinators. Follow the branching veins from the pale base of a petal toward its thin, curled rim.',[.51,.237,.269,.153],[.186,.305,.149,.166],[.77,.305,.144,.104],[.585,.43,.157,.068],[.342,.132,.077,.083]],
+  ['Floral cup','The green cup just below the petals is the hypanthium. In a rose it surrounds the ovaries and can swell into a fleshy rose hip.',[.39,.581,.054,.035]],
+  ['Stalk','This slender support is called the pedicel. Vessels inside carry water and dissolved minerals up to the flower.',[.38,.796,.026,.165]]
+ ],[
+  ['Anthers','The six orange structures are coated with pollen. Each anther sits at the tip of a filament, and together they form a stamen.',[.398,.308,.055,.027],[.51,.28,.032,.058],[.644,.36,.055,.018],[.494,.388,.041,.028],[.679,.439,.05,.018],[.584,.506,.024,.043]],
+  ['Stigma','The lobed green tip receives pollen. Its surface helps hold grains in place so compatible pollen can germinate.',[.662,.273,.032,.023]],
+  ['Style','Trace the green shaft from the stigma toward the flower’s base. Pollen tubes grow down through the style to reach the ovules.',[.578,.353,.016,.019],[.607,.318,.014,.021],[.544,.391,.014,.018],[.498,.437,.016,.02]],
+  ['Tepals','The six pale segments curve back to reveal the reproductive parts. In lilies, three petals and three sepals look so similar that all six are called tepals.',[.77,.625,.083,.066],[.647,.149,.067,.078],[.281,.101,.12,.07],[.108,.405,.087,.076],[.423,.73,.108,.106],[.831,.352,.09,.05]]
+ ],[
+  ['Disk florets','Each little tube in the brown center is a flower of its own. The outer florets open first, followed by rings of younger florets closer to the center.',[.498,.26,.204,.155],[.503,.412,.236,.187]],
+  ['Ray florets','Each yellow strap around the edge belongs to a separate flower. Together these rays form a bright target for visiting pollinators.',[.802,.366,.15,.176],[.173,.396,.135,.158],[.54,.115,.183,.1],[.497,.66,.225,.08],[.273,.209,.091,.083],[.728,.208,.094,.08],[.253,.596,.096,.082],[.734,.593,.094,.082]],
+  ['Bracts','The pointed green tips beneath the rays are modified leaves called bracts. They surround the whole flower head and protect it as it develops.',[.52,.72,.018,.023],[.374,.747,.011,.018]],
+  ['Stem','The sturdy stem supports the weight of the entire flower head. Look for the stiff hairs along its surface.',[.49,.852,.029,.127]]
+ ]
+];
+let active=-1,flight;
+function geometry(){
+ const w=fig.clientWidth,h=fig.clientHeight,ratio=pic.naturalWidth/pic.naturalHeight||.8;
  const iw=Math.min(w,h*ratio),ih=iw/ratio;
- const left=Math.max(0,Math.min(w-2*r,w*x-r)),top=Math.max(0,Math.min(h-2*r,h*y-r));
- lens.style.transform='translate('+left+'px,'+top+'px)';
- lens.style.backgroundSize=iw*2.6+'px '+ih*2.6+'px';
- lens.style.backgroundPosition=(r-2.6*(w*x-(w-iw)/2))+'px '+(r-2.6*(h*y-h+ih))+'px';
+ return {iw,ih,left:(w-iw)/2,top:h-ih};
+}
+function describe(i){
+ if(i===active)return;
+ active=i;
+ const part=anatomy[current][i];
+ $('#detail .plate').textContent=plants[current][0]+' / '+(part?'Detail 0'+(i+1):'Free view');
+ $('#detail h2').textContent=part?.[0]||'Explore';
+ $('#detail p').textContent=part?.[1]||'Move the lens over a flower part or choose a detail by name to see what it does.';
+ [...$('#parts').querySelectorAll('button')].forEach((b,n)=>b.setAttribute('aria-pressed',i===n));
+ if(!reduced.matches)$('#caption').animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
+}
+function identify(){
+ const i=anatomy[current].findIndex(([, ,...zones])=>zones.some(([u,v,a,b])=>((x-u)/a)**2+((y-v)/b)**2<=1));
+ describe(i);
+}
+function position(){
+ const {iw,ih,left,top}=geometry();
+ fig.querySelectorAll('.pin').forEach((pin,i)=>{
+   const [u,v]=anatomy[current][i][2];
+   pin.style.left=left+u*iw+'px';pin.style.top=top+v*ih+'px';
+ });
+ if(!zoom)return;
+ const r=lens.offsetWidth/2,k=Number($('#scale').value);
+ const cx=Math.max(r+8,Math.min(fig.clientWidth-r-8,left+x*iw));
+ const cy=Math.max(r+8,Math.min(fig.clientHeight-r-8,top+y*ih));
+ lens.style.transform='translate('+(cx-r)+'px,'+(cy-r)+'px)';
+ lens.style.backgroundSize=iw*k+'px '+ih*k+'px';
+ lens.style.backgroundPosition=(r-2-x*iw*k)+'px '+(r-2-y*ih*k)+'px';
+ $('#power output').textContent=k.toFixed(1)+'×';
 }
 function magnify(on){
+ cancelAnimationFrame(flight);
  zoom=on;fig.classList.toggle('zoom',on);
+ document.body.classList.toggle('studying',on);
+ $('article').hidden=$('dl').hidden=on;
+ $('#detail').hidden=$('#parts').hidden=!on;
  $('#zoom').setAttribute('aria-pressed',on);
  $('#zoom span').textContent=on?'Close lens':'Magnify';
- if(on){pic.getAnimations().forEach(a=>a.cancel());position()}
+ if(on&&fig.getBoundingClientRect().top<0)fig.scrollIntoView({block:'start'});
+ if(on){pic.getAnimations().forEach(a=>a.cancel());position();identify()}
+ else active=-1;
 }
+function focusPart(i){
+ const [u,v]=anatomy[current][i][2];
+ cancelAnimationFrame(flight);
+ if(!zoom||reduced.matches){x=u;y=v;magnify(true);describe(i);return}
+ const a=x,b=y,start=performance.now();
+ describe(i);
+ function pan(now){
+  const t=Math.min(1,Math.max(0,(now-start)/690)),s=t*t*(3-2*t);
+  x=a+(u-a)*s;y=b+(v-b)*s;position();
+  if(t<1)flight=requestAnimationFrame(pan);
+ }
+ flight=requestAnimationFrame(pan);
+}
+function markers(){
+ fig.querySelectorAll('.pin').forEach(b=>b.remove());
+ $('#parts').innerHTML='<small>Flower anatomy</small>';
+ anatomy[current].forEach(([name],i)=>{
+  const pin=document.createElement('button'),choice=document.createElement('button');
+  pin.className='pin';pin.textContent=i+1;pin.title=name;pin.setAttribute('aria-label','Magnify '+name);
+  choice.innerHTML='<b>0'+(i+1)+'</b>'+name;
+  choice.onclick=()=>focusPart(i);
+  pin.onclick=e=>{e.stopPropagation();focusPart(i);fig.focus({preventScroll:true})};
+  fig.append(pin);$('#parts').append(choice);
+ });
+ position();
+}
+$('#scale').oninput=position;
 function select(i){
  current=(i+plants.length)%plants.length;
  const [name,latin,family,season,habit,text,note,bg,ink,url]=plants[current];
@@ -154,9 +303,12 @@ function select(i){
  $('em').textContent=latin;$('article p').textContent=text;
  $('#family').textContent=family;$('#season').textContent=season;$('#habit').textContent=habit;
  $('#journal p').textContent=note;
+ markers();
  pic.src=url;pic.alt=name+' botanical illustration';
  lens.style.backgroundImage='url("'+url+'")';
  [...$('#tabs').children].forEach((el,n)=>el.setAttribute('aria-pressed',n===current));
+ const tabs=$('#tabs'),tab=tabs.children[current];
+ tabs.scrollLeft+=tab.getBoundingClientRect().left-tabs.getBoundingClientRect().left-tabs.clientWidth/2+tab.clientWidth/2;
  if(reduced.matches)return;
  pic.animate([{clipPath:'circle(0% at 50% 42%)'},{clipPath:'circle(90% at 50% 42%)'}],{duration:850,easing:'cubic-bezier(.22,.7,.15,1)'});
  document.querySelectorAll('article>*,dd').forEach((el,n)=>el.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:420,delay:n*39,fill:'backwards',easing:'ease-out'}));
@@ -172,18 +324,30 @@ plants.forEach(([name,,,,,,,,,url],i)=>{
 });
 $('#next').onclick=()=>select(current+1);
 $('#prev').onclick=()=>select(current-1);
-$('#zoom').onclick=()=>{x=.5;y=.4;magnify(!zoom);if(zoom)fig.focus({preventScroll:true})};
+$('#zoom').onclick=()=>{
+ if(zoom)magnify(false);
+ else{focusPart(0);fig.focus({preventScroll:true})}
+};
 function move(e){
- const rect=fig.getBoundingClientRect();
- x=(e.clientX-rect.left)/rect.width;y=(e.clientY-rect.top)/rect.height;
- position();
+ cancelAnimationFrame(flight);
+ const rect=fig.getBoundingClientRect(),{left,top,iw,ih}=geometry();
+ x=Math.min(1,Math.max(0,(e.clientX-rect.left-left)/iw));
+ y=Math.min(1,Math.max(0,(e.clientY-rect.top-top)/ih));
+ if(zoom){position();identify()}
 }
 fig.onpointermove=e=>{if(zoom)move(e)};
-fig.onclick=e=>{move(e);magnify(!zoom)};
+fig.onpointerdown=e=>{if(zoom)move(e)};
+
+fig.onclick=e=>{
+ if(e.target.closest('.pin'))return;
+ if(zoom){move(e);return}
+ move(e);magnify(true);
+};
 new ResizeObserver(position).observe(fig);
 pic.onload=position;
 document.onkeydown=e=>{
  if(dialog.open)return;
+ if(e.target.matches('input')&&e.key!=='Escape')return;
  if(e.key==='Enter'&&e.target===fig){$('#zoom').click();return}
  if(e.key==='Escape'){magnify(false);return}
  if(!e.key.startsWith('Arrow'))return;
@@ -191,13 +355,13 @@ document.onkeydown=e=>{
    if(e.key==='ArrowLeft'||e.key==='ArrowRight')select(current+(e.key==='ArrowLeft'?-1:1));
    return;
  }
- e.preventDefault();
- x=Math.min(1,Math.max(0,x+(e.key==='ArrowRight'?.035:e.key==='ArrowLeft'?-.035:0)));
- y=Math.min(1,Math.max(0,y+(e.key==='ArrowDown'?.035:e.key==='ArrowUp'?-.035:0)));
- position();
+ e.preventDefault();cancelAnimationFrame(flight);
+ x=Math.min(1,Math.max(0,x+(e.key==='ArrowRight' ? .035 : e.key==='ArrowLeft'?-.035:0)));
+ y=Math.min(1,Math.max(0,y+(e.key==='ArrowDown' ? .035 : e.key==='ArrowUp'?-.035:0)));
+ position();identify();
 };
 function panel(isNote){
- $('h2').textContent=isNote?plants[current][0]:'Specimen index';
+ $('dialog h2').textContent=isNote?plants[current][0]:'Specimen index';
  $('#entries').hidden=isNote;$('#journal').hidden=!isNote;
  $('output').textContent='';$('textarea').value='';
  try{$('textarea').value=localStorage.getItem('folia.'+current)||''}catch{}
@@ -210,7 +374,10 @@ $('#save').onclick=()=>{
  try{localStorage.setItem('folia.'+current,$('textarea').value);$('output').textContent='Saved'}
  catch{$('output').textContent='Storage unavailable'}
 };
-select(0);
+// Feature the rose without renumbering saved notes for earlier plates.
+const start=plants.findIndex(p=>p[0].toLowerCase()===location.hash.slice(1).split('/')[0]);
+select(start<0?3:start);
+if(location.hash.endsWith('/detail'))focusPart(0);
 </script>
 </body>
 </html>

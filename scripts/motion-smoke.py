@@ -31,7 +31,7 @@ with sync_playwright() as pw:
                 assert page.input_value('textarea') == 'Petal detail'
                 page.click('#close')
                 page.click('#index')
-                page.click('#entries button:last-child')
+                page.click('#entries button:nth-child(3)')
                 assert page.inner_text('h1') == 'Magnolia'
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             if i == 1:
