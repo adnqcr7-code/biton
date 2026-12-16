@@ -60,6 +60,30 @@ details summary{min-height:44px;display:flex;align-items:center;font-weight:600;
 footer{border-top:1px solid var(--color-border);padding:32px 0;color:var(--color-muted)}
 @media(min-width:768px){.hero{grid-template-columns:1.1fr .9fr}}
 @media(max-width:768px){.grid,.tiers{grid-template-columns:1fr}section{padding:48px 0}}
+
+:root{--color-primary:#154b44;--color-on-primary:white;--color-bg:#fcfaf4}
+header .nav{padding:16px 20px}
+main>section:first-child{max-width:none;padding:0}
+.hero{position:relative;isolation:isolate;min-height:clamp(530px,77vh,830px);color:white;display:flex;padding:48px max(6vw,calc((100vw - 1080px)/2))}
+.cove,.cove:after,.glints{position:absolute;inset:0}
+.cove{z-index:-1;overflow:hidden;background:#194d4a}
+.cove:after{content:"";background:linear-gradient(95deg,#08221fd9,transparent 86%)}
+.cove img{height:100%;border-radius:0;object-position:66% center}
+.hero .muted,.hero .eyebrow{color:white}
+.hero .muted{max-width:385px;font-size:18px;margin-bottom:30px}
+.hero .eyebrow{font-size:11px;letter-spacing:.23em}
+.hero h1{font-weight:500;font-size:clamp(64px,8vw,120px);line-height:.94;letter-spacing:-.055em;margin:26px 0}
+.hero .btn{background:#fffdf4;color:#113833;border:none;padding:15px 25px}
+.hero .btn:after{content:'↓';margin-left:24px}
+section.wrap:not(:first-child){padding-block:50px}
+#escapes .card{background:#e7eee9;border:none}
+#escapes .card:last-child{background:#f1e8da}
+#escapes h3{font-size:28px}
+@media(max-width:680px){.navlinks{display:none}.cove:after{background:#08221f88}}
+@media(prefers-reduced-motion:no-preference){
+ .glints i{position:absolute;width:5px;height:2px;background:white;box-shadow:0 0 5px 2px #fff8;border-radius:50%;animation:glint 3s linear infinite;opacity:0}
+ @keyframes glint{0%,32%,68%,100%{opacity:0}50%{opacity:.95;transform:translate(4px,2px) scaleX(1.75)}}
+}
 </style>
 </head>
 <body>
@@ -79,18 +103,14 @@ footer{border-top:1px solid var(--color-border);padding:32px 0;color:var(--color
   <section class="wrap">
     <div class="hero">
       <div>
-        <p class="eyebrow">Coastal Escapes — Editorial, Minimal</p>
-        <h1>Slow days, warm sand, open sea.</h1>
-        <p class="muted">Atlas Coast is a small collection of coastal stays: quiet coves, cliff houses, and harbour towns, chosen for long mornings and unhurried evenings.</p>
-        <ol class="flow" aria-label="How it works">
-          <li>1. Land</li>
-          <li>2. Browse escapes</li>
-          <li>3. Pick a stay</li>
-          <li>4. Book</li>
-        </ol>
+        <p class="eyebrow">The Mediterranean collection</p>
+        <h1>Slow days.<br><em>Open sea.</em></h1>
+        <p class="muted">Cliff houses and harbour stays for long mornings and unhurried evenings.</p>
+
         <a class="btn btn-primary" href="#escapes">Browse escapes</a>
       </div>
-      <img src="../../atlas-coast/hero-coast.webp" alt="A quiet sandy cove between warm terracotta cliffs at golden hour, calm sea in the distance">
+      <div class="cove"><img src="/previews/atlas-cove.jpg" alt="Sailboat anchored below a sunlit cliff house">
+        <div class="glints" aria-hidden="true"></div></div>
     </div>
   </section>
 
@@ -99,7 +119,7 @@ footer{border-top:1px solid var(--color-border);padding:32px 0;color:var(--color
     <p class="muted">Pick a stay. Your choice appears in the booking summary below.</p>
     <div class="grid">
       <article class="card">
-        <img src="../../atlas-coast/cliff-house.webp" alt="A small whitewashed house on a terracotta cliff above a sandy cove" loading="lazy">
+
         <div class="card-body">
           <h3>Cliff House, Sandy Cove</h3>
           <p class="muted">A whitewashed house on the cliff, steps from a sheltered beach. Two bedrooms, a shaded terrace, and sea views from every room.</p>
@@ -108,7 +128,7 @@ footer{border-top:1px solid var(--color-border);padding:32px 0;color:var(--color
         </div>
       </article>
       <article class="card">
-        <img src="../../atlas-coast/harbour.webp" alt="Stone harbour buildings with terracotta roofs and wooden boats on calm water at sunrise" loading="lazy">
+
         <div class="card-body">
           <h3>Harbour House, Old Town</h3>
           <p class="muted">A stone house on the harbour front, beside the morning boats. One bedroom, a kitchen for slow breakfasts, and a flat walk to town.</p>
@@ -133,7 +153,7 @@ footer{border-top:1px solid var(--color-border);padding:32px 0;color:var(--color
     <h2>Questions</h2>
     <details><summary>What is included in a stay?</summary><p class="muted">Linen, towels, kitchen basics, and local arrival notes. Breakfast and guided walks are in the higher tiers above.</p></details>
     <details><summary>Can I change my dates?</summary><p class="muted">Yes, up to 14 days before arrival, subject to availability. This demo booking does not take payment.</p></details>
-    <details><summary>Are the photos real places?</summary><p class="muted">The three photos on this page are generated editorial images for this demo design, not photographs of a specific bookable property.</p></details>
+    <details><summary>Is this a real place?</summary><p class="muted">The coastal image was generated for this demo. The stays are fictional.</p></details>
   </section>
 
   <section class="wrap" id="book">
@@ -172,6 +192,16 @@ document.getElementById('bookBtn').addEventListener('click', function(){
     ? 'Demo booking confirmed for: ' + s.replace('Picked: ', '') + '. No payment taken.'
     : 'Please pick a stay first.';
 });
+</script>
+<script>
+const water = document.querySelector('.glints');
+for(let i=0;i<65;i++){
+  const spark=document.createElement('i');
+  spark.style.left=(18+Math.random()*46)+'%';
+  spark.style.top=(59+Math.random()*35)+'%';
+  spark.style.animationDelay=(-Math.random()*3)+'s';
+  water.append(spark);
+}
 </script>
 </body>
 </html>
