@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.29.0 — 2026-12-16
+
+- Added three mobile apps with real photography: FREEWAVE (music player with synced lyrics, queue and Islamic mode warning), Nest (Apple Home-style smart home with scenes, rooms and device tiles), Atlas Go (Airbnb-style stays with search, booking breakdown in CAD and trips).
+
 ## 0.28.0
 
 - Added Folia, Orbitarium and Syncopate. Explore botanical details, rotate the outer planets or compose a drum loop.

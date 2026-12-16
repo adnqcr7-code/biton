@@ -1,5 +1,5 @@
 {
-  "version": "0.28.0",
+  "version": "0.29.0",
   "sites": [
     {
       "slug": "folia",
@@ -657,11 +657,74 @@
       "theme": "warm",
       "eyebrow": "JUNE PARK / PHOTOGRAPHY",
       "headline": "Quiet light, honest places.",
-      "sub": "Landscapes, city light and quiet portraits — every frame opens full-size.",
+      "sub": "Landscapes, city light and quiet portraits \u2014 every frame opens full-size.",
       "preview": {
         "kind": "image",
         "src": "/previews/june-park.jpg",
         "alt": "June Park homepage preview"
+      }
+    },
+    {
+      "slug": "freewave",
+      "name": "FREEWAVE",
+      "category": "Mobile apps",
+      "job": "Playing your music",
+      "cat": "Music",
+      "search": "freewave music player songs playlists lyrics islamic mode mobile app",
+      "palette": [
+        "#0A0A0A",
+        "#C8F04A"
+      ],
+      "theme": "dark",
+      "eyebrow": "FREEWAVE / MUSIC APP",
+      "headline": "Full songs. Free forever.",
+      "sub": "Lyrics, queue, Islamic mode.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/freewave.jpg",
+        "alt": "FREEWAVE mobile app preview"
+      }
+    },
+    {
+      "slug": "nest-home",
+      "name": "Nest",
+      "category": "Mobile apps",
+      "job": "Controlling your home",
+      "cat": "Smart Home",
+      "search": "nest smart home lights thermostat scenes rooms mobile app",
+      "palette": [
+        "#F2F2F7",
+        "#F59E0B"
+      ],
+      "theme": "light",
+      "eyebrow": "NEST / SMART HOME",
+      "headline": "Your home, one tap.",
+      "sub": "Scenes, rooms, real device state.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/nest-home.jpg",
+        "alt": "Nest smart home app preview"
+      }
+    },
+    {
+      "slug": "atlas-go",
+      "name": "Atlas Go",
+      "category": "Mobile apps",
+      "job": "Booking a stay",
+      "cat": "Travel",
+      "search": "atlas go travel stays booking hotels trips mobile app",
+      "palette": [
+        "#FFFFFF",
+        "#FF385C"
+      ],
+      "theme": "light",
+      "eyebrow": "ATLAS GO / TRAVEL APP",
+      "headline": "Where to next?",
+      "sub": "Real photos, honest CAD totals.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/atlas-go.jpg",
+        "alt": "Atlas Go travel app preview"
       }
     }
   ]
