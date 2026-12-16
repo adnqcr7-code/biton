@@ -1,0 +1,12 @@
+.library-controls select,#saveDialog input[type=text]{background:#111418;color:#eef1f5;border:1px solid var(--line);border-radius:22px;padding:11px 15px;font:inherit;font-size:12px;max-width:100%}
+.reference-tools{display:flex;gap:6px;justify-content:space-between;padding:10px 15px;border-top:1px solid var(--line)}
+.reference-tools button,#resetLibrary{color:#bcc2cc;font-size:12px;padding:6px 2px}
+.reference-tools button:hover,.reference-tools [aria-pressed=true],.reference-tools [data-tool=mix],#resetLibrary{color:var(--lime)}
+#saveDialog{margin:auto;width:min(370px,92vw);background:#14171b;color:white;border:1px solid #353941;padding:24px;border-radius:20px}
+#saveDialog::backdrop{background:#000a}
+#saveDialog fieldset{border:0;margin:15px 0;max-height:40vh;overflow:auto}
+#saveDialog label{display:block;padding:8px 0;overflow-wrap:anywhere;font-size:14px}
+#saveDialog input{accent-color:var(--lime);margin-right:6px}
+#saveDialog input[type=text]{width:100%;margin-bottom:18px}
+#saveDialog form>button{padding:10px 16px;border-radius:24px;color:white}
+#saveDialog form>button:last-child{background:var(--lime);color:#111}

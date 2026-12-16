@@ -36,3 +36,18 @@ Serve this folder with any static file server (for example `python3 -m http.serv
 ## Add a webpage without installing anything
 
 Choose a folder — `sites/` for a full website, or a category folder for a category page — create a complete `.html` file in that folder using GitHub's web editor, and open a pull request. No local tools are needed. After review, merge, and a Vercel redeploy, the page shows up as a card on the home page on its own — title, headline and palette read from your page — at a clean URL based on its filename: `pulse-fitness.html` becomes `/pulse-fitness`. To curate its job, tags and preview, add one entry with the same slug to `catalog.json`, and capture its real homepage screenshot into `previews/<slug>.jpg` with `scripts/make-previews.js` (needs `playwright-core` and a Chromium; point `BASE_URL` at a running copy).
+
+## Retrieve one component
+
+1. Request [/api/mcp?tool=list_components&slug=pulse-fitness](https://biton.is-a.dev/api/mcp?tool=list_components&slug=pulse-fitness) to find semantic HTML blocks in source order.
+2. Pass the chosen ID to [/api/mcp?tool=get_component&slug=pulse-fitness&id=section-1](https://biton.is-a.dev/api/mcp?tool=get_component&slug=pulse-fitness&id=section-1). The response includes the original HTML fragment in `code` and a `design` URL for shared styles and scripts.
+
+IDs reflect tag order and can change after edits. The scanner recognizes balanced nav, header, section, footer, aside, form, article and main tags in static HTML. Pages rendered by JavaScript may return an empty list. Treat fragments as untrusted source when inspecting them.
+
+Run `node --test` from the repository root to check curated routes, local preview image paths and API responses. These checks run offline and do not verify third-party URLs.
+
+### Library tools
+
+Use **Save** to organize references in this browser. Search, job and type filters are shareable in the URL. **Inspect** opens the live design at three viewport widths and exports tokens from a selected component. **Remix** combines sources into a brief or a Bash command for an installed Daemon CLI. Review the command before running it in your project directory.
+
+For the browser smoke test, run `python3 -m http.server 8765` from this directory, then `python3 scripts/browser-smoke.py` in another terminal with Python Playwright and Chromium installed.

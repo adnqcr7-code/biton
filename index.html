@@ -88,6 +88,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 @keyframes shimmer{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.skeleton{animation:none}}
 </style>
+<link rel="stylesheet" href="/library.css">
 </head>
 <body>
 <div class="grain"></div>
@@ -136,11 +137,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
  </div>
 </div></section>
 <section class="section library" id="library"><div class="wrap"><div class="section-head"><div><div class="kicker">The library</div><h2>Good ideas have a way<br>of finding each other.</h2></div><p>Every card below is a real, working site. Search or filter to find a starting point, then open it and click through.</p></div>
- <div class="library-controls"><label class="library-search">⌕ <input id="search" type="search" placeholder="Search live sites..." aria-label="Search live sites" /></label><div class="seg" id="seg"><button class="on" data-filter="All">All</button><button data-filter="Live websites">Web</button><button data-filter="Mobile apps">Mobile</button></div></div>
+ <div class="library-controls"><label class="library-search">⌕ <input id="search" type="search" placeholder="Search live sites..." aria-label="Search live sites" /></label><select id="shelf" aria-label="Filter by collection"></select><div class="seg" id="seg"><button class="on" data-filter="All">All</button><button data-filter="Live websites">Web</button><button data-filter="Mobile apps">Mobile</button></div></div>
  <div class="jobrail" id="jobrail"><button class="jobchip on" data-job="All">All jobs</button><button class="jobchip" data-job="Ordering food delivery">Ordering food</button><button class="jobchip" data-job="Checking your balance">Checking balance</button><button class="jobchip" data-job="Planning a trip">Planning a trip</button><button class="jobchip" data-job="Tracking a habit">Tracking habits</button><button class="jobchip" data-job="Watching short video">Watching video</button><button class="jobchip" data-job="Logging a workout">Working out</button><button class="jobchip" data-job="Writing a note">Writing notes</button><button class="jobchip" data-job="Focusing for 25 minutes">Focusing</button><button class="jobchip" data-job="Building a color palette">Building palettes</button><button class="jobchip" data-job="Listening to a set">Listening</button><button class="jobchip" data-job="Starting a studio">Starting a studio</button><button class="jobchip" data-job="Collecting responses">Collecting responses</button><button class="jobchip" data-job="Furnishing a room">Furnishing a room</button></div>
  <p class="library-count" id="count">Loading live sites…</p>
  <div class="library-grid" id="library-grid" aria-live="polite"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
- <div class="empty" id="empty">No matching sites. Try a different search.</div>
+ <div class="empty" id="empty">No matching sites. Try a different search. <button id="resetLibrary">Clear filters</button></div>
  <div class="add-note"><strong>Add a page, get a card.</strong> Drop a <code>.html</code> file into <code>sites/</code> (or <code>categories/&lt;category&gt;/</code>), redeploy on Vercel, and it shows up here as a card on its own — title, headline and palette read from your page, no home-page edit needed. Want a curated job, tags and preview? Add one entry to <code>catalog.json</code>. Every card also gets a <strong>Copy prompt</strong> button for your AI agent. Its clean address is <code>/&lt;file-name&gt;</code>, for example <code>/pulse-fitness</code>.</div>
 </div></section>
 
@@ -162,238 +163,18 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 <div class="wrap"><section class="final-cta"><div class="eyebrow"><i class="pulse"></i> Make the next thing better</div><h2>Your next great interface<br>needs a starting point.</h2><p>Explore the visual language. Find a direction. Then build something unmistakably yours.</p><a class="btn btn-primary" href="#library">Explore the library <span>↗</span></a></section></div>
 </main>
 <footer class="footer"><div class="wrap"><div class="footer-top"><div class="footer-brand"><a class="brand" href="#top"><span class="brand-mark">B</span>BITON</a><p>A considered starting point for people who build digital things. Free and open.</p></div><div class="footer-links"><div><strong>EXPLORE</strong><a href="#library">Library</a><a href="#features">Features</a><a href="#workflow">How it works</a></div><div><strong>BITON</strong><a href="#mcp">MCP for AI agents</a><a href="https://github.com/adnqcr7-code/biton">Source on GitHub</a><a href="#top">Back to top ↑</a></div></div></div><div class="footer-bottom"><span>© 2026 BITON. Free and open.</span><span>Made for curious builders. · Built to be adapted.</span></div></div></footer>
-<script>
 
-// BITON home — cards, palettes and counts render from /api/pages, which
-// discovers every page in sites/ + categories/ and enriches it from
-// catalog.json. Adding an .html file adds a card; no homepage edit.
-const menu = document.getElementById('menu');
-const nav = document.getElementById('navlinks');
-menu.addEventListener('click', () => {
-  const open = nav.classList.toggle('mobile-open');
-  menu.setAttribute('aria-expanded', String(open));
-  menu.textContent = open ? '×' : '☰';
-});
-nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-  nav.classList.remove('mobile-open');
-  menu.setAttribute('aria-expanded', 'false');
-  menu.textContent = '☰';
-}));
-
-const search = document.getElementById('search');
-const heroSearch = document.getElementById('heroSearch');
-const grid = document.getElementById('library-grid');
-const empty = document.getElementById('empty');
-const count = document.getElementById('count');
-const segBtns = [...document.querySelectorAll('#seg button')];
-const jobChips = [...document.querySelectorAll('.jobchip')];
-let pages = [];
-let active = 'All';
-let activeJob = 'All';
-
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
-  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-function buildPrompt(p) {
-  if (p.prompt) return p.prompt;
-  const kind = (p.kind || 'Live website').toLowerCase();
-  return [
-    'Use BITON at https://biton.is-a.dev — a free, open library of real, working websites.',
-    `Start from "${p.name}" (${kind}${p.cat ? ', ' + p.cat : ''}${p.job ? ', for ' + p.job.toLowerCase() : ''}) at https://biton.is-a.dev/${p.slug} and open it to click through the real thing.`,
-    `Get its whole code first: https://biton.is-a.dev/api/mcp?tool=get_design&slug=${p.slug} — read 'code' and every file in 'files' before rebuilding.`,
-    p.headline ? `Its idea: "${p.headline}"${p.sub ? ' ' + p.sub : ''}` : '',
-    p.palette?.length ? `Palette: ${p.palette.join(' + ')}.` : '',
-    'Build an original version for my project from its palette, typography, spacing, flow and components — do not copy it 1:1, and do not invent view counts, reviews or rankings for BITON.',
-  ].filter(Boolean).join(' ');
-}
-
-async function copyText(text, btn) {
-  const original = btn.textContent;
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch (e) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    ta.remove();
-  }
-  btn.textContent = 'Copied ✓';
-  btn.classList.add('copied');
-  setTimeout(() => { btn.textContent = original; btn.classList.remove('copied'); }, 1400);
-}
-
-function previewHTML(p) {
-  const pv = p.preview || { kind: 'window' };
-  if (pv.kind === 'image') {
-    return `<img class="thumb" src="${esc(pv.src)}" alt="${esc(pv.alt || p.name + ' screenshot')}" loading="lazy" />`;
-  }
-  if (pv.kind === 'video') {
-    return `<div class="site-art" data-theme="${esc(p.theme || 'dark')}"><video src="${esc(pv.src)}"${pv.poster ? ` poster="${esc(pv.poster)}"` : ""} muted loop playsinline autoplay preload="metadata"></video></div>`;
-  }
-  return `<div class="site-art" data-theme="${esc(p.theme || 'dark')}"><div class="art-window${pv.dark ? ' dark' : ''}">` +
-    `<div class="window-bar"><i></i><i></i><i></i></div><div class="window-inner">` +
-    `<small>${esc(p.eyebrow || p.name.toUpperCase())}</small><h4>${esc(p.headline || p.name)}</h4>` +
-    (p.sub ? `<p>${esc(p.sub)}</p>` : '') +
-    `<span class="window-cta">Open live site ↗</span>` +
-    (pv.shape ? '<div class="window-shape"></div>' : '') +
-    `</div></div></div>`;
-}
-
-function cardHTML(p) {
-  const [bg, accent] = [p.palette?.[0] || '#111317', p.palette?.[1] || '#D5FF71'];
-  const tags = [p.job, p.cat].filter(Boolean)
-    .map(t => `<button type="button" class="ctag" data-tag="${esc(t)}">${esc(t)}</button>`).join('');
-  const searchText = [p.search, p.name, p.slug, p.job, p.cat, p.category, p.headline]
-    .join(' ').toLowerCase();
-  return `<article class="site-card" data-category="${esc(p.category)}" data-job="${esc(p.job || '')}" data-cat="${esc(p.cat || '')}" data-search="${esc(searchText)}">` +
-    `<div class="palstrip" style="background:linear-gradient(90deg,${esc(bg)} 0 60%,${esc(accent)} 60% 100%)" title="Palette — click a hex to copy">` +
-    `<button type="button" class="hex" data-hex="${esc(bg)}">${esc(bg)}</button>` +
-    `<button type="button" class="hex" data-hex="${esc(accent)}">${esc(accent)}</button></div>` +
-    `<a href="/${esc(p.slug)}" aria-label="Open ${esc(p.name)} live site">${previewHTML(p)}</a>` +
-    `<div class="site-info"><strong>${esc(p.name)}</strong><span class="site-type">${esc(p.kind || 'Live website')}</span></div>` +
-    (tags ? `<div class="card-tags">${tags}</div>` : '') +
-    `<div class="card-actions"><a class="open-link" href="/${esc(p.slug)}">Open live site ↗</a>` +
-    `<button type="button" class="copy-prompt" data-copy-prompt="${esc(p.slug)}" aria-label="Copy agent prompt for ${esc(p.name)}">Copy prompt</button></div>` +
-    `</article>`;
-}
-
-function textOn(hex) {
-  const n = parseInt(hex.slice(1), 16);
-  return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 150 ? '#111' : '#fff';
-}
-
-function renderPalettes() {
-  const cg = document.getElementById('colorGrid');
-  cg.innerHTML = pages.map(p => {
-    const [bg, accent] = [p.palette?.[0] || '#111317', p.palette?.[1] || '#D5FF71'];
-    return `<div class="color-card"><div class="color-sw">` +
-      `<button type="button" style="background:${esc(bg)};color:${textOn(bg)}" data-hex="${esc(bg)}">${esc(bg)}</button>` +
-      `<button type="button" style="background:${esc(accent)};color:${textOn(accent)}" data-hex="${esc(accent)}">${esc(accent)}</button></div>` +
-      `<div><strong>${esc(p.name)}</strong><span>${esc(p.cat || p.kind || '')}</span></div></div>`;
-  }).join('');
-}
-
-function updateCounts() {
-  const total = pages.length;
-  const websites = pages.filter(p => p.category === 'Live websites').length;
-  const mobile = pages.filter(p => p.category === 'Mobile apps').length;
-  document.querySelectorAll('[data-count="total"]').forEach(el => el.textContent = total);
-  document.querySelectorAll('[data-count="websites"]').forEach(el => el.textContent = websites);
-  document.querySelectorAll('[data-count="mobile"]').forEach(el => el.textContent = mobile);
-  heroSearch.placeholder = `Search ${total} live sites — try “bank”, “food”, “travel”...`;
-  document.querySelectorAll('[data-coll]').forEach(el => {
-    const n = pages.filter(p => p.cat === el.dataset.coll).length;
-    el.textContent = `${n} site${n === 1 ? '' : 's'} · ${el.dataset.coll}`;
-  });
-}
-
-function filterCards() {
-  const q = search.value.trim().toLowerCase();
-  let shown = 0;
-  grid.querySelectorAll('.site-card').forEach(card => {
-    const show = (active === 'All' || card.dataset.category === active) &&
-      (activeJob === 'All' || card.dataset.job === activeJob) &&
-      (!q || card.dataset.search.includes(q));
-    card.style.display = show ? '' : 'none';
-    if (show) shown++;
-  });
-  empty.style.display = pages.length && !shown ? 'block' : 'none';
-  count.textContent = !pages.length ? 'Loading live sites…'
-    : q || active !== 'All' || activeJob !== 'All'
-      ? `${shown} of ${pages.length} live sites`
-      : `${pages.length} live sites`;
-}
-
-function setFilter(f) {
-  active = f;
-  segBtns.forEach(t => t.classList.toggle('on', t.dataset.filter === f));
-  filterCards();
-}
-function setJob(j) {
-  activeJob = j;
-  jobChips.forEach(t => t.classList.toggle('on', t.dataset.job === j));
-  filterCards();
-}
-segBtns.forEach(b => b.addEventListener('click', () => setFilter(b.dataset.filter)));
-jobChips.forEach(b => b.addEventListener('click', () => {
-  setJob(b.dataset.job);
-  document.getElementById('library').scrollIntoView({ behavior: 'smooth' });
-}));
-search.addEventListener('input', filterCards);
-heroSearch.addEventListener('input', () => { search.value = heroSearch.value; filterCards(); });
-heroSearch.addEventListener('focus', () => {
-  document.getElementById('library').scrollIntoView({ behavior: 'smooth' });
-});
-
-// One delegated handler for everything rendered from the catalog.
-document.addEventListener('click', e => {
-  const hex = e.target.closest('[data-hex]');
-  if (hex) { copyText(hex.dataset.hex, hex); return; }
-  const copyBtn = e.target.closest('[data-copy-prompt]');
-  if (copyBtn) {
-    const page = pages.find(p => p.slug === copyBtn.dataset.copyPrompt);
-    if (page) copyText(buildPrompt(page), copyBtn);
-    return;
-  }
-  const tag = e.target.closest('.ctag');
-  if (tag) {
-    const t = tag.dataset.tag;
-    if (['Travel', 'Finance', 'Food & Drink', 'Fitness', 'Music', 'Video', 'Productivity'].includes(t)) {
-      setJob('All'); search.value = t; heroSearch.value = t;
-    } else {
-      search.value = ''; heroSearch.value = ''; setJob(t);
-    }
-    filterCards();
-    document.getElementById('library').scrollIntoView({ behavior: 'smooth' });
-    return;
-  }
-  const browse = e.target.closest('[data-cat-browse]');
-  if (browse) {
-    search.value = browse.dataset.catBrowse;
-    heroSearch.value = browse.dataset.catBrowse;
-    setFilter('All'); setJob('All'); filterCards();
-    document.getElementById('library').scrollIntoView({ behavior: 'smooth' });
-  }
-});
-
-document.querySelectorAll('.faq-q').forEach(btn =>
-  btn.addEventListener('click', () => btn.closest('.faq-item').classList.toggle('open')));
-document.getElementById('copyPrompt').addEventListener('click', function () {
-  copyText(document.getElementById('agentPrompt').textContent.trim(), this);
-});
-
-async function loadPages() {
-  try {
-    const r = await fetch('/api/pages');
-    if (!r.ok) throw new Error('api ' + r.status);
-    return (await r.json()).pages;
-  } catch (e) {
-    // Local static preview (no Vercel functions): catalog.json still
-    // renders every curated card. Auto-discovery needs /api/pages.
-    const r = await fetch('/catalog.json');
-    if (!r.ok) throw e;
-    return (await r.json()).sites.map(s => ({
-      ...s,
-      kind: s.category === 'Mobile apps' ? 'Mobile app' : 'Live website',
-    }));
-  }
-}
-
-loadPages().then(loaded => {
-  pages = loaded;
-  grid.innerHTML = pages.map(cardHTML).join('');
-  renderPalettes();
-  updateCounts();
-  filterCards();
-}).catch(() => {
-  grid.innerHTML = '<div class="empty" style="display:block">Could not load the library. ' +
-    '<button type="button" class="copy-prompt" onclick="location.reload()">Try again</button></div>';
-  count.textContent = 'Library unavailable';
-});
-</script>
+<p hidden id="saveWarning" role="alert">Storage unavailable. Saves last until you reload.</p>
+<dialog id="saveDialog" aria-labelledby="saveTitle"><form>
+<h3 id="saveTitle">Save to collections</h3>
+<fieldset aria-label="Collections"></fieldset>
+<input type="text" name="newName" maxlength="40" placeholder="New collection name" aria-label="New collection name">
+<button type="button" onclick="this.closest('dialog').close()">Cancel</button>
+<button type="submit">Save changes</button>
+</form></dialog>
+<script src="/library.js"></script>
+<script src="/mixer.js"></script>
+<script src="/inspector.js"></script>
+<script src="/home.js"></script>
 </body>
 </html>
