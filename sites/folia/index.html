@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folia — A botanical atlas</title>
+<style>
+@font-face{font-family:Bodoni;src:url(/sites/folia/display.woff2);font-display:swap}
+*{box-sizing:border-box}
+body{--paper:#f7f4ec;--ink:#28271f;--accent:#b53716;--line:#33301e30;background:var(--paper);color:var(--ink);margin:0;padding:0 4.5vw;font:15px/1.6 Arial,sans-serif;transition:background-color .85s}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;padding:0;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+button:focus-visible,figure:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+header,footer,.flex{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{height:86px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font:600 34px Bodoni,Georgia;letter-spacing:-2px}
+.brand svg{width:31px;fill:var(--accent);transition:transform 1s}
+small,.mono{font:11px/1.6 'Courier New',monospace;letter-spacing:.14em;text-transform:uppercase}
+header small{margin-right:auto;margin-left:10px;padding-left:24px;border-left:1px solid var(--line)}
+.menu{display:grid;grid-template-columns:repeat(2,6px);gap:3px}
+.menu i{border:1px solid;width:6px;height:6px}
+main{display:grid;grid-template-columns:31% 53% 16%;min-height:max(575px,calc(100svh - 186px));position:relative;align-items:center}
+article{z-index:2;pointer-events:none}
+article button{pointer-events:auto}
+.plate{display:flex;align-items:center;gap:14px;color:var(--accent);font-weight:bold}
+.plate:before{content:'';height:1px;width:36px;background:currentColor}
+h1,h2{font:450 clamp(65px,9vw,175px)/1.15 Bodoni,Georgia;letter-spacing:-.075em;margin:16px 0}
+h1.long{font-size:clamp(48px,6.9vw,125px)}
+em{font:italic clamp(20px,2vw,34px) Georgia;color:var(--accent)}
+p{max-width:310px;line-height:1.7;color:#59594f;margin:25px 0 32px}
+.primary{border-radius:100px;background:var(--ink);color:white;padding:13px 24px;gap:26px;font-size:14px;transition:background .25s}
+.primary:hover{background:var(--accent)}
+.primary span{font-size:18px}
+figure{position:absolute;inset:0 13% 0 28%;margin:0;touch-action:pan-y;cursor:zoom-in;isolation:isolate;mix-blend-mode:multiply}
+figure:before{content:'';position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);width:min(92%,75vh);aspect-ratio:1;border:1px solid var(--line);border-radius:50%}
+#photo{width:100%;height:100%;object-fit:contain;object-position:50% 100%;mix-blend-mode:multiply;position:relative;display:block}
+#lens{position:absolute;pointer-events:none;left:0;top:0;width:clamp(142px,17vw,320px);aspect-ratio:1;border-radius:50%;background-color:white;background-repeat:no-repeat;border:2px solid var(--ink);box-shadow:0 10px 44px #281c1330,inset 0 0 25px #3a290923;opacity:0;scale:.55;transition:opacity .2s,scale .24s}
+figure.zoom{cursor:crosshair;touch-action:none}
+.zoom #lens{opacity:1;scale:1}
+aside{grid-column:3;justify-self:end;z-index:1;text-align:right}
+dl{margin:0}
+dt{color:#737164;margin-top:26px}
+dd{font:20px Georgia;margin:5px 0}
+#zoom{margin-top:34px;border-bottom:1px solid currentColor;padding-bottom:4px;color:var(--accent);font-size:14px}
+#zoom svg{width:19px;stroke:currentColor;fill:none;stroke-width:1.6}
+footer{height:100px;border-top:1px solid var(--line)}
+#tabs{display:flex;gap:12px}
+#tabs button{width:60px;height:60px;border-radius:50%;border:1px solid var(--line);overflow:hidden;transition:transform .35s}
+#tabs button:hover{transform:translateY(-4px)}
+#tabs img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+#tabs button[aria-pressed=true]{border-color:var(--ink);outline:1px solid var(--ink);outline-offset:3px}
+.track{width:min(20vw,320px);height:1px;background:var(--line)}
+#bar{display:block;width:33.333%;height:2px;background:var(--accent);transition:transform .6s}
+.circle{font:24px Georgia;border:1px solid var(--line);border-radius:50%;width:50px;height:50px;transition:color .25s,background .25s}
+.circle:hover{background:var(--ink);color:var(--paper)}
+dialog{background:var(--paper);color:inherit;margin:0 0 0 auto;height:100dvh;max-height:none;width:min(100%,500px);max-width:none;border:none;padding:36px;overscroll-behavior:contain}
+dialog::backdrop{background:#22231d55;backdrop-filter:blur(5px)}
+dialog[open]{animation:slide .45s cubic-bezier(.22,.76,.26,1)}
+@keyframes slide{from{transform:translateX(100%)}}
+h2{font-size:52px;margin:32px 0}
+textarea{display:block;background:#fff7;width:100%;height:150px;border:1px solid var(--line);padding:12px;resize:vertical;margin:8px 0 16px}
+.entry{width:100%;display:flex;border-top:1px solid var(--line);justify-content:flex-start;font:28px Bodoni;padding:16px 0;gap:20px}
+.entry img{width:76px;height:90px;object-fit:cover;mix-blend-mode:multiply}
+.entry:hover{color:var(--accent)}
+@media(max-width:850px){
+body{padding:0 5vw}
+header{height:70px}header small{display:none}
+main{display:flex;flex-direction:column;align-items:stretch;min-height:0}
+figure{order:-1;position:relative;inset:auto;height:clamp(260px,43svh,500px);border-bottom:1px solid var(--line)}
+figure:before{width:min(80%,37svh)}
+article{padding:22px 0}
+h1,h1.long{font-size:clamp(54px,14vw,84px);margin:7px 0}
+p{max-width:none;margin:12px 0 18px}
+aside{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:12px;margin:0 0 24px}
+dl{display:grid;grid-template-columns:auto auto;gap:5px 12px;align-items:center}
+dt,dd,#zoom{margin:0}dd{font-size:16px}dt.mono{font-size:9px}
+.track,.counter{display:none}
+footer{height:80px;position:sticky;bottom:0;z-index:4;background:var(--paper)}
+#tabs button,.circle{width:42px;height:42px}
+#tabs,.flex{gap:9px}
+dialog{padding:24px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="-20 -20 40 40" aria-hidden="true"></svg>Folia</div>
+ <small>A botanical atlas</small>
+ <button id="index">Specimen index <span class="menu"><i></i><i></i><i></i><i></i></span></button>
+</header>
+<main>
+ <article aria-live="polite">
+  <div class="mono plate"></div><h1></h1><em></em>
+  <p></p>
+  <button class="primary" id="notes">Field notes <span>↗</span></button>
+ </article>
+ <figure tabindex="0" aria-label="Flower photograph. Press Enter to magnify, then use the arrow keys to move.">
+   <img id="photo" alt=""><div id="lens"></div>
+ </figure>
+ <aside>
+  <dl><dt class="mono">Family</dt><dd id="family"></dd>
+   <dt class="mono">Bloom</dt><dd id="season"></dd>
+   <dt class="mono">Habit</dt><dd id="habit"></dd></dl>
+  <button id="zoom" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M10 6v8M6 10h8"/></svg><span>Magnify</span></button>
+ </aside>
+</main>
+<footer>
+ <div id="tabs"></div>
+ <div class="counter flex mono"><span id="count"></span><div class="track"><i id="bar"></i></div>03</div>
+ <div class="flex"><button class="circle" id="prev" aria-label="Previous specimen">←</button><button class="circle" id="next" aria-label="Next specimen">→</button></div>
+</footer>
+<dialog><div class="flex"><small>Folia / Botanical atlas</small><button class="circle" id="close" aria-label="Close">×</button></div>
+<h2></h2><div id="entries"></div>
+<section id="journal"><p></p><label>Your observation<textarea maxlength="2000" placeholder="What do you notice?"></textarea></label>
+<button id="save" class="primary">Save on this device</button> <output></output></section></dialog>
+<script>
+const plants=[
+ ['Poppy','Papaver rhoeas','Papaveraceae','Late spring','Annual','Vermilion petals unfold like crumpled tissue around a dark ring of stamens.','The common poppy thrives on disturbed ground. Look closely at the central capsule. Its star-shaped top remains after the petals fall, and tiny openings beneath it release seeds as the stem moves.','#f7f4ec','#ad3918','/sites/folia/poppy.webp'],
+ ['Iris','Iris germanica','Iridaceae','Late spring','Perennial','Ruffled violet petals curl around a flash of gold, with fine veins tracing the folds.','The three outer segments are called falls. Follow the fuzzy yellow beard toward the center of the flower. Above it, the upright segments are known as standards.','#f1f0f7','#5a438d','/sites/folia/iris.webp'],
+ ['Magnolia','Magnolia × soulangeana','Magnoliaceae','Early spring','Deciduous tree','A pale crown rises from a deep pink base, often before the first leaves emerge.','The saucer magnolia is a hybrid. Its petals and sepals look so similar that botanists call them tepals. Compare their thickness and shape with the thin, wrinkled petals of the poppy.','#faf0ed','#9e3559','/sites/folia/magnolia.webp']
+];
+const $=s=>document.querySelector(s);
+const fig=$('figure'),pic=$('#photo'),lens=$('#lens'),dialog=$('dialog');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let current=0,zoom=false,x=.5,y=.42;
+$('.brand svg').innerHTML=Array.from({length:12},(_,i)=>'<ellipse cx="0" cy="11" rx="2.4" ry="8" transform="rotate('+i*30+')"/>').join('');
+function position(){
+ const w=fig.clientWidth,h=fig.clientHeight,r=lens.offsetWidth/2;
+ const ratio=pic.naturalWidth/pic.naturalHeight||.8;
+ const iw=Math.min(w,h*ratio),ih=iw/ratio;
+ const left=Math.max(0,Math.min(w-2*r,w*x-r)),top=Math.max(0,Math.min(h-2*r,h*y-r));
+ lens.style.transform='translate('+left+'px,'+top+'px)';
+ lens.style.backgroundSize=iw*2.6+'px '+ih*2.6+'px';
+ lens.style.backgroundPosition=(r-2.6*(w*x-(w-iw)/2))+'px '+(r-2.6*(h*y-h+ih))+'px';
+}
+function magnify(on){
+ zoom=on;fig.classList.toggle('zoom',on);
+ $('#zoom').setAttribute('aria-pressed',on);
+ $('#zoom span').textContent=on?'Close lens':'Magnify';
+ if(on){pic.getAnimations().forEach(a=>a.cancel());position()}
+}
+function select(i){
+ current=(i+plants.length)%plants.length;
+ const [name,latin,family,season,habit,text,note,bg,ink,url]=plants[current];
+ magnify(false);
+ document.body.style.setProperty('--paper',bg);
+ document.body.style.setProperty('--accent',ink);
+ $('.brand svg').style.transform='rotate('+current*90+'deg)';
+ $('#bar').style.transform='translateX('+current*100+'%)';
+ $('#count').textContent='0'+(current+1);
+ $('.plate').textContent='Plate 0'+(current+1);
+ $('h1').textContent=name;$('h1').classList.toggle('long',name.length>6);
+ $('em').textContent=latin;$('article p').textContent=text;
+ $('#family').textContent=family;$('#season').textContent=season;$('#habit').textContent=habit;
+ $('#journal p').textContent=note;
+ pic.src=url;pic.alt=name+' botanical illustration';
+ lens.style.backgroundImage='url("'+url+'")';
+ [...$('#tabs').children].forEach((el,n)=>el.setAttribute('aria-pressed',n===current));
+ if(reduced.matches)return;
+ pic.animate([{clipPath:'circle(0% at 50% 42%)'},{clipPath:'circle(90% at 50% 42%)'}],{duration:850,easing:'cubic-bezier(.22,.7,.15,1)'});
+ document.querySelectorAll('article>*,dd').forEach((el,n)=>el.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:420,delay:n*39,fill:'backwards',easing:'ease-out'}));
+}
+plants.forEach(([name,,,,,,,,,url],i)=>{
+ for(const parent of ['#tabs','#entries']){
+   const b=document.createElement('button'),img=new Image();
+   img.src=url;img.alt='';b.append(img);b.setAttribute('aria-label',name);
+   if(parent==='#entries'){b.className='entry';b.append(name+' ↗')}
+   b.onclick=()=>{dialog.close();select(i)};
+   $(parent).append(b);
+ }
+});
+$('#next').onclick=()=>select(current+1);
+$('#prev').onclick=()=>select(current-1);
+$('#zoom').onclick=()=>{x=.5;y=.4;magnify(!zoom);if(zoom)fig.focus({preventScroll:true})};
+function move(e){
+ const rect=fig.getBoundingClientRect();
+ x=(e.clientX-rect.left)/rect.width;y=(e.clientY-rect.top)/rect.height;
+ position();
+}
+fig.onpointermove=e=>{if(zoom)move(e)};
+fig.onclick=e=>{move(e);magnify(!zoom)};
+new ResizeObserver(position).observe(fig);
+pic.onload=position;
+document.onkeydown=e=>{
+ if(dialog.open)return;
+ if(e.key==='Enter'&&e.target===fig){$('#zoom').click();return}
+ if(e.key==='Escape'){magnify(false);return}
+ if(!e.key.startsWith('Arrow'))return;
+ if(!zoom){
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight')select(current+(e.key==='ArrowLeft'?-1:1));
+   return;
+ }
+ e.preventDefault();
+ x=Math.min(1,Math.max(0,x+(e.key==='ArrowRight'?.035:e.key==='ArrowLeft'?-.035:0)));
+ y=Math.min(1,Math.max(0,y+(e.key==='ArrowDown'?.035:e.key==='ArrowUp'?-.035:0)));
+ position();
+};
+function panel(isNote){
+ $('h2').textContent=isNote?plants[current][0]:'Specimen index';
+ $('#entries').hidden=isNote;$('#journal').hidden=!isNote;
+ $('output').textContent='';$('textarea').value='';
+ try{$('textarea').value=localStorage.getItem('folia.'+current)||''}catch{}
+ dialog.showModal();
+}
+$('#close').onclick=()=>dialog.close();
+$('#index').onclick=()=>panel(false);
+$('#notes').onclick=()=>panel(true);
+$('#save').onclick=()=>{
+ try{localStorage.setItem('folia.'+current,$('textarea').value);$('output').textContent='Saved'}
+ catch{$('output').textContent='Storage unavailable'}
+};
+select(0);
+</script>
+</body>
+</html>

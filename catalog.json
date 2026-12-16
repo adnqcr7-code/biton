@@ -1,6 +1,69 @@
 {
-  "version": "0.27.0",
+  "version": "0.28.0",
   "sites": [
+    {
+      "slug": "folia",
+      "name": "Folia",
+      "category": "Live websites",
+      "job": "Examining a flower",
+      "cat": "Nature",
+      "search": "botanical illustration atlas flower poppy magnifying glass field notes editorial animation",
+      "palette": [
+        "#F7F4EC",
+        "#AD3918"
+      ],
+      "theme": "light",
+      "eyebrow": "FOLIA",
+      "headline": "A botanical atlas",
+      "sub": "Magnify petals and save your observations.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/folia.jpg",
+        "alt": "Folia preview"
+      }
+    },
+    {
+      "slug": "orbitarium",
+      "name": "Orbitarium",
+      "category": "Live websites",
+      "job": "Exploring outer planets",
+      "cat": "Space",
+      "search": "astronomy planets saturn jupiter solar system interactive animation 3D space",
+      "palette": [
+        "#070B14",
+        "#EFCC90"
+      ],
+      "theme": "dark",
+      "eyebrow": "ORBITARIUM",
+      "headline": "Outer planets",
+      "sub": "Rotate four outer planets and examine their surfaces.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/orbitarium.jpg",
+        "alt": "Orbitarium preview"
+      }
+    },
+    {
+      "slug": "syncopate",
+      "name": "Syncopate",
+      "category": "Live websites",
+      "job": "Composing a beat",
+      "cat": "Music",
+      "search": "music beats drum machine 16 step sequencer rhythm composer animation synthesizer",
+      "palette": [
+        "#EFEAE1",
+        "#FF5823"
+      ],
+      "theme": "light",
+      "eyebrow": "SYNCOPATE",
+      "headline": "Rhythm composer",
+      "sub": "Program six drum voices across sixteen steps.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/syncopate.jpg",
+        "alt": "Syncopate preview"
+      }
+    },
     {
       "slug": "starfall",
       "name": "Starfall",

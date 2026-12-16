@@ -81,7 +81,7 @@ function previewHTML(p) {
 function referencePath(p) {
   if (!window.bitOnStatic) return '/' + p.slug;
   if (p.category === 'Mobile apps') return '/categories/mobile-apps/' + p.slug + '.html';
-  const folder = ['nxtgen-ai','onyx-audio','palette-studio','northbound','drift','tempo'].includes(p.slug);
+  const folder = ['nxtgen-ai','onyx-audio','palette-studio','northbound','drift','tempo','folia'].includes(p.slug);
   return '/sites/' + p.slug + (folder ? '/index.html' : '.html');
 }
 
@@ -250,7 +250,7 @@ async function loadPages() {
 }
 
 loadPages().then(loaded => {
-  const featured = ['starfall','lumen','atlas-coast'];
+  const featured = ['folia','orbitarium','syncopate'];
   pages = [...featured.map(slug=>loaded.find(p=>p.slug===slug)).filter(Boolean),
            ...loaded.filter(p=>!featured.includes(p.slug))];
   pages.forEach(p=>{if(p.cat==='Game') p.cat='Games'});
