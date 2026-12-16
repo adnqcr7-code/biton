@@ -10,7 +10,7 @@ try {
 
 function refreshShelves() {
   const previous = shelf.value;
-  shelf.replaceChildren(new Option('All references', ''));
+  shelf.replaceChildren(new Option('Collections', ''), new Option('All saved', '*'));
   for (const [name, items] of collections) shelf.add(new Option(name+' ('+items.size+')', name));
   shelf.value = previous;
 }
@@ -40,7 +40,7 @@ function editCollections(slug) {
       else items.delete(slug);
     }
     const name = form.elements.newName.value.trim();
-    if (name) {
+    if (name && name!=='*') {
       if (!collections.has(name)) collections.set(name, new Set());
       collections.get(name).add(slug);
     }
@@ -74,14 +74,16 @@ function restoreFilters() {
   const params = new URLSearchParams(location.search);
   search.value = params.get('q') || '';
   active = segBtns.find(b=>b.dataset.filter===params.get('type'))?.dataset.filter || 'All';
-  activeJob = jobChips.find(b=>b.dataset.job===params.get('job'))?.dataset.job || 'All';
-  segBtns.forEach(b=>b.classList.toggle('on',b.dataset.filter===active));
-  jobChips.forEach(b=>b.classList.toggle('on',b.dataset.job===activeJob));
+  job.value=params.get('job')||'All';
+  activeJob=job.value||'All';
+  job.value=activeJob;
+  topic.value=params.get('category')||'';
+  if(!topic.value) topic.value='';
 }
 function syncFilters() {
-  heroSearch.value = search.value;
+
   const url = new URL(location.href);
-  for (const [key,value] of [['q',search.value.trim()],['type',active==='All'?'':active],['job',activeJob==='All'?'':activeJob]]) {
+  for (const [key,value] of [['category',topic.value],['q',search.value.trim()],['type',active==='All'?'':active],['job',activeJob==='All'?'':activeJob]]) {
     if (value) url.searchParams.set(key,value);
     else url.searchParams.delete(key);
   }
@@ -89,6 +91,7 @@ function syncFilters() {
 }
 document.querySelector('#resetLibrary').onclick = () => {
   shelf.value = '';
+  topic.value='';
   search.value = '';
   setJob('All');
   setFilter('All');

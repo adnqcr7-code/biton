@@ -15,12 +15,13 @@ nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
 }));
 
 const search = document.getElementById('search');
-const heroSearch = document.getElementById('heroSearch');
+const job = document.querySelector('#job');
+const topic = document.querySelector('#topic');
 const grid = document.getElementById('library-grid');
 const empty = document.getElementById('empty');
 const count = document.getElementById('count');
 const segBtns = [...document.querySelectorAll('#seg button')];
-const jobChips = [...document.querySelectorAll('.jobchip')];
+const savedButton = document.querySelector('#saved');
 let pages = [];
 let active = 'All';
 let activeJob = 'All';
@@ -66,7 +67,7 @@ function previewHTML(p) {
     return `<img class="thumb" src="${esc(pv.src)}" alt="${esc(pv.alt || p.name + ' screenshot')}" loading="lazy" />`;
   }
   if (pv.kind === 'video') {
-    return `<div class="site-art" data-theme="${esc(p.theme || 'dark')}"><video src="${esc(pv.src)}"${pv.poster ? ` poster="${esc(pv.poster)}"` : ""} muted loop playsinline autoplay preload="metadata"></video></div>`;
+    return `<div class="site-art" data-theme="${esc(p.theme || 'dark')}"><video src="${esc(pv.src)}"${pv.poster ? ` poster="${esc(pv.poster)}"` : ""} muted loop playsinline preload="metadata"></video></div>`;
   }
   return `<div class="site-art" data-theme="${esc(p.theme || 'dark')}"><div class="art-window${pv.dark ? ' dark' : ''}">` +
     `<div class="window-bar"><i></i><i></i><i></i></div><div class="window-inner">` +
@@ -85,21 +86,16 @@ function referencePath(p) {
 }
 
 function cardHTML(p) {
-  const [bg, accent] = [p.palette?.[0] || '#111317', p.palette?.[1] || '#D5FF71'];
-  const tags = [p.job, p.cat].filter(Boolean)
-    .map(t => `<button type="button" class="ctag" data-tag="${esc(t)}">${esc(t)}</button>`).join('');
-  const searchText = [p.search, p.name, p.slug, p.job, p.cat, p.category, p.headline, p.sub, p.theme, p.keywords]
-    .join(' ').toLowerCase();
-  return `<article class="site-card" data-slug="${esc(p.slug)}" data-category="${esc(p.category)}" data-job="${esc(p.job || '')}" data-cat="${esc(p.cat || '')}" data-search="${esc(searchText)}">` +
-    `<div class="palstrip" style="background:linear-gradient(90deg,${esc(bg)} 0 60%,${esc(accent)} 60% 100%)" title="Palette — click a hex to copy">` +
-    `<button type="button" class="hex" data-hex="${esc(bg)}">${esc(bg)}</button>` +
-    `<button type="button" class="hex" data-hex="${esc(accent)}">${esc(accent)}</button></div>` +
-    `<a href="${esc(referencePath(p))}" aria-label="Open ${esc(p.name)} live site">${previewHTML(p)}</a>` +
-    `<div class="site-info"><strong>${esc(p.name)}</strong><span class="site-type">${esc(p.kind || 'Live website')}</span></div>` +
-    (tags ? `<div class="card-tags">${tags}</div>` : '') +
-    `<div class="card-actions"><a class="open-link" href="${esc(referencePath(p))}">Open live site ↗</a>` +
-    `<button type="button" class="copy-prompt" data-copy-prompt="${esc(p.slug)}" aria-label="Copy agent prompt for ${esc(p.name)}">Copy prompt</button></div>` +
-    `<div class="reference-tools"><button data-tool="inspect">Inspect</button><button data-tool="save">Save</button><button data-tool="mix">Remix ↗</button></div></article>`;
+  const text = [p.search,p.name,p.slug,p.job,p.cat,p.category,p.headline,p.sub,p.theme,p.keywords].join(' ').toLowerCase();
+  const category = /^games?$/i.test(p.cat) ? 'Games' : p.category;
+  const href = esc(referencePath(p));
+  return `<article class="site-card" data-slug="${esc(p.slug)}" data-category="${esc(category)}" data-job="${esc(p.job)}" data-cat="${esc(category==="Games" ? "Games" : p.cat)}" data-search="${esc(text)}">
+    <a class="preview" href="${href}" aria-label="Open ${esc(p.name)}">${previewHTML(p)}</a>
+    <div class="caption"><a href="${href}">${esc(p.name)}</a>
+    <button data-tool="save" aria-label="Save ${esc(p.name)}" title="Save to collection"><svg><use href="#bookmark"/></svg></button></div>
+    <div class="tools"><button class="tag">${esc(category==="Games" ? "Games" : p.cat || category)}</button>
+    <button data-tool="inspect">Inspect</button><button data-copy-prompt="${esc(p.slug)}">Copy prompt</button><button data-tool="mix">Remix ↗</button></div>
+  </article>`;
 }
 
 function textOn(hex) {
@@ -118,63 +114,99 @@ function renderPalettes() {
   }).join('');
 }
 
-function updateCounts() {
-  const total = pages.length;
-  const websites = pages.filter(p => p.category === 'Live websites').length;
-  const mobile = pages.filter(p => p.category === 'Mobile apps').length;
-  document.querySelectorAll('[data-count="total"]').forEach(el => el.textContent = total);
-  document.querySelectorAll('[data-count="websites"]').forEach(el => el.textContent = websites);
-  document.querySelectorAll('[data-count="mobile"]').forEach(el => el.textContent = mobile);
-  heroSearch.placeholder = `Search ${total} live sites — try “bank”, “food”, “travel”...`;
-  document.querySelectorAll('[data-coll]').forEach(el => {
-    const n = pages.filter(p => p.cat === el.dataset.coll).length;
-    el.textContent = `${n} site${n === 1 ? '' : 's'} · ${el.dataset.coll}`;
-  });
-}
-
 function filterCards() {
   syncFilters();
   const q = search.value.trim().toLowerCase();
   let shown = 0;
-  grid.querySelectorAll('.site-card').forEach(card => {
-    const slug = card.dataset.slug;
-    const saved = [...collections.values()].some(items=>items.has(slug));
+  const saved = new Set([...collections.values()].flatMap(group=>[...group]));
+  savedButton.setAttribute('aria-pressed',String(Boolean(shelf.value)));
+  document.querySelector('#collection').hidden = !saved.size && !shelf.value;
+  for(const card of grid.children) {
+    const {slug,category,cat,search:text} = card.dataset;
     const save = card.querySelector('[data-tool=save]');
-    save.textContent = saved ? '★ Saved' : '☆ Save';
-    save.setAttribute('aria-pressed',String(saved));
-    const show = (!shelf.value || collections.get(shelf.value).has(slug)) && (active === 'All' || card.dataset.category === active) &&
-      (activeJob === 'All' || card.dataset.job === activeJob) &&
-      (!q || matchesQuery(card.dataset.search,q));
-    card.style.display = show ? '' : 'none';
-    if (show) shown++;
-  });
-  empty.style.display = pages.length && !shown ? 'block' : 'none';
-  count.textContent = !pages.length ? 'Loading live sites…'
-    : shelf.value || q || active !== 'All' || activeJob !== 'All'
-      ? `${shown} of ${pages.length} live sites`
-      : `${pages.length} live sites`;
+    if (!save) continue;
+    save.setAttribute('aria-pressed',String(saved.has(slug)));
+    const inShelf = !shelf.value || (shelf.value==='*' ? saved.has(slug) : collections.get(shelf.value)?.has(slug));
+    card.hidden = !(inShelf && (active==='All'||category===active) &&
+      (!topic.value||cat===topic.value) && (activeJob==='All'||card.dataset.job===activeJob) &&
+      (!q||matchesQuery(text,q)));
+    if (!card.hidden) shown++;
+  }
+  syncVideo();
+  empty.hidden = !pages.length || shown>0;
+  empty.textContent = shelf.value && !saved.size ? 'Bookmark a design to see it here.' : 'No matches. Try another search or clear your filters.';
+  document.querySelector('#status').hidden = !(shelf.value||q||active!=='All'||activeJob!=='All'||topic.value);
+  count.textContent = shown + ' of ' + pages.length + ' designs';
+  segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===active)));
 }
-
-function setFilter(f) {
-  active = f;
-  segBtns.forEach(t => t.classList.toggle('on', t.dataset.filter === f));
+function setFilter(value) {
+  active=value;
   filterCards();
 }
-function setJob(j) {
-  activeJob = j;
-  jobChips.forEach(t => t.classList.toggle('on', t.dataset.job === j));
+function setJob(value) {
+  job.value=activeJob=value;
   filterCards();
 }
-segBtns.forEach(b => b.addEventListener('click', () => setFilter(b.dataset.filter)));
-jobChips.forEach(b => b.addEventListener('click', () => {
-  setJob(b.dataset.job);
-  document.getElementById('library').scrollIntoView({ behavior: 'smooth' });
-}));
-search.addEventListener('input', filterCards);
-heroSearch.addEventListener('input', () => { search.value = heroSearch.value; filterCards(); });
-heroSearch.addEventListener('focus', () => {
-  document.getElementById('library').scrollIntoView({ behavior: 'smooth' });
+segBtns.forEach(b=>b.onclick=()=>setFilter(b.dataset.filter));
+job.onchange=()=>setJob(job.value);
+topic.onchange=filterCards;
+search.oninput=filterCards;
+document.querySelector('#finder').onsubmit=e=>{
+  e.preventDefault();
+  grid.scrollIntoView();
+};
+document.addEventListener('keydown',e=>{
+  if(e.key==='/' && !document.querySelector('dialog[open]') && !e.target.matches('input,select,textarea')){
+    e.preventDefault();
+    search.focus();
+  }
 });
+const filters=document.querySelector('#filters');
+const options=document.querySelector('#options');
+filters.onclick=()=>{
+  options.hidden=!options.hidden;
+  filters.setAttribute('aria-expanded',String(!options.hidden));
+};
+savedButton.onclick=()=>{
+  const show=!shelf.value;
+  document.querySelector('#resetLibrary').click();
+  shelf.value=show?'*':'';
+  filterCards();
+  document.querySelector('#library').scrollIntoView();
+};
+document.querySelector('#clear').onclick=()=>document.querySelector('#resetLibrary').click();
+document.querySelector('#sort').onchange=function(){
+  const sorted=[...pages];
+  if(this.selectedIndex) sorted.sort((a,b)=>(this.selectedIndex===1?1:-1)*a.name.localeCompare(b.name));
+  grid.innerHTML=sorted.map(cardHTML).join('');
+  filterCards();
+};
+const motion=document.querySelector('#motion');
+const scene = document.querySelector('.scene');
+for(let i=0;i<24;i++){
+  const mote=document.createElement('i');
+  mote.style.left=(48+Math.random()*47)+'%';
+  mote.style.top=(25+Math.random()*70)+'%';
+  mote.style.animationDelay=(-Math.random()*6)+'s';
+  scene.append(mote);
+}
+function syncVideo(){
+  for(const video of grid.querySelectorAll('video')){
+    if(scene.closest('.paused') || video.closest('[hidden]')) video.pause();
+    else video.play().catch(()=>{});
+  }
+}
+function animateHero(paused){
+
+  document.querySelector('.hero').classList.toggle('paused',paused);
+  syncVideo();
+  motion.title=paused?'Play animation':'Pause animation';
+  motion.setAttribute('aria-label',motion.title);
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+animateHero(reduce.matches);
+reduce.onchange=()=>animateHero(reduce.matches);
+motion.onclick=()=>animateHero(!motion.closest('.paused'));
 
 // One delegated handler for everything rendered from the catalog.
 document.addEventListener('click', e => {
@@ -186,29 +218,15 @@ document.addEventListener('click', e => {
     if (page) copyText(buildPrompt(page), copyBtn);
     return;
   }
-  const tag = e.target.closest('.ctag');
-  if (tag) {
-    const t = tag.dataset.tag;
-    if (['Travel', 'Finance', 'Food & Drink', 'Fitness', 'Music', 'Video', 'Productivity'].includes(t)) {
-      setJob('All'); search.value = t; heroSearch.value = t;
-    } else {
-      search.value = ''; heroSearch.value = ''; setJob(t);
-    }
+  const tag=e.target.closest('.tag');
+  if(tag){
+    topic.value=tag.closest('article').dataset.cat;
+    if(options.hidden) filters.click();
     filterCards();
-    document.getElementById('library').scrollIntoView({ behavior: 'smooth' });
-    return;
-  }
-  const browse = e.target.closest('[data-cat-browse]');
-  if (browse) {
-    search.value = browse.dataset.catBrowse;
-    heroSearch.value = browse.dataset.catBrowse;
-    setFilter('All'); setJob('All'); filterCards();
-    document.getElementById('library').scrollIntoView({ behavior: 'smooth' });
+    document.querySelector('#library').scrollIntoView();
   }
 });
 
-document.querySelectorAll('.faq-q').forEach(btn =>
-  btn.addEventListener('click', () => btn.closest('.faq-item').classList.toggle('open')));
 document.getElementById('copyPrompt').addEventListener('click', function () {
   copyText(document.getElementById('agentPrompt').textContent.trim(), this);
 });
@@ -231,16 +249,28 @@ async function loadPages() {
   }
 }
 
-restoreFilters();
 loadPages().then(loaded => {
-  pages = loaded;
-  document.querySelectorAll('.spotlight').forEach(link => {
+  const featured = ['starfall','lumen','atlas-coast'];
+  pages = [...featured.map(slug=>loaded.find(p=>p.slug===slug)).filter(Boolean),
+           ...loaded.filter(p=>!featured.includes(p.slug))];
+  pages.forEach(p=>{if(p.cat==='Game') p.cat='Games'});
+  for(const [select,key] of [[job,'job'],[topic,'cat']]){
+    for(const value of [...new Set(pages.map(p=>p[key]).filter(Boolean))].sort()) select.add(new Option(value,value));
+  }
+  restoreFilters();
+  if(activeJob!=='All'||topic.value) filters.click();
+  const mixer=document.querySelector('#mixer');
+  mixer.disabled=false;
+  mixer.onclick=()=>window.openMixer(grid.querySelector('article:not([hidden])')?.dataset.slug);
+  document.querySelector('[data-count]').textContent=pages.length;
+  if(window.bitOnStatic) document.querySelector('#mcp a').href='/mcp.html';
+  document.querySelectorAll('.flow-card a').forEach(link => {
     const page = pages.find(p => '/'+p.slug === link.pathname);
     if (page) link.href = referencePath(page);
   });
   grid.innerHTML = pages.map(cardHTML).join('');
   renderPalettes();
-  updateCounts();
+
   filterCards();
 }).catch(() => {
   grid.innerHTML = '<div class="empty" style="display:block">Could not load the library. ' +

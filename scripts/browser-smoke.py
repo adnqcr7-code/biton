@@ -11,6 +11,20 @@ with sync_playwright() as pw:
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto('http://localhost:8765/#library', wait_until='domcontentloaded')
         page.wait_for_selector('.site-card')
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.emulate_media(reduced_motion="reduce")
+        page.wait_for_selector('#motion[aria-label="Play animation"]')
+        assert page.evaluate("document.querySelector('.scene').getAnimations({subtree:true}).every(a=>a.playState==='paused')")
+        page.click('#motion')
+        page.wait_for_selector('#motion[aria-label="Pause animation"]')
+        page.click('[data-filter="Games"]')
+        assert page.locator('.site-card:visible').count()==2
+        page.click('[data-filter="All"]')
+        page.click('#filters')
+        page.select_option('#topic', 'Travel')
+        assert page.locator('.site-card:visible').count()>=2
+        page.click('#clear')
+        page.click('#filters')
         page.fill('#search', 'fitnes pulse')
         assert page.locator('.site-card:visible').count() == 1
         page.reload(wait_until='domcontentloaded')
