@@ -140,11 +140,7 @@
       components.disabled = false;
       inspect();
     };
-    frame.src = '/' + slug;
-    if (window.bitOnStatic) {
-      const folder = ['nxtgen-ai','onyx-audio','palette-studio','northbound','drift','tempo'].includes(slug);
-      frame.src = (mobile ? '/categories/mobile-apps/' : '/sites/') + slug + (folder ? '/index.html' : '.html');
-    }
+    frame.src = referencePath(page);
     stage.append(frame);
   };
 })();

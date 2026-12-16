@@ -77,6 +77,13 @@ function previewHTML(p) {
     `</div></div></div>`;
 }
 
+function referencePath(p) {
+  if (!window.bitOnStatic) return '/' + p.slug;
+  if (p.category === 'Mobile apps') return '/categories/mobile-apps/' + p.slug + '.html';
+  const folder = ['nxtgen-ai','onyx-audio','palette-studio','northbound','drift','tempo'].includes(p.slug);
+  return '/sites/' + p.slug + (folder ? '/index.html' : '.html');
+}
+
 function cardHTML(p) {
   const [bg, accent] = [p.palette?.[0] || '#111317', p.palette?.[1] || '#D5FF71'];
   const tags = [p.job, p.cat].filter(Boolean)
@@ -87,10 +94,10 @@ function cardHTML(p) {
     `<div class="palstrip" style="background:linear-gradient(90deg,${esc(bg)} 0 60%,${esc(accent)} 60% 100%)" title="Palette — click a hex to copy">` +
     `<button type="button" class="hex" data-hex="${esc(bg)}">${esc(bg)}</button>` +
     `<button type="button" class="hex" data-hex="${esc(accent)}">${esc(accent)}</button></div>` +
-    `<a href="/${esc(p.slug)}" aria-label="Open ${esc(p.name)} live site">${previewHTML(p)}</a>` +
+    `<a href="${esc(referencePath(p))}" aria-label="Open ${esc(p.name)} live site">${previewHTML(p)}</a>` +
     `<div class="site-info"><strong>${esc(p.name)}</strong><span class="site-type">${esc(p.kind || 'Live website')}</span></div>` +
     (tags ? `<div class="card-tags">${tags}</div>` : '') +
-    `<div class="card-actions"><a class="open-link" href="/${esc(p.slug)}">Open live site ↗</a>` +
+    `<div class="card-actions"><a class="open-link" href="${esc(referencePath(p))}">Open live site ↗</a>` +
     `<button type="button" class="copy-prompt" data-copy-prompt="${esc(p.slug)}" aria-label="Copy agent prompt for ${esc(p.name)}">Copy prompt</button></div>` +
     `<div class="reference-tools"><button data-tool="inspect">Inspect</button><button data-tool="save">Save</button><button data-tool="mix">Remix ↗</button></div></article>`;
 }
@@ -227,6 +234,10 @@ async function loadPages() {
 restoreFilters();
 loadPages().then(loaded => {
   pages = loaded;
+  document.querySelectorAll('.spotlight').forEach(link => {
+    const page = pages.find(p => '/'+p.slug === link.pathname);
+    if (page) link.href = referencePath(page);
+  });
   grid.innerHTML = pages.map(cardHTML).join('');
   renderPalettes();
   updateCounts();

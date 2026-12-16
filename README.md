@@ -16,7 +16,7 @@ Use BITON at https://biton.is-a.dev — a free, open library of real, working we
 
 ## Current release
 
-The current catalog release is **0.26.0**. It includes 27 live references (24 websites, 3 mobile app UIs) — counted from the real files, never typed by hand. See [CHANGELOG.md](./CHANGELOG.md).
+The current catalog release is **0.27.0**. It includes 29 live references (26 websites, 3 mobile app UIs) — counted from the real files, never typed by hand. See [CHANGELOG.md](./CHANGELOG.md).
 
 ## Run locally
 

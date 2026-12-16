@@ -1,6 +1,48 @@
 {
-  "version": "0.26.2",
+  "version": "0.27.0",
   "sites": [
+    {
+      "slug": "starfall",
+      "name": "Starfall",
+      "category": "Live websites",
+      "job": "Playing a platformer",
+      "cat": "Game",
+      "search": "2D game adventure stars arcade jump platformer pixel art",
+      "palette": [
+        "#171338",
+        "#77F9F1"
+      ],
+      "theme": "dark",
+      "eyebrow": "STARFALL",
+      "headline": "Starfall",
+      "sub": "Explore a mountain world under the stars.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/starfall.jpg",
+        "alt": "Starfall preview"
+      }
+    },
+    {
+      "slug": "lumen",
+      "name": "Lumen",
+      "category": "Live websites",
+      "job": "Designing a lamp",
+      "cat": "Lighting",
+      "search": "3D lighting lamp product design interactive configurator",
+      "palette": [
+        "#EEEAE1",
+        "#D34518"
+      ],
+      "theme": "light",
+      "eyebrow": "LUMEN",
+      "headline": "Forma 01",
+      "sub": "Turn the lamp and adjust the light.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/lumen.jpg",
+        "alt": "Lumen preview"
+      }
+    },
     {
       "slug": "nxtgen-ai",
       "name": "NxtGen AI",
@@ -51,12 +93,12 @@
       "cat": "Travel",
       "search": "atlas coast coastal escapes travel live website",
       "palette": [
-        "#FDF8F0",
-        "#C96F4A"
+        "#FCFAF4",
+        "#154B44"
       ],
       "theme": "slate",
       "eyebrow": "ATLAS COAST / COASTAL ESCAPES",
-      "headline": "Slow days, warm sand.",
+      "headline": "Slow days. Open sea.",
       "sub": "Coastal escapes, open sea.",
       "preview": {
         "kind": "image",
@@ -77,7 +119,7 @@
       ],
       "theme": "warm",
       "eyebrow": "EMBER & OAK / COFFEE ROASTERS",
-      "headline": "Good coffee, roasted slowly.",
+      "headline": "Slow roast. Fresh start.",
       "sub": "Delivered fresh, every week.",
       "preview": {
         "kind": "image",
@@ -552,7 +594,7 @@
       "theme": "warm",
       "eyebrow": "JUNE PARK / PHOTOGRAPHY",
       "headline": "Quiet light, honest places.",
-      "sub": "Landscapes, city light and quiet portraits \u2014 every frame opens full-size.",
+      "sub": "Landscapes, city light and quiet portraits — every frame opens full-size.",
       "preview": {
         "kind": "image",
         "src": "/previews/june-park.jpg",

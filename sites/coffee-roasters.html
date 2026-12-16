@@ -158,6 +158,24 @@ h1 { font-family: var(--font-display); font-size: clamp(40px, 8vw, 64px); line-h
   .picker { grid-template-columns: 1fr 1fr; }
   .picker .summary-col { border-left: 1px solid var(--color-border); padding-left: 24px; }
 }
+
+.roast{position:relative;margin:0;border-radius:48% 48% 8px 8px;overflow:hidden;isolation:isolate}
+.roast img,.roast svg{display:block;width:100%}
+.roast svg{position:absolute;inset:0;pointer-events:none}
+.roast path{opacity:0}
+.hero h1{font-size:clamp(54px,7.2vw,98px);font-weight:600;letter-spacing:-.055em;line-height:1}
+.hero em{color:var(--color-primary)}
+.hero .lede{max-width:420px;line-height:1.65}
+.hero .eyebrow{letter-spacing:.19em;font-size:11px}
+.hero .btn{border-radius:8px}
+#beans{border-top:1px solid var(--color-border)}
+@media(min-width:800px){.hero-grid{grid-template-columns:1fr 1fr;gap:5vw}}
+@media(prefers-reduced-motion:no-preference){
+ .roast path{animation:rise 4.8s ease-out infinite}
+ .roast path:nth-child(2){animation-delay:-1.7s}
+ .roast path:nth-child(3){animation-delay:-3.2s}
+ @keyframes rise{0%{transform:translateY(0)}32%{opacity:.36}100%{transform:translate(2px,-16px);opacity:0}}
+}
 </style>
 </head>
 <body>
@@ -180,23 +198,28 @@ h1 { font-family: var(--font-display); font-size: clamp(40px, 8vw, 64px); line-h
     <div class="wrap hero-grid">
       <div>
         <p class="eyebrow">Small-batch roasters</p>
-        <h1>Good coffee, roasted slowly, delivered fresh.</h1>
-        <p class="lede">Ember &amp; Oak roasts in small weekly batches, so the bag that arrives is never stale stock. Pick a bean, choose how often it comes, and change it any time.</p>
+        <h1>Slow roast.<br><em>Fresh start.</em></h1>
+        <p class="lede">We roast in small batches every week. Choose your beans and set your own delivery rhythm.</p>
         <div class="hero-actions">
           <a class="btn" href="#beans" style="text-decoration:none; min-height:44px;">Browse the beans</a>
-          <a class="btn btn-secondary" href="#subscribe" style="text-decoration:none; min-height:44px;">Build my subscription</a>
+          <a class="btn btn-secondary" href="#subscribe" style="text-decoration:none; min-height:44px;">Subscribe from $22</a>
         </div>
         <ul class="facts">
           <li><strong>Weekly</strong><span>small-batch roasts</span></li>
           <li><strong>48 hrs</strong><span>roast to dispatch, typical</span></li>
         </ul>
       </div>
-      <div class="hero-card">
-        <h2>This week's roast</h2>
-        <p><strong style="color:var(--color-text);">Highland Ember</strong> — dark chocolate, toasted hazelnut, a low, steady finish. Roasted for filter and French press.</p>
-        <a class="btn" href="#subscribe" style="text-decoration:none; min-height:44px;">Subscribe from $22</a>
-        <p class="note" style="margin-top:12px;">Pause or cancel any time. No lock-in, no hidden fees.</p>
-      </div>
+      <figure class="roast">
+        <img src="/previews/ember.jpg" alt="Ember &amp; Oak coffee beside a speckled cup">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <defs><filter id="mist"><feGaussianBlur stdDeviation="0.78"/></filter></defs>
+          <g fill="none" stroke="white" stroke-width="1.2" filter="url(#mist)">
+            <path d="M71 68 Q68 64 72 60 T70 50"/>
+            <path d="M75 68 Q78 63 74 59 T76 48"/>
+            <path d="M79 68 Q76 62 80 58 T78 50"/>
+          </g>
+        </svg>
+      </figure>
     </div>
   </section>
 

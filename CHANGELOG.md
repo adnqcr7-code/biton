@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.27.0
+
+- Added Starfall, a three-stage platform game, and Lumen, a 3D lighting configurator.
+- Refreshed the homepage, Atlas Coast and Ember & Oak with new artwork, motion and real previews.
+
 ## 0.26.2 — 2026-12-15
 
 - Orbit Defender page UI rebuilt Mobbin-style: BITON top bar with back-to-library, breadcrumb and Playable chip, big title with live dot, glass HUD pills over the game, feature-chip start screen, shield status card, enemy cards with icons and point values, pro tip. Game upgraded too: nebula + shooting stars, living planet (drifting continents/clouds, city lights, shield integrity arc), detailed ship with engine trail, cratered asteroids, glowing-eye drones, armoured ring tanks, combo multiplier up to x8, triple-shot powerup, explosion shockwaves, incoming warning arrows, synth sound with mute. Card preview recaptured.

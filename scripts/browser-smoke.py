@@ -37,4 +37,32 @@ with sync_playwright() as pw:
         assert not errors, errors
         print(width, 'passed')
         page.close()
+    game = browser.new_page()
+    game.goto('http://localhost:8765/sites/starfall.html')
+    # Use the same fixed simulation steps as the renderer. Negative targets
+    # indicate a jump. Wait for the moving thorn on the final stage.
+    assert game.evaluate("""() => {
+      restart();
+      const tick = () => step(1/120);
+      const path = [
+        145,-310,350,-530,570,-717,-897,
+        126,-302,362,-530,580,-839,-775,-573,-323,-64,
+        120,-261,-469,510,-672,716,-884,-692,620,-442,-215,-53
+      ];
+      for (const target of path) {
+        const x = Math.abs(target), stageNumber = level;
+        keys.clear();
+        if (target === -469) for (let i=0; i<180; i++) tick();
+        if (target < 0) press('jump');
+        for (let i=0; i<160; i++) {
+          keys.clear();
+          if (Math.abs(x-player.x)>1.2) press(x>player.x?'right':'left');
+          tick();
+          if (stageNumber!==level || mode!=='playing' ||
+              (player.ground && Math.abs(x-player.x)<1.2)) break;
+        }
+      }
+      return mode==='won' && lives===3;
+    }""")
+    print('Starfall complete')
     browser.close()

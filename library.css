@@ -10,3 +10,25 @@
 #saveDialog input[type=text]{width:100%;margin-bottom:18px}
 #saveDialog form>button{padding:10px 16px;border-radius:24px;color:white}
 #saveDialog form>button:last-child{background:var(--lime);color:#111}
+
+/* Give the featured references room to show their actual interfaces. */
+.hero-visual{display:grid;gap:18px;padding:0}
+.spotlight{display:block;width:83%;overflow:hidden;background:#141619;border:1px solid #ffffff26;border-radius:16px;box-shadow:0 15px 35px #0005}
+.spotlight:nth-child(2){justify-self:end}
+.spotlight img{display:block;width:100%;aspect-ratio:2.18;object-fit:cover;object-position:center 40%}
+.spotlight span{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font-weight:650}
+.spotlight small{font-weight:500;color:var(--lime)}
+.spotlight:hover{border-color:var(--lime)}
+.site-card .thumb{height:auto;aspect-ratio:1.65}
+.site-info strong{font-size:15px}
+.library-grid{gap:22px}
+.site-card{display:flex;flex-direction:column}
+.site-card .card-actions{margin-top:auto}
+@media(prefers-reduced-motion:no-preference){
+ .spotlight img{transition:transform .6s}
+ .spotlight:hover img{transform:scale(1.035)}
+}
+@media(max-width:600px){.spotlight{width:100%}}
+.hero{overflow:clip;padding-block:clamp(36px,5vw,78px)}
+.hero h1{font-size:clamp(38px,4.8vw,69px);line-height:1.03;letter-spacing:-.065em}
+@media(max-width:600px){.hero h1{font-size:clamp(35px,10.4vw,52px)}}

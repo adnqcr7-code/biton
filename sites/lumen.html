@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumen — Forma 01</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#2b2723;background:#eeeae1;font:14px Arial,Helvetica,sans-serif;--rule:#34261832;--accent:#c84a20}
+button,input{font:inherit;color:inherit;cursor:pointer}
+button{border:none;background:none;padding:0}
+button:focus-visible,canvas:focus-visible{outline:2px solid currentColor;outline-offset:5px}
+header,footer,.row,.tools,.finish{display:flex;align-items:center;justify-content:space-between}
+header,footer{margin:0 4vw;border-bottom:1px solid var(--rule);height:86px}
+.brand{font-size:32px;letter-spacing:-2.2px;font-weight:bold}
+.brand sup{font-size:11px;vertical-align:top;display:inline-block;margin-top:6px;margin-left:3px}
+.small,footer,.tools{font:11px/1.4 'Courier New',monospace;text-transform:uppercase;letter-spacing:1.5px}
+header button{border:1px solid var(--rule);padding:10px 17px;border-radius:30px}
+header button:hover,.tools button:hover{border-color:currentColor}
+main{position:relative;display:grid;grid-template-columns:25% 50% 25%;align-items:center;padding:0 4vw;min-height:calc(100svh - 150px)}
+article{pointer-events:none;z-index:1;padding-bottom:80px}
+article .small{display:flex;align-items:center;gap:10px}
+article .small:before{content:'';width:8px;height:8px;background:var(--accent);border-radius:50%}
+h1{font-size:clamp(68px,8vw,155px);letter-spacing:-.085em;font-weight:400;line-height:.94;margin:28px 0}
+h1 i{font:italic .88em Georgia;letter-spacing:-.07em}
+p{color:#655f57;font-size:15px;line-height:1.6;max-width:240px}
+.stage{position:relative;margin:0 -5vw;height:max(590px,calc(100svh - 150px))}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.tools{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);gap:12px;white-space:nowrap;letter-spacing:1px}
+.tools button{border-radius:50%;border:1px solid var(--rule);font:20px Arial;width:36px;height:36px}
+aside{justify-self:end;width:min(100%,310px);z-index:1}
+h2{font-size:23px;font-weight:400;letter-spacing:-.8px}
+section{padding:23px 0;border-top:1px solid var(--rule)}
+.finish{justify-content:start;gap:16px;margin:20px 3px 0}
+.finish button{width:35px;height:35px;background:var(--paint);border-radius:50%;border:1px solid #0001;box-shadow:inset 0 3px 6px #ffffff40,inset 0 -3px 6px #0001}
+.finish button[aria-pressed=true]{outline:1px solid;outline-offset:4px}
+.row{gap:8px}
+input{width:100%;margin:20px 0 0;accent-color:#312b24}
+#power{border-radius:30px;background:#aaa59c;padding:4px;width:48px}
+#power:before{display:block;content:'';width:19px;height:19px;background:#fff;border-radius:50%;transition:transform .2s}
+#power[aria-pressed=true]{background:var(--accent)}
+#power[aria-pressed=true]:before{transform:translateX(21px)}
+#save{width:100%;padding:18px 22px;background:#292620;border-radius:40px;color:white;display:flex;justify-content:space-between}
+#save:hover{background:#463f37}
+footer{border-top:1px solid var(--rule);border-bottom:none;height:64px;color:#655f57}
+@media(max-width:850px){
+header{height:64px}header .small,footer span:nth-child(2),article p{display:none}
+main{display:block;padding:0 6vw}article{padding:28px 0 0}
+h1{margin:8px 0;font-size:50px}h1 br{display:none}
+.stage{height:clamp(360px,56svh,540px);margin:0 -6vw}
+.tools{bottom:0}aside{width:100%;margin:30px auto}
+h2{margin-bottom:12px}section{padding:16px 0}.finish{margin-top:14px}
+footer{font-size:10px;letter-spacing:.6px}
+}
+</style>
+</head>
+<body>
+<header><div class="brand">lumen<sup>®</sup></div><span class="small">Lighting studio &nbsp; / &nbsp; Milan</span><button id="reset">Reset design ↺</button></header>
+<main>
+<article><div class="small">Table lamp &nbsp; / &nbsp; 01</div><h1>Forma<br> <i>01</i></h1><p>A floating dome, a slender stem and a warm pool of light. Spun aluminium with a satin lacquer finish.</p></article>
+<div class="stage">
+<canvas tabindex="0" aria-label="3D Forma table lamp. Drag or use the arrow keys to rotate."></canvas>
+<div class="tools"><button aria-label="Rotate left" id="left">↶</button>Drag to rotate<button aria-label="Rotate right" id="right">↷</button></div>
+</div>
+<aside>
+<h2>Make it yours</h2>
+<section>
+<div class="row"><span class="small">Finish</span><span id="finishName" aria-live="polite"></span></div>
+<div class="finish"></div>
+</section>
+<section><div class="row"><span class="small">Brightness</span><output for="light"></output></div>
+<input aria-label="Brightness" id="light" type="range" min="0" max="100" value="80"></section>
+<section class="row"><span class="small">Lamp power</span><button id="power" aria-label="Lamp power" aria-pressed="true"></button></section>
+<button id="save">Save design <span>↓ PNG</span></button>
+</aside>
+</main>
+<footer><span>Forma series</span><span>Ø 32 × H 38 cm</span><span>LED &nbsp; • &nbsp; 2700 K</span></footer>
+<script>
+const $ = s => document.querySelector(s);
+const canvas = $('canvas'), ctx = canvas.getContext('2d');
+const finishes = {
+  'Persimmon':[211,69,24], 'Olive':[108,118,69], 'Porcelain':[226,217,195],
+  'Cobalt':[52,76,168], 'Graphite':[52,52,49]
+};
+let angle, tilt, finish, power, level, pending;
+const clamp = (v,min,max) => Math.min(max,Math.max(min,v));
+const {sin,cos,PI} = Math;
+
+// Build surfaces of revolution about the lamp's vertical axis, in centimetres.
+const faces = [];
+function lathe(profile, material='paint', x=0,z=0, count=96) {
+  const rings=profile.map(([radius,y])=>Array.from({length:count},(_,i)=>{
+    const a=2*PI*i/count;
+    return [x+radius*cos(a),y,z+radius*sin(a)];
+  }));
+  for(let j=1;j<rings.length;j++) {
+    const [r,y]=profile[j-1], [R,Y]=profile[j];
+    const len=Math.hypot(Y-y,R-r);
+    for(let i=0;i<count;i++){
+      const k=(i+1)%count, a=2*PI*(i+.5)/count;
+      faces.push({
+        vertices:[rings[j-1][i],rings[j-1][k],rings[j][k],rings[j][i]],
+        normal:[cos(a)*(Y-y)/len,(r-R)/len,sin(a)*(Y-y)/len], material
+      });
+    }
+  }
+}
+lathe([[9,0],[9.4,.25],[9.4,1],[9.25,1.25],[8.9,1.4],[0,1.4]]);
+lathe([[2,1.4],[1.85,1.7],[1.65,2.3],[1.65,26]]);
+lathe([[1.7,1.4],[1.7,1.9],[1.5,2.1],[0,2.1]],'metal',4.6,3.7,48);
+lathe([[1.15,2.1],[1.15,2.5],[1,2.65],[0,2.65]],'switch',4.6,3.7,48);
+lathe([[0,21.6],[5,21.8],[10,22.35],[15.85,23.12]],'glass');
+const dome=[[15.85,23.12],[16,23.35]];
+for(let j=0;j<=34;j++){
+  const a=PI*j/68;
+  dome.push([16*cos(a),24+14*sin(a)]);
+}
+lathe(dome);
+function draw(){
+  pending=false;
+  const w=canvas.width,h=canvas.height;
+  const unit=Math.min(w/43,h/54);
+  const ca=cos(angle),sa=sin(angle),ct=cos(tilt),st=sin(tilt);
+  const glow=power?level/100:0;
+  const paint=finishes[finish];
+  function project([x,y,z]) {
+    const depth=sa*x+ca*z;
+    return [ca*x-sa*z,(20-y)*ct+depth*st,depth*ct+(y-20)*st];
+  }
+  ctx.setTransform(unit,0,0,unit,w/2,h*.465);
+  ctx.clearRect(-w/unit,-h/unit,2*w/unit,2*h/unit);
+  function pool(x,y,rx,ry,tint,alpha){
+    ctx.save();
+    ctx.translate(x,y);ctx.scale(rx,ry);
+    const gradient=ctx.createRadialGradient(0,0,0,0,0,1);
+    gradient.addColorStop(0,'rgba('+tint+','+alpha+')');
+    gradient.addColorStop(1,'rgba('+tint+',0)');
+    ctx.fillStyle=gradient;
+    ctx.fillRect(-1,-1,2,2);
+    ctx.restore();
+  }
+  pool(0,5,21,19,'255,191,76',.56*glow);
+  pool(0,20*ct,21,5,'255,192,89',glow*.78);
+  pool(3,20*ct,17,3,'79,44,17',.26);
+  pool(0,20*ct,11,Math.max(1,11*st),'56,29,11',.8);
+  const queue=[];
+  for(const face of faces){
+    const [nx,ny,nz]=face.normal;
+    const X=ca*nx-sa*nz,Z=sa*nx+ca*nz;
+    const view=Z*ct+ny*st;
+    if(view<0) continue;
+    const pts=face.vertices.map(project);
+    const depth=pts.reduce((sum,p)=>sum+p[2],0)/4;
+    const y=face.vertices[0][1];
+    const lit=Math.max(0,-.62*X+.72*ny+.31*Z);
+    const spec=Math.pow(Math.max(0,-.46*X+.49*ny+.74*Z),34);
+    const edge=Math.pow(1-view,4);
+    const highlight=spec*87+edge*34+Math.pow(Math.max(0,-.72*X+.69*Z),28)*42;
+    const warm=y<23 ? glow*(.22+.48*Math.pow(y/23,2)) : 0;
+    const base=face.material==='metal'?[128,121,108]:face.material==='switch'?[34,31,28]:paint;
+    const color=base.map((v,i)=>{
+      if(face.material==='glass') return [205,195,173][i]+glow*[110,74,43][i];
+      return v*(.51+.72*lit+.14*view)+highlight+warm*[97,55,18][i];
+    });
+    queue.push({pts,depth,color:'rgb('+color.map(Math.round).join(',')+')'});
+  }
+  queue.sort((a,b)=>a.depth-b.depth);
+  ctx.lineWidth=.85/unit;
+  ctx.lineJoin='round';
+  for(const {pts,color} of queue){
+    ctx.beginPath();
+    for(const p of pts) ctx.lineTo(p[0],p[1]);
+    ctx.closePath();ctx.fillStyle=ctx.strokeStyle=color;ctx.fill();ctx.stroke();
+  }
+}
+function update(){
+  $('#finishName').textContent=finish;
+  $('output').textContent=(power?level:0)+'%';
+  $('#light').value=power?level:0;
+  $('#power').setAttribute('aria-pressed',power);
+  document.querySelectorAll('.finish button').forEach(b=>b.setAttribute('aria-pressed',b.title===finish));
+  if(!pending){pending=true;requestAnimationFrame(draw)}
+}
+for(const [name,color] of Object.entries(finishes)){
+  const b=document.createElement('button');
+  b.setAttribute('aria-label',name);b.title=name;
+  b.style.setProperty('--paint','rgb('+color.join(',')+')');
+  b.onclick=()=>{finish=name;update()};
+  $('.finish').append(b);
+}
+function reset(){angle=.17;tilt=.17;finish='Persimmon';power=true;level=80;update()}
+$('#reset').onclick=reset;
+$('#light').oninput=e=>{level=Number(e.target.value);power=level>0;update()};
+$('#power').onclick=()=>{power=!power;level=level||80;update()};
+function rotate(dx,dy=0){angle+=dx;tilt=clamp(tilt+dy,.04,.67);update()}
+$('#left').onclick=()=>rotate(-.65);
+$('#right').onclick=()=>rotate(.65);
+canvas.onkeydown=e=>{
+  const delta={ArrowLeft:[-.2],ArrowRight:[.2],ArrowUp:[0,.06],ArrowDown:[0,-.06]}[e.key];
+  if(delta){e.preventDefault();rotate(...delta)}
+};
+let last;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY]};
+canvas.onpointermove=e=>{
+  if(!canvas.hasPointerCapture(e.pointerId))return;
+  rotate((last[0]-e.clientX)*.013,(e.clientY-last[1])*.005);
+  last=[e.clientX,e.clientY];
+};
+$('#save').onclick=()=>{
+  draw();
+  const image=document.createElement('canvas');
+  image.width=canvas.width;image.height=canvas.height;
+  const out=image.getContext('2d');
+  out.fillStyle='#eeeae1';out.fillRect(0,0,image.width,image.height);out.drawImage(canvas,0,0);
+  out.fillStyle='#2b2723';out.font=image.width/40+'px Arial';out.textAlign='center';
+  out.fillText('Lumen   /   Forma 01   /   '+finish+'   /   '+$('output').textContent,image.width/2,image.height*.96);
+  const link=document.createElement('a');
+  link.href=image.toDataURL();link.download='Lumen-Forma-'+finish+'.png';link.click();
+};
+reset();
+new ResizeObserver(()=>{
+  const ratio=Math.min(2,devicePixelRatio);
+  canvas.width=canvas.clientWidth*ratio;
+  canvas.height=canvas.clientHeight*ratio;
+  update();
+}).observe(canvas);
+</script>
+</body>
+</html>
