@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.26.2 — 2026-12-15
+
+- Orbit Defender page UI rebuilt Mobbin-style: BITON top bar with back-to-library, breadcrumb and Playable chip, big title with live dot, glass HUD pills over the game, feature-chip start screen, shield status card, enemy cards with icons and point values, pro tip. Game upgraded too: nebula + shooting stars, living planet (drifting continents/clouds, city lights, shield integrity arc), detailed ship with engine trail, cratered asteroids, glowing-eye drones, armoured ring tanks, combo multiplier up to x8, triple-shot powerup, explosion shockwaves, incoming warning arrows, synth sound with mute. Card preview recaptured.
+
 ## 0.26.1 — 2026-12-15
 
 - ONYX Audio headphone redesigned: twin steel rails with suspended knit-mesh canopy, oval domed cups, metal fork yokes, knurled crown dial, brushed faceplate with logo, L/R cushion letters, studio environment reflections and soft contact shadow. Bone (white) is the default finish; Obsidian/Storm lightened to graphite/blue with contrast stitching. Card preview recaptured.
