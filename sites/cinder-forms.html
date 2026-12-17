@@ -1,3 +1,116 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Ask better questions. Forms that feel like a conversation. A real, working productivity reference on BITON — open it and click through."><title>Cinder Forms — Ask better questions.</title><style>:root{--bg:#f6f2ec;--ink:#1b1b1d;--muted:#77736e;--accent:#d8492f;--line:#ded7ce;font:15px Inter,system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}a{color:inherit;text-decoration:none}.wrap{max-width:1060px;margin:auto;padding:0 28px}header{height:80px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.brand{font-weight:800;letter-spacing:-.06em}.brand b{display:inline-grid;place-items:center;background:var(--accent);color:white;width:24px;height:24px;border-radius:7px;margin-right:7px}nav{display:flex;gap:20px;font-size:13px;color:var(--muted)}.hero{padding:95px 0 76px;text-align:center}.eyebrow{font-size:11px;color:var(--accent);letter-spacing:.18em;text-transform:uppercase;font-weight:700}h1{font-size:clamp(56px,8vw,108px);line-height:.9;letter-spacing:-.1em;margin:20px auto;max-width:760px}.hero p{font-size:18px;color:var(--muted);max-width:450px;margin:0 auto 28px;line-height:1.6}.cta{display:inline-block;background:var(--ink);color:#fff;border-radius:99px;padding:13px 19px;font-weight:650}.demo{display:grid;grid-template-columns:.8fr 1.2fr;gap:15px;padding-bottom:100px}.panel{border:1px solid var(--line);border-radius:18px;background:#fffaf4;padding:25px;min-height:360px}.panel.dark{background:#202023;color:#fff}.panel h2{font-size:27px;letter-spacing:-.06em;margin:0 0 10px}.panel p{color:var(--muted);line-height:1.6}.dark p{color:#b2adb0}.field{margin:22px 0}.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:7px}.input{border:1px solid var(--line);border-radius:8px;height:42px;padding:0 12px;color:#aaa;background:#fff}.dark .input{border-color:#424046;background:#2c2b30}.progress{height:4px;background:#e8e0d5;border-radius:5px;margin:30px 0}.progress i{display:block;width:62%;height:100%;background:var(--accent);border-radius:5px}.choice{display:inline-block;border:1px solid #4b484e;border-radius:99px;padding:9px 13px;margin:4px 3px;color:#eee;font-size:12px}.choice.selected{background:var(--accent);border-color:var(--accent)}.note{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:22px;color:var(--muted);font-size:12px}@media(max-width:760px){nav{display:none}.demo{grid-template-columns:1fr}.hero{padding-top:55px}}
-</style></head><body><header class="wrap"><a class="brand" href="/"><b>C</b>CINDER FORMS</a><nav><a href="#how">How it works</a><a href="#templates">Templates</a><a href="/">BITON ↗</a></nav></header><main class="wrap"><section class="hero"><div class="eyebrow">Form builder for thoughtful teams</div><h1>Ask better questions.</h1><p>Forms that feel like a conversation, not a chore. Beautiful by default, useful by design.</p><a class="cta" href="#demo">Try the demo ↗</a></section><section class="demo" id="demo"><div class="panel"><div class="eyebrow">01 / Your brief</div><h2>Make it easy to say yes.</h2><p>Choose a starting point and Cinder handles the details that make a form feel considered.</p><div class="progress"><i></i></div><div class="field"><label>WHAT ARE YOU MAKING?</label><div class="input">A new digital product</div></div><div class="note"><span>2 minutes to complete</span><span>Next →</span></div></div><div class="panel dark"><div class="eyebrow">02 / Your audience</div><h2>Who is this for?</h2><p>Good answers start with the right prompt.</p><div class="field"><div class="choice selected">Curious builders</div><div class="choice">Small teams</div><div class="choice">Big ideas</div></div><div class="field"><label>ONE THING THEY SHOULD FEEL</label><div class="input">Clear, capable, excited</div></div><div class="note"><span>Powered by Cinder</span><span>Save draft ↗</span></div></div></section></main></body></html>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cinder Forms — Ask better questions.</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;width:min(1180px,90%);background:#f6f2ec;color:#282320;font:16px Arial,sans-serif}
+header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{padding:26px 0;border-bottom:1px solid #cfc5ba}
+a,button{font:inherit;color:inherit;cursor:pointer;background:none;border:none;text-decoration:none;padding:0}
+a:hover,button:hover{text-decoration:underline}
+b{font-size:24px;letter-spacing:-.06em}
+b span{color:#d8492f;font-size:32px;vertical-align:middle}
+main{display:grid;grid-template-columns:1fr 1.08fr;align-items:center;gap:6vw;padding:7vw 0}
+h1{font:normal clamp(66px,7.7vw,114px)/.91 Georgia;letter-spacing:-.075em;margin:0 0 32px}
+em{color:#bd3924}
+p{line-height:1.6;max-width:37ch}
+small{font:12px monospace;text-transform:uppercase;letter-spacing:.08em}
+nav{justify-content:start;flex-wrap:wrap}
+nav button{padding:11px 16px;border:1px solid #bcafa4;border-radius:40px}
+[aria-pressed=true]{background:#272320;color:white}
+article{min-width:0;position:relative;isolation:isolate}
+article:before,article:after{content:"";position:absolute;inset:0;z-index:-1;background:#d8492f;transform:rotate(5deg);border-radius:16px}
+article:after{transform:rotate(-3deg);background:#efbd97}
+form{padding:clamp(22px,3.5vw,55px);background:#fffdf9;border:1px solid #decfc0;border-radius:16px;box-shadow:0 14px 44px #54270b15}
+progress{width:100%;height:6px;accent-color:#d8492f;margin:24px 0}
+h2{font-size:clamp(29px,3vw,44px);letter-spacing:-.06em;line-height:1.08;margin:12px 0 24px}
+textarea{min-width:0;border:0;border-bottom:1px solid #a39a92;background:transparent;font:20px/1.5 Georgia;padding:12px 0;resize:vertical;width:100%;min-height:100px;margin-bottom:20px}
+.primary{background:#b93822;color:white;padding:14px 22px;border-radius:8px}
+button:disabled{opacity:.45;cursor:default;text-decoration:none}
+#status{min-height:20px;font-size:14px;margin:16px 0 0}
+dd{margin:6px 0 24px;white-space:pre-wrap;overflow-wrap:anywhere}
+dt{font-weight:bold}
+footer{border-top:1px solid #cfc5ba;border-bottom:0;font-size:14px}
+@media(max-width:790px){main{display:block}h1{font-size:14vw}h1 br{display:none}article{margin:48px 2vw}nav button{padding:10px 12px}nav{gap:6px}header{padding:16px 0}}
+</style></head><body>
+<header><b><span>✳</span> Cinder Forms</b><a href="/">BITON ↗</a></header>
+<main><section><h1>Ask better<br> <em>questions.</em></h1>
+<p>Choose a template and answer three questions. Download your brief when it’s ready.</p>
+<nav aria-label="Templates"></nav></section>
+<article><form>
+<div class="row"><small id="step"></small><button type="button" id="save">Save draft</button></div>
+<progress max="3"></progress>
+<h2><label for="answer"></label></h2>
+<textarea id="answer" required maxlength="3000" placeholder="Type your answer here…"></textarea>
+<dl></dl>
+<div class="row"><button type="button" id="back">← Back</button><button class="primary">Next →</button></div>
+<div role="status" id="status"></div>
+</form></article></main>
+<footer>Drafts stay in this browser. <button id="clear">Clear this draft</button></footer>
+<script>
+const templates={
+ Product:['What are you building?','Who will use it?','What should they be able to do?'],
+ Event:['What are you planning?','When and where will it happen?','What should guests bring?'],
+ Feedback:['What did you try?','Where did you get stuck?','What would you change first?']
+};
+const $=s=>document.querySelector(s),answer=$('textarea'),statusLine=$('#status');
+const drafts={};
+let active,index;
+function render(){
+ const review=index===3;
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===active));
+ $('#step').textContent=active+' / '+(review?'Review':(index+1)+' of 3');
+ $('progress').value=Math.min(index+1,3);
+ $('label').textContent=review?'Your brief':templates[active][index];
+ answer.hidden=answer.disabled=review;
+ answer.value=drafts[active][index]||'';
+ answer.setCustomValidity('');
+ $('dl').replaceChildren();
+ if(review)templates[active].forEach((q,i)=>{
+  const dt=document.createElement('dt'),dd=document.createElement('dd');
+  dt.textContent=q;dd.textContent=drafts[active][i];$('dl').append(dt,dd);
+ });
+ $('#back').disabled=index===0;
+ $('.primary').textContent=review?'Download .txt':index===2?'Review →':'Next →';
+ statusLine.textContent='';
+}
+function choose(key){
+ active=key;index=0;
+ if(!drafts[key]){
+  drafts[key]=['','',''];
+  try{
+   const saved=JSON.parse(localStorage.getItem('cinder-'+key));
+   if(Array.isArray(saved)&&saved.length===3&&saved.every(x=>typeof x==='string'))drafts[key]=saved;
+  }catch{}
+ }
+ render();
+}
+Object.keys(templates).forEach(key=>{
+ const b=document.createElement('button');b.textContent=key;b.onclick=()=>choose(key);$('nav').append(b);
+});
+answer.oninput=()=>{
+ answer.setCustomValidity(answer.value.trim()?'':'Please enter an answer.');
+ drafts[active][index]=answer.value;statusLine.textContent='';
+};
+$('#save').onclick=()=>{
+ try{localStorage.setItem('cinder-'+active,JSON.stringify(drafts[active]));statusLine.textContent='Draft saved in this browser.'}
+ catch{statusLine.textContent='Storage unavailable. Keep this tab open.'}
+};
+$('#clear').onclick=()=>{
+ if(!confirm('Clear your '+active.toLowerCase()+' answers and saved draft?'))return;
+ drafts[active]=['','',''];choose(active);
+ try{localStorage.removeItem('cinder-'+active)}catch{statusLine.textContent='Could not remove the saved copy.'}
+};
+$('#back').onclick=()=>{index--;render();answer.focus()};
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ if(index<3){index++;render();if(index<3)answer.focus();return}
+ const content=templates[active].map((q,i)=>q+'\n'+drafts[active][i]).join('\n\n');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));
+ a.download=active+'-brief.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+choose('Product');
+</script>
+</body></html>
