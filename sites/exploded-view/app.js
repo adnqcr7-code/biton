@@ -1,3 +1,4 @@
+import { run } from '/sites/motion/input.js';
 import * as T from './three.js';
 export function lens(s) {
   const { stage, pointer: p } = s;
@@ -253,3 +254,5 @@ function fallback(s, canvas, get) {
     }
   }, 25);
 }
+
+run(lens);

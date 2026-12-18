@@ -9,6 +9,10 @@
   },
   "rewrites": [
     {
+      "source": "/formshift",
+      "destination": "/sites/motion/legacy.html"
+    },
+    {
       "source": "/mcp",
       "destination": "/mcp.html"
     },

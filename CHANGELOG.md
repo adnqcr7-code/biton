@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.32.0
+
+- Split Formshift into ten individual sites. Updated the nine original motion pages, added /exploded-view, and routed previous gallery links to their corresponding sites.
+
 ## 0.31.0
 
 - Added Formshift, a standalone gallery with ten touch-enabled motion studies including a scroll-driven exploded 50 mm lens. Existing motion demos retain their original URLs.

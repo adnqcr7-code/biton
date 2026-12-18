@@ -1,305 +1,82 @@
 <!doctype html>
-<!--
-  BITON MOTION — Before / After Hero (draggable layout divider)
-  ==============================================================
-  TECHNIQUE
-    Two complete hero layouts are stacked absolutely inside one stage.
-    The top ("after") layout is revealed with
-        clip-path: inset(0 0 0 X%)
-    where X is the divider position in percent. One number drives
-    everything: clip edge, divider line, handle position, aria-valuenow.
-    Because clip-path does the masking, both layouts keep their real
-    layout (text, images, buttons) — nothing is pre-rendered or faked.
-
-  KEY PARAMETERS TO TWEAK
-    --split        divider position, 2..98 (JS `split`, clamped)
-    INTRO_MS       intro sweep duration; amplitude 16%, decays to 50%
-    step / shift   keyboard step 2% (10% with Shift), Home/End = 2/98
-    .ba height     stage height: min(600px, 72vh), min 430px
-
-  ADAPT IT TO ANOTHER SITE
-    Replace the two .layer blocks with any two designs (old vs new
-    homepage, light vs dark theme, product A vs B). Keep both layers
-    the same size, put BEFORE/AFTER tags outside the clipped layer so
-    they never get cut, and keep the handle a focusable role="slider".
-    Dragging uses Pointer Events + setPointerCapture, so mouse, touch
-    and pen all share one code path. Reduced motion: no intro sweep,
-    divider starts centred and still drags (user-driven motion is fine).
--->
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Before / After Hero — draggable layout divider · BITON Motion</title>
-<meta name="description" content="One draggable divider swaps between two complete hero layouts — dark tech and warm coffee editorial. Pointer, touch and keyboard slider, built with clip-path. Copy the prompt to rebuild it.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23111110%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27%23d5ff71%27/%3E%3C/svg%3E">
-<style>
-:root{
-  --lime:#d5ff71; --ink:#16130e; --paper:#f4efe4; --muted:#6f675a; --line:#ddd3bf;
-  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
-  --serif:Georgia,"Times New Roman",serif;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--font);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-img{display:block;max-width:100%}
-button{font:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
-.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-
-/* BITON chrome */
-header{position:sticky;top:0;z-index:60;background:rgba(244,239,228,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.bar{display:flex;align-items:center;gap:14px;height:56px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.14em;font-size:15px;color:var(--ink);text-decoration:none}
-.logo .mark{width:26px;height:26px;background:#111110;border-radius:7px;display:grid;place-items:center}
-.logo .mark i{width:10px;height:10px;background:var(--lime);border-radius:50%;display:block}
-.bar .fx-name{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
-.copy-btn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:#111110;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;min-height:44px;transition:transform .2s}
-.copy-btn:hover{transform:translateY(-2px)}
-.copy-btn svg{width:15px;height:15px;flex:none}
-
-main{padding:30px 0 56px}
-.eyebrow{font-size:12px;font-weight:800;letter-spacing:.18em;color:var(--muted)}
-.eyebrow b{background:var(--lime);color:#111110;padding:2px 8px;border-radius:4px}
-h1{font-family:var(--serif);font-weight:500;font-size:clamp(36px,5vw,56px);line-height:1.02;letter-spacing:-.015em;margin:16px 0 14px;max-width:16ch}
-h1 em{font-style:italic}
-.lede{font-size:clamp(15px,2vw,18px);line-height:1.55;color:var(--muted);max-width:58ch;margin-bottom:22px}
-
-/* ---- the stage: two layouts, one clip edge ---- */
-.ba{position:relative;height:min(540px,72vh);min-height:440px;border-radius:24px;overflow:hidden;
-    touch-action:none;user-select:none;-webkit-user-select:none;cursor:ew-resize;
-    box-shadow:0 30px 70px rgba(40,30,10,.22);background:#0b0e14}
-.layer{position:absolute;inset:0;padding:clamp(20px,4vw,48px);display:flex;flex-direction:column}
-.layer .nav{display:flex;align-items:center;gap:22px;font-size:13px;font-weight:700;letter-spacing:.06em}
-.layer .nav .brand{font-size:16px;letter-spacing:.14em}
-.layer .nav span{opacity:.75}
-.layer .nav .nav-cta{margin-left:auto;padding:9px 18px;border-radius:999px;opacity:1}
-.layer .cols{flex:1;display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(20px,4vw,56px);align-items:center;min-height:0}
-.layer .kicker{font-size:11px;font-weight:800;letter-spacing:.22em;display:inline-block;padding:5px 10px;border-radius:4px;margin-bottom:18px}
-.layer h2{font-size:clamp(34px,5.2vw,64px);line-height:1.02;letter-spacing:-.025em;font-weight:800}
-.layer .sub{font-size:clamp(14px,1.6vw,17px);line-height:1.55;margin:18px 0 26px;max-width:38ch}
-.layer .cta{display:inline-block;padding:14px 28px;border-radius:999px;font-weight:800;font-size:15px}
-.layer .shot{border-radius:18px;overflow:hidden;height:min(420px,52vh);box-shadow:0 24px 60px rgba(0,0,0,.35)}
-.layer .shot img{width:100%;height:100%;object-fit:cover}
-
-/* layout A — dark tech */
-.layer-a{background:radial-gradient(110% 130% at 85% 0%,#16283f 0%,#0b0e14 55%);color:#eef4fb}
-.layer-a .nav-cta{background:#48d9e8;color:#06222a}
-.layer-a .kicker{background:rgba(72,217,232,.16);color:#7fe6f2}
-.layer-a h2 span{color:#48d9e8}
-.layer-a .sub{color:#a9bccd}
-.layer-a .cta{background:#48d9e8;color:#06222a}
-.layer-a .shot{border:1px solid rgba(127,230,242,.35)}
-
-/* layout B — coffee editorial (the clipped "after" layer) */
-.layer-b{background:linear-gradient(160deg,#fbf6ea,#f1e4cb);color:#2b1c10;clip-path:inset(0 0 0 50%)}
-.layer-b .nav{font-family:var(--serif)}
-.layer-b .nav-cta{background:#2b1c10;color:#fbf6ea}
-.layer-b .kicker{background:#e8d9b8;color:#7a5518}
-.layer-b h2{font-family:var(--serif);font-weight:500;letter-spacing:-.01em}
-.layer-b h2 em{font-style:italic;color:#a35b1d}
-.layer-b .sub{color:#6d5741}
-.layer-b .cta{background:#2b1c10;color:#fbf6ea}
-.layer-b .shot{border:6px solid #fffdf6;transform:rotate(1.6deg)}
-.layer-b .cols{grid-template-columns:.95fr 1.05fr}
-
-/* tags + divider live OUTSIDE the clipped layer so they never get cut */
-.ba-tag{position:absolute;top:18px;font-size:11px;font-weight:800;letter-spacing:.18em;padding:6px 12px;border-radius:999px;z-index:4;pointer-events:none}
-.ba-tag.before{left:18px;background:rgba(0,0,0,.6);color:#fff}
-.ba-tag.after{right:18px;background:var(--lime);color:#111110}
-.ba-divider{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.3),0 0 24px rgba(0,0,0,.35);z-index:5;transform:translateX(-50%);pointer-events:none}
-.ba-handle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;
-  background:var(--lime);border:3px solid #111110;display:grid;place-items:center;cursor:ew-resize;pointer-events:auto;touch-action:none;
-  box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.ba-handle svg{width:24px;height:24px}
-.ba-handle:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.ba-readout{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;pointer-events:none;
-  background:rgba(17,17,16,.78);color:#fff;font-size:12px;font-weight:700;letter-spacing:.08em;padding:7px 14px;border-radius:999px;white-space:nowrap}
-.ba-readout b{color:var(--lime)}
-
-.hint{margin-top:16px;font-size:13.5px;color:var(--muted);display:flex;gap:8px;align-items:center}
-.hint svg{width:16px;height:16px;flex:none}
-.tweak{margin-top:26px;border-top:1px solid var(--line);padding-top:18px;font-size:14px;line-height:1.65;color:var(--muted);max-width:72ch}
-.tweak b{color:var(--ink)}
-.tweak code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:#ece3cd;padding:1px 6px;border-radius:5px;color:var(--ink)}
-
-.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#111110;color:#fff;padding:13px 20px;border-radius:999px;
-  font-size:14px;font-weight:700;z-index:100;transition:transform .35s cubic-bezier(.22,1,.36,1);box-shadow:0 16px 44px rgba(0,0,0,.3);max-width:92vw;text-align:center}
-.toast.show{transform:translate(-50%,0)}
-.toast b{color:var(--lime)}
-
-@media (max-width:700px){
-  .wrap{padding:0 16px}
-  main{padding:30px 0 44px}
-  .bar .fx-name{display:none}
-  .ba{min-height:520px;height:74vh}
-  .layer .cols{grid-template-columns:1fr;gap:18px;align-content:center}
-  .layer .shot{display:none}
-  .layer-b{text-align:right}
-  .ba{min-height:460px}
-  .layer .sub{display:none}
-  .layer .kicker{margin-bottom:10px}
-  .layer .cta{padding:11px 22px;font-size:14px}
-  .layer .nav span{display:none}
-  .layer .sub{margin:12px 0 18px}
-  .layer h2{font-size:32px}
-}
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important}
-}
-</style>
-</head>
-<body>
-<header>
-  <div class="wrap bar">
-    <a class="logo" href="https://biton.is-a.dev/" aria-label="BITON home"><span class="mark"><i></i></span>BITON</a>
-    <span class="fx-name">Motion · Before / After Hero</span>
-    <button class="copy-btn" id="copyBtn" type="button"></button>
-  </div>
-</header>
-
-<main>
-  <div class="wrap">
-    <p class="eyebrow"><b>BITON MOTION</b>&nbsp; DRAGGABLE DIVIDER</p>
-    <h1>Two heroes. One <em>drag.</em></h1>
-    <p class="lede">A single divider swaps between two complete hero layouts — dark tech on the left, warm coffee editorial on the right. Both are real, live layout; the divider just clips one over the other.</p>
-
-    <div class="ba" id="ba">
-      <!-- Layout A: dark tech -->
-      <div class="layer layer-a" aria-hidden="true">
-        <div class="nav"><span class="brand">NORTHSTACK</span><span>Product</span><span>Docs</span><span>Pricing</span><span class="nav-cta">Start free</span></div>
-        <div class="cols">
-          <div>
-            <span class="kicker">LAYOUT A · DARK TECH</span>
-            <h2>Ship software at <span>machine speed.</span></h2>
-            <p class="sub">Obsidian, one cyan button, the product doing the talking. Zero decoration, all signal.</p>
-            <span class="cta">Deploy now</span>
-          </div>
-          <div class="shot"><img src="darktech.webp" alt=""></div>
-        </div>
-      </div>
-      <!-- Layout B: coffee editorial (clipped) -->
-      <div class="layer layer-b" id="baAfter" aria-hidden="true">
-        <div class="nav"><span class="brand">Ember &amp; Oak</span><span>Beans</span><span>Story</span><span>Visit</span><span class="nav-cta">Order</span></div>
-        <div class="cols">
-          <div class="shot"><img src="coffee.webp" alt=""></div>
-          <div>
-            <span class="kicker">LAYOUT B · EDITORIAL</span>
-            <h2>Coffee, poured <em>slowly.</em></h2>
-            <p class="sub">Cream paper, serif type, the product as illustration. Warm, calm, and in no hurry at all.</p>
-            <span class="cta">Taste the roast</span>
-          </div>
-        </div>
-      </div>
-      <span class="ba-tag before">BEFORE</span>
-      <span class="ba-tag after">AFTER</span>
-      <div class="ba-divider" id="baDivider">
-        <div class="ba-handle" id="baHandle" role="slider" tabindex="0"
-             aria-label="Reveal after layout" aria-valuemin="0" aria-valuemax="100"
-             aria-valuenow="50" aria-orientation="horizontal">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#111110" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>
-        </div>
-      </div>
-      <p class="ba-readout" id="baReadout"><b>50%</b> AFTER</p>
-    </div>
-
-    <p class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16M4 12l4-4M4 12l4 4M20 12l-4-4M20 12l-4 4"/></svg>Drag anywhere on the hero — mouse, touch or pen — or focus the handle and use the arrow keys.</p>
-
-    <p class="tweak"><b>How it works:</b> both layouts are stacked full-size; the top one is masked with <code>clip-path: inset(0 0 0 X%)</code>. One <code>split</code> value (2–98) drives the clip, the divider and <code>aria-valuenow</code> together. Tweak the intro sweep (<code>INTRO_MS</code>), keyboard step, or drop in any two designs — old vs new homepage, light vs dark theme.</p>
-  </div>
-</main>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<script>
-"use strict";
-const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
-
-/* ---------- Copy prompt (with clipboard fallback) ---------- */
-const PROMPT = `Build a before/after hero with a draggable divider that swaps between two complete hero layouts. Stack both layouts absolutely at full size inside one stage; reveal the top ("after") layout with clip-path: inset(0 0 0 X%), where one split value (clamped 2-98%) drives the clip edge, the divider line, the handle position and aria-valuenow together. Dragging anywhere on the stage uses Pointer Events with setPointerCapture so mouse, touch and pen share one path; the handle is a focusable role="slider" with ArrowLeft/ArrowRight (2%, Shift = 10%), Home and End. Keep BEFORE/AFTER tags and the handle outside the clipped layer so they are never cut. On load, run a short decaying intro sweep (about 1.4s, +/-16%) that settles at 50%, skipped under prefers-reduced-motion. Both layouts must be real coded layout (nav, headline, copy, CTA, image), readable on both sides, no horizontal overflow at 390px. Vanilla HTML/CSS/JS, no libraries, no webfonts.`;
-const toast = document.getElementById("toast");
-let toastTimer;
-function showToast(html){
-  toast.innerHTML = html; toast.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(()=>toast.classList.remove("show"), 2600);
-}
-const copyBtn = document.getElementById("copyBtn");
-copyBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy prompt`;
-copyBtn.addEventListener("click", async ()=>{
-  try{
-    await navigator.clipboard.writeText(PROMPT);
-    showToast("<b>Copied.</b> Paste it into your AI builder.");
-  }catch(e){
-    const ta = document.createElement("textarea");
-    ta.value = PROMPT; ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    let ok = false;
-    try{ ok = document.execCommand("copy"); }catch(_){}
-    ta.remove();
-    showToast(ok ? "<b>Copied.</b> Paste it into your AI builder."
-                 : "Copy blocked by the browser — the prompt is in the page source as PROMPT.");
-  }
-});
-
-/* ---------- Before / after divider ---------- */
-(function(){
-  const ba = document.getElementById("ba"), after = document.getElementById("baAfter"),
-        divider = document.getElementById("baDivider"), handle = document.getElementById("baHandle"),
-        readout = document.getElementById("baReadout");
-  const INTRO_MS = 1500;
-  let split = 50, dragging = false, introDone = REDUCED;
-
-  // Single source of truth: clip, divider, aria and readout move together.
-  function setSplit(v){
-    split = clamp(v, 2, 98);
-    after.style.clipPath = `inset(0 0 0 ${split}%)`;
-    divider.style.left = split + "%";
-    handle.setAttribute("aria-valuenow", String(Math.round(split)));
-    readout.innerHTML = `<b>${Math.round(100 - split)}%</b> AFTER`;
-    ba.dataset.split = String(Math.round(split));
-  }
-  function fromEvent(e){
-    const r = ba.getBoundingClientRect();
-    setSplit((e.clientX - r.left) / r.width * 100);
-  }
-  // Pointer Events unify mouse/touch/pen; capture keeps the drag alive
-  // even when the pointer slides off the stage edge.
-  ba.addEventListener("pointerdown", e=>{
-    dragging = true; introDone = true;
-    try{ ba.setPointerCapture(e.pointerId); }catch(_){}
-    fromEvent(e);
-  });
-  ba.addEventListener("pointermove", e=>{ if(dragging) fromEvent(e); });
-  ["pointerup","pointercancel"].forEach(ev=>ba.addEventListener(ev, ()=>dragging = false));
-
-  handle.addEventListener("keydown", e=>{
-    const step = e.shiftKey ? 10 : 2;
-    if(e.key === "ArrowLeft"){ introDone = true; setSplit(split - step); e.preventDefault(); }
-    else if(e.key === "ArrowRight"){ introDone = true; setSplit(split + step); e.preventDefault(); }
-    else if(e.key === "Home"){ introDone = true; setSplit(2); e.preventDefault(); }
-    else if(e.key === "End"){ introDone = true; setSplit(98); e.preventDefault(); }
-  });
-
-  setSplit(50);
-
-  // Intro sweep: one decaying sine swing so the affordance reads instantly,
-  // then it settles centred. Skipped for reduced motion, cancelled by input,
-  // and only started once the stage is actually on screen.
-  if(!REDUCED){
-    let t0 = null;
-    const sweep = ts=>{
-      if(introDone) return;
-      if(t0 === null) t0 = ts;
-      const p = (ts - t0) / INTRO_MS;
-      if(p >= 1){ setSplit(50); introDone = true; return; }
-      setSplit(50 + Math.sin(p * Math.PI * 2) * 16 * (1 - p));
-      requestAnimationFrame(sweep);
-    };
-    new IntersectionObserver((es,o)=>{
-      if(es[0].isIntersecting){ requestAnimationFrame(sweep); o.disconnect(); }
-    }).observe(ba);
-  }
-})();
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Sola Studio — Before / After Hero</title>
+    <meta
+      name="description"
+      content="Drag the divider across a sunlit villa and its architectural blueprint."
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/sites/motion/base.css" />
+    <style>
+      #split {
+        position: absolute;
+        left: var(--cut);
+        height: 100%;
+        width: 2px;
+        background: white;
+        transform: translateX(-50%);
+        pointer-events: none;
+        z-index: 3;
+      }
+      #split span {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: clamp(46px, 3.5vw, 72px);
+        aspect-ratio: 1;
+        background: white;
+        border-radius: 100%;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 4px 30px #0003;
+      }
+      #split svg {
+        width: 75%;
+        stroke: black;
+        stroke-width: 2.6;
+        fill: none;
+      }
+      #compare {
+        opacity: 0;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        cursor: ew-resize;
+        touch-action: none;
+      }
+      #compare:focus-visible ~ #split span {
+        outline: 4px solid var(--lime);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Sola Studio</h1>
+      <a href="/" aria-label="Back to Biton">↖ Biton</a>
+      <button id="copy">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+          <rect x="7" y="7" width="11" height="11" rx="2" />
+          <path d="M4 13H2V2h11v2" /></svg
+        ><span>Copy prompt</span>
+      </button>
+    </header>
+    <main
+      class="before-after-hero"
+      aria-label="Drag the divider across a sunlit villa and its architectural blueprint."
+    ></main>
+    <dialog>
+      <strong>Copy this prompt</strong
+      ><textarea readonly aria-label="Design prompt">
+Create a full-screen comparison of a modern travertine villa and its matching blueprint. Derive fine white contours from the same photograph with an edge detector, overlay a cobalt grid and drafting marks. Reveal the blueprint with a draggable, keyboard-accessible range slider. Include touch support, keyboard interaction and reduced motion.</textarea
+      >
+      <form method="dialog"><button>Close ×</button></form>
+    </dialog>
+    <script type="module" src="/sites/before-after-hero/app.js"></script>
+  </body>
 </html>

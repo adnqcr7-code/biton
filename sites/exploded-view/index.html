@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Form Optics — Exploded View</title>
+    <meta name="description" content="Scroll or drag to separate and reassemble a 50 mm camera lens." />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/sites/motion/base.css" />
+    <style>
+      .exploded-view {
+        background: radial-gradient(ellipse at 50% 60%, #a4a8b0, #525866 60%, #282d37);
+      }
+      #scrub {
+        position: absolute;
+        bottom: 3%;
+        width: 30%;
+        left: 35%;
+        height: 32px;
+        z-index: 4;
+        accent-color: var(--lime);
+        cursor: ew-resize;
+        touch-action: none;
+      }
+      @media (max-width: 650px) {
+        #scrub {
+          bottom: 8%;
+          width: 70%;
+          left: 15%;
+        }
+      }
+      h1 {
+        font-weight: 800;
+        letter-spacing: -0.06em;
+      }
+      #scrub {
+        accent-color: #ff5829;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Form Optics</h1>
+      <a href="/" aria-label="Back to Biton">↖ Biton</a>
+      <button id="copy">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+          <rect x="7" y="7" width="11" height="11" rx="2" />
+          <path d="M4 13H2V2h11v2" /></svg
+        ><span>Copy prompt</span>
+      </button>
+    </header>
+    <main
+      class="exploded-view"
+      aria-label="Scroll or drag to separate and reassemble a 50 mm camera lens."
+    ></main>
+    <dialog>
+      <strong>Copy this prompt</strong
+      ><textarea readonly aria-label="Design prompt">
+Build a real-time 3D prime lens in Three.js. Model nine mechanical and optical groups, including ribbed metal barrels, aperture blades and coated glass. Use a scroll or touch timeline that opens, holds, and reassembles the lens. Reframe the model vertically on phones. Include touch support, keyboard interaction and reduced motion.</textarea
+      >
+      <form method="dialog"><button>Close ×</button></form>
+    </dialog>
+    <script type="module" src="/sites/exploded-view/app.js"></script>
+  </body>
+</html>

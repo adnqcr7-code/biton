@@ -14,7 +14,13 @@ const catalog = JSON.parse(fs.readFileSync(path.join(root, "catalog.json"), "utf
 
 // Per-site best shot: viewport, scroll, and/or actions before capture.
 const BEST = {
-  "formshift": { w: 1280, h: 800 },
+  "exploded-view": { w: 1280, h: 800, act: async (page) => {
+    await page.locator("#scrub").evaluate((input) => {
+      input.value = "500";
+      input.dispatchEvent(new Event("input"));
+    });
+    await page.waitForTimeout(1800);
+  } },
   "apex-driver": { w: 1280, h: 800, act: async (page) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.mouse.move(651, 280);

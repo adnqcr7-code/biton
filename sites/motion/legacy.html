@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <title>Biton — Motion studies</title>
+  <script>
+    const pages = [
+      'before-after-hero',
+      'liquid-distortion',
+      'venom-button',
+      'spiral-gallery',
+      'particle-portrait',
+      'image-accordion',
+      'ascii-animation',
+      'parallax-depth',
+      'dither-explosion',
+      'exploded-view',
+    ];
+    const selected = location.hash.slice(1);
+    location.replace('/' + (pages.includes(selected) ? selected : pages[0]));
+  </script>
+  <a href="/before-after-hero">Open the villa comparison</a>
+</html>

@@ -1,26 +1,26 @@
 {
-  "version": "0.31.0",
+  "version": "0.32.0",
   "sites": [
     {
-      "slug": "formshift",
-      "name": "Formshift",
+      "slug": "exploded-view",
+      "name": "Exploded View",
       "category": "Live websites",
-      "job": "Exploring ten interactive motion studies",
       "cat": "Design tools",
-      "search": "motion interaction creative coding before after villa blueprint liquid distortion venom button spiral gallery particle portrait accordion ASCII animation parallax depth dither explosion exploded view lens three.js",
-      "palette": [
-        "#07289B",
-        "#C5FF42"
-      ],
+      "search": "Exploded View Form Optics Scroll or drag to separate and reassemble a 50 mm camera lens. lens 50 mm ƒ1.4",
       "theme": "dark",
-      "eyebrow": "FORMSHIFT / 01–10",
-      "headline": "Ten studies in motion.",
-      "sub": "Reveal a villa, scatter a portrait and take apart a 50 mm camera lens.",
       "preview": {
         "kind": "image",
-        "src": "/previews/formshift.jpg",
-        "alt": "Formshift’s draggable divider between a blueprint and a sunlit villa"
-      }
+        "src": "/previews/exploded-view.jpg",
+        "alt": "Form Optics — 50 mm ƒ1.4"
+      },
+      "job": "Scroll or drag to separate and reassemble a 50 mm camera lens.",
+      "headline": "50 mm ƒ1.4",
+      "eyebrow": "FORM OPTICS",
+      "sub": "Scroll or drag to separate and reassemble a 50 mm camera lens.",
+      "palette": [
+        "#FF5829",
+        "#101015"
+      ]
     },
     {
       "slug": "apex-driver",
@@ -67,191 +67,191 @@
     {
       "cat": "Design tools",
       "category": "Live websites",
-      "eyebrow": "MOTION / COMPARISON",
-      "headline": "Two heroes. One drag.",
-      "job": "Dragging a divider between two hero layouts",
+      "eyebrow": "SOLA STUDIO",
+      "headline": "Casa Sola",
+      "job": "Drag the divider across a sunlit villa and its architectural blueprint.",
       "name": "Before / After Hero",
       "palette": [
-        "#F7F1E5",
-        "#0B0E14"
+        "#1137A6",
+        "#101015"
       ],
       "preview": {
-        "alt": "Before and after hero layouts split by a draggable divider",
+        "alt": "Sola Studio — Casa Sola",
         "kind": "image",
         "src": "/previews/before-after-hero.jpg"
       },
-      "search": "before after hero comparison slider draggable divider reveal wipe split screen layout redesign slider drag handle",
+      "search": "Before / After Hero Sola Studio Drag the divider across a sunlit villa and its architectural blueprint. compare Casa Sola",
       "slug": "before-after-hero",
-      "sub": "A draggable divider reveals one hero layout over another — pointer, touch and keyboard.",
-      "theme": "light"
+      "sub": "Drag the divider across a sunlit villa and its architectural blueprint.",
+      "theme": "dark"
     },
     {
       "cat": "Design tools",
       "category": "Live websites",
-      "eyebrow": "MOTION / LIQUID",
-      "headline": "Scroll, and it melts.",
-      "job": "Melting an image with scroll-driven distortion",
+      "eyebrow": "FLUX®",
+      "headline": "Liquid chrome",
+      "job": "Drag or scroll to send ripples through liquid chrome.",
       "name": "Liquid Distortion",
       "palette": [
-        "#04121F",
-        "#48D9E8"
+        "#00CFFF",
+        "#101015"
       ],
       "preview": {
-        "alt": "Image rippling and melting under scroll-driven liquid distortion",
+        "alt": "Flux® — Liquid chrome",
         "kind": "image",
         "src": "/previews/liquid-distortion.jpg"
       },
-      "search": "liquid distortion ripple melt scroll driven displacement warp fluid image effect webgl canvas shader gooey",
+      "search": "Liquid Distortion Flux® Drag or scroll to send ripples through liquid chrome. liquid Liquid chrome",
       "slug": "liquid-distortion",
-      "sub": "Scroll velocity drives a ripple displacement that liquefies the image, then settles.",
+      "sub": "Drag or scroll to send ripples through liquid chrome.",
       "theme": "dark"
     },
     {
       "cat": "Design tools",
       "category": "Live websites",
-      "eyebrow": "MOTION / ORGANIC",
-      "headline": "It wants your cursor.",
-      "job": "Feeding a button with cursor-chasing tendrils",
+      "eyebrow": "SYMBIOTE",
+      "headline": "Feed the symbiote",
+      "job": "Move or drag near the button to draw out its tendrils. Tap to feed it.",
       "name": "Venom Button",
       "palette": [
-        "#050505",
-        "#D5FF71"
+        "#EE3623",
+        "#101015"
       ],
       "preview": {
-        "alt": "Lime button on black with organic tendrils reaching toward the cursor",
+        "alt": "Symbiote — Feed the symbiote",
         "kind": "image",
         "src": "/previews/venom-button.jpg"
       },
-      "search": "venom tendrils cursor reactive button gooey organic hover symbiote strands chase pointer magnetic",
+      "search": "Venom Button Symbiote Move or drag near the button to draw out its tendrils. Tap to feed it. venom Feed the symbiote",
       "slug": "venom-button",
-      "sub": "Thick branching tendrils grow out of the button and pull toward your cursor.",
+      "sub": "Move or drag near the button to draw out its tendrils. Tap to feed it.",
       "theme": "dark"
     },
     {
       "cat": "Design tools",
       "category": "Live websites",
-      "eyebrow": "MOTION / GALLERY",
-      "headline": "Projects orbiting, not gridded.",
-      "job": "Orbiting projects on a spiral instead of a grid",
+      "eyebrow": "ORBIT ARCHIVE",
+      "headline": "Elsewhere",
+      "job": "Scroll to orbit ten artworks. Select an image to inspect it.",
       "name": "Spiral Gallery",
       "palette": [
-        "#FAF7F0",
-        "#101827"
+        "#CAC0D2",
+        "#101015"
       ],
       "preview": {
-        "alt": "Project cards orbiting on a spiral gallery",
+        "alt": "Orbit Archive — Elsewhere",
         "kind": "image",
         "src": "/previews/spiral-gallery.jpg"
       },
-      "search": "spiral gallery orbit carousel projects rotating cards depth 3d gallery instead of grid showcase",
+      "search": "Spiral Gallery Orbit Archive Scroll to orbit ten artworks. Select an image to inspect it. spiral Elsewhere",
       "slug": "spiral-gallery",
-      "sub": "Cards circle the centre on a spiral, shrinking behind and growing in front. Tap one to pull it forward.",
-      "theme": "light"
+      "sub": "Scroll to orbit ten artworks. Select an image to inspect it.",
+      "theme": "dark"
     },
     {
       "cat": "Design tools",
       "category": "Live websites",
-      "eyebrow": "MOTION / PARTICLES",
-      "headline": "An image, held together by springs.",
-      "job": "Rebuilding a photo as a reactive point cloud",
+      "eyebrow": "AFTERIMAGE",
+      "headline": "Point cloud",
+      "job": "Brush across a portrait to scatter thousands of points.",
       "name": "Particle Portrait",
       "palette": [
-        "#07090B",
-        "#E8B27D"
+        "#C5FF42",
+        "#101015"
       ],
       "preview": {
-        "alt": "Image rebuilt as a reactive particle point cloud on black",
+        "alt": "Afterimage — Point cloud",
         "kind": "image",
         "src": "/previews/particle-portrait.jpg"
       },
-      "search": "particle portrait point cloud photo particles scatter repel reform canvas image to points 3d dots",
+      "search": "Particle Portrait Afterimage Brush across a portrait to scatter thousands of points. portrait Point cloud",
       "slug": "particle-portrait",
-      "sub": "Thousands of points form the image, scatter from your pointer, then heal back into place.",
+      "sub": "Brush across a portrait to scatter thousands of points.",
       "theme": "dark"
     },
     {
       "cat": "Design tools",
       "category": "Live websites",
-      "eyebrow": "MOTION / EDITORIAL",
-      "headline": "Four worlds, one strip.",
-      "job": "Expanding image panels on hover",
+      "eyebrow": "MERIDIAN",
+      "headline": "Six destinations",
+      "job": "Hover, focus or tap to open one of six destinations.",
       "name": "Image Accordion",
       "palette": [
-        "#F6EFE3",
-        "#3B2416"
+        "#EFB281",
+        "#101015"
       ],
       "preview": {
-        "alt": "Editorial image accordion with one panel expanded",
+        "alt": "Meridian — Six destinations",
         "kind": "image",
         "src": "/previews/image-accordion.jpg"
       },
-      "search": "image accordion hover expand panels gallery flex grow editorial showcase strips reveal caption",
+      "search": "Image Accordion Meridian Hover, focus or tap to open one of six destinations. accordion Six destinations",
       "slug": "image-accordion",
-      "sub": "Editorial image panels expand on hover, tap or focus, revealing their captions.",
-      "theme": "light"
+      "sub": "Hover, focus or tap to open one of six destinations.",
+      "theme": "dark"
     },
     {
       "cat": "Design tools",
       "category": "Live websites",
-      "eyebrow": "MOTION / TERMINAL",
-      "headline": "A journal, redrawn in raw characters.",
-      "job": "Rendering an image as animated characters",
+      "eyebrow": "APOLLO.EXE",
+      "headline": "Apollo in ASCII",
+      "job": "Move a spotlight across a live character rendering of Apollo.",
       "name": "ASCII Animation",
       "palette": [
-        "#020402",
-        "#33FF66"
+        "#C9FF72",
+        "#101015"
       ],
       "preview": {
-        "alt": "Animated ASCII character rendering in terminal green on black",
+        "alt": "APOLLO.EXE — Apollo in ASCII",
         "kind": "image",
         "src": "/previews/ascii-animation.jpg"
       },
-      "search": "ascii animation characters text rendering terminal matrix frame by frame monospace image to ascii video",
+      "search": "ASCII Animation APOLLO.EXE Move a spotlight across a live character rendering of Apollo. ascii Apollo in ASCII",
       "slug": "ascii-animation",
-      "sub": "An image sampled into a living grid of characters, lit by a pointer torch.",
+      "sub": "Move a spotlight across a live character rendering of Apollo.",
       "theme": "dark"
     },
     {
       "cat": "Design tools",
       "category": "Live websites",
-      "eyebrow": "MOTION / DEPTH",
-      "headline": "One flat image, four depths.",
-      "job": "Tilting a flat image with real depth layers",
+      "eyebrow": "STRATA",
+      "headline": "Patagonia",
+      "job": "Tilt a glacier photograph in four floating layers.",
       "name": "Parallax Depth",
       "palette": [
-        "#101827",
-        "#48D9E8"
+        "#84CAED",
+        "#101015"
       ],
       "preview": {
-        "alt": "Layered scene tilting with 3D parallax depth",
+        "alt": "Strata — Patagonia",
         "kind": "image",
         "src": "/previews/parallax-depth.jpg"
       },
-      "search": "3d parallax depth map cursor perspective tilt layers card hover depth translatez scene",
+      "search": "Parallax Depth Strata Tilt a glacier photograph in four floating layers. depth Patagonia",
       "slug": "parallax-depth",
-      "sub": "Layered planes tilt with your pointer at different depths, like looking into the scene.",
+      "sub": "Tilt a glacier photograph in four floating layers.",
       "theme": "dark"
     },
     {
       "cat": "Design tools",
       "category": "Live websites",
-      "eyebrow": "MOTION / INK",
-      "headline": "Printed in dots. Detonated in streaks.",
-      "job": "Bursting a dot-matrix image into streaks",
+      "eyebrow": "DOT BLOOM",
+      "headline": "Tiger lily",
+      "job": "Drag or scroll to burst a halftone flower into fiery streaks.",
       "name": "Dither Explosion",
       "palette": [
-        "#F4EDDE",
-        "#141414"
+        "#FF5124",
+        "#101015"
       ],
       "preview": {
-        "alt": "Dot-matrix image bursting into streaks on cream paper",
+        "alt": "Dot Bloom — Tiger lily",
         "kind": "image",
         "src": "/previews/dither-explosion.jpg"
       },
-      "search": "dither explosion dot matrix halftone burst streaks scroll particles ink print dissolve reform",
+      "search": "Dither Explosion Dot Bloom Drag or scroll to burst a halftone flower into fiery streaks. dither Tiger lily",
       "slug": "dither-explosion",
-      "sub": "A dot-matrix image bursts into light streaks on scroll, then reassembles dot by dot.",
-      "theme": "light"
+      "sub": "Drag or scroll to burst a halftone flower into fiery streaks.",
+      "theme": "dark"
     },
     {
       "slug": "folia",
