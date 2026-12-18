@@ -1,0 +1,386 @@
+<!--
+  BITON EFFECT: DITHER EXPLOSION (ink-on-paper identity)
+  ======================================================
+  WHAT: An image (coffee.webp) is rebuilt as a dot matrix — black ink dots
+  on cream paper, one burnt-orange accent. Scrolling it into view (or the
+  Detonate button) bursts every dot outward into a short light streak;
+  Reform eases them home and the picture reassembles. A burst meter (with
+  ARIA progressbar semantics) shows how exploded the image currently is.
+
+  TECHNIQUE (read the JS bottom-up):
+  1. Sample the image into a cols x rows grid on an offscreen canvas.
+  2. Per cell: ink = clamp(((1-luminance) - bayerThreshold*0.30) * 1.9).
+     The 4x4 Bayer matrix breaks flat tones into ordered-dither texture;
+     dot radius grows with ink. Pale paper cells are skipped entirely.
+  3. Each dot stores a home (hx,hy) and a radial burst vector (vx,vy)
+     from the canvas centre with random spread — precomputed once.
+  4. One scalar `burst` (0 formed .. 1 exploded) lerps toward its target;
+     position = home + vector * smoothstep(burst) * travel. While burst
+     is high, each dot also draws a streak line behind itself.
+  5. IntersectionObserver fires the first detonation when scrolled into
+     view; buttons take over after that. DPR capped at 2.
+
+  KEY PARAMETERS TO TWEAK:
+  - COLS_DESKTOP / COLS_MOBILE .... dot density (140 / 96)
+  - BAYER_WEIGHT (0.30) ........... dither texture strength
+  - INK_GAIN (1.9) ................ contrast of the dot image
+  - ACCENT_EVERY (23) ............. 1 in N dots gets the accent colour
+  - TRAVEL (0.34) ................. burst distance as fraction of canvas
+  - STREAK_PX (46) ................ streak length at full burst
+  - BURST_LERP (0.055) ............ explosion/reform speed
+
+  ADAPT TO ANOTHER SITE: swap coffee.webp (high-contrast subjects dither
+  best), recolor --paper / --ink / --accent, or drive burstTarget from
+  scroll progress instead of buttons for a scroll-scrubbed explosion.
+  Vanilla only, no libraries, no webfonts. Reduced motion: dots stay
+  formed; Detonate/Reform still work but apply instantly, no animation.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dither Explosion — an ink dot matrix that bursts and reforms | BITON</title>
+<meta name="description" content="A coffee image rebuilt as an ink-on-paper dot matrix with Bayer dithering. Scroll or hit Detonate to burst the dots into streaks, then Reform. Copy the prompt to rebuild it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111110'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23d5ff71'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f6efe0; --paper2:#efe5cf; --ink:#17130c; --muted:#6f6450; --line:#ddd0b4;
+  --accent:#e4572e; --lime:#d5ff71;
+  --serif:Georgia,"Times New Roman",Times,serif;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1000px 560px at 50% -6%,#fdf8ec 0%,var(--paper) 55%,var(--paper2) 100%)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+/* BITON chrome */
+.topbar{border-bottom:1px solid var(--line);background:rgba(246,239,224,.9)}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:56px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.16em;font-size:14px;color:var(--ink);text-decoration:none}
+.logo .mark{width:25px;height:25px;background:#111110;border-radius:7px;display:grid;place-items:center}
+.logo .mark i{width:10px;height:10px;background:var(--lime);border-radius:50%;display:block}
+.topbar .tag{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--muted)}
+.copy-btn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:#111110;color:#fff;border:0;
+  border-radius:999px;padding:10px 17px;font-size:13px;font-weight:700;min-height:42px;transition:transform .2s}
+.copy-btn:hover{transform:translateY(-2px)}
+.copy-btn svg{width:15px;height:15px;flex:none}
+
+.hero{padding:44px 0 24px;display:flex;align-items:flex-end;gap:28px;flex-wrap:wrap}
+.hero .copy{flex:1 1 420px;min-width:0}
+.eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.2em;color:var(--accent)}
+h1{font-family:var(--serif);font-size:clamp(34px,5.6vw,60px);line-height:1.02;letter-spacing:-.015em;
+  font-weight:700;margin:13px 0 12px;max-width:16ch}
+h1 em{font-style:italic;color:var(--accent)}
+.lede{font-size:16px;line-height:1.6;color:var(--muted);max-width:52ch}
+.spec{font-family:var(--mono);font-size:12px;line-height:1.9;color:var(--muted);
+  border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:rgba(255,252,244,.65)}
+.spec b{color:var(--ink)}
+
+/* dot-matrix stage */
+.stage{position:relative;border:1px solid var(--line);border-radius:22px;overflow:hidden;
+  background:#fbf6e9;box-shadow:0 30px 70px rgba(70,52,20,.16)}
+.stage canvas{width:100%;height:min(560px,74vw);min-height:340px;display:block}
+.badge{position:absolute;left:16px;top:16px;background:var(--ink);color:var(--paper);
+  font-size:10.5px;font-weight:800;letter-spacing:.16em;padding:7px 12px;border-radius:999px;z-index:3}
+.badge i{color:var(--accent);font-style:normal}
+.controls{position:absolute;right:16px;bottom:16px;display:flex;gap:9px;z-index:3;flex-wrap:wrap;justify-content:flex-end}
+.btn{border-radius:999px;padding:12px 20px;font-size:14px;font-weight:750;min-height:46px;
+  display:inline-flex;align-items:center;gap:8px;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn svg{width:15px;height:15px}
+.btn-boom{background:var(--accent);color:#fff;border:2px solid var(--ink);box-shadow:0 10px 26px rgba(228,87,46,.35)}
+.btn-reform{background:#fffdf6;color:var(--ink);border:2px solid var(--ink)}
+.btn[aria-pressed="true"]{outline:3px solid rgba(23,19,12,.35);outline-offset:2px}
+
+/* burst meter */
+.meter-row{display:flex;align-items:center;gap:16px;padding:18px 2px 4px;flex-wrap:wrap}
+.meter-label{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--muted)}
+.meter{flex:1 1 220px;height:10px;background:#e7dbc0;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.meter .fill{height:100%;width:0%;background:linear-gradient(90deg,var(--ink),var(--accent));border-radius:999px}
+.meter-pct{font-family:var(--mono);font-size:13px;font-weight:700;min-width:118px}
+.meter-pct span{color:var(--accent)}
+.note{font-size:13px;color:var(--muted)}
+.tweak{padding:22px 0 54px;font-size:14px;line-height:1.7;color:var(--muted);max-width:82ch}
+.tweak b{color:var(--ink)}
+.tweak code{font-family:var(--mono);color:var(--accent);font-size:13px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#111110;color:#fff;
+  padding:13px 20px;border-radius:999px;font-size:14px;font-weight:700;z-index:100;
+  transition:transform .35s cubic-bezier(.22,1,.36,1);box-shadow:0 16px 44px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.toast b{color:var(--lime)}
+@media (max-width:640px){
+  .wrap{padding:0 14px}
+  .topbar .tag{display:none}
+  .hero{padding:30px 0 18px}
+  .spec{display:none}
+  .stage canvas{height:98vw;min-height:340px}
+  .controls{right:12px;bottom:12px}
+  .btn{padding:11px 16px;font-size:13.5px}
+  .meter-pct{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="https://biton.is-a.dev/" aria-label="BITON home"><span class="mark"><i></i></span>BITON</a>
+    <span class="tag">MOTION / DITHER-EXPLOSION</span>
+    <button class="copy-btn" id="copyBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+      Copy prompt
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="copy">
+      <p class="eyebrow">INK ON PAPER · ORDERED DITHER</p>
+      <h1>Printed in dots. <em>Detonated</em> in streaks.</h1>
+      <p class="lede">The coffee hero is rebuilt as a dot matrix — every dot placed by a Bayer dither threshold. Scroll it into view and it bursts; Reform prints it back together.</p>
+    </div>
+    <p class="spec">matrix <b>4×4 Bayer</b><br>ink <b>black + 1 accent</b><br>paper <b>cream</b></p>
+  </div>
+
+  <section class="stage" aria-label="Dot matrix coffee image that explodes into streaks and reforms">
+    <span class="badge">DOT MATRIX <i>●</i> COFFEE</span>
+    <canvas id="canvas" role="img" aria-label="Coffee illustration rendered as ink dots; it bursts into light streaks when detonated"></canvas>
+    <div class="controls">
+      <button class="btn btn-boom" id="boomBtn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M19.1 4.9l-2.8 2.8M7.7 16.3l-2.8 2.8"/></svg>
+        Detonate
+      </button>
+      <button class="btn btn-reform" id="reformBtn" type="button" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>
+        Reform
+      </button>
+    </div>
+  </section>
+
+  <div class="meter-row">
+    <span class="meter-label">BURST</span>
+    <div class="meter" id="meter" role="progressbar" aria-label="Explosion amount" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="fill" id="meterFill"></div>
+    </div>
+    <p class="meter-pct"><span id="meterPct">0%</span> · <span id="dotCount">— dots</span></p>
+  </div>
+  <p class="note" id="note">It detonates once when scrolled into view — after that, the buttons are yours. Touch works via the buttons.</p>
+
+  <p class="tweak"><b>How it works / tweak it:</b> ink per cell = <code>((1−luminance) − bayer×0.30) × 1.9</code>, dot radius follows ink, one scalar <code>burst</code> drives every dot along its radial vector with a streak behind it. Raise <code>COLS_DESKTOP</code> for finer print, <code>TRAVEL</code> for a bigger blast. Full parameter list is in the comment at the top of this file.</p>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ---------- parameters ---------- */
+const COLS_DESKTOP = 140;   // dot columns on wide screens
+const COLS_MOBILE  = 96;    // dot columns on narrow screens
+const BAYER_WEIGHT = 0.30;  // dither texture strength
+const INK_GAIN     = 1.9;   // dot-image contrast
+const ACCENT_EVERY = 23;    // 1 in N dots gets the accent colour
+const TRAVEL       = 0.34;  // burst distance, fraction of canvas size
+const STREAK_PX    = 46;    // streak length at full burst (css px)
+const BURST_LERP   = 0.055; // explosion / reform speed per frame
+const PAPER        = "#fbf6e9", INK = "#17130c", ACCENT = "#e4572e";
+const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]]; // 4x4 ordered dither
+
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const DPR = Math.min(window.devicePixelRatio || 1, 2);   // capped at 2
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp = (a,b,t)=>a+(b-a)*t;
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const boomBtn = document.getElementById("boomBtn");
+const reformBtn = document.getElementById("reformBtn");
+const meter = document.getElementById("meter");
+const meterFill = document.getElementById("meterFill");
+const meterPct = document.getElementById("meterPct");
+const dotCount = document.getElementById("dotCount");
+const note = document.getElementById("note");
+
+let size = null, dots = [], imgRef = null;
+let burst = 0, burstTarget = 0;      // 0 formed .. 1 exploded
+let autoArmed = !REDUCED;            // scroll-into-view detonation, once
+let onScreen = true;
+
+if(REDUCED) note.textContent = "Reduced motion is on: dots stay formed, and Detonate / Reform apply instantly with no animation.";
+
+function coverRect(img, w, h){
+  const s = Math.max(w/img.naturalWidth, h/img.naturalHeight);
+  const dw = img.naturalWidth*s, dh = img.naturalHeight*s;
+  return {dx:(w-dw)/2, dy:(h-dh)/2, dw, dh};
+}
+function fitCanvas(){
+  const r = canvas.getBoundingClientRect();
+  canvas.width = Math.max(2, Math.round(r.width * DPR));
+  canvas.height = Math.max(2, Math.round(r.height * DPR));
+  return {w: canvas.width, h: canvas.height, cssW: r.width};
+}
+
+/* Sample the image into dots: Bayer-thresholded ink, radial burst vectors. */
+function build(img){
+  size = fitCanvas();
+  const {w, h} = size;
+  const cols = size.cssW < 700 ? COLS_MOBILE : COLS_DESKTOP;
+  const rows = Math.round(cols * (h / w));
+  const off = document.createElement("canvas");
+  off.width = cols; off.height = rows;
+  const octx = off.getContext("2d", {willReadFrequently:true});
+  const c = coverRect(img, cols, rows);
+  octx.drawImage(img, c.dx, c.dy, c.dw, c.dh);
+  const data = octx.getImageData(0,0,cols,rows).data;
+  dots = [];
+  const cellW = w / cols, cellH = h / rows;
+  for(let y = 0; y < rows; y++) for(let x = 0; x < cols; x++){
+    const i = (y * cols + x) * 4;
+    const lum = (data[i]*0.3 + data[i+1]*0.59 + data[i+2]*0.11) / 255;
+    const thresh = (BAYER[y % 4][x % 4] + 0.5) / 16;
+    const ink = clamp(((1 - lum) - thresh * BAYER_WEIGHT) * INK_GAIN, 0, 1);
+    if(ink < 0.08) continue;                       // paper stays paper
+    const hx = (x + 0.5) * cellW, hy = (y + 0.5) * cellH;
+    const ang = Math.atan2(hy - h/2, hx - w/2) + (Math.random() - 0.5) * 0.5;
+    const dist = 0.35 + Math.random() * 0.85;
+    dots.push({
+      hx, hy, ink,
+      accent: (x + y) % ACCENT_EVERY === 0,
+      vx: Math.cos(ang) * dist,
+      vy: Math.sin(ang) * dist - 0.18,             // slight upward bias
+      rad: (0.8 + ink * (cellW / DPR) * 0.34) * DPR
+    });
+  }
+  dotCount.textContent = dots.length.toLocaleString() + " dots";
+  draw();
+}
+
+function draw(){
+  if(!size || !dots.length) return;
+  const {w, h} = size;
+  const ease = burst * burst * (3 - 2 * burst);    // smoothstep
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(0,0,w,h);
+  const travel = Math.max(w, h) * TRAVEL;
+  for(const d of dots){
+    const x = d.hx + d.vx * ease * travel;
+    const y = d.hy + d.vy * ease * travel;
+    const streak = ease * STREAK_PX * DPR;
+    if(streak > 2){                                 // light streak behind dot
+      ctx.strokeStyle = d.accent ? "rgba(228,87,46,0.8)" : "rgba(23,19,12,0.5)";
+      ctx.lineWidth = Math.max(1, d.rad * 0.55);
+      ctx.beginPath();
+      ctx.moveTo(x - d.vx * streak, y - d.vy * streak);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    }
+    ctx.fillStyle = d.accent ? ACCENT : INK;
+    ctx.globalAlpha = 0.35 + d.ink * 0.65;
+    ctx.beginPath();
+    ctx.arc(x, y, d.rad * (1 - ease * 0.35), 0, Math.PI*2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  const pct = Math.round(burst * 100);
+  meterFill.style.width = pct + "%";
+  meterPct.textContent = pct + "%";
+  meter.setAttribute("aria-valuenow", String(pct));
+  canvas.dataset.burst = burst.toFixed(3);          // observable state
+}
+
+function setTarget(v){
+  burstTarget = v;
+  autoArmed = false;                                // manual control wins
+  boomBtn.setAttribute("aria-pressed", String(v === 1));
+  reformBtn.setAttribute("aria-pressed", String(v === 0));
+  if(REDUCED){ burst = v; draw(); }                 // instant, no animation
+}
+boomBtn.addEventListener("click", ()=>setTarget(1));
+reformBtn.addEventListener("click", ()=>setTarget(0));
+
+/* First scroll into view detonates it (never under reduced motion). */
+new IntersectionObserver((es, obs)=>{
+  onScreen = es[0].isIntersecting;
+  if(autoArmed && es[0].isIntersecting && es[0].intersectionRatio > 0.35){
+    autoArmed = false;
+    burstTarget = 1;
+    boomBtn.setAttribute("aria-pressed", "true");
+    reformBtn.setAttribute("aria-pressed", "false");
+    obs.disconnect();
+    // keep observing visibility for RAF pausing with a fresh observer
+    new IntersectionObserver(e2=>{ onScreen = e2[0].isIntersecting; }, {rootMargin:"80px"}).observe(canvas);
+  }
+}, {threshold:[0, 0.35]}).observe(canvas);
+
+/* RAF: ease burst toward target, redraw. Paused offscreen / hidden tab /
+   when settled, so a formed image costs nothing. */
+let lastT = performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt = Math.min(100, now - lastT); lastT = now;
+  if(REDUCED || !onScreen || document.hidden) return;
+  if(Math.abs(burst - burstTarget) < 0.0005){
+    if(burst !== burstTarget){ burst = burstTarget; draw(); }
+    return;
+  }
+  // time-normalised lerp: same explosion speed at any frame rate
+  burst = lerp(burst, burstTarget, 1 - Math.pow(1 - BURST_LERP, dt / 16.7));
+  draw();
+}
+requestAnimationFrame(loop);
+
+const img = new Image();
+img.onload = ()=>{ imgRef = img; build(img); };
+img.onerror = ()=>{ note.textContent = "Could not load coffee.webp."; };
+img.src = "coffee.webp";
+let resizeT;
+addEventListener("resize", ()=>{
+  clearTimeout(resizeT);
+  resizeT = setTimeout(()=>{ if(imgRef) build(imgRef); }, 180);
+});
+
+/* ---------- BITON Copy prompt (clipboard + fallback + toast) ---------- */
+const PROMPT = "Build a dither explosion in vanilla HTML/CSS/JS (no libraries, no webfonts). Rebuild an image " +
+"as an ink-on-paper dot matrix on canvas: sample it into a ~140-column grid (96 on mobile) via an offscreen " +
+"canvas, compute per-cell ink = clamp(((1-luminance) - bayerThreshold*0.30) * 1.9) using a 4x4 Bayer ordered-" +
+"dither matrix, skip near-paper cells, and draw black dots whose radius grows with ink on cream paper, with " +
+"~1 in 23 dots in one accent colour. Precompute each dot's home position and a radial burst vector from the " +
+"canvas centre. One scalar burst (0..1) lerps toward its target; dot position = home + vector * smoothstep(burst) " +
+"* 0.34 * canvas size, and while burst is high each dot draws a short streak line behind itself. Detonate when " +
+"first scrolled into view (IntersectionObserver) and via a Detonate button; a Reform button reassembles the " +
+"image. Show burst amount as a meter with role=progressbar and aria-valuenow. Cap devicePixelRatio at 2, pause " +
+"RAF offscreen and on hidden tab, keep touch working via the buttons, and for prefers-reduced-motion keep the " +
+"formed dots with buttons applying instantly. Check 390px for overflow.";
+const toast = document.getElementById("toast");
+let toastTimer;
+function showToast(html){
+  toast.innerHTML = html; toast.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>toast.classList.remove("show"), 2600);
+}
+document.getElementById("copyBtn").addEventListener("click", async ()=>{
+  try{
+    await navigator.clipboard.writeText(PROMPT);
+    showToast("<b>Copied.</b> Paste it into your AI builder.");
+  }catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = PROMPT; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try{ ok = document.execCommand("copy"); }catch(_){}
+    ta.remove();
+    showToast(ok ? "<b>Copied.</b> Paste it into your AI builder."
+                 : "Copy blocked by the browser — the prompt is in the page source as PROMPT.");
+  }
+});
+</script>
+</body>
+</html>

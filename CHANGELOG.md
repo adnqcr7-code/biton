@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.30.0 — 2026-12-18
+
+- Added nine motion-effect reference sites, each its own live page an AI agent can fetch with `get_design` and rebuild from: Before / After Hero (draggable divider swapping hero layouts), Liquid Distortion (scroll-driven ripple/melt), Venom Button (cursor-chasing tendrils), Spiral Gallery (orbiting project cards), Particle Portrait (photo as a reactive point cloud), Image Accordion (hover-expandable panels), ASCII Animation (image rendered as animated characters), Parallax Depth (layered 3D tilt), and Dither Explosion (dot-matrix image bursting into streaks). Library is now 46 sites.
+- Every motion site carries a Copy prompt button with an effect-specific prompt, an AI-readable header comment naming the technique and tweakable parameters, touch + keyboard support, and reduced-motion fallbacks. Real screenshot previews for all nine.
+
 ## 0.29.0 — 2026-12-16
 
 - Added three mobile apps with real photography: FREEWAVE (music player with synced lyrics, queue and Islamic mode warning), Nest (Apple Home-style smart home with scenes, rooms and device tiles), Atlas Go (Airbnb-style stays with search, booking breakdown in CAD and trips).

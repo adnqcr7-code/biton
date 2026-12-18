@@ -1,0 +1,355 @@
+<!--
+  BITON EFFECT: ASCII ANIMATION (terminal identity)
+  ==================================================
+  WHAT: A still image (journal.webp) is sampled into a grid of characters and
+  re-rendered ~12 times per second in a monospace <pre>. A sine "light wave"
+  rolls through the brightness values and the pointer acts as a torch,
+  brightening characters near it. Play/pause, live fps + grid-size readout.
+
+  TECHNIQUE (read the JS bottom-up):
+  1. Draw the image cover-fit into an offscreen canvas of cols x rows pixels.
+  2. Convert each pixel to a brightness value: inverted luminance (dark ink
+     in the source = dense character), gamma-lifted so mid-tones survive.
+  3. Per frame (~82ms throttle = ~12fps): value += wave + torch falloff,
+     map value through RAMP " .:-=+*#%@" and write one textContent string.
+     One string write per frame keeps layout cost near zero.
+
+  KEY PARAMETERS TO TWEAK:
+  - COLS_DESKTOP / COLS_MOBILE / ROWS_RATIO .... grid resolution vs legibility
+  - FRAME_MS (82) .............................. frame rate (~12fps)
+  - RAMP ....................................... character density ramp
+  - WAVE_AMP / WAVE_SPEED ...................... rolling light strength/speed
+  - TORCH_RADIUS / TORCH_AMP ................... pointer torch size/strength
+  - GAMMA ...................................... mid-tone lift of the source
+
+  SWAPPING THE STILL FOR A <video> FRAME SAMPLER:
+  Replace loadImg("journal.webp") with a muted, playsinline, looped <video>
+  (autoplay only if not reduced-motion). Keep the same offscreen canvas:
+  each animation frame, drawImage(video, ...) cover-fit into the cols x rows
+  canvas, getImageData, recompute the brightness grid, then run the exact
+  same wave/torch/ramp render. Sample at the same ~12fps throttle (video
+  frames faster than that are wasted on text), and pause sampling when the
+  tab is hidden or the stage is offscreen, exactly as done here. For
+  reduced motion: pause the video and render one sampled frame.
+
+  ADAPT TO ANOTHER SITE: swap the image, recolor the two CSS variables
+  (--ink / --dim), keep the terminal chrome or drop it — the <pre> + sampler
+  is the whole effect. Vanilla only, no libraries, no webfonts.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASCII Animation — a journal redrawn in characters, live | BITON</title>
+<meta name="description" content="An image sampled into an animated ASCII character grid at ~12fps with a rolling light wave and a pointer torch. Vanilla JS, copy the prompt to rebuild it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111110'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23d5ff71'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#050705; --panel:#0a0d08; --line:#24301c; --ink:#b7f26d; --ink-soft:#e6f5cf;
+  --dim:#7d8f6a; --lime:#d5ff71;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--mono);background:var(--bg);color:var(--ink-soft);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+/* BITON chrome */
+.topbar{border-bottom:1px solid var(--line);background:rgba(5,7,5,.92)}
+.topbar .wrap{display:flex;align-items:center;gap:14px;height:56px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.16em;font-size:14px;color:#fff;text-decoration:none}
+.logo .mark{width:25px;height:25px;background:#111110;border:1px solid var(--line);border-radius:7px;display:grid;place-items:center}
+.logo .mark i{width:10px;height:10px;background:var(--lime);border-radius:50%;display:block}
+.topbar .tag{font-size:11px;letter-spacing:.14em;color:var(--dim)}
+.copy-btn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:var(--lime);color:#111110;border:0;border-radius:999px;padding:10px 17px;font-size:13px;font-weight:700;min-height:42px;transition:transform .2s}
+.copy-btn:hover{transform:translateY(-2px)}
+.copy-btn svg{width:15px;height:15px;flex:none}
+
+/* hero copy */
+.hero{padding:44px 0 26px}
+.prompt-line{font-size:13px;color:var(--dim)}
+.prompt-line b{color:var(--ink);font-weight:700}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:14px 0 12px;color:#f2f9e4;max-width:22ch}
+h1 .hl{color:var(--ink)}
+.lede{font-size:15px;line-height:1.65;color:#a9bc90;max-width:62ch}
+
+/* terminal stage */
+.term{border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.term-head{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:12px;color:var(--dim)}
+.term-head .dot{width:11px;height:11px;border-radius:50%;border:1px solid var(--line)}
+.term-head .dot.on{background:var(--ink);border-color:var(--ink)}
+.term-head .path{margin-left:8px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.term-head .live{margin-left:auto;display:inline-flex;align-items:center;gap:7px;letter-spacing:.14em;font-size:11px}
+.term-head .live i{width:8px;height:8px;border-radius:50%;background:var(--ink);display:block}
+.term-head .live.paused i{background:#5a6a4c}
+.screen{position:relative;padding:20px 8px 10px;touch-action:none;cursor:crosshair}
+/* subtle scanlines only — no glow overload */
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px)}
+#asciiPre{color:var(--ink);font-family:var(--mono);font-size:min(13px,1.28vw);line-height:1.14;
+  text-align:center;white-space:pre;overflow:hidden;user-select:none;-webkit-user-select:none;min-height:200px}
+.term-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px 16px;border-top:1px solid var(--line)}
+.toggle{display:inline-flex;align-items:center;gap:9px;background:transparent;color:var(--ink-soft);
+  border:1px solid #3a4a2c;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;min-height:42px}
+.toggle:hover{border-color:var(--ink)}
+.toggle[aria-pressed="true"]{background:var(--lime);color:#111110;border-color:var(--lime)}
+.toggle svg{width:13px;height:13px}
+.readout{font-size:12.5px;color:var(--dim);letter-spacing:.03em}
+.readout b{color:var(--ink);font-weight:700}
+.hint{margin-top:auto;font-size:12.5px;color:var(--dim)}
+
+.tweak{padding:26px 0 52px;font-size:13.5px;line-height:1.7;color:#93a87c;max-width:78ch}
+.tweak b{color:var(--ink-soft)}
+.tweak code{color:var(--ink);font-family:var(--mono)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#111110;color:#fff;
+  border:1px solid var(--line);padding:13px 20px;border-radius:999px;font-size:14px;font-weight:700;z-index:100;
+  transition:transform .35s cubic-bezier(.22,1,.36,1);box-shadow:0 16px 44px rgba(0,0,0,.5);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.toast b{color:var(--lime)}
+@media (max-width:640px){
+  .wrap{padding:0 14px}
+  .topbar .tag{display:none}
+  .hero{padding:30px 0 20px}
+  .screen{padding:14px 2px 6px}
+  #asciiPre{font-size:1.68vw}
+  .hint{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="https://biton.is-a.dev/" aria-label="BITON home"><span class="mark"><i></i></span>BITON</a>
+    <span class="tag">MOTION / ASCII-ANIMATION</span>
+    <button class="copy-btn" id="copyBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+      Copy prompt
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <p class="prompt-line"><b>guest@biton</b>:~$ ./render --source journal.webp --charset ascii</p>
+    <h1>A journal, redrawn in <span class="hl">raw characters.</span></h1>
+    <p class="lede">The scene is sampled into a character grid and re-rendered about twelve times a second. A light wave rolls through the text — drag across it and your pointer becomes a torch.</p>
+  </div>
+
+  <section class="term" aria-label="Animated ASCII rendering of a paper journal scene">
+    <div class="term-head">
+      <span class="dot on"></span><span class="dot"></span><span class="dot"></span>
+      <span class="path">~/biton/ascii-animation — journal.webp → text</span>
+      <span class="live" id="liveBadge"><i></i><span id="liveText">LIVE</span></span>
+    </div>
+    <div class="screen" id="screen">
+      <pre id="asciiPre" role="img" aria-label="Animated ASCII art of a paper journal scene; characters brighten near your pointer">sampling journal.webp…</pre>
+    </div>
+    <div class="term-bar">
+      <button class="toggle" id="toggleBtn" type="button" aria-pressed="true">
+        <svg id="toggleIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg>
+        <span id="toggleLabel">Pause</span>
+      </button>
+      <p class="readout" id="readout" aria-live="off">grid <b>—</b> · <b>— fps</b></p>
+      <p class="hint">Drag on the text = torch</p>
+    </div>
+  </section>
+
+  <p class="tweak"><b>How it works / tweak it:</b> pixel luminance → density ramp <code>" .:-=+*#%@"</code>, one string write per frame at <code>FRAME_MS = 82</code> (~12fps). Raise <code>COLS_DESKTOP</code> for detail, <code>TORCH_AMP</code> for a hotter pointer, <code>WAVE_AMP</code> for a stronger light roll. Full parameter list is in the comment at the top of this file.</p>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ---------- parameters (the knobs an adapting agent should turn) ---------- */
+const COLS_DESKTOP = 118;     // character columns on wide screens
+const COLS_MOBILE  = 86;      // fewer columns keeps glyphs legible at 390px
+const ROWS_RATIO   = 0.37;    // rows = cols * ratio (chars are ~2x tall as wide)
+const FRAME_MS     = 82;      // ~12fps throttle
+const RAMP         = " .:-=+*#%@"; // sparse -> dense
+const GAMMA        = 0.55;    // mid-tone lift when sampling
+const WAVE_AMP     = 0.13;    // rolling light wave strength
+const WAVE_SPEED   = 2.6;     // rolling light wave speed
+const TORCH_AMP    = 0.55;    // pointer torch brightness boost
+const TORCH_RADIUS = 26;      // gaussian falloff (higher = tighter torch)
+
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+
+const pre = document.getElementById("asciiPre");
+const screen = document.getElementById("screen");
+const toggleBtn = document.getElementById("toggleBtn");
+const toggleLabel = document.getElementById("toggleLabel");
+const toggleIcon = document.getElementById("toggleIcon");
+const readout = document.getElementById("readout");
+const liveBadge = document.getElementById("liveBadge");
+const liveText = document.getElementById("liveText");
+
+let grid = null, cols = 0, rows = 0;
+let playing = !REDUCED;          // reduced motion: paused single frame
+let frameCount = 0, fpsCount = 0, fpsWindowStart = performance.now(), fps = 0;
+let lastFrame = 0, rafId = 0, onScreen = true;
+const pointer = {x:-1, y:-1};    // normalised 0..1 over the screen, -1 = away
+
+function coverRect(img, w, h){
+  const s = Math.max(w/img.naturalWidth, h/img.naturalHeight);
+  const dw = img.naturalWidth*s, dh = img.naturalHeight*s;
+  return {dx:(w-dw)/2, dy:(h-dh)/2, dw, dh};
+}
+
+/* Step 1+2: sample the still into a brightness grid.
+   (For <video>: call this every frame with the video element instead —
+   drawImage accepts it directly; see the top-of-file comment.) */
+function sample(source){
+  cols = innerWidth < 640 ? COLS_MOBILE : COLS_DESKTOP;
+  rows = Math.round(cols * ROWS_RATIO);
+  const off = document.createElement("canvas");
+  off.width = cols; off.height = rows;
+  const octx = off.getContext("2d", {willReadFrequently:true});
+  const c = coverRect(source, cols, rows);
+  octx.drawImage(source, c.dx, c.dy, c.dw, c.dh);
+  const data = octx.getImageData(0,0,cols,rows).data;
+  grid = new Float32Array(cols * rows);
+  for(let i = 0; i < cols * rows; i++){
+    const lum = (data[i*4]*0.3 + data[i*4+1]*0.59 + data[i*4+2]*0.11) / 255;
+    grid[i] = Math.pow(1 - lum, GAMMA) * 1.35;  // dark source ink = dense char
+  }
+  updateReadout();
+}
+
+function updateReadout(){
+  readout.innerHTML = "grid <b>" + cols + " × " + rows + "</b> · <b>" +
+    (playing ? fps : 0) + " fps</b>" + (REDUCED && !playing ? " · reduced motion" : "");
+}
+
+/* Step 3: one frame = brightness + wave + torch -> ramp -> single string. */
+function render(now){
+  if(!grid) return;
+  const t = now / 1000;
+  let out = "";
+  for(let y = 0; y < rows; y++){
+    for(let x = 0; x < cols; x++){
+      let v = grid[y * cols + x];
+      if(playing){
+        v += Math.sin(x * 0.14 - t * WAVE_SPEED + y * 0.22) * WAVE_AMP;
+        if(pointer.x >= 0){
+          const dx = x/cols - pointer.x, dy = (y/rows - pointer.y) * 2.2;
+          v += Math.exp(-(dx*dx + dy*dy) * TORCH_RADIUS) * TORCH_AMP;
+        }
+      }
+      out += RAMP[clamp(Math.floor(v * RAMP.length), 0, RAMP.length - 1)];
+    }
+    out += "\n";
+  }
+  pre.textContent = out;
+  frameCount++;
+  pre.dataset.frames = String(frameCount); // observable state for tests/agents
+}
+
+/* RAF loop: throttled to ~12fps, paused offscreen and on hidden tab. */
+function loop(now){
+  rafId = requestAnimationFrame(loop);
+  if(!playing || !onScreen || document.hidden) return;
+  if(now - lastFrame < FRAME_MS) return;
+  lastFrame = now;
+  render(now);
+  fpsCount++;
+  if(now - fpsWindowStart >= 500){
+    fps = Math.round(fpsCount * 1000 / (now - fpsWindowStart));
+    fpsCount = 0; fpsWindowStart = now;
+    updateReadout();
+  }
+}
+new IntersectionObserver(es=>{ onScreen = es[0].isIntersecting; }, {rootMargin:"80px"}).observe(screen);
+document.addEventListener("visibilitychange", ()=>{ lastFrame = 0; });
+
+/* Play / pause control */
+function syncToggle(){
+  toggleBtn.setAttribute("aria-pressed", String(playing));
+  toggleLabel.textContent = playing ? "Pause" : "Play";
+  toggleIcon.innerHTML = playing
+    ? '<rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/>'
+    : '<path d="M7 4l13 8-13 8z"/>';
+  liveBadge.classList.toggle("paused", !playing);
+  liveText.textContent = playing ? "LIVE" : "PAUSED";
+  updateReadout();
+}
+toggleBtn.addEventListener("click", ()=>{
+  playing = !playing;
+  if(playing){ lastFrame = 0; fpsWindowStart = performance.now(); fpsCount = 0; }
+  else render(performance.now()); // settle on one clean static frame
+  syncToggle();
+});
+
+/* Pointer torch: mouse hover and touch drag both move it. */
+function setPointer(e){
+  const r = pre.getBoundingClientRect();
+  pointer.x = clamp((e.clientX - r.left) / r.width, 0, 1);
+  pointer.y = clamp((e.clientY - r.top) / r.height, 0, 1);
+  pre.dataset.torch = pointer.x.toFixed(2) + "," + pointer.y.toFixed(2);
+  if(!playing) render(performance.now()); // torch still answers while paused
+}
+screen.addEventListener("pointermove", setPointer);
+screen.addEventListener("pointerdown", e=>{ screen.setPointerCapture(e.pointerId); setPointer(e); });
+screen.addEventListener("pointerleave", ()=>{ pointer.x = -1; pointer.y = -1; delete pre.dataset.torch; });
+
+/* Load + (re)sample on resize across the mobile breakpoint. */
+const img = new Image();
+img.onload = ()=>{ sample(img); render(performance.now()); syncToggle(); };
+img.onerror = ()=>{ pre.textContent = "could not load journal.webp"; };
+img.src = "journal.webp";
+let wasMobile = innerWidth < 640, resizeT;
+addEventListener("resize", ()=>{
+  clearTimeout(resizeT);
+  resizeT = setTimeout(()=>{
+    const isMobile = innerWidth < 640;
+    if(isMobile !== wasMobile && img.complete && img.naturalWidth){
+      wasMobile = isMobile; sample(img); render(performance.now());
+    }
+  }, 180);
+});
+syncToggle();
+rafId = requestAnimationFrame(loop);
+
+/* ---------- BITON Copy prompt (clipboard + fallback + toast) ---------- */
+const PROMPT = "Build an ASCII animation hero in vanilla HTML/CSS/JS (no libraries, no webfonts). " +
+"Sample an image into a character grid: draw it cover-fit into an offscreen canvas of ~118x44 pixels " +
+"(~86 columns on mobile), convert each pixel to inverted luminance with a gamma lift (~0.55), and map " +
+"brightness through the ramp \" .:-=+*#%@\" into a monospace <pre> as one string per frame. Re-render at " +
+"~12fps (82ms throttle): add a rolling sine light wave (amplitude ~0.13) and a pointer torch that " +
+"brightens characters near the cursor with gaussian falloff; touch drag moves the torch too. Terminal " +
+"identity: black background, green monospace, subtle scanlines, no heavy glow. Add a play/pause button " +
+"(aria-pressed) and a live fps + grid-size readout. Pause RAF when offscreen (IntersectionObserver) or " +
+"the tab is hidden; prefers-reduced-motion shows one paused static frame. To animate a video instead, " +
+"drawImage the <video> into the same offscreen canvas each frame and re-sample — the render step is identical.";
+const toast = document.getElementById("toast");
+let toastTimer;
+function showToast(html){
+  toast.innerHTML = html; toast.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>toast.classList.remove("show"), 2600);
+}
+document.getElementById("copyBtn").addEventListener("click", async ()=>{
+  try{
+    await navigator.clipboard.writeText(PROMPT);
+    showToast("<b>Copied.</b> Paste it into your AI builder.");
+  }catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = PROMPT; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try{ ok = document.execCommand("copy"); }catch(_){}
+    ta.remove();
+    showToast(ok ? "<b>Copied.</b> Paste it into your AI builder."
+                 : "Copy blocked by the browser — the prompt is in the page source as PROMPT.");
+  }
+});
+</script>
+</body>
+</html>

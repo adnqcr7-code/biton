@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<!--
+  BITON MOTION SITE · SPIRAL GALLERY
+  ==================================
+  Effect: project cards orbit a centre point on a spiral instead of sitting
+  in a grid. Cards shrink/fade as they swing behind the centre and grow as
+  they come forward. Hover/focus pauses the orbit; click, tap, or Enter on
+  a card pulls it to the front; Pause and Speed controls sit on the stage.
+
+  Technique (vanilla, no libraries):
+  - Each card i gets angle = orbitAngle + i * (2π / count). Radius grows
+    with i (0.52 → 1.0 of maxR) so the ring reads as a spiral, not a circle.
+  - depth = (sin(angle)+1)/2  →  scale 0.58→1.13, opacity 0.45→1,
+    z-index 10→30. Elliptical squash (x*1.12, y*0.62) fakes a tilted plane.
+  - The selected card's displayed angle eases (shortest-path lerp) to π/2,
+    bottom-centre = closest to viewer, and pins there at z-index 40 while
+    the rest keep orbiting. Selecting another card releases the first.
+  - One RAF loop, gated by IntersectionObserver + document.hidden.
+
+  Key parameters to tweak (in the script, marked TWEAK):
+  - SPEED_CALM / SPEED_LIVELY   orbit speed, radians per second
+  - RADIUS_INNER                inner end of the spiral (fraction of maxR)
+  - SQUASH_X / SQUASH_Y         ellipse shape of the orbit plane
+  - Card count / size           PROJECTS array + .card width in CSS
+
+  Adapt it: swap PROJECTS for your own work (image, name, tag, crop). For a
+  product carousel keep 6–8 cards; beyond ~10 the back of the spiral gets
+  crowded. prefers-reduced-motion renders one static spiral arrangement
+  with selection still working instantly.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23111%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%277%27 fill=%27%23c8f169%27/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spiral Gallery — projects orbiting, not gridded · BITON</title>
+<meta name="description" content="A gallery where project cards orbit the centre on a spiral: they shrink and fade behind, grow in front, pause on hover, and pull to the front on click. Vanilla JS, copy the prompt to rebuild it.">
+<style>
+  :root{
+    --paper:#f7f3ea; --paper-2:#efe9db; --ink:#1c1a14; --muted:#6f6a5c;
+    --line:#ddd5c2; --lime:#c8f169; --card:#fffdf7;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  img{display:block}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  :focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+  /* BITON chrome */
+  .bar{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--paper) 88%,transparent);
+       backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .bar-in{display:flex;align-items:center;gap:16px;height:56px}
+  .wordmark{display:flex;align-items:center;gap:9px;font-weight:900;letter-spacing:.14em;
+            font-size:15px;color:var(--ink);text-decoration:none}
+  .wordmark .mark{width:22px;height:22px;border:2px solid var(--ink);border-radius:7px;
+                  display:grid;place-items:center;background:var(--card)}
+  .wordmark .mark i{width:9px;height:9px;border-radius:50%;background:var(--lime);
+                    border:1.5px solid var(--ink);display:block}
+  .bar .tag{font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--muted)}
+  .copy-btn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:var(--ink);
+            color:#fff;font-size:13.5px;font-weight:700;padding:10px 18px;border-radius:999px;
+            min-height:42px;transition:transform .18s}
+  .copy-btn:hover{transform:translateY(-1px)}
+  .copy-btn svg{width:15px;height:15px;flex:none}
+
+  /* hero copy */
+  .hero{padding:44px 0 26px;display:flex;align-items:flex-end;gap:32px;flex-wrap:wrap}
+  .eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.22em;color:var(--muted);margin-bottom:12px}
+  .eyebrow b{background:var(--lime);color:var(--ink);padding:2px 8px;border-radius:4px;letter-spacing:.14em}
+  h1{font-size:clamp(34px,5.2vw,58px);line-height:1.02;letter-spacing:-.03em;font-weight:850;max-width:14ch}
+  .lede{color:var(--muted);font-size:16.5px;line-height:1.55;max-width:44ch;padding-bottom:6px}
+  .lede strong{color:var(--ink)}
+
+  /* stage */
+  .stage{position:relative;height:min(600px,88vw);min-height:440px;overflow:hidden;
+         border:1px solid var(--line);border-radius:24px;
+         background:radial-gradient(ellipse 90% 80% at 50% 46%,#fffdf7 0%,var(--paper) 58%,var(--paper-2) 100%)}
+  .orbit-ring{position:absolute;left:50%;top:50%;border:1.5px dashed #cfc6ab;border-radius:50%;
+              transform:translate(-50%,-50%) scaleY(.55);pointer-events:none}
+  .core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+        text-align:center;pointer-events:none;z-index:5}
+  .core .ring{width:84px;height:84px;margin:0 auto;border:2px dashed #c4bb9e;border-radius:50%;
+              display:grid;place-items:center;background:rgba(255,253,247,.82)}
+  .core .ring i{width:32px;height:32px;background:var(--lime);border:2px solid var(--ink);
+                border-radius:50%;display:block}
+  .core p{font-size:10.5px;font-weight:800;letter-spacing:.2em;color:var(--muted);margin-bottom:10px}
+
+  .card{position:absolute;left:50%;top:50%;width:178px;border-radius:16px;overflow:hidden;
+        background:var(--card);border:1px solid var(--line);text-align:left;padding:0;
+        box-shadow:0 18px 44px rgba(60,52,28,.16);will-change:transform,opacity}
+  .card img{width:100%;height:112px;object-fit:cover}
+  .card .meta{display:block;padding:10px 13px 12px}
+  .card .name{display:block;font-size:14.5px;font-weight:750;letter-spacing:-.01em}
+  .card .sub{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .card[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--lime),0 24px 54px rgba(60,52,28,.24)}
+  .card:focus-visible{outline-offset:2px}
+
+  .controls{position:absolute;right:16px;bottom:16px;z-index:50;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;
+        font-size:13px;font-weight:700;min-height:42px;box-shadow:0 6px 18px rgba(60,52,28,.10)}
+  .chip:hover{border-color:var(--ink)}
+  .chip[aria-pressed="true"]{background:var(--ink);color:var(--lime);border-color:var(--ink)}
+  .front-readout{position:absolute;left:16px;bottom:16px;z-index:50;background:rgba(255,253,247,.92);
+                 border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13px;
+                 font-weight:650;color:var(--muted);max-width:min(62vw,340px);
+                 white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .front-readout b{color:var(--ink)}
+
+  .how{padding:22px 2px 54px;color:var(--muted);font-size:14px;line-height:1.65;max-width:76ch}
+  .how b{color:var(--ink)}
+  .how code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+            background:var(--paper-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ink)}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);background:var(--ink);
+         color:#fff;padding:13px 22px;border-radius:999px;font-size:14px;font-weight:700;z-index:100;
+         transition:transform .35s cubic-bezier(.22,1,.36,1);box-shadow:0 16px 44px rgba(0,0,0,.3);
+         max-width:92vw;text-align:center}
+  .toast.show{transform:translate(-50%,0)}
+  .toast b{color:var(--lime)}
+
+  @media (max-width:640px){
+    .wrap{padding:0 16px}
+    .bar .tag{display:none}
+    .hero{padding:30px 0 18px;gap:14px}
+    .stage{min-height:400px;border-radius:18px}
+    .card{width:126px;border-radius:13px}
+    .card img{height:76px}
+    .card .meta{padding:8px 10px 10px}
+    .card .name{font-size:12.5px}
+    .core .ring{width:62px;height:62px}
+    .core .ring i{width:24px;height:24px}
+    .front-readout{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="wordmark" href="https://biton.is-a.dev/" aria-label="BITON home">
+      <span class="mark"><i></i></span>BITON
+    </a>
+    <span class="tag">MOTION · SPIRAL GALLERY</span>
+    <button class="copy-btn" id="copyBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+      Copy prompt
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <p class="eyebrow"><b>04</b>&nbsp; SPIRAL GALLERY</p>
+      <h1>Projects orbiting, not gridded.</h1>
+    </div>
+    <p class="lede">Eight projects circle the centre on a spiral — shrinking and fading behind it,
+      growing as they swing forward. <strong>Hover to pause, click a card to pull it to the front.</strong></p>
+  </div>
+
+  <section class="stage" id="stage" aria-label="Spiral gallery of eight projects. Tab to a card and press Enter to pull it to the front.">
+    <div class="orbit-ring" id="ringOuter" aria-hidden="true"></div>
+    <div class="orbit-ring" id="ringInner" aria-hidden="true"></div>
+    <div class="core" aria-hidden="true">
+      <p>THE LIBRARY</p>
+      <div class="ring"><i></i></div>
+    </div>
+    <p class="front-readout" id="frontReadout" role="status">Orbiting — pick a card to pull it forward.</p>
+    <div class="controls">
+      <button class="chip" id="pauseBtn" type="button" aria-pressed="false">Pause orbit</button>
+      <button class="chip" id="speedBtn" type="button">Speed: calm</button>
+    </div>
+  </section>
+
+  <p class="how"><b>How it works:</b> each card's angle is <code>time × speed + index × step</code> and its
+    radius grows with index, so the ring reads as a spiral. <code>sin(angle)</code> drives scale, opacity and
+    z-index — that one value is the whole depth illusion. Tweak <code>SPEED_*</code>, <code>RADIUS_INNER</code>
+    and the ellipse squash in the script; swap the <code>PROJECTS</code> array for your own work.</p>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- copy prompt ---------- */
+const PROMPT = `Build a spiral gallery where project cards orbit a centre point instead of using a grid. Vanilla HTML/CSS/JS, no libraries, no webfonts.
+
+Technique: each card i gets angle = orbitAngle + i * (2π / count), and a radius that grows with index (0.52 → 1.0 of the stage's max radius) so the layout reads as a spiral, not a circle. Position cards absolutely at left/top 50% and transform: translate(-50%,-50%) translate(cos(angle)*radius*1.12, sin(angle)*radius*0.62) — the x/y squash fakes a tilted orbit plane. Depth = (sin(angle)+1)/2 drives everything: scale 0.58→1.13, opacity 0.45→1, z-index 10→30, plus a slight rotate(cos(angle)*5deg). Cards shrink and fade behind the centre and grow in front.
+
+Interaction: orbit at ~0.16 rad/s (calm) with a speed toggle to ~0.5 (lively) and a pause button with aria-pressed. Hovering or keyboard-focusing the stage pauses the orbit. Cards are real <button>s; click/tap/Enter pulls a card to the front — ease its displayed angle along the shortest path to π/2 (bottom-centre, closest to viewer), pin it there at the top z-index with a highlight ring while the others keep orbiting, and announce it in a small status readout. Selecting another card releases the first back into orbit.
+
+Constraints: 8 cards max before the back crowds; cards ~178px on desktop, ~126px at 390px with a smaller orbit radius so nothing clips; one requestAnimationFrame loop gated by IntersectionObserver and document.hidden; prefers-reduced-motion renders one static spiral arrangement (selection still works, instantly); visible focus rings; a dashed orbit ring + centre marker sells the plane. Give the page its own light gallery identity with one sparing accent colour.`;
+
+const toast = document.getElementById("toast");
+let toastTimer;
+function showToast(html){
+  toast.innerHTML = html; toast.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>toast.classList.remove("show"), 2600);
+}
+document.getElementById("copyBtn").addEventListener("click", async ()=>{
+  try{
+    await navigator.clipboard.writeText(PROMPT);
+    showToast("<b>Copied.</b> Paste it into your AI builder.");
+  }catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = PROMPT; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try{ ok = document.execCommand("copy"); }catch(_){}
+    ta.remove();
+    showToast(ok ? "<b>Copied.</b> Paste it into your AI builder."
+                 : "Copy blocked by the browser — the prompt is in the page source as PROMPT.");
+  }
+});
+
+/* ---------- spiral gallery ---------- */
+(function(){
+  /* TWEAK: orbit speeds (rad/s), spiral inner radius, orbit-plane squash */
+  const SPEED_CALM = 0.16, SPEED_LIVELY = 0.5;
+  const RADIUS_INNER = 0.52, SQUASH_X = 1.12, SQUASH_Y = 0.62;
+  const FRONT_ANGLE = Math.PI / 2; // bottom-centre = closest to the viewer
+
+  /* TWEAK: your projects — [image, name, tag, image object-position] */
+  const PROJECTS = [
+    ["journal.webp",  "Paper Journal",    "Kids learning",  "50% 40%"],
+    ["darktech.webp", "Dark Tech",        "Dev tool",       "50% 35%"],
+    ["foxworld.webp", "Fox World",        "Game map",       "50% 45%"],
+    ["coffee.webp",   "Coffee Editorial", "Shop",           "50% 40%"],
+    ["journal.webp",  "Stamp Album",      "Rewards",        "20% 70%"],
+    ["darktech.webp", "Control Room",     "Dashboard",      "75% 65%"],
+    ["foxworld.webp", "Castle Level",     "Adventure",      "80% 30%"],
+    ["coffee.webp",   "Roast Notes",      "Story",          "25% 75%"]
+  ];
+
+  const stage = document.getElementById("stage");
+  const pauseBtn = document.getElementById("pauseBtn");
+  const speedBtn = document.getElementById("speedBtn");
+  const readout = document.getElementById("frontReadout");
+
+  let angle = -0.6;                 // global orbit angle (start: a card near front)
+  let speed = SPEED_CALM;
+  let paused = REDUCED;             // user pause (or reduced motion)
+  let hovering = false;             // hover / focus pause
+  let frontIndex = -1;              // selected card pinned at FRONT_ANGLE
+
+  const cards = PROJECTS.map((p, i)=>{
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "card";
+    b.dataset.index = i;
+    b.setAttribute("aria-pressed", "false");
+    b.setAttribute("aria-label", p[1] + " — pull to the front");
+    b.innerHTML = `<img src="${p[0]}" alt="" style="object-position:${p[3]}">` +
+                  `<span class="meta"><span class="name">${p[1]}</span>` +
+                  `<span class="sub">${p[2]}</span></span>`;
+    /* click, tap and Enter/Space all land here (native button) */
+    b.addEventListener("click", ()=>select(i));
+    stage.appendChild(b);
+    return { el:b, shown: angle + i * (Math.PI*2/PROJECTS.length) };
+  });
+
+  function select(i){
+    frontIndex = (frontIndex === i) ? -1 : i;   // click again to release
+    cards.forEach((c, j)=>c.el.setAttribute("aria-pressed", String(j === frontIndex)));
+    stage.dataset.front = frontIndex >= 0 ? PROJECTS[frontIndex][1] : "";
+    readout.innerHTML = frontIndex >= 0
+      ? `<b>${PROJECTS[frontIndex][1]}</b> — front. Click again to release.`
+      : "Orbiting — pick a card to pull it forward.";
+    if(REDUCED) layout(1); // static mode: snap straight to the new arrangement
+  }
+
+  function syncPauseBtn(){
+    pauseBtn.setAttribute("aria-pressed", String(paused));
+    pauseBtn.textContent = paused ? "Resume orbit" : "Pause orbit";
+  }
+  pauseBtn.addEventListener("click", ()=>{ paused = !paused; syncPauseBtn(); });
+  speedBtn.addEventListener("click", ()=>{
+    speed = speed === SPEED_CALM ? SPEED_LIVELY : SPEED_CALM;
+    speedBtn.textContent = speed === SPEED_CALM ? "Speed: calm" : "Speed: lively";
+    stage.dataset.speed = speed === SPEED_CALM ? "calm" : "lively";
+  });
+  stage.dataset.speed = "calm";
+  syncPauseBtn();
+
+  /* hover or keyboard focus inside the stage holds the orbit still */
+  stage.addEventListener("pointerenter", ()=>hovering = true);
+  stage.addEventListener("pointerleave", ()=>hovering = false);
+  stage.addEventListener("focusin",  ()=>hovering = true);
+  stage.addEventListener("focusout", e=>{ if(!stage.contains(e.relatedTarget)) hovering = false; });
+
+  /* shortest signed distance between two angles, in (-π, π] */
+  const angleDelta = (from, to)=>Math.atan2(Math.sin(to-from), Math.cos(to-from));
+
+  function layout(ease){
+    const r = stage.getBoundingClientRect();
+    const small = r.width < 560;
+    const squashY = small ? 0.80 : SQUASH_Y; // rounder orbit on narrow stages
+    const maxR = Math.min(r.width * (small ? 0.34 : 0.40), r.height * 0.62);
+    /* dashed guide rings match the inner/outer ends of the spiral */
+    for(const [id, f] of [["ringOuter",1],["ringInner",RADIUS_INNER]]){
+      const ring = document.getElementById(id);
+      const d = maxR * f * SQUASH_X * 2;
+      ring.style.width = d + "px"; ring.style.height = d + "px";
+      ring.style.transform = `translate(-50%,-50%) scaleY(${(squashY/SQUASH_X).toFixed(3)})`;
+    }
+    const step = (Math.PI * 2) / cards.length;
+    cards.forEach((card, i)=>{
+      const target = (i === frontIndex) ? FRONT_ANGLE : angle + i * step;
+      /* ease the displayed angle toward its target along the shortest path,
+         so a selected card glides to the front instead of snapping */
+      card.shown += angleDelta(card.shown, target) * ease;
+      const a = card.shown;
+      const radius = maxR * (RADIUS_INNER + (1-RADIUS_INNER) * (i/(cards.length-1)));
+      const x = Math.cos(a) * radius * SQUASH_X;
+      const y = Math.sin(a) * radius * squashY;
+      const depth = (Math.sin(a) + 1) / 2;              // 0 = behind, 1 = front
+      const scale = (0.58 + depth * 0.55) * (small ? 0.82 : 1) * (i === frontIndex ? 1.1 : 1);
+      card.el.style.transform =
+        `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) ` +
+        `scale(${scale.toFixed(3)}) rotate(${(Math.cos(a)*5).toFixed(2)}deg)`;
+      card.el.style.opacity = (0.45 + depth * 0.55).toFixed(3);
+      card.el.style.zIndex = i === frontIndex ? 40 : 10 + Math.round(depth * 20);
+    });
+  }
+
+  /* one RAF loop, only while the stage is on screen and the tab visible */
+  let visible = false, lastT = performance.now();
+  new IntersectionObserver(es=>{ visible = es[0].isIntersecting; }, {rootMargin:"80px"}).observe(stage);
+  function frame(now){
+    const dt = Math.min(50, now - lastT); lastT = now;
+    if(visible && !document.hidden){
+      if(!paused && !hovering) angle += speed * dt / 1000;
+      layout(REDUCED ? 1 : 1 - Math.pow(0.00004, dt/1000)); // frame-rate independent ease
+    }
+    requestAnimationFrame(frame);
+  }
+  layout(1);
+  addEventListener("resize", ()=>layout(1));
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

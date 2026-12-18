@@ -1,0 +1,319 @@
+<!doctype html>
+<!--
+  BITON MOTION — Liquid Distortion (scroll-driven ripple + melt)
+  ===============================================================
+  TECHNIQUE
+    The image is redrawn on canvas in ~90 thin horizontal slices.
+    Each slice is offset sideways by a sum of two sine waves whose
+    amplitude is the "liquid intensity" (0..1), and slices near the
+    bottom are stretched downward (melt = v^3, so the top stays put
+    and the bottom drips). Intensity is fed by three inputs:
+      1. scroll velocity through the tall scroll track,
+      2. scroll progress baseline (mid-track = strongest),
+      3. pointer drag on the image (touch users get the same melt,
+         centred on the finger).
+    Intensity eases back to 0, so the image always settles sharp.
+    The stage is position:sticky inside a 280vh track, so scrolling
+    drives the effect while the image stays framed.
+
+  KEY PARAMETERS TO TWEAK
+    SLICES        horizontal slice count (~90; more = smoother, costlier)
+    WAVE_AMP      sideways offset at full intensity (px, CSS space)
+    MELT_AMP      downward stretch at the bottom edge (px)
+    TRACK_VH      scroll track height; longer = slower build-up
+    decay 0.94    how fast intensity cools after you stop scrolling
+
+  ADAPT IT TO ANOTHER SITE
+    Swap foxworld.webp for any image; cover-fit math is in coverRect().
+    For a hero, drop the sticky track and feed intensity from scroll
+    velocity alone. Reduced motion: one static sharp frame, meter at
+    0%, drag does nothing. RAF pauses offscreen (IntersectionObserver)
+    and on hidden tabs; DPR is capped at 2.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid Distortion — scroll-driven image melt · BITON Motion</title>
+<meta name="description" content="An image that ripples and melts as you scroll through it, then settles sharp. Canvas slice displacement driven by scroll velocity, with pointer-drag melt for touch. Copy the prompt to rebuild it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23111110%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27%23d5ff71%27/%3E%3C/svg%3E">
+<style>
+:root{
+  --lime:#d5ff71; --deep:#06182e; --deep2:#0a2547; --cyan:#48d9e8; --foam:#e8f4fb; --muted:#9db8cf;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:linear-gradient(180deg,var(--deep) 0%,var(--deep2) 55%,var(--deep) 100%);
+     color:var(--foam);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* BITON chrome */
+header{position:sticky;top:0;z-index:60;background:rgba(6,24,46,.88);backdrop-filter:blur(10px);border-bottom:1px solid rgba(72,217,232,.22)}
+.bar{display:flex;align-items:center;gap:14px;height:56px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.14em;font-size:15px;color:var(--foam);text-decoration:none}
+.logo .mark{width:26px;height:26px;background:#111110;border:1px solid rgba(255,255,255,.25);border-radius:7px;display:grid;place-items:center}
+.logo .mark i{width:10px;height:10px;background:var(--lime);border-radius:50%;display:block}
+.bar .fx-name{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.copy-btn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:var(--lime);color:#111110;border:0;border-radius:999px;
+  padding:10px 18px;font-size:14px;font-weight:800;min-height:44px;transition:transform .2s}
+.copy-btn:hover{transform:translateY(-2px)}
+.copy-btn svg{width:15px;height:15px;flex:none}
+
+.intro{padding:52px 0 30px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.18em;color:var(--muted)}
+.eyebrow b{background:var(--lime);color:#111110;padding:2px 8px;border-radius:4px}
+h1{font-size:clamp(40px,6.5vw,76px);line-height:.98;letter-spacing:-.03em;font-weight:800;margin:16px 0 14px;max-width:14ch}
+h1 span{color:var(--cyan)}
+.lede{font-size:clamp(15px,2vw,18px);line-height:1.55;color:var(--muted);max-width:56ch}
+.scroll-cue{margin-top:26px;display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--cyan)}
+.scroll-cue svg{width:16px;height:16px;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+
+/* ---- scroll track + sticky stage ---- */
+.track{height:280vh;position:relative}
+.sticky{position:sticky;top:76px}
+.stage{position:relative;border-radius:24px;overflow:hidden;border:1px solid rgba(72,217,232,.3);
+  box-shadow:0 34px 90px rgba(0,0,0,.55),0 0 0 6px rgba(72,217,232,.05);background:#0a2547}
+.stage canvas{width:100%;height:min(540px,66vh);min-height:340px;display:block;touch-action:pan-y;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.stage .caption{position:absolute;left:18px;top:18px;pointer-events:none;background:rgba(6,24,46,.72);backdrop-filter:blur(6px);
+  border:1px solid rgba(72,217,232,.35);border-radius:12px;padding:10px 14px}
+.stage .caption b{display:block;font-size:13px;letter-spacing:.04em}
+.stage .caption span{font-size:12px;color:var(--muted)}
+.meter{position:absolute;right:18px;bottom:18px;background:rgba(6,24,46,.82);backdrop-filter:blur(6px);
+  border:1px solid rgba(72,217,232,.4);border-radius:14px;padding:12px 16px;font-size:12px;font-weight:800;letter-spacing:.12em;pointer-events:none}
+.meter .pct{color:var(--cyan);font-size:20px;letter-spacing:0;margin-left:6px}
+.meter .trackbar{width:170px;height:7px;background:rgba(255,255,255,.16);border-radius:99px;margin-top:9px;overflow:hidden}
+.meter .fill{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--lime));border-radius:99px}
+.meter .state{display:block;margin-top:7px;font-size:10.5px;color:var(--muted);letter-spacing:.14em}
+
+.outro{padding:10px 0 64px}
+.tweak{border-top:1px solid rgba(72,217,232,.22);padding-top:20px;font-size:14.5px;line-height:1.65;color:var(--muted);max-width:74ch}
+.tweak b{color:var(--foam)}
+.tweak code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:rgba(72,217,232,.14);padding:1px 6px;border-radius:5px;color:var(--foam)}
+.hint{margin-top:14px;font-size:13.5px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.hint svg{width:16px;height:16px;flex:none;color:var(--cyan)}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#111110;color:#fff;padding:13px 20px;border-radius:999px;
+  font-size:14px;font-weight:700;z-index:100;transition:transform .35s cubic-bezier(.22,1,.36,1);box-shadow:0 16px 44px rgba(0,0,0,.45);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.toast b{color:var(--lime)}
+
+@media (max-width:700px){
+  .wrap{padding:0 16px}
+  .bar .fx-name{display:none}
+  .intro{padding:34px 0 22px}
+  .sticky{top:68px}
+  .stage canvas{height:52vh;min-height:300px}
+  .meter .trackbar{width:120px}
+  .stage .caption{left:12px;top:12px;padding:8px 11px}
+  .meter{right:12px;bottom:12px;padding:10px 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important}
+  .scroll-cue svg{animation:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="https://biton.is-a.dev/" aria-label="BITON home"><span class="mark"><i></i></span>BITON</a>
+    <span class="fx-name">Motion · Liquid Distortion</span>
+    <button class="copy-btn" id="copyBtn" type="button"></button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap intro">
+    <p class="eyebrow"><b>BITON MOTION</b>&nbsp; SCROLL-DRIVEN MELT</p>
+    <h1>Scroll, and it <span>melts.</span></h1>
+    <p class="lede">Fox Island ripples and drips as you scroll through it — faster scroll, bigger melt — then settles back to sharp. On touch, drag your finger across the image instead.</p>
+    <p class="scroll-cue">KEEP SCROLLING
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v16M6 13l6 6 6-6"/></svg>
+    </p>
+  </div>
+
+  <!-- Tall track: the sticky stage stays framed while scroll drives intensity -->
+  <div class="wrap">
+    <div class="track" id="track">
+      <div class="sticky">
+        <div class="stage" id="stage">
+          <canvas id="liquidCanvas" role="img" aria-label="Fox Island image that ripples and melts while you scroll or drag across it"></canvas>
+          <div class="caption"><b>Fox Island</b><span>liquid displacement study</span></div>
+          <div class="meter" aria-hidden="true">
+            LIQUID<span class="pct" id="liquidPct">0%</span>
+            <div class="trackbar"><div class="fill" id="liquidFill"></div></div>
+            <span class="state" id="liquidState">SHARP</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap outro">
+    <p class="tweak"><b>How it works:</b> the image is redrawn in ~90 horizontal canvas slices; each slice shifts sideways on two sine waves and the bottom stretches down (<code>melt = v³</code>). Intensity is fed by scroll velocity + track progress + pointer drag, then decays so the image re-sharpens. Tweak <code>SLICES</code>, <code>WAVE_AMP</code>, <code>MELT_AMP</code> and the 280vh track height.</p>
+    <p class="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12c2.5-3 5-3 8 0s5.5 3 8 0M4 18c2.5-3 5-3 8 0s5.5 3 8 0"/></svg>Scroll back up — the melt runs in reverse and the meter follows.</p>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp = (a,b,t)=>a+(b-a)*t;
+
+/* ---------- Copy prompt (with clipboard fallback) ---------- */
+const PROMPT = `Build a scroll-driven liquid distortion image. Put the image on a canvas inside a position:sticky stage within a tall scroll track (about 280vh) so scrolling drives the effect while the image stays framed. Redraw the image in about 90 thin horizontal slices; offset each slice sideways by (sin(v*14 + t*3.2) + sin(v*5 - t*1.7)*0.7) * intensity * 22px, and stretch slices downward near the bottom with melt = v^3 * intensity * 46px (v = slice height fraction) so the top stays put and the bottom drips. Intensity (0..1) is fed by scroll velocity, a mid-track progress baseline, and pointer drag on the image (so touch users can melt it with a finger, centred on the drag point); it decays each frame so the image settles back to sharp. Show a visible intensity meter (percent + bar + state word). Cap devicePixelRatio at 2, pause the RAF loop offscreen via IntersectionObserver and on hidden tabs, cover-fit the image, and render one static sharp frame with the meter at 0% for prefers-reduced-motion. Vanilla HTML/CSS/JS, no libraries, no webfonts, no overflow at 390px.`;
+const toast = document.getElementById("toast");
+let toastTimer;
+function showToast(html){
+  toast.innerHTML = html; toast.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>toast.classList.remove("show"), 2600);
+}
+const copyBtn = document.getElementById("copyBtn");
+copyBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy prompt`;
+copyBtn.addEventListener("click", async ()=>{
+  try{
+    await navigator.clipboard.writeText(PROMPT);
+    showToast("<b>Copied.</b> Paste it into your AI builder.");
+  }catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = PROMPT; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try{ ok = document.execCommand("copy"); }catch(_){}
+    ta.remove();
+    showToast(ok ? "<b>Copied.</b> Paste it into your AI builder."
+                 : "Copy blocked by the browser — the prompt is in the page source as PROMPT.");
+  }
+});
+
+/* ---------- Liquid distortion ---------- */
+(function(){
+  const canvas = document.getElementById("liquidCanvas"), ctx = canvas.getContext("2d");
+  const stage = document.getElementById("stage"), track = document.getElementById("track");
+  const pct = document.getElementById("liquidPct"), fill = document.getElementById("liquidFill"),
+        state = document.getElementById("liquidState");
+  const SLICES = 110, WAVE_AMP = 36, MELT_AMP = 76;   // CSS px at full intensity
+  let img = null, size = null;
+  let amp = 0, targetAmp = 0;                          // eased intensity + its target
+  let lastScrollY = scrollY;
+  let drag = null;                                     // {x,y} fractions while dragging
+  let visible = false, rafId = null;
+
+  function fitCanvas(){
+    const r = canvas.getBoundingClientRect();
+    canvas.width = Math.max(2, Math.round(r.width * DPR));
+    canvas.height = Math.max(2, Math.round(r.height * DPR));
+    size = {w: canvas.width, h: canvas.height};
+  }
+  function coverRect(w, h){
+    const zoom = (w / h > 1.2) ? 1.16 : 1.0; // wide only: zoom past the image's own nav bar
+    const s = Math.max(w / img.naturalWidth, h / img.naturalHeight) * zoom;
+    const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+    return {dx:(w-dw)/2, dy:(h-dh)/2, dw, dh};
+  }
+
+  // Core draw: horizontal slices, sine offset + bottom melt + drag bulge.
+  function draw(now){
+    if(!img || !size) return;
+    const {w, h} = size, c = coverRect(w, h), t = now / 1000;
+    ctx.clearRect(0, 0, w, h);
+    // Slight overscan so sideways offsets never expose the stage edge.
+    const over = WAVE_AMP * DPR * amp + 2;
+    const slice = Math.max(2, Math.ceil(h / SLICES));
+    for(let y = 0; y < h; y += slice){
+      const v = y / h;
+      const wave = Math.sin(v * 14 + t * 3.2) + Math.sin(v * 5 - t * 1.7) * 0.7;
+      const melt = Math.pow(v, 3) * amp * MELT_AMP * DPR;
+      let off = wave * amp * WAVE_AMP * DPR;
+      if(drag){ // local ripple bulge centred on the finger/pointer
+        const d = (v - drag.y) * 2.4;
+        off += Math.exp(-d * d) * Math.sin(t * 6 - v * 18) * amp * 16 * DPR;
+      }
+      const sy = (y - c.dy) / c.dh * img.naturalHeight;
+      const sh = slice / c.dh * img.naturalHeight;
+      ctx.drawImage(img, 0, clamp(sy, 0, img.naturalHeight - 1), img.naturalWidth, Math.max(1, sh),
+                    c.dx - over + off, y + melt * 0.22, c.dw + over * 2, slice + melt * 0.07 + 1);
+    }
+  }
+
+  function setMeter(){
+    const p = Math.round(amp * 100);
+    pct.textContent = p + "%";
+    fill.style.width = p + "%";
+    state.textContent = p < 4 ? "SHARP" : p < 35 ? "RIPPLING" : p < 70 ? "MELTING" : "FULL LIQUID";
+    stage.dataset.intensity = String(p);
+  }
+
+  // Scroll progress through the track: 0 entering, 1 leaving.
+  function trackProgress(){
+    const r = track.getBoundingClientRect();
+    const total = r.height - innerHeight;
+    return total <= 0 ? 0 : clamp(-r.top / total, 0, 1);
+  }
+
+  function frame(now){
+    rafId = null;
+    if(!visible || document.hidden) return;
+    const dy = Math.abs(scrollY - lastScrollY); lastScrollY = scrollY;
+    if(!REDUCED){
+      const prog = trackProgress();
+      const baseline = Math.sin(prog * Math.PI) * 0.55;      // strongest mid-track
+      const velocity = clamp(dy / 46, 0, 1);                  // fast scroll = big melt
+      targetAmp = clamp(Math.max(targetAmp * 0.94, baseline, velocity, drag ? 0.85 : 0), 0, 1);
+    } else {
+      targetAmp = 0;
+    }
+    amp = lerp(amp, targetAmp, 0.09);
+    if(amp < 0.002 && targetAmp < 0.002){
+      if(amp !== 0){ amp = 0; draw(now); setMeter(); }
+    } else {
+      draw(now); setMeter();
+    }
+    rafId = requestAnimationFrame(frame);
+  }
+  function start(){ if(rafId === null && visible && !document.hidden) rafId = requestAnimationFrame(frame); }
+
+  // Pointer drag: touch users melt it directly, no scrolling required.
+  function setDrag(e){
+    const r = canvas.getBoundingClientRect();
+    drag = {x:(e.clientX - r.left) / r.width, y:(e.clientY - r.top) / r.height};
+  }
+  canvas.addEventListener("pointerdown", e=>{
+    if(REDUCED) return;
+    setDrag(e);
+    try{ canvas.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  canvas.addEventListener("pointermove", e=>{ if(drag) setDrag(e); });
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>
+    canvas.addEventListener(ev, ()=>drag = null));
+
+  const io = new IntersectionObserver(es=>{
+    visible = es[0].isIntersecting;
+    if(visible){ lastScrollY = scrollY; start(); }
+  }, {rootMargin:"80px"});
+  io.observe(stage);
+  document.addEventListener("visibilitychange", start);
+
+  let resizeT;
+  addEventListener("resize", ()=>{
+    clearTimeout(resizeT);
+    resizeT = setTimeout(()=>{ if(img){ fitCanvas(); draw(performance.now()); } }, 140);
+  });
+
+  const image = new Image();
+  image.onload = ()=>{
+    img = image; fitCanvas(); draw(performance.now()); setMeter(); start();
+  };
+  image.src = "foxworld.webp";
+})();
+</script>
+</body>
+</html>

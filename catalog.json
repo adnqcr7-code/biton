@@ -1,5 +1,5 @@
 {
-  "version": "0.29.0",
+  "version": "0.30.0",
   "sites": [
     {
       "slug": "apex-driver",
@@ -42,6 +42,195 @@
         "src": "/previews/pelagic.jpg",
         "alt": "Translucent blue moon jelly in the Pelagic exhibit"
       }
+    },
+    {
+      "cat": "Design tools",
+      "category": "Live websites",
+      "eyebrow": "MOTION / COMPARISON",
+      "headline": "Two heroes. One drag.",
+      "job": "Dragging a divider between two hero layouts",
+      "name": "Before / After Hero",
+      "palette": [
+        "#F7F1E5",
+        "#0B0E14"
+      ],
+      "preview": {
+        "alt": "Before and after hero layouts split by a draggable divider",
+        "kind": "image",
+        "src": "/previews/before-after-hero.jpg"
+      },
+      "search": "before after hero comparison slider draggable divider reveal wipe split screen layout redesign slider drag handle",
+      "slug": "before-after-hero",
+      "sub": "A draggable divider reveals one hero layout over another — pointer, touch and keyboard.",
+      "theme": "light"
+    },
+    {
+      "cat": "Design tools",
+      "category": "Live websites",
+      "eyebrow": "MOTION / LIQUID",
+      "headline": "Scroll, and it melts.",
+      "job": "Melting an image with scroll-driven distortion",
+      "name": "Liquid Distortion",
+      "palette": [
+        "#04121F",
+        "#48D9E8"
+      ],
+      "preview": {
+        "alt": "Image rippling and melting under scroll-driven liquid distortion",
+        "kind": "image",
+        "src": "/previews/liquid-distortion.jpg"
+      },
+      "search": "liquid distortion ripple melt scroll driven displacement warp fluid image effect webgl canvas shader gooey",
+      "slug": "liquid-distortion",
+      "sub": "Scroll velocity drives a ripple displacement that liquefies the image, then settles.",
+      "theme": "dark"
+    },
+    {
+      "cat": "Design tools",
+      "category": "Live websites",
+      "eyebrow": "MOTION / ORGANIC",
+      "headline": "It wants your cursor.",
+      "job": "Feeding a button with cursor-chasing tendrils",
+      "name": "Venom Button",
+      "palette": [
+        "#050505",
+        "#D5FF71"
+      ],
+      "preview": {
+        "alt": "Lime button on black with organic tendrils reaching toward the cursor",
+        "kind": "image",
+        "src": "/previews/venom-button.jpg"
+      },
+      "search": "venom tendrils cursor reactive button gooey organic hover symbiote strands chase pointer magnetic",
+      "slug": "venom-button",
+      "sub": "Thick branching tendrils grow out of the button and pull toward your cursor.",
+      "theme": "dark"
+    },
+    {
+      "cat": "Design tools",
+      "category": "Live websites",
+      "eyebrow": "MOTION / GALLERY",
+      "headline": "Projects orbiting, not gridded.",
+      "job": "Orbiting projects on a spiral instead of a grid",
+      "name": "Spiral Gallery",
+      "palette": [
+        "#FAF7F0",
+        "#101827"
+      ],
+      "preview": {
+        "alt": "Project cards orbiting on a spiral gallery",
+        "kind": "image",
+        "src": "/previews/spiral-gallery.jpg"
+      },
+      "search": "spiral gallery orbit carousel projects rotating cards depth 3d gallery instead of grid showcase",
+      "slug": "spiral-gallery",
+      "sub": "Cards circle the centre on a spiral, shrinking behind and growing in front. Tap one to pull it forward.",
+      "theme": "light"
+    },
+    {
+      "cat": "Design tools",
+      "category": "Live websites",
+      "eyebrow": "MOTION / PARTICLES",
+      "headline": "An image, held together by springs.",
+      "job": "Rebuilding a photo as a reactive point cloud",
+      "name": "Particle Portrait",
+      "palette": [
+        "#07090B",
+        "#E8B27D"
+      ],
+      "preview": {
+        "alt": "Image rebuilt as a reactive particle point cloud on black",
+        "kind": "image",
+        "src": "/previews/particle-portrait.jpg"
+      },
+      "search": "particle portrait point cloud photo particles scatter repel reform canvas image to points 3d dots",
+      "slug": "particle-portrait",
+      "sub": "Thousands of points form the image, scatter from your pointer, then heal back into place.",
+      "theme": "dark"
+    },
+    {
+      "cat": "Design tools",
+      "category": "Live websites",
+      "eyebrow": "MOTION / EDITORIAL",
+      "headline": "Four worlds, one strip.",
+      "job": "Expanding image panels on hover",
+      "name": "Image Accordion",
+      "palette": [
+        "#F6EFE3",
+        "#3B2416"
+      ],
+      "preview": {
+        "alt": "Editorial image accordion with one panel expanded",
+        "kind": "image",
+        "src": "/previews/image-accordion.jpg"
+      },
+      "search": "image accordion hover expand panels gallery flex grow editorial showcase strips reveal caption",
+      "slug": "image-accordion",
+      "sub": "Editorial image panels expand on hover, tap or focus, revealing their captions.",
+      "theme": "light"
+    },
+    {
+      "cat": "Design tools",
+      "category": "Live websites",
+      "eyebrow": "MOTION / TERMINAL",
+      "headline": "A journal, redrawn in raw characters.",
+      "job": "Rendering an image as animated characters",
+      "name": "ASCII Animation",
+      "palette": [
+        "#020402",
+        "#33FF66"
+      ],
+      "preview": {
+        "alt": "Animated ASCII character rendering in terminal green on black",
+        "kind": "image",
+        "src": "/previews/ascii-animation.jpg"
+      },
+      "search": "ascii animation characters text rendering terminal matrix frame by frame monospace image to ascii video",
+      "slug": "ascii-animation",
+      "sub": "An image sampled into a living grid of characters, lit by a pointer torch.",
+      "theme": "dark"
+    },
+    {
+      "cat": "Design tools",
+      "category": "Live websites",
+      "eyebrow": "MOTION / DEPTH",
+      "headline": "One flat image, four depths.",
+      "job": "Tilting a flat image with real depth layers",
+      "name": "Parallax Depth",
+      "palette": [
+        "#101827",
+        "#48D9E8"
+      ],
+      "preview": {
+        "alt": "Layered scene tilting with 3D parallax depth",
+        "kind": "image",
+        "src": "/previews/parallax-depth.jpg"
+      },
+      "search": "3d parallax depth map cursor perspective tilt layers card hover depth translatez scene",
+      "slug": "parallax-depth",
+      "sub": "Layered planes tilt with your pointer at different depths, like looking into the scene.",
+      "theme": "dark"
+    },
+    {
+      "cat": "Design tools",
+      "category": "Live websites",
+      "eyebrow": "MOTION / INK",
+      "headline": "Printed in dots. Detonated in streaks.",
+      "job": "Bursting a dot-matrix image into streaks",
+      "name": "Dither Explosion",
+      "palette": [
+        "#F4EDDE",
+        "#141414"
+      ],
+      "preview": {
+        "alt": "Dot-matrix image bursting into streaks on cream paper",
+        "kind": "image",
+        "src": "/previews/dither-explosion.jpg"
+      },
+      "search": "dither explosion dot matrix halftone burst streaks scroll particles ink print dissolve reform",
+      "slug": "dither-explosion",
+      "sub": "A dot-matrix image bursts into light streaks on scroll, then reassembles dot by dot.",
+      "theme": "light"
     },
     {
       "slug": "folia",
@@ -699,7 +888,7 @@
       "theme": "warm",
       "eyebrow": "JUNE PARK / PHOTOGRAPHY",
       "headline": "Quiet light, honest places.",
-      "sub": "Landscapes, city light and quiet portraits \u2014 every frame opens full-size.",
+      "sub": "Landscapes, city light and quiet portraits — every frame opens full-size.",
       "preview": {
         "kind": "image",
         "src": "/previews/june-park.jpg",

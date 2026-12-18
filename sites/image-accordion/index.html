@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<!--
+  BITON MOTION SITE · IMAGE ACCORDION
+  ===================================
+  Effect: a strip of image panels where one stretches open while the
+  others squeeze shut. Hover, tap, or keyboard focus expands a panel;
+  its caption (kicker, headline, one line) reveals on the open panel,
+  closed panels keep a vertical label.
+
+  Technique (vanilla, no libraries — this one is almost all CSS):
+  - A flex row; every panel is flex:1 1 0 and the active panel is
+    flex:4.2 1 0. Transitioning `flex` with a long ease
+    (cubic-bezier(.22,1,.36,1), ~650ms) animates the whole strip —
+    no JS layout math, no measuring.
+  - Images are absolutely positioned cover fills, dimmed when closed
+    (opacity .72) and full + slightly scaled when open, so the eye
+    lands on the open world.
+  - Captions fade/slide in with a delay so they arrive after the panel
+    has mostly opened; vertical labels (writing-mode) hide on open.
+  - JS only moves the .active class: pointerenter, click, and focus
+    all activate. Panels are real <button>s with aria-expanded, so
+    tap and keyboard come free.
+
+  Key parameters to tweak (marked TWEAK in CSS):
+  - --open-ratio   flex-grow of the open panel (4.2 = wide, 2.5 = subtle)
+  - --speed        expansion duration; keep the caption delay ~1/4 of it
+  - Panel count    4 is the sweet spot; 5–6 works if labels stay short.
+    Below ~360px wide, consider stacking vertically instead (flex-column
+    with the same flex trick — labels rotate back to horizontal).
+
+  Adapt it: swap the four panels for destinations, products, or case
+  studies. Keep one headline + one line per panel; more copy fights the
+  squeeze. prefers-reduced-motion: expansion is instant, still fully
+  functional.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23111%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%277%27 fill=%27%23c8f169%27/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Accordion — hover-expandable image panels · BITON</title>
+<meta name="description" content="Four image panels in one editorial strip: hover, tap, or tab and a panel stretches open while the others squeeze shut, revealing its caption. Vanilla CSS flex transition; copy the prompt to rebuild it.">
+<style>
+  :root{
+    --cream:#f6efe1; --cream-2:#efe4cf; --ink:#2b2118; --muted:#7d6f5c;
+    --line:#e0d2b6; --lime:#c8f169; --rust:#b4552d;
+    /* TWEAK: open panel share + expansion speed */
+    --open-ratio:4.2; --speed:.65s;
+    --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--cream);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  img{display:block}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  :focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+  .bar{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--cream) 88%,transparent);
+       backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .bar-in{display:flex;align-items:center;gap:16px;height:56px}
+  .wordmark{display:flex;align-items:center;gap:9px;font-weight:900;letter-spacing:.14em;
+            font-size:15px;color:var(--ink);text-decoration:none}
+  .wordmark .mark{width:22px;height:22px;border:2px solid var(--ink);border-radius:7px;
+                  display:grid;place-items:center;background:#fffaf0}
+  .wordmark .mark i{width:9px;height:9px;border-radius:50%;background:var(--lime);
+                    border:1.5px solid var(--ink);display:block}
+  .bar .tag{font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--muted)}
+  .copy-btn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:var(--ink);
+            color:var(--cream);font-size:13.5px;font-weight:700;padding:10px 18px;border-radius:999px;
+            min-height:42px;transition:transform .18s}
+  .copy-btn:hover{transform:translateY(-1px)}
+  .copy-btn svg{width:15px;height:15px;flex:none}
+
+  .hero{padding:48px 0 28px;display:flex;align-items:flex-end;gap:32px;flex-wrap:wrap}
+  .eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.22em;color:var(--muted);margin-bottom:14px}
+  .eyebrow b{background:var(--lime);color:var(--ink);padding:2px 8px;border-radius:4px;letter-spacing:.14em}
+  h1{font-family:var(--serif);font-weight:500;font-size:clamp(38px,5.6vw,64px);
+     line-height:1.04;letter-spacing:-.015em;max-width:13ch}
+  h1 em{font-style:italic;color:var(--rust)}
+  .lede{color:var(--muted);font-size:16.5px;line-height:1.55;max-width:42ch;padding-bottom:8px}
+  .lede strong{color:var(--ink)}
+
+  /* ---------- the accordion ---------- */
+  .accordion{display:flex;gap:10px;height:min(540px,76vw);min-height:380px}
+  .panel{position:relative;flex:1 1 0;min-width:0;overflow:hidden;border-radius:20px;
+         background:#241a12;text-align:left;padding:0;
+         transition:flex var(--speed) cubic-bezier(.22,1,.36,1)}
+  .panel.active{flex:var(--open-ratio) 1 0}
+  .panel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+             opacity:.78;transition:opacity .5s,transform .8s cubic-bezier(.22,1,.36,1)}
+  .panel.active img{opacity:1;transform:scale(1.03)}
+  .panel::after{content:"";position:absolute;inset:0;
+                background:linear-gradient(180deg,transparent 46%,rgba(20,12,6,.62) 100%);
+                opacity:.85;transition:opacity .5s;pointer-events:none}
+  .panel.active::after{opacity:1}
+  .panel:focus-visible{outline-offset:3px}
+
+  .v-label{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:2;
+           writing-mode:vertical-rl;rotate:180deg;white-space:nowrap;
+           font-size:12.5px;font-weight:800;letter-spacing:.22em;color:#fff;
+           text-shadow:0 1px 12px rgba(0,0,0,.65);transition:opacity .3s}
+  .panel.active .v-label{opacity:0}
+
+  .caption{position:absolute;left:24px;right:24px;bottom:22px;z-index:2;color:#fff;
+           opacity:0;transform:translateY(12px);pointer-events:none;
+           transition:opacity .45s .18s,transform .45s .18s}
+  .panel.active .caption{opacity:1;transform:none}
+  .caption .k{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.18em;
+              background:var(--lime);color:#1c1a14;padding:3px 9px;border-radius:4px;margin-bottom:10px}
+  .caption .t{display:block;font-family:var(--serif);font-size:clamp(24px,3.2vw,34px);
+              line-height:1.08;letter-spacing:-.01em;text-shadow:0 2px 18px rgba(0,0,0,.5)}
+  .caption .d{display:block;font-size:14.5px;line-height:1.5;margin-top:7px;max-width:42ch;
+              color:rgba(255,255,255,.94);text-shadow:0 1px 12px rgba(0,0,0,.6)}
+
+  .how{padding:24px 2px 56px;color:var(--muted);font-size:14px;line-height:1.65;max-width:78ch}
+  .how b{color:var(--ink)}
+  .how code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+            background:var(--cream-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ink)}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);background:var(--ink);
+         color:var(--cream);padding:13px 22px;border-radius:999px;font-size:14px;font-weight:700;z-index:100;
+         transition:transform .35s cubic-bezier(.22,1,.36,1);box-shadow:0 16px 44px rgba(43,33,24,.35);
+         max-width:92vw;text-align:center}
+  .toast.show{transform:translate(-50%,0)}
+  .toast b{color:var(--lime)}
+
+  @media (max-width:640px){
+    .wrap{padding:0 16px}
+    .bar .tag{display:none}
+    .hero{padding:32px 0 20px;gap:14px}
+    .accordion{gap:7px;height:min(500px,138vw);min-height:420px}
+    .panel{border-radius:15px}
+    .caption{left:16px;right:14px;bottom:16px}
+    .caption .d{font-size:13px}
+    .v-label{font-size:11px;letter-spacing:.16em;bottom:14px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    /* instant expansion, still fully functional */
+    *,*::before,*::after{transition-duration:.01ms !important;transition-delay:0ms !important;
+                          animation-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="wordmark" href="https://biton.is-a.dev/" aria-label="BITON home">
+      <span class="mark"><i></i></span>BITON
+    </a>
+    <span class="tag">MOTION · IMAGE ACCORDION</span>
+    <button class="copy-btn" id="copyBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+      Copy prompt
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <p class="eyebrow"><b>06</b>&nbsp; IMAGE ACCORDION</p>
+      <h1>Four worlds, <em>one strip.</em></h1>
+    </div>
+    <p class="lede">Each panel is a place. <strong>Hover, tap, or tab to one</strong> and it
+      stretches open while the others squeeze shut — the caption arrives once there's room to read it.</p>
+  </div>
+
+  <div class="accordion" id="accordion" role="group" aria-label="Image accordion — activate a panel to expand it">
+    <button class="panel active" type="button" aria-expanded="true" aria-label="Paper journal panel">
+      <img src="journal.webp" style="object-position:38% 50%" alt="Paper-cut journal website with stamps and a bird guide">
+      <span class="v-label" aria-hidden="true">PAPER JOURNAL</span>
+      <span class="caption">
+        <span class="k">KIDS LEARNING</span>
+        <span class="t">Paper journal</span>
+        <span class="d">A spiral notebook you can flip through — stamps, tabs and a bird guide.</span>
+      </span>
+    </button>
+    <button class="panel" type="button" aria-expanded="false" aria-label="Dark tech panel">
+      <img src="darktech.webp" style="object-position:50% 62%" alt="Dark tech website, obsidian and cyan">
+      <span class="v-label" aria-hidden="true">DARK TECH</span>
+      <span class="caption">
+        <span class="k">DEV TOOL</span>
+        <span class="t">Dark tech</span>
+        <span class="d">Obsidian and cyan. One headline, one button, zero decoration.</span>
+      </span>
+    </button>
+    <button class="panel" type="button" aria-expanded="false" aria-label="Fox world panel">
+      <img src="foxworld.webp" alt="Kids fox adventure website with floating islands">
+      <span class="v-label" aria-hidden="true">FOX WORLD</span>
+      <span class="caption">
+        <span class="k">GAME WORLD</span>
+        <span class="t">Fox world</span>
+        <span class="d">Floating islands and a dotted path — a map that feels like a game.</span>
+      </span>
+    </button>
+    <button class="panel" type="button" aria-expanded="false" aria-label="Coffee editorial panel">
+      <img src="coffee.webp" style="object-position:72% 50%" alt="Coffee editorial website, cream and serif type">
+      <span class="v-label" aria-hidden="true">COFFEE</span>
+      <span class="caption">
+        <span class="k">EDITORIAL</span>
+        <span class="t">Coffee editorial</span>
+        <span class="d">Cream, serif type and one big illustration. Warm and calm.</span>
+      </span>
+    </button>
+  </div>
+
+  <p class="how"><b>How it works:</b> almost all CSS. Panels sit in a flex row at <code>flex:1</code>; the open
+    one gets <code>flex:4.2</code> and a 650ms <code>cubic-bezier(.22,1,.36,1)</code> transition on
+    <code>flex</code> animates the whole strip. JavaScript only moves the <code>.active</code> class on
+    hover, tap, or focus. Tweak <code>--open-ratio</code> and <code>--speed</code>; keep captions to one
+    headline and one line so they survive the squeeze.</p>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ---------- copy prompt ---------- */
+const PROMPT = `Build a hover-expandable image accordion: four image panels in one editorial strip where the open panel stretches wide and the others squeeze shut. Vanilla HTML/CSS/JS, no libraries — this effect is almost all CSS.
+
+Technique: a flex row (gap ~10px, height ~540px desktop) where every panel is flex:1 1 0 with min-width:0, and the active panel is flex:4.2 1 0. Put transition: flex .65s cubic-bezier(.22,1,.36,1) on the panels and the browser animates the whole strip — no JS layout math. Images are absolutely positioned object-fit:cover fills, dimmed to opacity .68 when closed, full opacity + scale(1.03) when open, with a bottom gradient scrim so text stays readable over imagery.
+
+Captions: closed panels show a vertical label (writing-mode:vertical-rl, rotated 180deg, letter-spaced, white with text-shadow) that fades out on open. The open panel reveals a caption — small kicker chip, serif headline, one-line description — fading/sliding in with a ~180ms delay so it arrives after the panel has mostly opened.
+
+Interaction: each panel is a real <button> with aria-expanded; pointerenter (hover), click (tap), and focus (keyboard) all activate it. JavaScript only moves an .active class and updates aria-expanded. One panel starts open.
+
+Constraints: 4 panels is the sweet spot (5-6 max, short labels); captions stay one headline + one line; rounded corners ~20px; at 390px keep the row (smaller gap, taller strip) with no horizontal overflow and readable vertical labels; visible focus rings; prefers-reduced-motion makes expansion instant but still fully functional. Give the page a warm editorial identity — cream background, serif display headline, one accent colour.`;
+
+const toast = document.getElementById("toast");
+let toastTimer;
+function showToast(html){
+  toast.innerHTML = html; toast.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>toast.classList.remove("show"), 2600);
+}
+document.getElementById("copyBtn").addEventListener("click", async ()=>{
+  try{
+    await navigator.clipboard.writeText(PROMPT);
+    showToast("<b>Copied.</b> Paste it into your AI builder.");
+  }catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = PROMPT; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try{ ok = document.execCommand("copy"); }catch(_){}
+    ta.remove();
+    showToast(ok ? "<b>Copied.</b> Paste it into your AI builder."
+                 : "Copy blocked by the browser — the prompt is in the page source as PROMPT.");
+  }
+});
+
+/* ---------- image accordion: JS only moves .active ---------- */
+(function(){
+  const panels = [...document.querySelectorAll(".panel")];
+  function activate(panel){
+    panels.forEach(p=>{
+      const on = p === panel;
+      p.classList.toggle("active", on);
+      p.setAttribute("aria-expanded", String(on));
+    });
+  }
+  panels.forEach(panel=>{
+    panel.addEventListener("pointerenter", ()=>activate(panel)); // hover
+    panel.addEventListener("click", ()=>activate(panel));        // tap / Enter
+    panel.addEventListener("focus", ()=>activate(panel));        // keyboard
+  });
+})();
+</script>
+</body>
+</html>
