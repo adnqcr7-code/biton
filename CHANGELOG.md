@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.31.0
+
+- Added Formshift, a standalone gallery with ten touch-enabled motion studies including a scroll-driven exploded 50 mm lens. Existing motion demos retain their original URLs.
+
 ## 0.30.0 — 2026-12-18
 
 - Added nine motion-effect reference sites, each its own live page an AI agent can fetch with `get_design` and rebuild from: Before / After Hero (draggable divider swapping hero layouts), Liquid Distortion (scroll-driven ripple/melt), Venom Button (cursor-chasing tendrils), Spiral Gallery (orbiting project cards), Particle Portrait (photo as a reactive point cloud), Image Accordion (hover-expandable panels), ASCII Animation (image rendered as animated characters), Parallax Depth (layered 3D tilt), and Dither Explosion (dot-matrix image bursting into streaks). Library is now 46 sites.

@@ -1,6 +1,27 @@
 {
-  "version": "0.30.0",
+  "version": "0.31.0",
   "sites": [
+    {
+      "slug": "formshift",
+      "name": "Formshift",
+      "category": "Live websites",
+      "job": "Exploring ten interactive motion studies",
+      "cat": "Design tools",
+      "search": "motion interaction creative coding before after villa blueprint liquid distortion venom button spiral gallery particle portrait accordion ASCII animation parallax depth dither explosion exploded view lens three.js",
+      "palette": [
+        "#07289B",
+        "#C5FF42"
+      ],
+      "theme": "dark",
+      "eyebrow": "FORMSHIFT / 01–10",
+      "headline": "Ten studies in motion.",
+      "sub": "Reveal a villa, scatter a portrait and take apart a 50 mm camera lens.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/formshift.jpg",
+        "alt": "Formshift’s draggable divider between a blueprint and a sunlit villa"
+      }
+    },
     {
       "slug": "apex-driver",
       "name": "Alex Voss",
