@@ -5,32 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Real saffron. Real comfort. At your door. A real, working food &amp; drink reference on BITON — open it and click through.">
 <title>Saffron Kitchen — Food Delivery</title>
-<!--
-  Design system (from supplied spec only):
-  Concept score: 8/10 — Warm, home-style delivery concept. Clear in one line,
-  appetite-led hero, short menu-to-checkout flow, easy to browse on a phone.
-  Deductions: menu needs photos in a real build (omitted here by brief: no images),
-  and delivery-area / live timing would need real data before launch.
-  Palette roles: bg, surface, text, muted, border, primary (values in :root only
-  for styling; footer lists them as text for disclosure).
-  Type: display DM Serif Display, body Inter.
-  Spacing: 8px grid. Radius: 16px. Section gap: 64px.
-  Motion: transform and opacity only, 250ms.
-  Components: nav, hero, menu grid, cart drawer/button, footer.
-  Flow: Land -> Browse menu -> Add to cart -> Checkout.
-  Responsive: single column at phone width, touch targets >= 44px, no horizontal overflow.
--->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #FFF7ED;
+    --bg: #fff6e6;
     --surface: #FFFFFF;
-    --text: #1C1917;
-    --muted: #57534E;
-    --border: #E7DCCF;
-    --primary: #9A3412;
+    --text: #5c1015;
+    --muted: #563732;
+    --border: #ead5b9;
+    --primary: #84131a;
     --primary-text: #FFFFFF;
     --radius: 16px;
     --section-gap: 64px;
@@ -58,7 +40,7 @@
     max-width: 1120px; margin: 0 auto; padding: 16px 24px;
     display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
   }
-  .logo { font-family: "DM Serif Display", Georgia, serif; font-size: 28px; line-height: 1.2; color: var(--text); text-decoration: none; min-height: 44px; display: flex; align-items: center; }
+  .logo { font-family: Georgia, serif; font-size: 28px; line-height: 1.2; color: var(--text); text-decoration: none; min-height: 44px; display: flex; align-items: center; }
   .logo span { color: var(--primary); }
   .nav-links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .nav-links a {
@@ -86,7 +68,7 @@
   /* Sections */
   section { padding-top: var(--section-gap); padding-bottom: var(--section-gap); }
   section + section { padding-top: 0; }
-  h1, h2, h3 { font-family: "DM Serif Display", Georgia, serif; line-height: 1.15; margin: 0 0 16px 0; }
+  h1, h2, h3 { font-family: Georgia, serif; line-height: 1.15; margin: 0 0 16px 0; }
   h1 { font-size: 56px; }
   h2 { font-size: 40px; }
   h3 { font-size: 24px; }
@@ -96,18 +78,6 @@
   /* Hero */
   .hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px; align-items: center; }
   .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
-  .hero-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px;
-    transition: transform 250ms ease, opacity 250ms ease;
-  }
-  .hero-card:hover { transform: translateY(-4px); }
-  .saffron-mark {
-    width: 100%; height: 160px; border-radius: var(--radius);
-    background: var(--primary);
-    opacity: 0.92; margin-bottom: 24px;
-    transition: transform 250ms ease, opacity 250ms ease;
-  }
-  .saffron-mark:hover { transform: scale(1.02); }
   .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; }
   .meta-row span { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 16px; min-height: 44px; display: inline-flex; align-items: center; background: var(--surface); }
   /* Menu */
@@ -171,6 +141,58 @@
     .drawer { width: 100%; border-radius: 0; }
     .hero-actions .btn { width: 100%; }
   }
+
+  @font-face{font-family:Manrope;src:url(/fonts/manrope.woff2);font-display:swap}
+  body,button,input,select,textarea,.btn{font-family:Manrope,system-ui,sans-serif}
+  html{scroll-padding-top:78px}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+  .nav{background:var(--bg)}
+  .logo{font-weight:bold;letter-spacing:-.055em}
+  .logo:before{content:"✽";color:#dc570a;font-size:34px;margin-right:8px}
+  .btn{border-radius:99px}
+  main>section:first-child{padding:44px 0 55px;background:radial-gradient(circle at 78% 54%,#ffca80,transparent 40%)}
+  .hero-grid{grid-template-columns:1fr 1fr;gap:20px}
+  h1{font:700 clamp(58px,6.95vw,92px)/.97 Georgia,serif;letter-spacing:-.065em;margin-bottom:24px}
+  h1 em{color:#c34705;font-weight:normal}
+  .hero-grid .muted{font-size:18px;max-width:420px}
+  .hero-actions .btn:first-child{background:#ba4000;color:white}
+  .btn-secondary{background:transparent;border:1px solid var(--primary);color:var(--primary)}
+  .special{position:relative;text-align:center}
+  .special img,.dish img{display:block;width:100%;height:auto;mix-blend-mode:multiply;border-radius:50%;transition:transform .5s}
+  .special:hover img,.dish:hover img{transform:rotate(5deg)}
+  .special button{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fffaf1;color:var(--text);box-shadow:0 8px 26px #5b100f33}
+  .special button:hover{transform:translate(-50%,-2px);background:white}
+  .meta-row{justify-content:center;gap:5vw;margin:0;background:var(--text);padding:12px}
+  .meta-row span{background:none;border:none;color:#fff4d9;font-weight:700;padding:0;font-size:15px}
+  .meta-row span:before{content:'✳';color:#ffb04c;margin-right:12px;font-size:23px}
+  #menu{padding-top:44px}
+  h2{letter-spacing:-.04em}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .filters button{cursor:pointer;background:none;border:1px solid var(--border);color:var(--text);font-weight:700;border-radius:40px;padding:10px 21px;min-height:44px}
+  .filters [aria-pressed=true]{background:var(--primary);color:white}
+  .dish{background:#fff0d8;border:none;border-radius:24px}
+  .dish[hidden]{display:none}
+  .dish img{width:88%;margin:0 auto 20px}
+  .dish .btn{margin-top:auto}
+  @media(max-width:800px){
+    .hero-grid{grid-template-columns:1fr;text-align:center}
+    .hero-grid .muted,.special{margin:auto}
+    .special{max-width:365px}
+    .hero-actions{justify-content:center;gap:8px}
+    .hero-actions .btn{width:auto;padding:0 16px}
+    .meta-row{gap:6px;flex-wrap:nowrap;text-align:center}
+    .meta-row span{font-size:13px;flex:1;display:block}
+    .meta-row span:before{display:block;margin:0}
+    .nav-links a{display:none}
+    .nav-inner{flex-wrap:nowrap;gap:4px}
+    .logo{font-size:22px}
+    .logo:before{font-size:24px}
+    .filters button{padding:8px 14px}
+    h1{font-size:clamp(44px,13vw,76px)}
+    .special button{font-size:14px}
+  }
+
 </style>
 </head>
 <body>
@@ -188,66 +210,71 @@
   <section>
     <div class="wrap hero-grid">
       <div>
-        <p class="eyebrow">Home-style cooking, delivered hot</p>
-        <h1>Real saffron. Real comfort. At your door.</h1>
-        <p class="muted">Slow-cooked curries, fragrant biryanis, and fresh bread — made to order and delivered in about 30 minutes. No fuss, just good food.</p>
+        <p class="eyebrow">Indian kitchen &nbsp; / &nbsp; 11am–10pm</p>
+        <h1>Real saffron.<br>Real comfort.<br><em>At your door.</em></h1>
+        <p class="muted">Slow-cooked curries, fragrant biryanis and warm garlic naan, made to order.</p>
         <div class="hero-actions">
-          <a class="btn" href="#menu">Browse the menu</a>
+          <a class="btn" href="#menu">Explore menu ↓</a>
           <button class="btn btn-secondary" type="button" id="hero-cart">View cart</button>
         </div>
-        <div class="meta-row" aria-label="Delivery details">
-          <span>Delivery in ~30 min</span>
-          <span>Free over $35</span>
-          <span>Halal options</span>
-        </div>
       </div>
-      <div class="hero-card" aria-label="Today at Saffron Kitchen">
-        <div class="saffron-mark" aria-hidden="true"></div>
-        <h2>Today&rsquo;s special</h2>
-        <p><strong>Chicken Biryani</strong> — saffron rice, slow-cooked chicken, fried onions, raita.</p>
-        <p class="muted">$16.50 &middot; Serves one generously</p>
-        <button class="btn" type="button" data-add="Chicken Biryani" data-price="16.50">Add to cart</button>
+      <div class="special">
+        <img src="/sites/saffron-kitchen/dish-0.webp" alt="Chicken biryani with fried onions and lemon" width="504" height="504">
+        <button class="btn" type="button" data-add="Chicken Biryani" data-price="16.50" aria-label="Add Chicken Biryani to cart for $16.50">Chicken Biryani · $16.50 &nbsp; ＋</button>
       </div>
     </div>
   </section>
-
+  <div class="meta-row" aria-label="Delivery details">
+    <span>Delivery in ~30 min</span><span>Free delivery over $35</span><span>Halal options</span>
+  </div>
   <section id="menu">
     <div class="wrap">
-      <p class="eyebrow">Browse the menu</p>
-      <h2>What are you craving?</h2>
-      <p class="muted">Pick a dish, add it to your cart, then check out. Prices in CAD.</p>
+      <h2>Our menu</h2>
+      <div class="filters" role="group" aria-label="Filter dishes">
+        <button aria-pressed="true">All dishes</button>
+        <button aria-pressed="false">Curries</button>
+        <button aria-pressed="false">Biryani</button>
+        <button aria-pressed="false">Vegetarian</button>
+        <button aria-pressed="false">Bread</button>
+      </div>
       <div class="menu-grid">
-        <article class="dish">
+        <article class="dish" data-tags="Curries">
+          <img loading="lazy" src="/sites/saffron-kitchen/dish-1.webp" width="504" height="504" alt="">
           <div class="dish-top"><h3>Butter Chicken</h3><span class="price">$17.00</span></div>
           <p class="muted">Tomato, cream, and butter sauce with tender chicken. Served with rice.</p>
           <p class="tag">Mild &middot; Gluten-free option</p>
           <button class="btn" type="button" data-add="Butter Chicken" data-price="17.00">Add to cart</button>
         </article>
-        <article class="dish">
+        <article class="dish" data-tags="Biryani">
+          <img loading="lazy" src="/sites/saffron-kitchen/dish-0.webp" width="504" height="504" alt="">
           <div class="dish-top"><h3>Chicken Biryani</h3><span class="price">$16.50</span></div>
           <p class="muted">Saffron rice layered with spiced chicken, herbs, and fried onions.</p>
           <p class="tag">Medium spice &middot; With raita</p>
           <button class="btn" type="button" data-add="Chicken Biryani" data-price="16.50">Add to cart</button>
         </article>
-        <article class="dish">
+        <article class="dish" data-tags="Vegetarian">
+          <img loading="lazy" src="/sites/saffron-kitchen/dish-2.webp" width="504" height="504" alt="">
           <div class="dish-top"><h3>Paneer Tikka</h3><span class="price">$14.00</span></div>
           <p class="muted">Char-grilled paneer, peppers, and onions with mint chutney.</p>
           <p class="tag">Vegetarian &middot; Starter</p>
           <button class="btn" type="button" data-add="Paneer Tikka" data-price="14.00">Add to cart</button>
         </article>
-        <article class="dish">
+        <article class="dish" data-tags="Vegetarian Curries">
+          <img loading="lazy" src="/sites/saffron-kitchen/dish-3.webp" width="504" height="504" alt="">
           <div class="dish-top"><h3>Vegetable Korma</h3><span class="price">$13.50</span></div>
           <p class="muted">Creamy cashew sauce with seasonal vegetables. Served with rice.</p>
           <p class="tag">Vegetarian &middot; Mild</p>
           <button class="btn" type="button" data-add="Vegetable Korma" data-price="13.50">Add to cart</button>
         </article>
-        <article class="dish">
+        <article class="dish" data-tags="Curries">
+          <img loading="lazy" src="/sites/saffron-kitchen/dish-4.webp" width="504" height="504" alt="">
           <div class="dish-top"><h3>Lamb Rogan Josh</h3><span class="price">$19.00</span></div>
           <p class="muted">Slow-braised lamb in a rich, warming Kashmiri-style sauce.</p>
           <p class="tag">Medium-hot &middot; Fan favourite</p>
           <button class="btn" type="button" data-add="Lamb Rogan Josh" data-price="19.00">Add to cart</button>
         </article>
-        <article class="dish">
+        <article class="dish" data-tags="Bread Vegetarian">
+          <img loading="lazy" src="/sites/saffron-kitchen/dish-5.webp" width="504" height="504" alt="">
           <div class="dish-top"><h3>Garlic Naan</h3><span class="price">$4.50</span></div>
           <p class="muted">Fresh from the tandoor, brushed with garlic butter.</p>
           <p class="tag">Vegetarian &middot; Baked to order</p>
@@ -263,7 +290,7 @@
   <div class="wrap">
     <p><strong>Saffron Kitchen</strong> &middot; Food delivery, made with care.</p>
     <p class="muted">Open daily 11:00am &ndash; 10:00pm &middot; Delivery in ~30 minutes &middot; Free delivery over $35.</p>
-    <p>skill C Pipeline, website Saffron Kitchen, palette: bg #FFF7ED, surface #FFFFFF, text #1C1917, muted #57534E, border #E7DCCF, primary #9A3412. MCP not live yet &mdash; built from the supplied spec.</p>
+    <p>Demo menu · Prices in CAD</p>
   </div>
 </footer>
 
@@ -296,6 +323,16 @@
 </aside>
 
 <script>
+const filters = document.querySelectorAll('.filters button');
+filters.forEach((filter,index) => {
+  filter.addEventListener('click', () => {
+    filters.forEach(button => button.setAttribute('aria-pressed', button === filter));
+    document.querySelectorAll('.dish').forEach(dish => {
+      dish.hidden = index !== 0 && !dish.dataset.tags.split(' ').includes(filter.textContent);
+    });
+  });
+});
+
   const cart = new Map();
   const countEl = document.getElementById('cart-count');
   const itemsEl = document.getElementById('cart-items');
@@ -332,8 +369,13 @@
       });
     });
   }
-  function openCart() { drawer.classList.add('open'); backdrop.classList.add('open'); drawer.setAttribute('aria-hidden', 'false'); }
-  function closeCart() { drawer.classList.remove('open'); backdrop.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); }
+  let opener;
+  drawer.inert = true;
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !drawer.inert) closeCart();
+  });
+  function openCart() { opener=document.activeElement; drawer.inert=false; drawer.classList.add('open'); backdrop.classList.add('open'); drawer.setAttribute('aria-hidden', 'false'); document.getElementById('close-cart').focus(); }
+  function closeCart() { drawer.inert=true; opener?.focus(); drawer.classList.remove('open'); backdrop.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); }
   document.getElementById('open-cart').addEventListener('click', openCart);
   document.getElementById('hero-cart').addEventListener('click', openCart);
   document.getElementById('close-cart').addEventListener('click', closeCart);

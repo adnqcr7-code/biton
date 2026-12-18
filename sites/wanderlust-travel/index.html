@@ -5,20 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Go somewhere worth it. Plan, pick, book. A real, working travel reference on BITON — open it and click through.">
 <title>Wanderlust Travel — Plan, Pick, Book</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
 <style>
-  /* Design system — derived ONLY from the supplied Wanderlust Travel spec.
-     Tokens: 8px grid, radius 16px, section gap 64px.
-     Type: display Newsreader, body Inter. */
   :root{
-    --bg:#EEF4F7;
+    --bg:#fafaf6;
     --surface:#FFFFFF;
-    --text:#0B2233;
+    --text:#0a2b2d;
     --muted:#4A6070;
-    --border:#C2D3DC;
-    --primary:#0E6E8C;
+    --border:#dce4de;
+    --primary:#07575a;
     --radius:16px;
     --gap-section:64px;
     --gap-1:8px;
@@ -26,8 +20,6 @@
     --gap-3:24px;
     --gap-4:32px;
     --gap-5:40px;
-    --font-display:"Newsreader", Georgia, serif;
-    --font-body:"Inter", system-ui, -apple-system, sans-serif;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -35,7 +27,7 @@
     margin:0;
     background:var(--bg);
     color:var(--text);
-    font-family:var(--font-body);
+    font-family:Manrope,system-ui,sans-serif;
     font-size:16px;
     line-height:1.6;
   }
@@ -51,7 +43,7 @@
     max-width:1104px;margin:0 auto;padding:0 24px;
     min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px;
   }
-  .brand{font-family:var(--font-display);font-size:24px;font-weight:700;letter-spacing:-0.01em;text-decoration:none;color:var(--text)}
+  .brand{font-family:Georgia,serif;font-size:24px;font-weight:700;letter-spacing:-0.01em;text-decoration:none;color:var(--text)}
   .brand span{color:var(--primary)}
   .nav-links{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .nav-links a{
@@ -62,7 +54,7 @@
   .btn{
     display:inline-flex;align-items:center;justify-content:center;
     min-height:44px;padding:0 20px;border-radius:999px;border:0;cursor:pointer;
-    font-family:var(--font-body);font-weight:700;font-size:16px;text-decoration:none;
+    font-family:Manrope,system-ui,sans-serif;font-weight:700;font-size:16px;text-decoration:none;
   }
   .btn-primary{background:var(--primary);color:var(--surface)}
   .btn-primary:hover{filter:brightness(0.92)}
@@ -72,27 +64,13 @@
   .eyebrow{
     font-size:13px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--primary);margin:0 0 8px;
   }
-  h1,h2,h3{font-family:var(--font-display);line-height:1.1;letter-spacing:-0.01em;margin:0}
+  h1,h2,h3{font-family:Georgia,serif;line-height:1.1;letter-spacing:-0.01em;margin:0}
   h1{font-size:56px;font-weight:700}
   h2{font-size:36px;font-weight:600}
   h3{font-size:22px;font-weight:600;line-height:1.3}
   .lede{color:var(--muted);font-size:18px;line-height:1.6;max-width:640px;margin:16px 0 0}
   .section-sub{color:var(--muted);margin:12px 0 0;max-width:640px}
   /* HERO / LAND */
-  .hero{display:grid;grid-template-columns:1.15fr 0.85fr;gap:32px;align-items:start}
-  .hero-steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
-  .step-pill{
-    background:var(--surface);border:1px solid var(--border);border-radius:999px;
-    min-height:44px;display:inline-flex;align-items:center;padding:0 16px;font-weight:600;font-size:14px;
-  }
-  .step-pill b{color:var(--primary);margin-right:8px}
-  .hero-card{
-    background:var(--primary);color:var(--surface);border-radius:var(--radius);padding:32px;
-  }
-  .hero-card h3{font-family:var(--font-display);font-size:28px;color:var(--surface)}
-  .hero-card p{margin:12px 0 0;opacity:0.92;line-height:1.6}
-  .hero-card ul{margin:16px 0 0;padding-left:20px;line-height:1.7}
-  /* SEARCH / PLANNER */
   .planner{
     background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;
     box-shadow:0 8px 24px rgba(11,34,51,0.06);
@@ -139,8 +117,8 @@
     display:flex;flex-direction:column;gap:8px;
   }
   .price.featured{border:2px solid var(--primary)}
-  .price .amount{font-family:var(--font-display);font-size:40px;font-weight:700;line-height:1.1}
-  .price .amount small{font-family:var(--font-body);font-size:14px;color:var(--muted);font-weight:500}
+  .price .amount{font-family:Georgia,serif;font-size:40px;font-weight:700;line-height:1.1}
+  .price .amount small{font-family:Manrope,system-ui,sans-serif;font-size:14px;color:var(--muted);font-weight:500}
   .price p{color:var(--muted);margin:0}
   .price ul{margin:8px 0 0;padding-left:20px;color:var(--text);line-height:1.7}
   .price .btn{margin-top:auto}
@@ -162,7 +140,7 @@
   @media (max-width:820px){
     h1{font-size:40px}
     h2{font-size:30px}
-    .hero,.cards,.pricing{grid-template-columns:1fr}
+    .cards,.pricing{grid-template-columns:1fr}
     .planner-grid{grid-template-columns:1fr}
     .planner-grid .btn{width:100%}
     .nav-inner{flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
@@ -175,8 +153,55 @@
     .wrap,.nav-inner{padding-left:16px;padding-right:16px}
     section{padding:48px 0}
     h1{font-size:34px}
-    .hero-card,.planner,.price,.card-body{padding:20px}
+    .planner,.price,.card-body{padding:20px}
   }
+
+  @font-face{font-family:Manrope;src:url(/fonts/manrope.woff2);font-display:swap}
+  body,button,input,select,textarea,.btn{font-family:Manrope,system-ui,sans-serif}
+  html{scroll-padding-top:78px}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+  .nav{position:absolute;width:100%;background:transparent;border:0}
+  .brand,.brand span,.nav-links a{color:white}
+  .brand:before{content:'◈';margin-right:10px}
+  .nav-links a:hover,.nav-links a.btn{background:white;color:var(--text);border-radius:32px}
+  .nav-inner,.wrap{max-width:1220px}
+  .cover{position:relative;background:center/cover url(/sites/wanderlust-travel/banff.webp);margin-inline:calc(50% - 50vw);padding:0;color:white}
+  .cover:before{content:'';position:absolute;inset:0;background:linear-gradient(#00182099,transparent 32%),linear-gradient(90deg,#001a20b8,transparent 80%),linear-gradient(transparent 60%,#00191e80)}
+  .view{position:relative;margin:auto;max-width:1220px;min-height:clamp(490px,64vh,760px);padding:120px 24px 108px;display:flex;align-items:end;justify-content:space-between}
+  .kicker{letter-spacing:.32em;text-transform:uppercase;font-size:14px;font-weight:800;margin:0}
+  h1{font:italic clamp(90px,11vw,168px)/1 Georgia,serif;letter-spacing:-.06em}
+  #intro{max-width:420px;font-size:19px;margin:16px 0 0}
+  .controls{display:flex;align-items:center;gap:18px;font-size:14px;font-weight:700}
+  .controls button{color:white;background:#00262b55;border:1px solid white;border-radius:50%;width:50px;height:50px;font-size:24px;cursor:pointer}
+  .controls button:hover{color:var(--text);background:white}
+  #search{position:relative;padding:0;margin-top:-56px}
+  .planner{padding:22px 28px;box-shadow:0 12px 35px #12322b14;border-radius:24px}
+  .planner-grid input,.planner-grid select{background:white;border:none;border-radius:0;padding:0;color:var(--text);font-size:16px;width:100%;min-width:0}
+  .field{min-width:0;border-right:1px solid var(--border);padding-right:16px}
+  .field label{color:var(--primary)}
+  .planner .btn{min-height:58px;align-self:center}
+  #destinations{padding-top:48px}
+  .card-visual{background-size:cover;background-position:center;height:196px}
+  .card:nth-child(1) .card-visual{background-image:url(/sites/wanderlust-travel/lisbon.webp);background-position:84%}
+  .card:nth-child(2) .card-visual{background-image:url(/sites/wanderlust-travel/kyoto.webp);background-position:78%}
+  .card:nth-child(3) .card-visual{background-image:url(/sites/wanderlust-travel/banff.webp)}
+  @media(max-width:900px){
+    .nav-links a:not(.btn){display:none}
+    .nav-inner{flex-wrap:nowrap;gap:4px}
+    .nav-links{width:auto}
+    .brand{font-size:20px}
+    .view{flex-direction:column;align-items:start;justify-content:end;gap:24px;padding:110px 20px 86px}
+    .planner-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .field{padding:0;border:none}
+    .planner{padding:18px}
+    .planner .btn{padding:0 8px;font-size:14px}
+    .cover{background-position:70%}
+    #intro{font-size:17px}
+    .cards,.pricing{grid-template-columns:1fr}
+  }
+  @media(max-width:380px){.brand span{display:none}.planner-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -190,52 +215,33 @@
       <a href="#timetable">Timetable</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
-      <a class="btn btn-primary" href="#book">Book a trip</a>
+      <a class="btn btn-primary" href="#book">My trip</a>
     </nav>
   </div>
 </header>
 
 <main id="top" class="wrap">
 
-  <!-- 1 · LAND -->
-  <section aria-labelledby="hero-title">
-    <div class="hero">
-      <div>
-        <p class="eyebrow">Travel booking, made calm</p>
-        <h1 id="hero-title">Go somewhere worth the journey.</h1>
-        <p class="lede">Search a trip, compare real times and prices, pick the place that fits — then book in a few clear steps. No clutter, no surprise fees at the end.</p>
-        <div class="hero-steps" aria-label="How it works">
-          <span class="step-pill"><b>1</b> Search trip</span>
-          <span class="step-pill"><b>2</b> Pick destination</span>
-          <span class="step-pill"><b>3</b> Book</span>
-        </div>
-        <p style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap">
-          <a class="btn btn-primary" href="#search">Start searching</a>
-          <a class="btn btn-secondary" href="#destinations">Browse destinations</a>
-        </p>
+  <section class="cover" aria-label="Featured destinations">
+    <div class="view">
+      <div aria-live="polite">
+        <p class="kicker" id="country">Canada</p>
+        <h1 id="city">Banff</h1>
+        <p id="intro">Canoe across turquoise lakes beneath the Rockies.</p>
       </div>
-      <aside class="hero-card" aria-label="Why Wanderlust">
-        <h3>One plan, start to finish</h3>
-        <p>Everything for your trip lives in one place — dates, times, and total price — before you commit.</p>
-        <ul>
-          <li>Clear timetables, not vague “morning / evening” labels</li>
-          <li>Total price shown up front</li>
-          <li>Free changes up to 48 hours before departure on Flexible fares</li>
-        </ul>
-      </aside>
+      <div class="controls">
+        <button id="prev" aria-label="Previous destination">←</button>
+        <span id="page">01 / 03</span>
+        <button id="next" aria-label="Next destination">→</button>
+      </div>
     </div>
   </section>
-
-  <!-- 2 · SEARCH TRIP -->
-  <section id="search" aria-labelledby="search-title">
-    <p class="eyebrow">Step 1 — Search trip</p>
-    <h2 id="search-title">Plan your trip</h2>
-    <p class="section-sub">Tell us where you want to go and when. This planner is the start of the booking flow — it does not charge you.</p>
-    <form class="planner" style="margin-top:32px" action="#destinations" method="get">
+  <section id="search" aria-label="Plan your trip">
+    <form class="planner">
       <div class="planner-grid">
         <div class="field">
           <label for="from">From</label>
-          <input id="from" name="from" type="text" value="Toronto (YYZ)" autocomplete="off">
+          <input id="from" name="from" type="text" value="Toronto (YYZ)" readonly>
         </div>
         <div class="field">
           <label for="to">To</label>
@@ -246,28 +252,25 @@
           </select>
         </div>
         <div class="field">
-          <label for="dates">Dates</label>
-          <input id="dates" name="dates" type="text" value="Jun 12 – Jun 19" autocomplete="off">
+          <label for="dates">Departure</label>
+          <input id="dates" name="dates" type="date" required>
         </div>
-        <button class="btn btn-primary" type="submit">Search trips</button>
+        <button class="btn btn-primary" type="submit">See departures</button>
       </div>
-      <p class="hint">Example search shown. Change the destination above, then pick a card below to continue to booking.</p>
     </form>
   </section>
 
   <!-- 3 · PICK DESTINATION -->
   <section id="destinations" aria-labelledby="dest-title">
-    <p class="eyebrow">Step 2 — Pick destination</p>
-    <h2 id="dest-title">Where to next?</h2>
-    <p class="section-sub">Three starting points. Pick one to see its timetable and fares — your choice carries into the booking step.</p>
+    <h2 id="dest-title">Explore destinations</h2>
     <div class="cards">
       <article class="card">
         <div class="card-visual"><span>Most loved</span></div>
         <div class="card-body">
           <h3>Lisbon, Portugal</h3>
           <p>Sunlit streets, trams, and long coastal walks. Best for a relaxed first week abroad.</p>
-          <div class="card-meta"><span>7 days<small>Jun 12 – Jun 19</small></span><span>From $849<small>per person</small></span></div>
-          <a class="btn btn-primary" href="#book">Choose Lisbon</a>
+          <div class="card-meta"><span>7 days<small>Jun 12 – Jun 19</small></span><span>From $749<small>per person</small></span></div>
+          <a class="btn btn-primary" href="#timetable">Choose Lisbon</a>
         </div>
       </article>
       <article class="card">
@@ -276,7 +279,7 @@
           <h3>Kyoto, Japan</h3>
           <p>Temples, gardens, and quiet neighbourhoods. Best for slow days and early mornings.</p>
           <div class="card-meta"><span>10 days<small>Jun 12 – Jun 22</small></span><span>From $1,249<small>per person</small></span></div>
-          <a class="btn btn-primary" href="#book">Choose Kyoto</a>
+          <a class="btn btn-primary" href="#timetable">Choose Kyoto</a>
         </div>
       </article>
       <article class="card">
@@ -285,7 +288,7 @@
           <h3>Banff, Canada</h3>
           <p>Mountain lakes, trails, and clear air. Best for a shorter trip without a long flight.</p>
           <div class="card-meta"><span>4 days<small>Jun 12 – Jun 16</small></span><span>From $499<small>per person</small></span></div>
-          <a class="btn btn-primary" href="#book">Choose Banff</a>
+          <a class="btn btn-primary" href="#timetable">Choose Banff</a>
         </div>
       </article>
     </div>
@@ -321,21 +324,21 @@
         <p class="amount">$749 <small>per person</small></p>
         <p>For light packers who know their dates.</p>
         <ul><li>Carry-on included</li><li>Standard seat</li><li>Non-refundable</li></ul>
-        <a class="btn btn-secondary" href="#book">Book Essential</a>
+        <a class="btn btn-secondary" href="#book">Select Essential</a>
       </article>
       <article class="price featured">
         <h3>Flexible — most popular</h3>
         <p class="amount">$849 <small>per person</small></p>
         <p>Room to change your mind.</p>
         <ul><li>Carry-on + checked bag</li><li>Free changes up to 48h before</li><li>Seat selection included</li></ul>
-        <a class="btn btn-primary" href="#book">Book Flexible</a>
+        <a class="btn btn-primary" href="#book">Select Flexible</a>
       </article>
       <article class="price">
         <h3>Premium</h3>
         <p class="amount">$1,099 <small>per person</small></p>
         <p>More space, more ease.</p>
         <ul><li>Extra legroom</li><li>Priority boarding</li><li>Flexible + refundable</li></ul>
-        <a class="btn btn-secondary" href="#book">Book Premium</a>
+        <a class="btn btn-secondary" href="#book">Select Premium</a>
       </article>
     </div>
   </section>
@@ -355,7 +358,7 @@
       </details>
       <details>
         <summary>Do I need to pay now?</summary>
-        <p>This page is a planning and selection flow. Payment happens only on the final booking step, after you review times, travellers, and the total.</p>
+        <p>This is a trip planner with sample fares. No payments or reservations are made.</p>
       </details>
       <details>
         <summary>What if my flight time changes?</summary>
@@ -368,22 +371,80 @@
   <section id="book" aria-labelledby="book-title">
     <div class="book">
       <div>
-        <h2 id="book-title">Ready to book?</h2>
-        <p>You have landed, searched, and picked a destination. The final step is to confirm travellers, review the total, and book — starting from the destination and fare you chose above.</p>
+        <h2 id="book-title">Your trip</h2>
+        <p id="summary" aria-live="polite"></p>
+        <small>Sample itinerary · No payment or reservation</small>
       </div>
-      <a class="btn btn-primary" href="#search" style="background:var(--surface);color:var(--text)">Review and book →</a>
+      <a class="btn btn-secondary" href="#search">Edit trip</a>
     </div>
   </section>
-
 </main>
-
-<footer>
-  <div class="wrap">
-    <p><strong>Wanderlust Travel</strong> — a travel booking concept built from a single supplied spec.</p>
-    <p>Skill B Library-lookup · Website: Wanderlust Travel · Palette: bg #EEF4F7, surface #FFFFFF, text #0B2233, muted #4A6070, border #C2D3DC, primary #0E6E8C · Type: Newsreader (display) / Inter (body) · Spacing: 8px grid, radius 16px, section gap 64px.</p>
-    <p>MCP not live yet — built from the supplied spec.</p>
-  </div>
-</footer>
-
+<script>
+const byId = id => document.getElementById(id);
+const trips = [
+  {city:'Lisbon', country:'Portugal', airport:'LIS', days:7, base:749,
+   copy:'Follow the yellow trams from the hilltops to the river.',
+   times:[['08:35','20:10','7h 35m'],['14:20','06:05 +1','11h 45m'],['09:50','23:15','9h 25m']]},
+  {city:'Kyoto', country:'Japan', airport:'KIX', days:10, base:1249,
+   copy:'Wander through lantern-lit lanes and temple gardens.',
+   times:[['12:00','15:00 +1','14h'],['13:15','16:30 +1','14h 15m'],['09:00','15:00 +1','17h']]},
+  {city:'Banff', country:'Canada', airport:'YYC', days:4, base:499,
+   copy:'Canoe across turquoise lakes beneath the Rockies.',
+   times:[['08:00','10:15','4h 15m'],['13:00','15:20','4h 20m'],['09:50','14:15','6h 25m']]}
+];
+const date = byId('dates');
+const today = new Date();
+const iso = d => [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+date.min = iso(today);
+today.setDate(today.getDate()+30);
+date.value = iso(today);
+const fares = ['Essential','Flexible','Premium'];
+const fees = [0,100,350];
+const money = value => '$'+value.toLocaleString('en-CA');
+let current = 2, tier = 0;
+function updateDates(){
+  const start = new Date(date.value+'T12:00');
+  const format = d => d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  const ranges = trips.map(trip => {
+    if (!date.value) return 'Choose a date';
+    const end = new Date(start);
+    end.setDate(end.getDate()+trip.days);
+    return format(start)+' – '+format(end);
+  });
+  document.querySelectorAll('.card-meta span:first-child small').forEach((el,i)=>el.textContent=ranges[i]);
+  const trip = trips[current];
+  byId('summary').textContent = 'Toronto → '+trip.city+' · '+ranges[current]+' · '+fares[tier]+' · '+money(trip.base+fees[tier])+' CAD per person';
+}
+function show(index){
+  current = (index+trips.length)%trips.length;
+  const trip = trips[current];
+  byId('to').selectedIndex = current;
+  document.querySelector('.cover').style.backgroundImage = 'url(/sites/wanderlust-travel/'+trip.city.toLowerCase()+'.webp)';
+  for (const key of ['country','city']) byId(key).textContent = trip[key];
+  byId('intro').textContent = trip.copy;
+  byId('page').textContent = '0'+((current+1)%3+1)+' / 03';
+  byId('time-title').textContent = 'Toronto to '+trip.city;
+  document.querySelector('#timetable .section-sub').textContent = 'Sample flights to '+trip.airport+' · Local times · Fares in CAD';
+  document.querySelectorAll('tbody tr').forEach((row,i)=>{
+    row.cells[0].textContent = trip.times[i][0]+' — YYZ';
+    row.cells[1].textContent = trip.times[i][1]+' — '+trip.airport;
+    row.cells[2].textContent = trip.times[i][2];
+    row.querySelector('strong').textContent = money(trip.base+[100,150,0][i]);
+  });
+  document.querySelectorAll('.amount').forEach((el,i)=>el.firstChild.nodeValue=money(trip.base+fees[i])+' ');
+  updateDates();
+}
+byId('prev').onclick = ()=>show(current-1);
+byId('next').onclick = ()=>show(current+1);
+byId('to').onchange = event=>show(event.target.selectedIndex);
+date.oninput = updateDates;
+document.querySelector('.planner').onsubmit = event=>{
+  event.preventDefault();
+  location.hash = 'timetable';
+};
+document.querySelectorAll('.card .btn').forEach((el,i)=>el.onclick=()=>show(i));
+document.querySelectorAll('.price .btn').forEach((el,i)=>el.onclick=()=>{tier=i;updateDates()});
+show(2);
+</script>
 </body>
 </html>
