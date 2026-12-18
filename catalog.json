@@ -282,8 +282,8 @@
       "cat": "Food & Drink",
       "search": "saffron kitchen food delivery restaurant live website",
       "palette": [
-        "#FFF7ED",
-        "#9A3412"
+        "#FFF6E6",
+        "#84131A"
       ],
       "theme": "warm",
       "eyebrow": "SAFFRON KITCHEN / FOOD DELIVERY",
@@ -339,13 +339,13 @@
       "cat": "Travel",
       "search": "wanderlust travel plan pick book live website",
       "palette": [
-        "#EEF4F7",
-        "#0E6E8C"
+        "#FAFAF6",
+        "#07575A"
       ],
       "theme": "blue",
       "eyebrow": "WANDERLUST / TRAVEL",
       "headline": "Go somewhere worth it.",
-      "sub": "Plan, pick, book.",
+      "sub": "Compare dates and fares.",
       "preview": {
         "kind": "image",
         "src": "/previews/wanderlust-travel.jpg",
