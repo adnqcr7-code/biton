@@ -23,7 +23,7 @@ const BEST = {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(400);
   } },
-  "tempo": { w: 760, h: 560, act: async (p) => { await p.click('button:has-text("Start focus")'); await p.waitForTimeout(1400); } },
+  "tempo": { w: 1280, h: 800 },
   "palette-studio": { w: 820, h: 560 },
   "field-notes": { w: 1280, h: 800, act: async (p) => {
     for (const [title,body] of [
@@ -39,10 +39,7 @@ const BEST = {
   } },
   "pulse-fitness": { w: 1280, h: 800 },
   "clearcast": { w: 1280, h: 800 },
-  "streak-habits": { w: 860, h: 560, act: async (p) => {
-    for (const t of ["Read 10 pages", "Morning walk", "No phone after 10pm"]) {
-      await p.fill('input[placeholder^="New habit"]', t); await p.click('button:has-text("Add")'); await p.waitForTimeout(250);
-    } } },
+  "streak-habits": { w: 1280, h: 800 },
   "orbit-defender": { w: 1024, h: 600, act: async (p) => {
     await p.click('button:has-text("Launch defence")'); await p.waitForTimeout(3200);
     await p.keyboard.down("Space"); await p.waitForTimeout(900); await p.keyboard.up("Space"); } },

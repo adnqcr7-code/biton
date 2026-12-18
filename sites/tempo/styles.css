@@ -1,43 +1,50 @@
+@font-face{font-family:Manrope;font-weight:200 800;src:url(/fonts/manrope.woff2)}
 *{box-sizing:border-box}
-body{margin:0;background:#0B0B0F;color:#F5F5F5;font-family:Inter,system-ui,sans-serif;line-height:1.55}
-a{color:#D5FF71}
-.wrap{max-width:560px;margin:0 auto;padding:28px 20px 48px}
-header{margin-bottom:24px}
-.logo{font-size:30px;font-weight:800;letter-spacing:-.02em}
-.logo span{color:#FE2C55}
-.tag{color:#9AA1AB;margin:4px 0 0}
-.timer-card{background:#14141B;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:22px;text-align:center}
-.mode-row{display:flex;gap:6px;justify-content:center;margin-bottom:18px;flex-wrap:wrap}
-.mode{border:1px solid rgba(255,255,255,.18);background:transparent;color:#C2C5CA;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer}
-.mode.on{background:#D5FF71;color:#111;border-color:#D5FF71;font-weight:700}
-.ring-wrap{position:relative;width:220px;height:220px;margin:0 auto}
-.ring{width:220px;height:220px;transform:rotate(-90deg)}
-.ring-bg{fill:none;stroke:rgba(255,255,255,.1);stroke-width:10}
-.ring-fg{fill:none;stroke:#FE2C55;stroke-width:10;stroke-linecap:round;stroke-dasharray:603;stroke-dashoffset:0;transition:stroke-dashoffset .5s linear}
-.time{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.time span{font-size:52px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.time small{color:#9AA1AB;font-size:13px}
-.controls{display:flex;gap:10px;justify-content:center;margin-top:18px}
-.btn{border:0;border-radius:999px;padding:12px 22px;font-size:14px;font-weight:700;cursor:pointer}
-.btn.primary{background:#FE2C55;color:#fff}
-.btn.primary:hover{background:#E01E48}
-.btn.ghost{background:transparent;color:#F5F5F5;border:1px solid rgba(255,255,255,.3)}
-.hint{color:#9AA1AB;font-size:13px;margin:16px 0 0}
-.panel{background:#14141B;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:22px;margin-top:16px}
-.panel h2{margin:0 0 14px;font-size:19px}
-.stats{display:flex;gap:14px;text-align:center}
-.stats div{flex:1;background:#0B0B0F;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px 6px}
-.stats b{display:block;font-size:26px}
-.stats span{font-size:11px;color:#9AA1AB}
-.dots{display:flex;gap:8px;justify-content:center;margin-top:16px}
-.dots i{width:12px;height:12px;border-radius:50%;border:2px solid #FE2C55;display:block}
-.dots i.done{background:#FE2C55}
-.note{color:#9AA1AB;font-size:12px;margin:14px 0 0}
-.steps{margin:0;padding-left:20px;color:#C2C5CA}
-.steps li{margin-bottom:8px}
-.steps b{color:#F5F5F5}
-.field{display:block;margin-top:16px;font-size:13px;color:#9AA1AB}
-.field input{width:100%;margin-top:6px;background:#0B0B0F;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:11px 13px;color:#F5F5F5;font-size:14px;outline:none}
-.field input:focus{border-color:#D5FF71}
-footer{margin-top:24px;font-size:13px;color:#9AA1AB;text-align:center}
-@media(max-width:480px){.time span{font-size:44px}.stats{flex-direction:column}}
+body{margin:0;background:#1b182d;color:#fffaf1;font:600 14px Manrope,sans-serif;display:grid;grid-template-rows:auto 1fr auto;min-height:100svh;padding:clamp(18px,3vw,56px)}
+canvas{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+header,footer,strong,button,nav,.controls,section,#dots{display:flex;align-items:center}
+header,footer,section{justify-content:space-between}
+strong{gap:10px;font-size:28px;letter-spacing:-1.5px}
+button,input{background:none;color:inherit;border:none;font:inherit}
+button{justify-content:center;cursor:pointer;min-height:44px;gap:9px;border-radius:99px;padding:0 19px;transition:background .2s,color .2s}
+button svg{width:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav,#stats,#resetBtn{background:#1e152c45;border:1px solid #fff5;border-radius:50px;backdrop-filter:blur(12px)}
+main{align-self:center;text-align:center;padding:4vh 0 9vh}
+nav,.controls{width:max-content;margin:auto;padding:4px;gap:3px}
+.mode{min-height:39px}
+button:hover{background:#ffffff26}
+.on,#startBtn{color:#221931;background:#fffaf1}
+#time{font:500 clamp(100px,min(22vw,27vh),350px)/1.22 Manrope,sans-serif;letter-spacing:-.075em;padding-right:.075em;font-variant-numeric:tabular-nums;text-shadow:0 4px 48px #40132c30;margin:1vh 0 3vh}
+.controls{gap:12px}
+.controls button{height:56px;font-size:16px}
+#startBtn{min-width:173px;box-shadow:0 4px 24px #14122124}
+#startBtn:hover{background:white;transform:translateY(-2px)}
+#startBtn:before{content:'';border:7px solid transparent;border-left:11px solid;width:0;margin-right:-4px}
+#startBtn.running:before{border:solid;border-width:0 4px;width:5px;height:14px;margin-right:1px}
+#resetBtn{width:56px;padding:0}
+input{width:min(320px,80vw);text-align:center;padding:12px 0;border-bottom:1px solid #fff6;margin-top:2vh;text-shadow:0 1px 6px #180b22}
+input::placeholder{color:#fffc}
+#dots{position:absolute;left:50%;transform:translateX(-50%);gap:8px}
+#dots i{width:8px;height:8px;border:1px solid #fffa;border-radius:50%}
+.done{background:white}
+footer button{padding:0 6px}
+#sound{gap:3px}
+#sound span{margin-left:8px}
+#sound i{height:7px;width:2px;background:currentColor}
+#sound i:nth-child(even){height:14px;animation-delay:-.3s}
+#sound i:nth-child(3){height:21px;animation-delay:-.6s}
+@media(prefers-reduced-motion:no-preference){#sound[aria-pressed=true] i{animation-name:wave;animation-duration:.75s;animation-iteration-count:infinite;animation-direction:alternate}}
+@keyframes wave{to{transform:scaleY(.3)}}
+dialog{width:min(420px,94vw);background:#fffaf1;color:#281e34;padding:30px;border:0;border-radius:25px;line-height:1.65}
+dialog::backdrop{background:#120e2366;backdrop-filter:blur(9px)}
+h2{margin-top:0}#close{float:right;font-size:24px;padding:0;width:44px}
+section{border-block:1px solid #21163422;padding:16px 0}b{display:block;font-size:28px}a{color:inherit}
+@media(max-width:600px){
+ strong{font-size:23px}strong svg{width:30px}
+ #stats{padding:0;width:44px}#stats span,#sound span{display:none}
+ .mode{padding:0 11px;font-size:12px}
+ #time{font-size:28vw;margin:3vh 0 5vh}
+ input{font-size:16px}footer{font-size:12px}
+ #sound{width:48px}
+}
+@media(max-height:540px){main{padding:0}#time{font-size:21vh;margin:0}input{margin:0}.controls button{height:44px}body{padding:8px 16px}}
