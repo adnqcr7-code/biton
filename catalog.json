@@ -2,6 +2,27 @@
   "version": "0.29.0",
   "sites": [
     {
+      "slug": "pelagic",
+      "name": "Pelagic",
+      "category": "Live websites",
+      "job": "Exploring jellyfish in 3D",
+      "cat": "Nature",
+      "search": "ocean marine biology natural history jellyfish aquarium 3d webgl shader sound interactive museum anatomy exhibit underwater",
+      "palette": [
+        "#020712",
+        "#739FFF"
+      ],
+      "theme": "dark",
+      "eyebrow": "PELAGIC",
+      "headline": "A living archive of jellyfish.",
+      "sub": "Turn three swimming specimens, explore their anatomy or take a guided dive.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/pelagic.jpg",
+        "alt": "Translucent blue moon jelly in the Pelagic exhibit"
+      }
+    },
+    {
       "slug": "folia",
       "name": "Folia",
       "category": "Live websites",
