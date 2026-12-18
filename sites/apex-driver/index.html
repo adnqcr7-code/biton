@@ -145,6 +145,15 @@ mode.onclick=()=>toggle(!full);
 document.querySelector('#info').onclick=()=>panel.showModal();
 panel.querySelector('button').onclick=()=>panel.close();
 panel.onclick=e=>{const b=panel.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close()};
+// A touch immediately after a rapid drag can lose its synthesized click.
+for(const button of document.querySelectorAll('button')){
+  button.addEventListener('touchend',e=>{
+    if(!e.cancelable||e.touches.length)return;
+    e.preventDefault();
+    const {clientX,clientY}=e.changedTouches[0];
+    if(button.contains(document.elementFromPoint(clientX,clientY)))button.click();
+  },{passive:false});
+}
 document.onkeydown=e=>{
   if(panel.open)return;
   if(e.key==='Escape')toggle(false);
