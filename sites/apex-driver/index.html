@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alex Voss — Driver 27</title>
+<meta name="description" content="Move a circular lens over Alex Voss to reveal his racing helmet and suit. An interactive driver portrait.">
+<link rel="preload" as="image" href="/sites/apex-driver/driver.webp">
+<style>
+@font-face{font-family:Anton;src:url(/sites/pulse-fitness/anton.ttf);font-display:swap}
+@font-face{font-family:Manrope;src:url(/fonts/manrope.woff2);font-display:swap}
+:root{--paper:#f8f5ed;--ink:#10100f;--orange:#ff510e;--pad:3vw;--size:min(105dvh,88vw);--r:min(26dvh,19vw)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:800 14px Manrope,Arial,sans-serif}
+main{position:relative;height:100dvh;overflow:hidden;isolation:isolate;user-select:none;-webkit-user-select:none;touch-action:none;cursor:none}
+header,footer{position:absolute;z-index:4;left:var(--pad);right:var(--pad);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+header{top:max(2.3vh,env(safe-area-inset-top))}
+footer{bottom:max(4vh,env(safe-area-inset-bottom))}
+.brand,button,.number{display:flex;align-items:center;gap:15px}
+.brand{font-size:18px;letter-spacing:.14em}
+.brand svg{width:65px;height:22px}
+button{border:0;font:inherit;min-height:44px;background:none;color:inherit;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;pointer-events:auto;padding:0;touch-action:manipulation}
+button:hover{color:var(--orange)}
+button:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
+.plus{font:300 24px Arial}
+#info{gap:8px}
+.layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--paper);color:var(--ink)}
+.name{position:absolute;inset:12% 2.3% 23%;margin:0;display:flex;justify-content:space-between;line-height:1}
+.name span{width:35%;height:100%;display:block}
+.name b{font:100px/1 Anton,Impact,sans-serif;display:block;width:max-content;letter-spacing:-.018em;transform-origin:top left}
+.portrait{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:var(--size);height:calc(var(--size)*.91);overflow:hidden}
+.portrait:before{content:'';position:absolute;top:0;left:5.55%;width:100%;aspect-ratio:1;background:url(/sites/apex-driver/driver.webp) left top / 200% 100% no-repeat;clip-path:inset(0 12.6% 0 0)}
+section .portrait{clip-path:polygon(0 0,100% 0,100% 90%,90% 90%,91.6% 94%,92.15% 96%,92.4% 98%,92.55% 100%,8.8% 100%,9% 98%,9.3% 96%,10% 94%,12% 90%,0 90%)}
+#track{background:#141414;color:var(--orange);clip-path:circle(var(--radius,0px) at var(--x,50%) var(--y,50%))}
+#track .portrait:before{left:-45.45%;width:200%;background-size:100% 100%;aspect-ratio:2;transform:translateX(-25%);clip-path:inset(0 0 0 44.5%)}
+#ring{position:absolute;top:var(--y);left:var(--x);width:calc(2 * var(--radius));aspect-ratio:1;border:2px solid #fff;box-shadow:0 0 0 1px #0002;border-radius:50%;transform:translate(-50%,-50%);display:grid;place-items:center;pointer-events:none}
+#ring:before,#ring:after{content:'';position:absolute;background:white;width:26px;height:1px;box-shadow:0 0 3px #0004}
+#ring:after{transform:rotate(90deg)}
+.number{font-size:11px;text-transform:uppercase;letter-spacing:.19em}
+.number strong{color:var(--orange);font:clamp(34px,5vw,80px)/1 Anton;letter-spacing:-.04em}
+#mode{font-size:12px;letter-spacing:.12em}
+#toggle{display:flex;width:52px;height:27px;padding:3px;border:1.5px solid currentColor;border-radius:30px}
+#toggle:after{content:'';width:18px;height:18px;border-radius:50%;align-self:center;background:var(--orange);transition:transform .32s}
+#mode[aria-checked=true] #toggle:after{transform:translateX(25px)}
+#hint{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:white;white-space:nowrap;text-shadow:0 1px 4px #000;pointer-events:none}
+#hint:before{content:'＋';margin-right:10px;color:var(--orange)}
+main.full{cursor:auto}
+main.full header,main.full footer{color:white}
+main.full #ring,main.full #hint{visibility:hidden}
+dialog{width:min(445px,90vw);border:0;color:var(--ink);padding:32px;background:var(--paper)}
+dialog::backdrop{background:#12121299;backdrop-filter:blur(7px)}
+dialog button{position:absolute;right:22px;top:16px;width:44px;justify-content:center}
+h2{font:56px/1 Anton;margin:22px 0}
+p{font:500 16px/1.55 Manrope,Arial}
+small{color:#b83b00;text-transform:uppercase;letter-spacing:.14em}
+@media(max-aspect-ratio:1/1){
+ :root{--size:min(142vw,88dvh);--pad:5vw;--r:min(33vw,21dvh)}
+ .name{inset:13% 3% 54%}
+ .name span{width:48.8%}
+ .brand{font-size:14px;gap:8px}.brand svg{width:44px}
+ #info{font-size:12px}
+ footer{bottom:max(2vh,env(safe-area-inset-bottom));color:white}
+ #hint{bottom:calc(2vh + 63px);font-size:10px}
+ #mode{gap:9px;font-size:10px}
+ .number{gap:8px;font-size:10px}
+ .number strong{font-size:40px}
+ .layer:after{content:'';position:absolute;inset:75% 0 0;background:linear-gradient(transparent,#000b)}
+}
+@media(min-aspect-ratio:2/1){.name{inset-block:17% 25%}}
+@media(max-height:460px){header{top:0}.brand{font-size:12px}.brand svg{width:36px}button,#mode,.number{font-size:10px}.number strong{font-size:28px}#hint{font-size:9px}}
+@media(prefers-reduced-motion:reduce){#toggle:after{transition:none}}
+</style>
+</head>
+<body>
+<main id="hero" aria-label="Interactive racing driver portrait">
+ <header><div class="brand"><svg viewBox="0 0 72 20" aria-hidden="true" fill="currentColor"><path d="M0 20 20 0h14L14 20zm19 0L39 0h14L33 20zm19 0L58 0h14L52 20z"/></svg>A / V</div>
+ <button id="info">Driver info <span class="plus" aria-hidden="true">+</span></button></header>
+ <section class="layer"><h1 class="name"><span><b>ALEX</b></span> <span><b>VOSS</b></span></h1><div class="portrait" role="img" aria-label="Alex Voss in a black T-shirt"></div></section>
+ <div class="layer" id="track" aria-hidden="true"><div class="name"><span><b>ALEX</b></span><span><b>VOSS</b></span></div><div class="portrait"></div></div>
+ <div id="ring"></div>
+ <div id="hint">Move to reveal</div>
+ <footer><div class="number"><strong>27</strong> Driver</div>
+ <button role="switch" aria-checked="false" id="mode">Race mode <span id="toggle"></span></button></footer>
+</main>
+<dialog aria-labelledby="bio">
+ <button class="plus" aria-label="Close">×</button>
+ <small>Driver 27 / Profile</small><h2 id="bio">ALEX VOSS</h2>
+ <p>A fictional single-seater driver, captured in two moments. Off the track in a black tee. On the grid in a carbon helmet and a fireproof suit.</p>
+ <p>Move your cursor or drag a finger across the portrait. Use Race mode to see the full kit. On a keyboard, use the arrow keys to move the lens and Escape to reset.</p>
+</dialog>
+<script>
+const hero=document.querySelector('main'),mode=document.querySelector('#mode'),panel=document.querySelector('dialog');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const touch=matchMedia('(pointer:coarse)');
+let x,y,r,tx,ty,targetR,base,full=false,frame;
+function animate(){
+  frame=0;
+  const step=(v,t)=>reduced.matches||Math.abs(t-v)<.3?t:v+(t-v)*.32;
+  x=step(x,tx); y=step(y,ty); r=step(r,targetR);
+  hero.style.setProperty('--x',x+'px');
+  hero.style.setProperty('--y',y+'px');
+  hero.style.setProperty('--radius',r+'px');
+  document.querySelector('#ring').style.opacity=r>base*1.1||r<8?0:1;
+  if(x!==tx||y!==ty||r!==targetR)frame=requestAnimationFrame(animate);
+}
+function draw(){if(!frame)frame=requestAnimationFrame(animate)}
+function place(){
+  const rect=document.querySelector('.portrait').getBoundingClientRect();
+  tx=rect.left+rect.width*.69;ty=rect.top+rect.width*.426;
+}
+function layout(){
+  for(const text of document.querySelectorAll('.name b')){
+    const slot=text.parentElement;
+    const sy=slot.clientHeight/87;
+    text.style.transform='translateY('+(-6*sy)+'px) scale('+slot.clientWidth/text.offsetWidth+','+sy+')';
+  }
+  const probe=document.createElement('div');
+  probe.style='position:absolute;width:var(--r)';
+  hero.append(probe);base=probe.offsetWidth;probe.remove();
+  place();x=tx;y=ty;r=targetR=full?Math.hypot(hero.clientWidth,hero.clientHeight):base;draw();
+}
+function toggle(on){
+  full=on;
+  hero.classList.toggle('full',on);
+  mode.setAttribute('aria-checked',on);
+  document.querySelector('.portrait').setAttribute('aria-label',on?'Alex Voss in a racing helmet and suit':'Alex Voss in a black T-shirt');
+  if(!on)place();
+  targetR=on?Math.hypot(hero.clientWidth,hero.clientHeight):base;
+  draw();
+}
+function move(e){
+  if(full||!e.isPrimary||e.target.closest('button'))return;
+  tx=e.clientX;ty=e.clientY;
+  targetR=base;
+  draw();
+}
+hero.onpointerdown=e=>{
+  if(e.target.closest('button')||full)return;
+  if(e.pointerType!=='mouse')hero.setPointerCapture(e.pointerId);
+  move(e);
+};
+hero.onpointermove=move;
+hero.onpointerleave=e=>{if(!full&&e.pointerType==='mouse'){targetR=0;draw()}};
+mode.onclick=()=>toggle(!full);
+document.querySelector('#info').onclick=()=>panel.showModal();
+panel.querySelector('button').onclick=()=>panel.close();
+panel.onclick=e=>{const b=panel.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close()};
+document.onkeydown=e=>{
+  if(panel.open)return;
+  if(e.key==='Escape')toggle(false);
+  if(full||!e.key.startsWith('Arrow'))return;
+  e.preventDefault();
+  tx=Math.min(hero.clientWidth,Math.max(0,tx+(e.key==='ArrowRight'?32:e.key==='ArrowLeft'?-32:0)));
+  ty=Math.min(hero.clientHeight,Math.max(0,ty+(e.key==='ArrowDown'?32:e.key==='ArrowUp'?-32:0)));
+  targetR=base;draw();
+};
+document.querySelector('#hint').textContent=touch.matches?'Drag to reveal':'Move to reveal';
+window.addEventListener('resize',layout);
+layout();document.fonts.ready.then(layout);
+</script>
+</body>
+</html>
