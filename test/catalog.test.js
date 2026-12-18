@@ -35,3 +35,20 @@ test("an uncurated page still gets a card from its own HTML", () => {
   assert.equal(auto.headline, "Widgets, sorted.");
   assert.deepEqual(auto.palette, ["#101418", "#FFAA00"]);
 });
+
+test("motion references are individually addressable and include their controls", () => {
+  const { pageFiles } = require("../api/_catalog.js");
+  const { pages } = listPages(root, { forceScan: true });
+  for (const slug of [
+    "before-after-hero", "liquid-distortion", "venom-button", "spiral-gallery",
+    "particle-portrait", "image-accordion", "ascii-animation", "parallax-depth",
+    "dither-explosion", "exploded-view",
+  ]) {
+    assert.ok(pages.some(page => page.url === "/" + slug), slug);
+    const { files } = pageFiles(root, slug, { forceScan: true });
+    assert.ok(files["index.html"].includes("/sites/" + slug + "/app.js"), slug);
+    for (const file of ["app.js", "sites/motion/input.js", "sites/motion/base.css"]) {
+      assert.ok(files[file], slug + " missing " + file);
+    }
+  }
+});

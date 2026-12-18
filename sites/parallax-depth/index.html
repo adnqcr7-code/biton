@@ -1,296 +1,55 @@
-<!--
-  BITON EFFECT: PARALLAX DEPTH (layered scene identity)
-  =====================================================
-  WHAT: A flat image (foxworld.webp) becomes a 3D scene. The image is the
-  base layer; coded foreground cards/chips float above it at different
-  depths. Moving the pointer (or dragging on touch, or arrow keys when the
-  stage is focused) tilts the whole card; layers separate for real because
-  each sits at a different translateZ inside a preserve-3d parent, and the
-  two image layers additionally counter-translate by a per-layer factor.
-
-  TECHNIQUE (read the JS bottom-up):
-  1. Stage has CSS perspective; card has transform-style: preserve-3d.
-  2. Pointer position -> normalised target (-0.5..0.5 on each axis).
-  3. A lerp (current += (target-current)*LERP) smooths motion every RAF.
-  4. Card gets rotateY/rotateX from the smoothed values; [data-depth]
-     layers get translate(-x*depth, -y*depth); foreground elements carry
-     fixed translateZ in CSS (70/90/110px) so perspective separates them.
-  5. Pointer leave -> target 0,0, card eases back flat. Arrow keys nudge
-     the same target when the stage has focus.
-
-  KEY PARAMETERS TO TWEAK:
-  - PERSPECTIVE (CSS, 1100px) ...... lower = more dramatic foreshortening
-  - MAX_ROT_Y / MAX_ROT_X ........... tilt range in degrees at the edges
-  - LERP (0.09) ..................... smoothing; lower = floatier, higher = snappier
-  - data-depth on image layers ...... counter-translate distance in px
-  - translateZ on .fg-* ............. foreground float height (70/90/110px)
-  - Base image overscale (112%) ..... headroom so tilting never shows edges
-
-  ADAPT TO ANOTHER SITE: swap foxworld.webp, keep the overscale, replace the
-  foreground cards with your own UI (price chip, badge, headline card) and
-  give each a translateZ. More Z gap = more separation; keep text layers
-  under ~120px so they stay readable. Vanilla only, no libraries/webfonts.
-  Reduced motion: tilt is disabled entirely, scene renders flat.
--->
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Parallax Depth — a flat image split into floating layers | BITON</title>
-<meta name="description" content="A 3D parallax card: image base layer plus coded foreground cards at different translateZ depths, tilting smoothly with pointer, touch and arrow keys. Copy the prompt to rebuild it.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111110'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23d5ff71'/%3E%3C/svg%3E">
-<style>
-:root{
-  --bg:#0a1120; --bg2:#101827; --ink:#eef2fb; --muted:#93a3c0; --line:#22304d;
-  --lime:#d5ff71; --cyan:#48d9e8;
-  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:var(--font);color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased;
-  background:radial-gradient(1100px 620px at 50% -8%,#1a2a4a 0%,var(--bg2) 46%,var(--bg) 100%)}
-button{font:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:8px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
-
-/* BITON chrome */
-.topbar{border-bottom:1px solid var(--line);background:rgba(10,17,32,.85)}
-.topbar .wrap{display:flex;align-items:center;gap:14px;height:56px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.16em;font-size:14px;color:#fff;text-decoration:none}
-.logo .mark{width:25px;height:25px;background:#111110;border-radius:7px;display:grid;place-items:center}
-.logo .mark i{width:10px;height:10px;background:var(--lime);border-radius:50%;display:block}
-.topbar .tag{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--muted)}
-.copy-btn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:var(--lime);color:#111110;border:0;
-  border-radius:999px;padding:10px 17px;font-size:13px;font-weight:700;min-height:42px;transition:transform .2s}
-.copy-btn:hover{transform:translateY(-2px)}
-.copy-btn svg{width:15px;height:15px;flex:none}
-
-.hero{padding:44px 0 8px;text-align:center}
-.eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.2em;color:var(--cyan)}
-h1{font-size:clamp(32px,5.4vw,56px);line-height:1.02;letter-spacing:-.025em;font-weight:800;margin:14px auto 12px;max-width:20ch}
-h1 .hl{color:var(--lime)}
-.lede{font-size:16px;line-height:1.6;color:var(--muted);max-width:58ch;margin:0 auto}
-
-/* stage + 3D card */
-.stage{perspective:1100px;display:grid;place-items:center;padding:46px 0 54px;touch-action:none;outline-offset:6px;overflow:clip}
-.stage:focus-visible{outline:3px solid var(--cyan);border-radius:24px}
-.card{position:relative;width:min(860px,94%);aspect-ratio:16/10;border-radius:24px;
-  transform-style:preserve-3d;will-change:transform;box-shadow:0 44px 100px rgba(0,0,0,.55)}
-.layer{position:absolute;inset:-30px;border-radius:24px;overflow:hidden;will-change:transform}
-.layer img{width:112%;height:112%;object-fit:cover;margin:-6% 0 0 -6%;display:block}
-.layer.shade{background:linear-gradient(102deg,rgba(6,12,26,.66) 0%,rgba(6,12,26,.18) 46%,transparent 66%)}
-.frame{position:absolute;inset:0;border-radius:24px;border:1px solid rgba(255,255,255,.22);pointer-events:none}
-/* foreground coded cards — fixed translateZ heights create the separation */
-.fg{position:absolute;will-change:transform}
-.fg-title{left:5.5%;bottom:7%;transform:translateZ(70px);background:rgba(8,15,30,.72);backdrop-filter:blur(8px);
-  border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 18px;max-width:340px}
-.fg-title .k{font-size:10.5px;font-weight:800;letter-spacing:.2em;background:var(--lime);color:#111110;
-  display:inline-block;padding:4px 9px;border-radius:4px}
-.fg-title h2{font-size:clamp(18px,2.6vw,25px);letter-spacing:-.015em;line-height:1.15;margin:9px 0 5px}
-.fg-title p{font-size:13px;line-height:1.5;color:#c7d2e8}
-.fg-badge{right:5.5%;top:7%;width:98px;height:98px;border-radius:50%;background:var(--lime);color:#111110;
-  border:2px solid #111110;display:grid;place-items:center;text-align:center;font-size:11px;font-weight:800;
-  letter-spacing:.1em;line-height:1.4;padding:12px;transform:translateZ(110px);box-shadow:0 18px 40px rgba(0,0,0,.4)}
-.fg-chip{right:6%;bottom:8%;transform:translateZ(90px);background:rgba(255,255,255,.96);color:#101827;
-  border-radius:15px;padding:12px 16px;font-size:13.5px;font-weight:750;box-shadow:0 18px 40px rgba(0,0,0,.35)}
-.fg-chip span{display:block;font-size:11.5px;color:#5b6a85;font-weight:600;margin-top:2px}
-.fg-chip .stars{color:#e8a100;letter-spacing:.14em;font-size:12px;margin-top:5px}
-.fg-mini{left:5.5%;top:7%;transform:translateZ(90px);display:flex;align-items:center;gap:10px;
-  background:rgba(8,15,30,.72);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);
-  border-radius:999px;padding:8px 15px 8px 9px;font-size:12.5px;font-weight:700}
-.fg-mini .ava{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),#7656c8);
-  display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
-.fg-mini span{color:var(--muted);font-weight:600}
-
-.readout{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;
-  padding:8px 0 4px;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
-.readout b{color:var(--cyan);font-weight:700}
-.hint{text-align:center;font-size:13px;color:var(--muted);padding-bottom:6px}
-.tweak{padding:24px 0 54px;font-size:14px;line-height:1.7;color:var(--muted);max-width:80ch;margin:0 auto;text-align:center}
-.tweak b{color:var(--ink)}
-.tweak code{font-family:var(--mono);color:var(--cyan);font-size:13px}
-.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#111110;color:#fff;
-  padding:13px 20px;border-radius:999px;font-size:14px;font-weight:700;z-index:100;
-  transition:transform .35s cubic-bezier(.22,1,.36,1);box-shadow:0 16px 44px rgba(0,0,0,.45);max-width:92vw;text-align:center}
-.toast.show{transform:translate(-50%,0)}
-.toast b{color:var(--lime)}
-@media (max-width:640px){
-  .wrap{padding:0 14px}
-  .topbar .tag{display:none}
-  .hero{padding:30px 0 4px}
-  .stage{padding:34px 0 44px}
-  .card{width:96%;aspect-ratio:4/3.4}
-  .fg-badge{width:72px;height:72px;font-size:9.5px;right:4%;top:5%}
-  .fg-title{left:4%;bottom:5%;padding:11px 13px;max-width:62%}
-  .fg-title p{display:none}
-  .fg-chip{right:4%;bottom:5%;padding:9px 12px;font-size:12px}
-  .fg-chip .stars{display:none}
-  .fg-mini{left:4%;top:5%;font-size:11.5px;padding:6px 11px 6px 7px}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important}
-}
-</style>
-</head>
-<body>
-<header class="topbar">
-  <div class="wrap">
-    <a class="logo" href="https://biton.is-a.dev/" aria-label="BITON home"><span class="mark"><i></i></span>BITON</a>
-    <span class="tag">MOTION / PARALLAX-DEPTH</span>
-    <button class="copy-btn" id="copyBtn" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-      Copy prompt
-    </button>
-  </div>
-</header>
-
-<main class="wrap">
-  <div class="hero">
-    <p class="eyebrow">DEPTH LAYERS · PRESERVE-3D</p>
-    <h1>One flat image, <span class="hl">four depths.</span></h1>
-    <p class="lede">The fox island is the base layer. The headline card, badge and level chip are coded UI floating above it — tilt the scene and they separate for real.</p>
-  </div>
-
-  <div class="stage" id="stage" tabindex="0" role="application"
-       aria-label="3D parallax scene. Move your pointer or drag to tilt it, or focus here and use the arrow keys.">
-    <div class="card" id="card">
-      <div class="layer" data-depth="14"><img src="foxworld.webp" alt="Fox adventure world with floating islands and a castle"></div>
-      <div class="layer shade" data-depth="26"></div>
-      <div class="frame"></div>
-      <div class="fg fg-mini"><span class="ava">F</span>Fox Island <span>· world 04</span></div>
-      <div class="fg fg-title">
-        <span class="k">DEPTH LAYERS</span>
-        <h2>Fox island, in 3D</h2>
-        <p>This card floats 70px above the image. The badge rides at 110px.</p>
-      </div>
-      <div class="fg fg-badge">3D<br>DEPTH<br>MAP</div>
-      <div class="fg fg-chip">Level 4 · Fox Island<span>Next: the castle gate</span><span class="stars">★★★★☆</span></div>
-    </div>
-  </div>
-
-  <p class="readout" id="readout">rotateY <b>0.0°</b> · rotateX <b>0.0°</b> · separation <b>flat</b></p>
-  <p class="hint" id="hint">Move your pointer across the card, drag on touch, or focus the stage and use arrow keys. It eases back flat when you leave.</p>
-
-  <p class="tweak"><b>How it works / tweak it:</b> stage <code>perspective:1100px</code>, card <code>preserve-3d</code>, foreground at <code>translateZ(70–110px)</code>, image layers counter-translate by <code>data-depth</code>. Turn <code>MAX_ROT_Y</code> for tilt range, <code>LERP</code> for floatiness. Full parameter list is in the comment at the top of this file.</p>
-</main>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<script>
-"use strict";
-/* ---------- parameters ---------- */
-const MAX_ROT_Y = 22;   // degrees of rotateY at the left/right edge
-const MAX_ROT_X = 18;   // degrees of rotateX at the top/bottom edge
-const LERP = 0.09;      // smoothing per frame (lower = floatier)
-const KEY_STEP = 0.09;  // arrow-key nudge per press (normalised units)
-
-const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
-const lerp = (a,b,t)=>a+(b-a)*t;
-
-const stage = document.getElementById("stage");
-const card = document.getElementById("card");
-const layers = [...card.querySelectorAll("[data-depth]")];
-const readout = document.getElementById("readout");
-const hint = document.getElementById("hint");
-
-let tx = 0, ty = 0;   // target tilt, normalised -0.5..0.5
-let cx = 0, cy = 0;   // current (smoothed) tilt
-let onScreen = true, rafId = 0;
-
-if(REDUCED) hint.textContent = "Reduced motion is on, so the scene stays flat — every layer is still readable.";
-
-/* Pointer + touch: position over the stage becomes the tilt target. */
-function setTarget(e){
-  if(REDUCED) return;
-  const r = stage.getBoundingClientRect();
-  tx = clamp((e.clientX - r.left) / r.width - 0.5, -0.5, 0.5);
-  ty = clamp((e.clientY - r.top) / r.height - 0.5, -0.5, 0.5);
-}
-stage.addEventListener("pointermove", setTarget);
-stage.addEventListener("pointerdown", e=>{ stage.setPointerCapture(e.pointerId); setTarget(e); });
-stage.addEventListener("pointerleave", ()=>{ tx = 0; ty = 0; });  // reset on leave
-stage.addEventListener("pointercancel", ()=>{ tx = 0; ty = 0; });
-
-/* Keyboard: arrow keys tilt while the stage is focused; 0/Home resets. */
-stage.addEventListener("keydown", e=>{
-  if(REDUCED) return;
-  const k = e.key;
-  if(k === "ArrowLeft")  tx = clamp(tx - KEY_STEP, -0.5, 0.5);
-  else if(k === "ArrowRight") tx = clamp(tx + KEY_STEP, -0.5, 0.5);
-  else if(k === "ArrowUp")    ty = clamp(ty - KEY_STEP, -0.5, 0.5);
-  else if(k === "ArrowDown")  ty = clamp(ty + KEY_STEP, -0.5, 0.5);
-  else if(k === "Home" || k === "0"){ tx = 0; ty = 0; }
-  else return;
-  e.preventDefault();
-});
-
-/* RAF: lerp toward target, apply card rotation + per-layer counter-move.
-   Paused offscreen and on hidden tab; reduced motion renders flat once. */
-function apply(){
-  const rotY = cx * MAX_ROT_Y, rotX = -cy * MAX_ROT_X;
-  card.style.transform = "rotateY(" + rotY.toFixed(2) + "deg) rotateX(" + rotX.toFixed(2) + "deg)";
-  layers.forEach(l=>{
-    const d = Number(l.dataset.depth);
-    l.style.transform = "translate(" + (-cx * d).toFixed(1) + "px," + (-cy * d).toFixed(1) + "px)";
-  });
-  const mag = Math.abs(cx) + Math.abs(cy);
-  card.dataset.tilt = mag.toFixed(3);  // observable state for tests/agents
-  readout.innerHTML = "rotateY <b>" + rotY.toFixed(1) + "°</b> · rotateX <b>" +
-    rotX.toFixed(1) + "°</b> · separation <b>" +
-    (REDUCED ? "off (reduced motion)" : mag < 0.02 ? "flat" : mag < 0.45 ? "opening" : "full depth") + "</b>";
-}
-let lastT = performance.now();
-function loop(now){
-  rafId = requestAnimationFrame(loop);
-  const dt = Math.min(100, now - lastT); lastT = now;
-  if(!onScreen || document.hidden) return;
-  // time-normalised lerp: same feel at any frame rate
-  const a = 1 - Math.pow(1 - LERP, dt / 16.7);
-  cx = lerp(cx, REDUCED ? 0 : tx, a);
-  cy = lerp(cy, REDUCED ? 0 : ty, a);
-  apply();
-}
-new IntersectionObserver(es=>{ onScreen = es[0].isIntersecting; }, {rootMargin:"80px"}).observe(stage);
-apply();
-rafId = requestAnimationFrame(loop);
-
-/* ---------- BITON Copy prompt (clipboard + fallback + toast) ---------- */
-const PROMPT = "Build a 3D parallax depth card in vanilla HTML/CSS/JS (no libraries, no webfonts). " +
-"A stage with perspective:1100px holds a preserve-3d card. The base layer is an image overscaled to ~112% " +
-"(so tilting never shows edges) plus a gradient shade layer; coded foreground UI — headline card, circular " +
-"badge, info chip — floats above at fixed translateZ heights (70px, 90px, 110px) so perspective separates " +
-"them for real. Pointer position over the stage sets a normalised tilt target (-0.5..0.5); a requestAnimationFrame " +
-"loop lerps the current tilt toward it (factor ~0.09) and applies rotateY up to ~22deg / rotateX up to ~18deg " +
-"to the card, while image layers counter-translate by a per-layer data-depth factor (14px, 26px). Touch drag " +
-"tilts too, pointer leave eases back to flat, and arrow keys tilt when the stage is focused (tabindex=0, " +
-"visible focus ring, live tilt readout). Pause RAF offscreen (IntersectionObserver) and on hidden tab; " +
-"prefers-reduced-motion renders the scene flat with no tilt. Keep foreground text readable over the image " +
-"and check 390px for overflow.";
-const toast = document.getElementById("toast");
-let toastTimer;
-function showToast(html){
-  toast.innerHTML = html; toast.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(()=>toast.classList.remove("show"), 2600);
-}
-document.getElementById("copyBtn").addEventListener("click", async ()=>{
-  try{
-    await navigator.clipboard.writeText(PROMPT);
-    showToast("<b>Copied.</b> Paste it into your AI builder.");
-  }catch(e){
-    const ta = document.createElement("textarea");
-    ta.value = PROMPT; ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    let ok = false;
-    try{ ok = document.execCommand("copy"); }catch(_){}
-    ta.remove();
-    showToast(ok ? "<b>Copied.</b> Paste it into your AI builder."
-                 : "Copy blocked by the browser — the prompt is in the page source as PROMPT.");
-  }
-});
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Strata — Parallax Depth</title>
+    <meta name="description" content="Tilt a glacier photograph in four floating layers." />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/sites/motion/base.css" />
+    <style>
+      .plane {
+        width: min(81vw, 112vh);
+        height: 72%;
+        object-fit: cover;
+        pointer-events: none;
+      }
+      .backdrop {
+        filter: blur(38px) brightness(0.45);
+        transform: scale(1.2);
+      }
+      @media (max-width: 700px) {
+        .plane {
+          height: 65%;
+          width: 84vw;
+        }
+      }
+      h1 {
+        font-weight: 400;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Strata</h1>
+      <a href="/" aria-label="Back to Biton">↖ Biton</a>
+      <button id="copy">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+          <rect x="7" y="7" width="11" height="11" rx="2" />
+          <path d="M4 13H2V2h11v2" /></svg
+        ><span>Copy prompt</span>
+      </button>
+    </header>
+    <main class="parallax-depth" aria-label="Tilt a glacier photograph in four floating layers."></main>
+    <dialog>
+      <strong>Copy this prompt</strong
+      ><textarea readonly aria-label="Design prompt">
+Layer four registered crops of one Patagonian glacier photograph with increasingly bright exposure and depth. Tilt them with pointer and touch using perspective rotation and translated Z positions. Place a soft defocused copy behind them. Include touch support, keyboard interaction and reduced motion.</textarea
+      >
+      <form method="dialog"><button>Close ×</button></form>
+    </dialog>
+    <script type="module" src="/sites/parallax-depth/app.js"></script>
+  </body>
 </html>

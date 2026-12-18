@@ -1,390 +1,42 @@
-<!DOCTYPE html>
-<!--
-  BITON MOTION SITE · PARTICLE PORTRAIT
-  =====================================
-  Effect: an image rebuilt from ~4,000 coloured points on a near-black
-  stage. Sweep a pointer or finger through it and the points scatter,
-  then spring back and heal into the picture.
-
-  SWAP IN A REAL PORTRAIT: replace coffee.webp in this folder with your
-  photo and change IMAGE_SRC below. Best results: a subject that is much
-  brighter than its background (the sampler drops near-black pixels, so a
-  dark backdrop simply disappears into the stage), roughly square or
-  landscape, face/subject centred. If your photo has a bright background,
-  raise LIGHT_CUT or invert the brightness test so the background thins
-  out instead of the subject. Same-origin or CORS-clean image required —
-  getImageData() throws on a tainted canvas.
-
-  Technique (vanilla canvas, no libraries):
-  - Draw the image cover-cropped into a tiny offscreen canvas
-    (COLS x rows grid), read its pixels, keep one point per cell whose
-    luminance clears the threshold; near-white backdrop cells are kept
-    only sparsely so the subject carries the picture.
-  - Each point has a home (hx,hy), a live position, velocity, its sampled
-    colour, and a random z for radius/shimmer variation. Points start
-    scattered and assemble on load.
-  - Per frame: pointer repulsion with linear falloff inside REPEL_R,
-    spring force toward home (SPRING), velocity damping (DAMPING).
-    That trio is the whole scatter-and-heal feel.
-  - DPR capped at 2; RAF gated by IntersectionObserver + document.hidden;
-    resize re-samples (debounced). Touch drag works via pointer events
-    with touch-action:none. Keyboard: focus the canvas, arrow keys move
-    a virtual repel point; the Scatter button fires an impulse.
-
-  Key parameters to tweak (in the script, marked TWEAK):
-  - TARGET_CELLS        sampling budget → particle count (~4k kept)
-  - REPEL_R / REPEL_F   how wide and how hard the pointer pushes
-  - SPRING / DAMPING    how fast and how bouncily points heal
-  - LIGHT_CUT           backdrop thinning for bright-background images
-
-  prefers-reduced-motion: the cloud renders formed and static; Scatter
-  and pointer repel are disabled.
--->
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23111%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%277%27 fill=%27%23c8f169%27/%3E%3C/svg%3E">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Particle Portrait — an image as a reactive point cloud · BITON</title>
-<meta name="description" content="A coffee illustration sampled into ~4,000 coloured particles that scatter from your pointer and spring back to heal. Vanilla canvas point-cloud portrait; copy the prompt to rebuild it with your own photo.">
-<style>
-  :root{
-    --stage:#0a0a09; --panel:#131311; --ink:#f2efe6; --muted:#9b978a;
-    --line:#2a2a26; --amber:#e0a458; --lime:#c8f169;
-    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
-    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  }
-  *{box-sizing:border-box;margin:0}
-  body{background:var(--stage);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-  :focus-visible{outline:3px solid var(--lime);outline-offset:3px;border-radius:6px}
-  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-
-  .bar{position:sticky;top:0;z-index:60;background:rgba(10,10,9,.86);
-       backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-  .bar-in{display:flex;align-items:center;gap:16px;height:56px}
-  .wordmark{display:flex;align-items:center;gap:9px;font-weight:900;letter-spacing:.14em;
-            font-size:15px;color:var(--ink);text-decoration:none}
-  .wordmark .mark{width:22px;height:22px;border:2px solid var(--ink);border-radius:7px;
-                  display:grid;place-items:center}
-  .wordmark .mark i{width:9px;height:9px;border-radius:50%;background:var(--lime);
-                    border:1.5px solid var(--ink);display:block}
-  .bar .tag{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--muted)}
-  .copy-btn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:var(--ink);
-            color:#111;font-size:13.5px;font-weight:700;padding:10px 18px;border-radius:999px;
-            min-height:42px;transition:transform .18s}
-  .copy-btn:hover{transform:translateY(-1px)}
-  .copy-btn svg{width:15px;height:15px;flex:none}
-
-  .hero{padding:44px 0 26px;display:flex;align-items:flex-end;gap:32px;flex-wrap:wrap}
-  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.22em;color:var(--muted);margin-bottom:12px}
-  .eyebrow b{background:var(--lime);color:#111;padding:2px 8px;border-radius:4px}
-  h1{font-size:clamp(34px,5.2vw,58px);line-height:1.02;letter-spacing:-.03em;font-weight:850;max-width:15ch}
-  h1 em{font-style:normal;color:var(--amber)}
-  .lede{color:var(--muted);font-size:16.5px;line-height:1.55;max-width:44ch;padding-bottom:6px}
-  .lede strong{color:var(--ink)}
-
-  .stage{position:relative;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--stage)}
-  canvas{display:block;width:100%;height:min(580px,78vw);min-height:360px;touch-action:none;cursor:crosshair}
-  canvas:focus-visible{outline-offset:-3px}
-  .badge{position:absolute;left:16px;top:16px;z-index:3;background:rgba(242,239,230,.94);color:#111;
-         font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.14em;
-         padding:7px 12px;border-radius:999px}
-  .stage-foot{position:absolute;left:16px;right:16px;bottom:16px;z-index:3;display:flex;
-              align-items:center;gap:12px;flex-wrap:wrap}
-  .hint{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--muted);
-        background:rgba(10,10,9,.88);padding:8px 12px;border-radius:999px}
-  .scatter{margin-left:auto;background:transparent;border:1px solid #45453d;color:var(--ink);
-           border-radius:999px;padding:9px 18px;font-size:13px;font-weight:700;min-height:42px;
-           background:rgba(19,19,17,.92)}
-  .scatter:hover{border-color:var(--amber);color:var(--amber)}
-  .scatter:disabled{opacity:.45;cursor:default}
-  .scatter:disabled:hover{border-color:#45453d;color:var(--ink)}
-
-  .how{padding:22px 2px 54px;color:var(--muted);font-size:14px;line-height:1.65;max-width:78ch}
-  .how b{color:var(--ink)}
-  .how code{font-family:var(--mono);font-size:12.5px;background:var(--panel);
-            border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--amber)}
-
-  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);background:var(--ink);
-         color:#111;padding:13px 22px;border-radius:999px;font-size:14px;font-weight:700;z-index:100;
-         transition:transform .35s cubic-bezier(.22,1,.36,1);box-shadow:0 16px 44px rgba(0,0,0,.5);
-         max-width:92vw;text-align:center}
-  .toast.show{transform:translate(-50%,0)}
-  .toast b{color:#4c7a12}
-
-  @media (max-width:640px){
-    .wrap{padding:0 16px}
-    .bar .tag{display:none}
-    .hero{padding:30px 0 18px;gap:14px}
-    .stage{border-radius:18px}
-    canvas{height:min(520px,128vw)}
-    .hint{display:none}
-  }
-  @media (prefers-reduced-motion:reduce){
-    *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important}
-  }
-</style>
-</head>
-<body>
-
-<header class="bar">
-  <div class="wrap bar-in">
-    <a class="wordmark" href="https://biton.is-a.dev/" aria-label="BITON home">
-      <span class="mark"><i></i></span>BITON
-    </a>
-    <span class="tag">MOTION · PARTICLE PORTRAIT</span>
-    <button class="copy-btn" id="copyBtn" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-      Copy prompt
-    </button>
-  </div>
-</header>
-
-<main class="wrap">
-  <div class="hero">
-    <div>
-      <p class="eyebrow"><b>05</b>&nbsp; PARTICLE PORTRAIT</p>
-      <h1>An image, held together by <em>springs.</em></h1>
-    </div>
-    <p class="lede">A coffee study sampled into a few thousand coloured points.
-      <strong>Push through it with your cursor or finger</strong> — the cloud scatters,
-      then heals back into the picture.</p>
-  </div>
-
-  <section class="stage" id="stage">
-    <span class="badge" id="countBadge">SAMPLING…</span>
-    <canvas id="cloud" tabindex="0" role="img"
-      aria-label="Coffee illustration rebuilt as a reactive particle point cloud. Focus and use arrow keys to push the particles, or drag with pointer or touch."></canvas>
-    <div class="stage-foot">
-      <span class="hint">DRAG THROUGH THE CUP · ARROW KEYS WHEN FOCUSED</span>
-      <button class="scatter" id="scatterBtn" type="button">Scatter</button>
-    </div>
-  </section>
-
-  <p class="how"><b>How it works:</b> the image is drawn cover-cropped into a tiny offscreen canvas and read
-    back pixel by pixel — one point per bright cell, coloured by its sample. Each frame a point feels three
-    forces: pointer repulsion inside <code>REPEL_R</code>, a spring home (<code>SPRING</code>), and damping
-    (<code>DAMPING</code>). Swap <code>IMAGE_SRC</code> for a real portrait photo: bright subject, dark
-    background works best, since near-black cells are dropped.</p>
-</main>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<script>
-"use strict";
-const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const DPR = Math.min(window.devicePixelRatio || 1, 2); // cap DPR at 2
-
-/* ---------- copy prompt ---------- */
-const PROMPT = `Build a particle portrait: an image rebuilt from ~4,000 coloured points on a near-black stage that scatter from the pointer and spring back to heal. Vanilla canvas, no libraries.
-
-Sampling: draw the source image into a tiny offscreen canvas with a focal crop (cover scale × ~1.3 zoom, offset toward the subject so an off-centre subject lands centre-stage) (grid sized from a ~8,000-cell budget scaled by stage aspect, so phone and desktop both land near 4,000 kept points), read it back with getImageData, and keep one point per cell whose luminance (0.3r+0.59g+0.11b) clears ~0.06. Thin near-white backdrop cells to ~5% kept so the subject carries the picture on the dark stage. Each point stores home position (hx,hy), live x/y starting scattered so the image assembles on load, velocity, its sampled rgb colour, a radius from luminance, and a random z for size/shimmer variation. Show the live particle count in a small badge ("4,213 POINTS").
-
-Physics per frame: pointer repulsion with linear falloff inside a ~110px radius (force (1-d/r)*3.4 along the away vector), spring toward home (v += (h-p)*0.045), then damping (v *= 0.86), then integrate. Add a tiny sine shimmer from z so the formed image breathes. That trio is the whole scatter-and-heal feel — tune spring up for snappier healing, damping up for more bounce.
-
-Interaction + constraints: pointermove/pointerdown set the repel point (touch drag included, touch-action:none on the canvas), pointerleave parks it offscreen; a Scatter button fires a radial impulse from the centre; the canvas is focusable and arrow keys move a virtual repel point. Cap devicePixelRatio at 2, gate requestAnimationFrame with IntersectionObserver and document.hidden, re-sample debounced on resize, and render the formed cloud statically for prefers-reduced-motion. To use a real portrait photo, swap the image source: bright subject on a dark background works best because near-black cells are dropped; the image must be same-origin or CORS-clean or getImageData throws.`;
-
-const toast = document.getElementById("toast");
-let toastTimer;
-function showToast(html){
-  toast.innerHTML = html; toast.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(()=>toast.classList.remove("show"), 2600);
-}
-document.getElementById("copyBtn").addEventListener("click", async ()=>{
-  try{
-    await navigator.clipboard.writeText(PROMPT);
-    showToast("<b>Copied.</b> Paste it into your AI builder.");
-  }catch(e){
-    const ta = document.createElement("textarea");
-    ta.value = PROMPT; ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    let ok = false;
-    try{ ok = document.execCommand("copy"); }catch(_){}
-    ta.remove();
-    showToast(ok ? "<b>Copied.</b> Paste it into your AI builder."
-                 : "Copy blocked by the browser — the prompt is in the page source as PROMPT.");
-  }
-});
-
-/* ---------- particle portrait ---------- */
-(function(){
-  /* TWEAK: image, sampling density, physics */
-  const IMAGE_SRC = "coffee.webp"; // swap for a real portrait photo (see top comment)
-  const TARGET_CELLS = 8000;            // sampling budget → ~4k kept points at any aspect
-  const REPEL_R = 110, REPEL_F = 3.4;   // pointer push radius (CSS px) + strength
-  const SPRING = 0.045, DAMPING = 0.86; // heal speed + bounce
-  const LIGHT_CUT = 0.05;               // fraction of near-white backdrop kept
-
-  const canvas = document.getElementById("cloud");
-  const ctx = canvas.getContext("2d");
-  const badge = document.getElementById("countBadge");
-  const scatterBtn = document.getElementById("scatterBtn");
-  if(REDUCED) scatterBtn.disabled = true;
-
-  let size = null, points = [], imgRef = null;
-  const pointer = { x:-9999, y:-9999 };       // in device px
-  const keys = { x:0.5, y:0.5, active:false }; // virtual repel point, 0..1
-
-  /* TWEAK: focal crop — ZOOM into the frame, FOCUS_* = subject position
-     (0..1) so an off-centre subject lands centre-stage. 1 / .5 / .5 = plain cover. */
-  const ZOOM = 1.32, FOCUS_X = 0.70, FOCUS_Y = 0.42;
-  function coverRect(img, w, h){
-    const s = Math.max(w/img.naturalWidth, h/img.naturalHeight) * ZOOM;
-    const dw = img.naturalWidth*s, dh = img.naturalHeight*s;
-    return { dx:(w-dw)*FOCUS_X, dy:(h-dh)*FOCUS_Y, dw, dh };
-  }
-
-  /* Sample the image into points. One point per kept grid cell. */
-  function build(img){
-    const r = canvas.getBoundingClientRect();
-    canvas.width  = Math.max(2, Math.round(r.width  * DPR));
-    canvas.height = Math.max(2, Math.round(r.height * DPR));
-    size = { w:canvas.width, h:canvas.height, cssW:r.width };
-    const { w, h } = size;
-
-    /* grid sized from a cell budget, so a tall phone canvas and a wide
-       desktop stage both land near the same particle count */
-    const cols = Math.max(56, Math.min(150, Math.round(Math.sqrt(TARGET_CELLS * (w/h)))));
-    const rows = Math.max(20, Math.round(cols * (h/w) * 0.92));
-    const off = document.createElement("canvas");
-    off.width = cols; off.height = rows;
-    const octx = off.getContext("2d", { willReadFrequently:true });
-    const c = coverRect(img, cols, rows);
-    octx.drawImage(img, c.dx, c.dy, c.dw, c.dh);
-    const data = octx.getImageData(0, 0, cols, rows).data;
-
-    points = [];
-    const cellW = w/cols, cellH = h/rows;
-    for(let gy = 0; gy < rows; gy++) for(let gx = 0; gx < cols; gx++){
-      const i = (gy*cols + gx) * 4;
-      const red = data[i], green = data[i+1], blue = data[i+2];
-      const lum = (red*0.3 + green*0.59 + blue*0.11) / 255;
-      if(lum < 0.06) continue;                                   // dark = stage
-      if(red > 232 && green > 220 && blue > 198 &&
-         Math.random() > LIGHT_CUT) continue;                    // thin the backdrop
-      const hx = (gx+0.5)*cellW, hy = (gy+0.5)*cellH;
-      points.push({
-        hx, hy,
-        /* start scattered so the picture assembles on load */
-        x: hx + (Math.random()-0.5)*w*0.55,
-        y: hy + (Math.random()-0.5)*h*0.55,
-        vx:0, vy:0, z:Math.random(),
-        col:`rgb(${red},${green},${blue})`,
-        rad:(1.1 + lum*1.9) * (lum > 0.88 ? 0.5 : 1) * DPR
-      });
-    }
-    if(REDUCED) points.forEach(p=>{ p.x = p.hx; p.y = p.hy; });
-    badge.textContent = points.length.toLocaleString("en-US") + " POINTS · COFFEE STUDY";
-    canvas.dataset.points = points.length;
-    draw(performance.now()); // paint once even before the loop's first tick
-  }
-
-  function draw(now){
-    if(!size || !points.length) return;
-    const { w, h } = size, t = now/1000;
-    ctx.fillStyle = "#0a0a09";
-    ctx.fillRect(0, 0, w, h);
-    const repelR = REPEL_R * DPR;
-    let energy = 0;
-    for(const p of points){
-      if(!REDUCED){
-        /* 1. pointer repulsion, linear falloff */
-        const dx = p.x - pointer.x, dy = p.y - pointer.y;
-        const d2 = dx*dx + dy*dy;
-        if(d2 < repelR*repelR && d2 > 0.01){
-          const d = Math.sqrt(d2), f = (1 - d/repelR) * REPEL_F * DPR;
-          p.vx += dx/d * f; p.vy += dy/d * f;
-        }
-        /* 2. spring home, 3. damping, then integrate */
-        p.vx += (p.hx - p.x) * SPRING;
-        p.vy += (p.hy - p.y) * SPRING;
-        p.vx *= DAMPING; p.vy *= DAMPING;
-        p.x += p.vx; p.y += p.vy;
-        energy += Math.abs(p.x - p.hx) + Math.abs(p.y - p.hy);
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Afterimage — Particle Portrait</title>
+    <meta name="description" content="Brush across a portrait to scatter thousands of points." />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/sites/motion/base.css" />
+    <style>
+      h1 {
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        font-size: 16px;
       }
-      const shimmer = REDUCED ? 0 : Math.sin(t*1.6 + p.z*9) * 1.1 * DPR;
-      ctx.fillStyle = p.col;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y + shimmer, p.rad * (0.75 + p.z*0.5), 0, Math.PI*2);
-      ctx.fill();
-    }
-    /* mean displacement from home, CSS px — 0 = fully healed (observable state) */
-    canvas.dataset.energy = (energy / points.length / DPR).toFixed(2);
-  }
-
-  /* pointer + touch drag */
-  function setPointer(e){
-    const r = canvas.getBoundingClientRect();
-    pointer.x = (e.clientX - r.left) * DPR;
-    pointer.y = (e.clientY - r.top) * DPR;
-    keys.active = false;
-  }
-  canvas.addEventListener("pointermove", setPointer);
-  canvas.addEventListener("pointerdown", e=>{
-    setPointer(e);
-    /* a tap (no drag) still lands: radial impulse around the touch point */
-    if(REDUCED) return;
-    const R = REPEL_R * 1.5 * DPR;
-    for(const p of points){
-      const dx = p.x - pointer.x, dy = p.y - pointer.y;
-      const d = Math.hypot(dx, dy);
-      if(d < R && d > 0.01){
-        const f = (1 - d/R) * 9 * DPR;
-        p.vx += dx/d * f; p.vy += dy/d * f;
-      }
-    }
-  });
-  canvas.addEventListener("pointerleave", ()=>{ pointer.x = -9999; pointer.y = -9999; });
-  canvas.addEventListener("pointerup", e=>{ if(e.pointerType !== "mouse"){ pointer.x = -9999; pointer.y = -9999; } });
-
-  /* keyboard: arrow keys move a virtual repel point */
-  canvas.addEventListener("keydown", e=>{
-    const step = e.shiftKey ? 0.12 : 0.05;
-    if(e.key === "ArrowLeft")  keys.x = Math.max(0, keys.x - step);
-    else if(e.key === "ArrowRight") keys.x = Math.min(1, keys.x + step);
-    else if(e.key === "ArrowUp")    keys.y = Math.max(0, keys.y - step);
-    else if(e.key === "ArrowDown")  keys.y = Math.min(1, keys.y + step);
-    else return;
-    e.preventDefault();
-    keys.active = true;
-    if(size){ pointer.x = keys.x * size.w; pointer.y = keys.y * size.h; }
-  });
-  canvas.addEventListener("blur", ()=>{ if(keys.active){ pointer.x = -9999; pointer.y = -9999; keys.active = false; } });
-
-  /* Scatter: radial impulse from the centre */
-  scatterBtn.addEventListener("click", ()=>{
-    if(!size || REDUCED) return;
-    const cx = size.w/2, cy = size.h/2;
-    for(const p of points){
-      const dx = p.x - cx, dy = p.y - cy;
-      const d = Math.max(24, Math.hypot(dx, dy));
-      const f = (26 * DPR * (0.5 + p.z)) * (1 - Math.min(1, d/(size.w*0.7)) * 0.6);
-      p.vx += dx/d * f; p.vy += dy/d * f;
-    }
-    showToast("<b>Scattered.</b> Watch it heal.");
-  });
-
-  const img = new Image();
-  img.onload = ()=>{ imgRef = img; build(img); };
-  img.onerror = ()=>{ badge.textContent = "IMAGE FAILED TO LOAD"; };
-  img.src = IMAGE_SRC;
-
-  let resizeT;
-  addEventListener("resize", ()=>{
-    clearTimeout(resizeT);
-    resizeT = setTimeout(()=>{ if(imgRef) build(imgRef); }, 180);
-  });
-
-  /* RAF only while on screen and tab visible; static under reduced motion */
-  let visible = false;
-  new IntersectionObserver(es=>{ visible = es[0].isIntersecting; }, {rootMargin:"80px"}).observe(canvas);
-  function frame(now){
-    if(visible && !document.hidden && !REDUCED) draw(now);
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-})();
-</script>
-</body>
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Afterimage</h1>
+      <a href="/" aria-label="Back to Biton">↖ Biton</a>
+      <button id="copy">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+          <rect x="7" y="7" width="11" height="11" rx="2" />
+          <path d="M4 13H2V2h11v2" /></svg
+        ><span>Copy prompt</span>
+      </button>
+    </header>
+    <main
+      class="particle-portrait"
+      aria-label="Brush across a portrait to scatter thousands of points."
+    ></main>
+    <dialog>
+      <strong>Copy this prompt</strong
+      ><textarea readonly aria-label="Design prompt">
+Sample a high contrast monochrome portrait into thousands of luminous points. Use brightness to control size and opacity. Push points away from a moving cursor or touch and ease them home, with chartreuse highlights near the pointer. Include touch support, keyboard interaction and reduced motion.</textarea
+      >
+      <form method="dialog"><button>Close ×</button></form>
+    </dialog>
+    <script type="module" src="/sites/particle-portrait/app.js"></script>
+  </body>
 </html>

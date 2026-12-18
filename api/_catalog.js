@@ -189,6 +189,12 @@ function pageFiles(root, slug, opts = {}) {
       }
     };
     walk(dir, "");
+    // Include shared motion controls alongside the individual effect source.
+    if (files["index.html"]?.includes('href="/sites/motion/base.css"')) {
+      for (const file of ["base.css", "input.js"]) {
+        add(path.join(root, "sites", "motion", file), "sites/motion/" + file);
+      }
+    }
   }
   return { main, files, assets };
 }
