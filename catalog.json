@@ -261,13 +261,13 @@
       "cat": "Fitness",
       "search": "pulse fitness workout app landing live website",
       "palette": [
-        "#F2F7F2",
-        "#1F7A4D"
+        "#080808",
+        "#D2FF31"
       ],
       "theme": "green",
       "eyebrow": "PULSE FITNESS / FITNESS",
-      "headline": "Fitness that fits your week.",
-      "sub": "Not the other way round.",
+      "headline": "Train your way.",
+      "sub": "Choose a program and track your sessions this week.",
       "preview": {
         "kind": "image",
         "src": "/previews/pulse-fitness.jpg",
@@ -378,13 +378,13 @@
       "cat": "Productivity",
       "search": "field notes write notes app live website",
       "palette": [
-        "#F6F1E7",
-        "#D97706"
+        "#FAF6EA",
+        "#343C27"
       ],
       "theme": "warm",
       "eyebrow": "FIELD NOTES / NOTES APP",
-      "headline": "Write it down, find it later.",
-      "sub": "Notes that save in your browser.",
+      "headline": "A writer’s journal.",
+      "sub": "Format, organize and search local notes.",
       "preview": {
         "kind": "image",
         "src": "/previews/field-notes.jpg",
@@ -630,13 +630,13 @@
       "cat": "Weather",
       "search": "clearcast weather forecast temperature hourly chart cities celsius fahrenheit dashboard live website",
       "palette": [
-        "#D7E4EE",
-        "#4A7FA5"
+        "#101932",
+        "#C2EDFF"
       ],
       "theme": "blue",
       "eyebrow": "CLEARCAST / WEATHER",
       "headline": "Weather, clearly.",
-      "sub": "Five cities, an hourly chart, honestly labelled sample data.",
+      "sub": "Search five sample cities and explore hourly and weekly forecasts.",
       "preview": {
         "kind": "image",
         "src": "/previews/clearcast.jpg",

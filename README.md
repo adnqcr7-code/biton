@@ -29,13 +29,13 @@ Serve this folder with any static file server (for example `python3 -m http.serv
 - `api/_catalog.js` is the shared catalog: it discovers every page in `sites/` and `categories/`, merges `catalog.json`, and for uncurated pages extracts the title, headline and palette from the page's own HTML. It also builds each card's copyable agent prompt.
 - `api/pages.js` returns that catalog as JSON; `api/mcp.js` exposes the same data to agents (`list_pages`, `search_designs`, `get_design`, `get_stats`), including each page's prompt.
 - `api/page.js` serves a page at its clean address: `/<slug>` checks `sites/<slug>.html`, then `sites/<slug>/index.html`, then `categories/*/<slug>.html`.
-- `sites/` holds complete, working websites. A page such as `sites/pulse-fitness.html` is served at `/pulse-fitness`.
+- `sites/` holds complete, working websites. A page such as `sites/pulse-fitness/index.html` is served at `/pulse-fitness`.
 - `categories/` holds complete HTML pages, organized by category. A page such as `categories/mobile-apps/vault-x.html` is served at `/vault-x` after it is merged to the main branch.
 - `LICENSE` contains the MIT License for the source code. The BITON name and logo are brand assets and are not licensed by that code license.
 
 ## Add a webpage without installing anything
 
-Choose a folder — `sites/` for a full website, or a category folder for a category page — create a complete `.html` file in that folder using GitHub's web editor, and open a pull request. No local tools are needed. After review, merge, and a Vercel redeploy, the page shows up as a card on the home page on its own — title, headline and palette read from your page — at a clean URL based on its filename: `pulse-fitness.html` becomes `/pulse-fitness`. To curate its job, tags and preview, add one entry with the same slug to `catalog.json`, and capture its real homepage screenshot into `previews/<slug>.jpg` with `scripts/make-previews.js` (needs `playwright-core` and a Chromium; point `BASE_URL` at a running copy).
+Choose a folder — `sites/` for a full website, or a category folder for a category page — create a complete `.html` file in that folder using GitHub's web editor, and open a pull request. No local tools are needed. After review, merge, and a Vercel redeploy, the page shows up as a card on the home page on its own — title, headline and palette read from your page — at a clean URL based on its filename or folder. For example, `sites/pulse-fitness/index.html` becomes `/pulse-fitness`. To curate its job, tags and preview, add one entry with the same slug to `catalog.json`, and capture its real homepage screenshot into `previews/<slug>.jpg` with `scripts/make-previews.js` (needs `playwright-core` and a Chromium; point `BASE_URL` at a running copy).
 
 ## Retrieve one component
 

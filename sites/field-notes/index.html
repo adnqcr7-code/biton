@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field Notes — A writer’s journal</title>
+<meta name="description" content="Write, format, search and organize notes in this browser.">
+<style>
+:root{--paper:#faf6ea;--olive:#343c27;--stroke:#dcd6c3}
+*{box-sizing:border-box}
+body{margin:0;display:grid;grid-template-columns:300px minmax(0,1fr);background:var(--paper);color:var(--olive);font:15px system-ui}
+button,input,select{font:inherit;color:inherit;border:0;background:transparent;min-height:42px;border-radius:7px;padding:8px 12px}
+button,select{cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#91956933}
+aside{padding:36px 23px;background:var(--olive);color:var(--paper);min-height:100vh}
+h1{font:40px Georgia;letter-spacing:-2px;margin:0}
+small{font:11px system-ui;text-transform:uppercase;letter-spacing:.18em}
+#new,#search,#folders{width:100%;margin-top:12px}
+#new{background:var(--paper);color:var(--olive);font-weight:600;margin-top:32px}
+#search,#folders{border:1px solid #ffffff4a}
+#search::placeholder{color:#d2d4c5}
+option{background:var(--paper);color:var(--olive)}
+#count{display:block;border-top:1px solid #ffffff38;margin:24px 0 12px;padding-top:20px}
+#list{max-height:49vh;overflow:auto}
+#list button{width:100%;display:block;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-block:14px}
+main{min-width:0;position:relative;padding:30px clamp(24px,5vw,95px)}
+main:before{content:'';position:absolute;inset:0;background:url(/sites/field-notes/fern.webp) right -5vw bottom -45px / min(31%,420px) auto no-repeat;mix-blend-mode:multiply;filter:grayscale(1) contrast(1.12);opacity:.68;pointer-events:none}
+header,#tools,.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between}
+#status{font-size:13px}
+#title{font:clamp(42px,5vw,78px)/1.2 Georgia;letter-spacing:-.05em;margin:7vh 0 10px;width:100%;padding:0}
+input::placeholder{color:#656650}
+#folder{border-bottom:1px solid var(--stroke);border-radius:0;max-width:160px}
+time{font:italic 16px Georgia;margin-right:14px}
+#tools{border-block:1px solid var(--stroke);margin:22px 0;padding:7px 0;gap:2px}
+#tools button{font:19px Georgia;min-width:42px}
+#editor{font:21px/1.8 Georgia;min-height:40vh;max-width:76%;white-space:pre-wrap;overflow-wrap:anywhere;padding-bottom:80px}
+#editor:empty:before{content:attr(data-placeholder);color:#827c68;pointer-events:none}
+#editor:focus{outline:none;box-shadow:-2px 0 var(--stroke);padding-left:10px}
+#browse,#close{display:none}
+@media(max-width:780px){
+ body{display:block}
+ aside{display:none;position:fixed;inset:0 auto 0 0;z-index:3;min-height:0;width:min(350px,100vw);overflow:auto;box-shadow:0 0 0 100vw #0005}
+ aside.open{display:block}
+ #close{display:block;float:right;font-size:21px}
+ #browse{display:block;background:var(--olive);color:white}
+ main{padding:18px;min-height:100svh}
+ #title{margin-top:42px}
+ #editor{max-width:none;font-size:19px}
+ main:before{opacity:.17;background-size:52%}
+ #tools{gap:0}
+ #status{width:100%}
+ #folder,input,select{font-size:16px}
+}
+</style>
+</head>
+<body>
+<aside id="library">
+<button id="close" aria-label="Close notebook">×</button>
+<h1>Field Notes</h1><small>A writer’s journal</small>
+<button id="new">＋ New note</button>
+<input id="search" type="search" placeholder="Search notes…" aria-label="Search notes">
+<select id="folders" aria-label="Filter notes"></select>
+<small id="count"></small>
+<div id="list"></div>
+</aside>
+<main>
+<header><button id="browse">☰ Notes</button><span id="status" role="status"></span>
+<div><button id="pin">☆ Pin</button><button id="delete">Delete</button></div></header>
+<input id="title" aria-label="Note title" placeholder="A new note" maxlength="120">
+<div class="line"><time></time><label>Folder <input id="folder" list="choices" maxlength="48" placeholder="Unfiled"></label><datalist id="choices"></datalist></div>
+<div id="tools" role="group" aria-label="Format text">
+<button data-cmd="bold" aria-label="Bold"><b>B</b></button>
+<button data-cmd="italic" aria-label="Italic"><i>I</i></button>
+<button data-cmd="underline" aria-label="Underline"><u>U</u></button>
+<button data-cmd="strikeThrough" aria-label="Strikethrough"><s>S</s></button>
+<button data-cmd="insertUnorderedList" aria-label="Bullets">• ≡</button>
+<button data-cmd="insertOrderedList" aria-label="Numbered list">1.</button>
+<button data-cmd="undo" aria-label="Undo">↶</button>
+<button data-cmd="redo" aria-label="Redo">↷</button>
+</div>
+<div id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note body" data-placeholder="Write a note…"></div>
+<small id="words"></small>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const key='field-notes';
+let notes=[],current,locked=false,filter='all',snapshot;
+try{
+  snapshot=localStorage.getItem(key);
+  const data=JSON.parse(snapshot??'[]');
+  if(!Array.isArray(data)||data.some(n=>typeof n?.text!=='string'))throw Error();
+  notes=data;
+}catch{locked=true}
+function report(){
+  $('status').textContent=locked?'Saving paused. Reload to check browser storage.':'Saved in this browser';
+}
+function safeHTML(raw){
+  const template=document.createElement('template');
+  template.innerHTML=raw;
+  const allowed=['B','STRONG','I','EM','U','S','STRIKE','OL','UL','LI','DIV','BR','P'];
+  for(const node of template.content.querySelectorAll('*')){
+    if(!allowed.includes(node.tagName))node.replaceWith(document.createTextNode(node.textContent));
+    else for(const a of [...node.attributes])node.removeAttribute(a.name);
+  }
+  return template.innerHTML;
+}
+function render(){
+  const folders=[...new Set(notes.map(n=>n.folder).filter(Boolean))].sort();
+  $('choices').replaceChildren(...folders.map(f=>new Option(f,f)));
+  const options=[new Option('All notes','all'),new Option('Pinned','pin'),new Option('Unfiled','none'),...folders.map(f=>new Option(f,'folder:'+f))];
+  if(!options.some(o=>o.value===filter))filter='all';
+  $('folders').replaceChildren(...options);
+  $('folders').value=filter;
+  const q=$('search').value.toLowerCase().trim();
+  const found=notes.filter(n=>{
+    const match=filter==='all'||filter==='pin'&&n.pinned||filter==='none'&&!n.folder||filter==='folder:'+n.folder;
+    return match && [n.title,n.text,n.folder].join(' ').toLowerCase().includes(q);
+  }).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||(b.updated||b.created)-(a.updated||a.created));
+  $('count').textContent=found.length+' '+(found.length===1?'note':'notes');
+  $('list').replaceChildren();
+  if(!found.length)$('list').textContent=notes.length?'No matching notes.':'Start writing to save a note.';
+  found.forEach(n=>{
+    const b=document.createElement('button');
+    b.textContent=(n.pinned?'★  ':'')+(n.title||n.text.trim().split('\n')[0]||'Untitled');
+    b.setAttribute('aria-pressed',n===current);
+    b.onclick=()=>openNote(n);
+    $('list').append(b);
+  });
+  $('pin').textContent=current.pinned?'★ Unpin':'☆ Pin';
+  $('delete').disabled=!notes.includes(current);
+  $('words').textContent=(current.text.match(/\S+/g)||[]).length+' words';
+}
+function save(){
+  if(!locked){
+    try{
+      if(localStorage.getItem(key)!==snapshot)throw Error();
+      const next=JSON.stringify(notes);
+      localStorage.setItem(key,next);
+      snapshot=next;
+    }catch{locked=true}
+  }
+  report();
+  render();
+}
+function edit(){
+  const editor=$('editor');
+  Object.assign(current,{text:editor.innerText,html:safeHTML(editor.innerHTML),title:$('title').value.trim(),folder:$('folder').value.trim(),updated:Date.now()});
+  if(!notes.includes(current)&&(current.title||current.text.trim())){notes.push(current);filter="all"}
+  save();
+}
+function openNote(n){
+  current=n||{text:'',created:Date.now(),folder:filter.startsWith('folder:')?filter.slice(7):''};
+  $('title').value=current.title||'';
+  $('folder').value=current.folder||'';
+  if(current.html)$('editor').innerHTML=safeHTML(current.html);
+  else $('editor').textContent=current.text;
+  document.querySelector('time').textContent=new Date(current.created).toLocaleDateString(undefined,{dateStyle:'long'});
+  $('library').classList.remove('open');
+  report();
+  render();
+}
+for(const id of ['title','editor','folder'])$(id).oninput=edit;
+$('editor').onpaste=e=>{
+  e.preventDefault();
+  document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));
+};
+$('editor').ondrop=e=>e.preventDefault();
+document.querySelectorAll('[data-cmd]').forEach(b=>{
+  b.onmousedown=e=>e.preventDefault();
+  b.onclick=()=>{ $('editor').focus();document.execCommand(b.dataset.cmd);edit() };
+});
+$('pin').onclick=()=>{current.pinned=!current.pinned;edit()};
+$('delete').onclick=()=>{
+  if(!confirm('Delete this note from this browser?'))return;
+  notes=notes.filter(n=>n!==current);
+  openNote(notes[0]);
+  save();
+};
+$('new').onclick=()=>{$('search').value='';openNote();$('title').focus()};
+$('search').oninput=render;
+$('folders').onchange=e=>{filter=e.target.value;render()};
+$('browse').onclick=()=>{$('library').classList.add('open');$('search').focus()};
+$('close').onclick=()=>$('library').classList.remove('open');
+document.onkeydown=e=>{if(e.key==='Escape')$('close').click()};
+openNote([...notes].sort((a,b)=>(b.updated||b.created)-(a.updated||a.created))[0]);
+</script>
+</body>
+</html>
