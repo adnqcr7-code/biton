@@ -2,6 +2,27 @@
   "version": "0.29.0",
   "sites": [
     {
+      "slug": "apex-driver",
+      "name": "Alex Voss",
+      "category": "Live websites",
+      "job": "Revealing a racing portrait",
+      "cat": "Portfolio",
+      "search": "motorsport racing formula driver helmet portrait interactive lens cursor hover reveal mask orange touch",
+      "palette": [
+        "#F8F5ED",
+        "#FF510E"
+      ],
+      "theme": "light",
+      "eyebrow": "ALEX VOSS / 27",
+      "headline": "Off track. On the grid.",
+      "sub": "Drag a circular lens to reveal a driver's racing kit.",
+      "preview": {
+        "kind": "image",
+        "src": "/previews/apex-driver.jpg",
+        "alt": "Circular reveal showing an orange racing helmet over a driver's face"
+      }
+    },
+    {
       "slug": "pelagic",
       "name": "Pelagic",
       "category": "Live websites",
