@@ -1,0 +1,261 @@
+/* Glasshouse — parallax depth, visual first.
+   Z-order: bg < masthead < subject < leaves < signoff.
+   JS owns transform on every [data-depth] layer; static transforms live
+   on inner img/h2 only. Text is deliberately minimal: the masthead, one
+   small line, one tiny hint. */
+
+:root {
+  --gap: clamp(20px, 4vw, 56px);
+  --green: #0b2a1c;
+  --green-deep: #062015;
+  --cream: #f4efe3;
+  --pink: #f2a7d8;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+::selection {
+  background: var(--pink);
+  color: #2c0f22;
+}
+
+/* Compact BITON bar so the frame can sit right under it. */
+header {
+  top: max(16px, env(safe-area-inset-top));
+}
+header h1 {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--cream);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+}
+header a,
+header button {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+
+main.cover {
+  background: var(--green);
+  color: var(--cream);
+  font-family: Manrope, Arial, sans-serif;
+}
+/* Vignette above the photo layers, below the signoff. Kept light now that
+   no text column needs a dark ground — the photograph carries the frame. */
+main.cover::after {
+  z-index: 45;
+  background:
+    linear-gradient(rgba(3, 16, 10, 0.34), transparent 20%, transparent 80%, rgba(3, 16, 10, 0.46)),
+    radial-gradient(120% 90% at 50% 42%, transparent 60%, rgba(3, 16, 10, 0.3));
+}
+
+.layer {
+  position: absolute;
+  inset: -6%;
+  pointer-events: none;
+}
+.layer img {
+  display: block;
+  -webkit-user-drag: none;
+}
+
+/* Background — ferns, overscanned so parallax never shows an edge. */
+.layer.bg {
+  z-index: 10;
+}
+.layer.bg::before {
+  /* Deep-green placeholder glow; the photograph covers it when present. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(55% 48% at 78% 28%, #1e5f3c, transparent 72%),
+    radial-gradient(48% 58% at 12% 82%, #154a2e, transparent 70%),
+    radial-gradient(40% 40% at 45% 55%, #123f28, transparent 75%),
+    linear-gradient(158deg, #0e3a24, var(--green-deep) 72%);
+}
+.layer.bg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.18);
+  filter: brightness(0.9) saturate(1.08);
+}
+.layer.bg::after {
+  /* Just enough shade for the BITON bar up top and the signoff at the foot. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(4, 20, 12, 0.42), transparent 18%),
+    linear-gradient(to top, rgba(4, 20, 12, 0.42), transparent 30%);
+}
+
+/* Type — giant pink masthead, sandwiched between the photo layers.
+   Sized up now that it shares the frame with nothing but the flower. */
+.layer.masthead {
+  z-index: 20;
+}
+.layer.masthead h2 {
+  position: absolute;
+  top: 14.5%;
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%) scaleX(0.84);
+  font-size: clamp(64px, 14.6vw, 216px);
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  color: var(--pink);
+  text-shadow:
+    calc(var(--sep, 0) * 3px) calc(var(--sep, 0) * 3px) 0 rgba(6, 32, 21, 0.55),
+    calc(var(--sep, 0) * 6px) calc(var(--sep, 0) * 6px) 0 rgba(6, 32, 21, 0.34),
+    calc(var(--sep, 0) * 10px) calc(var(--sep, 0) * 10px) 0 rgba(6, 32, 21, 0.18),
+    0 8px 38px rgba(0, 0, 0, 0.38);
+}
+
+/* Subject — bird of paradise, feather-masked, overlapping the type.
+   Bigger and further into the frame so it owns the right half. */
+.layer.subject {
+  z-index: 30;
+}
+.layer.subject img,
+.layer.subject::before {
+  position: absolute;
+  right: -1%;
+  bottom: -4%;
+  width: min(50vw, 680px);
+  height: 94%;
+  -webkit-mask-image:
+    radial-gradient(ellipse 76% 78% at 61% 54%, #000 48%, transparent 70%),
+    linear-gradient(to bottom, transparent, #000 24%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(ellipse 76% 78% at 61% 54%, #000 48%, transparent 70%),
+    linear-gradient(to bottom, transparent, #000 24%);
+  mask-composite: intersect;
+}
+.layer.subject::before {
+  /* Warm placeholder bloom behind the flower; reads as glow once it loads. */
+  content: "";
+  background:
+    radial-gradient(42% 34% at 62% 34%, rgba(232, 132, 60, 0.5), transparent 72%),
+    radial-gradient(58% 62% at 58% 52%, rgba(38, 110, 66, 0.55), transparent 76%);
+}
+.layer.subject img {
+  object-fit: cover;
+  object-position: 50% 38%;
+  filter: saturate(1.05);
+}
+
+/* Foreground — monstera on black, screened in and softened. */
+.layer.leaves {
+  z-index: 40;
+}
+.layer.leaves img,
+.layer.leaves::before {
+  position: absolute;
+  left: 50%;
+  bottom: -16%;
+  width: 124vw;
+  height: 66%;
+  transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(to top, #000 52%, transparent 97%);
+  mask-image: linear-gradient(to top, #000 52%, transparent 97%);
+}
+.layer.leaves::before {
+  content: "";
+  background:
+    radial-gradient(34% 90% at 8% 100%, rgba(10, 46, 28, 0.9), transparent 72%),
+    radial-gradient(38% 95% at 94% 100%, rgba(8, 40, 24, 0.92), transparent 74%),
+    radial-gradient(46% 80% at 52% 112%, rgba(6, 32, 19, 0.85), transparent 76%);
+}
+.layer.leaves img {
+  object-fit: cover;
+  object-position: 50% 100%;
+  mix-blend-mode: screen;
+  filter: blur(2.5px) brightness(0.92);
+}
+
+/* The only words besides the masthead: one small line + a tiny hint,
+   anchored bottom-left, static so the layers move against it. */
+.signoff {
+  position: absolute;
+  z-index: 60;
+  left: var(--gap);
+  bottom: max(4.5%, env(safe-area-inset-bottom));
+  pointer-events: none;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
+}
+.signoff .line {
+  margin: 0;
+  font-size: clamp(20px, 2vw, 27px);
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--cream);
+}
+.signoff .hint {
+  margin: 9px 0 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(244, 239, 227, 0.72);
+}
+.hint-drag {
+  display: none;
+}
+
+/* Phone — same frame, subject pushed right, hint becomes "Drag". */
+@media (max-width: 700px) {
+  :root {
+    --gap: 20px;
+  }
+  header h1 {
+    font-size: 15px;
+  }
+  .layer.masthead h2 {
+    top: 14%;
+    font-size: 15.8vw;
+  }
+  .layer.subject img,
+  .layer.subject::before {
+    right: -24%;
+    bottom: -4%;
+    width: 88vw;
+    height: 70%;
+  }
+  .layer.leaves img,
+  .layer.leaves::before {
+    width: 175vw;
+    height: 54%;
+    bottom: -18%;
+  }
+  .signoff {
+    bottom: max(5%, env(safe-area-inset-bottom));
+  }
+  .signoff .line {
+    font-size: 21px;
+  }
+  .hint-cursor {
+    display: none;
+  }
+  .hint-drag {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer.masthead h2 {
+    text-shadow:
+      3px 3px 0 rgba(6, 32, 21, 0.55),
+      6px 6px 0 rgba(6, 32, 21, 0.34),
+      0 8px 38px rgba(0, 0, 0, 0.38);
+  }
+}

@@ -3,37 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Strata — Parallax Depth</title>
-    <meta name="description" content="Tilt a glacier photograph in four floating layers." />
+    <title>Glasshouse — Parallax Depth</title>
+    <meta
+      name="description"
+      content="A glasshouse in four parallax layers. Move your cursor and the ferns, masthead, flower and leaves drift apart."
+    />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/sites/motion/base.css" />
-    <style>
-      .plane {
-        width: min(81vw, 112vh);
-        height: 72%;
-        object-fit: cover;
-        pointer-events: none;
-      }
-      .backdrop {
-        filter: blur(38px) brightness(0.45);
-        transform: scale(1.2);
-      }
-      @media (max-width: 700px) {
-        .plane {
-          height: 65%;
-          width: 84vw;
-        }
-      }
-      h1 {
-        font-weight: 400;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-      }
-    </style>
+    <link rel="stylesheet" href="/sites/parallax-depth/cover.css" />
   </head>
   <body>
     <header>
-      <h1>Strata</h1>
+      <h1>Glasshouse</h1>
       <a href="/" aria-label="Back to Biton">↖ Biton</a>
       <button id="copy">
         <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -42,14 +23,41 @@
         ><span>Copy prompt</span>
       </button>
     </header>
-    <main class="parallax-depth" aria-label="Tilt a glacier photograph in four floating layers."></main>
+
+    <main
+      class="cover"
+      aria-label="Glasshouse in four parallax layers. Move your cursor, drag, or use the arrow keys and the ferns, masthead, flower and foreground leaves drift apart."
+    >
+      <div class="layer bg" data-depth="6">
+        <img src="/sites/parallax-depth/bg.webp" alt="" />
+      </div>
+
+      <div class="layer masthead" data-depth="16">
+        <h2>GLASSHOUSE</h2>
+      </div>
+
+      <div class="layer subject" data-depth="26">
+        <img src="/sites/parallax-depth/subject.webp" alt="Bird of paradise flower in a glasshouse" />
+      </div>
+
+      <div class="layer leaves" data-depth="46">
+        <img src="/sites/parallax-depth/leaves.webp" alt="" />
+      </div>
+
+      <div class="signoff">
+        <p class="line">Come in from the cold.</p>
+        <p class="hint"><span class="hint-cursor">Move your cursor</span><span class="hint-drag">Drag</span></p>
+      </div>
+    </main>
+
     <dialog>
       <strong>Copy this prompt</strong
       ><textarea readonly aria-label="Design prompt">
-Layer four registered crops of one Patagonian glacier photograph with increasingly bright exposure and depth. Tilt them with pointer and touch using perspective rotation and translated Z positions. Place a soft defocused copy behind them. Include touch support, keyboard interaction and reduced motion.</textarea
+Build a full-bleed visual with real parallax depth and almost no text. A deep green glasshouse photograph of ferns fills the frame; a giant condensed pink masthead, GLASSHOUSE, sits BETWEEN the photo layers, so the subject — a bird of paradise flower, feather-masked with no hard edges — overlaps the letters, and blurred monstera leaves on black (screen blend) drift in the foreground. The only other words: one small line, "Come in from the cold.", and a tiny "Move your cursor" hint in the bottom-left corner. Moving the cursor, dragging on touch, or pressing arrow keys separates the four layers at different rates (background slowest, foreground fastest, overscanned so edges never show). Respect prefers-reduced-motion with a static composed frame. Desktop-first; phone unbroken.</textarea
       >
       <form method="dialog"><button>Close ×</button></form>
     </dialog>
+
     <script type="module" src="/sites/parallax-depth/app.js"></script>
   </body>
 </html>

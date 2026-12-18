@@ -3,51 +3,602 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>APOLLO.EXE — ASCII Animation</title>
-    <meta name="description" content="Move a spotlight across a live character rendering of Apollo." />
+    <title>APOLLO — Marble, Set in Type | ASCII Animation</title>
+    <meta
+      name="description"
+      content="An editorial journal issue about the Apollo bust: marble sampled character by character, brightness set in type. Scroll drags a light across the stone; move to hold the torch."
+    />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/sites/motion/base.css" />
     <style>
-      h1 {
-        font: 600 19px monospace;
-        color: #c9ff72;
+      @font-face {
+        font-family: Manrope;
+        src: url(/fonts/manrope.woff2) format('woff2');
+        font-weight: 200 800;
+        font-display: swap;
       }
-      h1:before {
-        content: '> ';
+      :root {
+        --paper: #ece5d8;
+        --paper-2: #e3dac7;
+        --ink: #16130d;
+        --panel: #0c0b09;
+        --cream: #f3ecdc;
+        --lime: #c5ff42;
+        --pad: clamp(14px, 2.2vw, 30px);
       }
-      h1:after {
-        content: '_';
-        animation: blink 1s steps(2) infinite;
+      html,
+      body {
+        height: 100%;
       }
-      @keyframes blink {
-        to {
-          opacity: 0;
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font-family: Manrope, Arial, sans-serif;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        gap: clamp(10px, 1.6vh, 18px);
+        padding: calc(var(--pad) * 0.72) var(--pad) calc(var(--pad) * 0.8);
+        overflow: hidden;
+      }
+
+      /* ---------- masthead ---------- */
+      header {
+        position: static;
+        inset: auto;
+        display: flex;
+        align-items: center;
+        gap: clamp(12px, 2.4vw, 36px);
+        filter: none;
+        pointer-events: auto;
+      }
+      header h1 {
+        margin: 0;
+        font-size: clamp(30px, 3.4vw, 46px);
+        font-weight: 800;
+        letter-spacing: -0.045em;
+        line-height: 0.9;
+        text-transform: uppercase;
+        pointer-events: none;
+      }
+      .mast-meta {
+        display: flex;
+        align-items: baseline;
+        gap: clamp(14px, 2.4vw, 34px);
+        margin-right: auto;
+        font: 600 11px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .mast-meta .issue {
+        padding-left: clamp(14px, 2.4vw, 34px);
+        border-left: 1px solid #16130d55;
+      }
+      header a,
+      header button {
+        min-height: 40px;
+        padding: 0 17px;
+        border: 1.5px solid var(--ink);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ink);
+        backdrop-filter: none;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        transition:
+          background 0.18s ease,
+          color 0.18s ease;
+      }
+      header button {
+        gap: 8px;
+      }
+      header a:hover,
+      header button:hover {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      header a:focus-visible,
+      header button:focus-visible {
+        outline: 3px solid var(--ink);
+        outline-offset: 2px;
+      }
+
+      /* ---------- black panel ---------- */
+      main.ascii-animation {
+        position: relative;
+        inset: auto;
+        min-height: 0;
+        background: var(--panel);
+        border: 1.5px solid var(--ink);
+        overflow: hidden;
+        isolation: isolate;
+        touch-action: none;
+        cursor: crosshair;
+      }
+      main.ascii-animation > canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+      main.ascii-animation:after {
+        /* soft print vignette over the glyphs, under the type */
+        background: radial-gradient(120% 90% at 68% 42%, transparent 55%, #00000066 100%);
+        z-index: 1;
+      }
+      .overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        color: var(--cream);
+      }
+      .headline {
+        position: absolute;
+        top: clamp(16px, 3.4vh, 34px);
+        left: clamp(16px, 2.6vw, 38px);
+        margin: 0;
+        font-size: clamp(46px, 8.1vw, 112px);
+        font-weight: 800;
+        line-height: 0.84;
+        letter-spacing: -0.035em;
+        text-transform: uppercase;
+        transform: scaleX(0.94);
+        transform-origin: left top;
+        text-shadow: 0 2px 26px #00000090;
+      }
+      .headline .line {
+        display: block;
+        white-space: nowrap;
+      }
+      .headline .ch {
+        display: inline-block;
+        text-align: center;
+      }
+      .headline .ch.dec {
+        color: var(--lime);
+      }
+      .issue-no {
+        position: absolute;
+        top: clamp(14px, 3vh, 30px);
+        right: clamp(16px, 2.6vw, 38px);
+        text-align: right;
+        line-height: 1;
+      }
+      .issue-no b {
+        display: block;
+        font-size: clamp(34px, 4.6vw, 62px);
+        font-weight: 800;
+        letter-spacing: -0.04em;
+      }
+      .issue-no span {
+        display: block;
+        margin-top: 6px;
+        font: 600 10px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        opacity: 0.75;
+      }
+      .lede {
+        position: absolute;
+        left: clamp(16px, 2.6vw, 38px);
+        bottom: clamp(118px, 17.5vh, 142px);
+        margin: 0;
+        max-width: 340px;
+        font-size: clamp(15px, 1.35vw, 17px);
+        font-weight: 600;
+        line-height: 1.58;
+        letter-spacing: -0.008em;
+        word-spacing: 0.07em;
+        color: var(--cream);
+        opacity: 0.92;
+        text-shadow: 0 1px 18px #000000a6;
+        text-wrap: balance;
+      }
+      .lede:before {
+        content: '';
+        display: block;
+        width: 44px;
+        height: 3px;
+        margin-bottom: 16px;
+        background: var(--cream);
+        box-shadow: inset -12px 0 0 var(--lime);
+      }
+      .lede em {
+        font-style: normal;
+        color: var(--lime);
+      }
+      .note {
+        position: absolute;
+        bottom: clamp(14px, 2.6vh, 26px);
+        font: 600 10.5px/1.5 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        opacity: 0.82;
+        white-space: nowrap;
+      }
+      .note.left {
+        left: clamp(16px, 2.6vw, 38px);
+      }
+      .note.right {
+        right: clamp(16px, 2.6vw, 38px);
+        text-align: right;
+      }
+      .note i {
+        font-style: normal;
+        color: var(--lime);
+      }
+      .fig {
+        position: absolute;
+        left: clamp(16px, 2.6vw, 38px);
+        bottom: clamp(52px, 9vh, 76px);
+        margin: 0;
+        font: 600 10.5px/2 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        opacity: 0.62;
+        white-space: nowrap;
+      }
+      .fig b {
+        color: var(--cream);
+        opacity: 1;
+        font-weight: 700;
+      }
+      /* captions appended by app.js, if any, sit quietly bottom-centre */
+      main.ascii-animation .caption {
+        bottom: clamp(14px, 2.6vh, 26px);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 2;
+        color: var(--cream);
+        font-size: 10.5px;
+        letter-spacing: 0.24em;
+        opacity: 0.55;
+        text-shadow: none;
+        white-space: nowrap;
+      }
+      main.ascii-animation .caption.right {
+        display: none;
+      }
+
+      /* ---------- footer caption story ---------- */
+      footer {
+        display: grid;
+        gap: clamp(10px, 1.8vh, 16px);
+      }
+      .progress-row {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 16px;
+      }
+      #phase {
+        font: 700 11px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        flex: 0 0 auto;
+      }
+      .track {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 2px;
+        background: #16130d2e;
+        position: relative;
+        overflow: hidden;
+      }
+      #progress {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 0%;
+        background: var(--ink);
+        box-shadow: inset -14px 0 0 var(--lime);
+      }
+      .caps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: clamp(16px, 3vw, 44px);
+      }
+      .cap {
+        border-top: 1px solid #16130d40;
+        padding-top: 9px;
+        opacity: 0.35;
+        transition: opacity 0.45s ease;
+        position: relative;
+      }
+      .cap:before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: 0;
+        width: 0;
+        height: 3px;
+        background: var(--ink);
+        transition: width 0.45s ease;
+      }
+      .cap.active {
+        opacity: 1;
+      }
+      .cap.active:before {
+        width: 44px;
+        box-shadow: inset -12px 0 0 var(--lime);
+      }
+      .cap h2 {
+        margin: 0 0 5px;
+        font: 700 11px/1.3 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+      .cap p {
+        margin: 0;
+        font-size: clamp(12.5px, 1.15vw, 15px);
+        font-weight: 600;
+        line-height: 1.4;
+        letter-spacing: -0.01em;
+        max-width: 34ch;
+      }
+
+      /* ---------- dialog ---------- */
+      dialog {
+        background: var(--paper);
+        color: var(--ink);
+        border: 1.5px solid var(--ink);
+        border-radius: 6px;
+        width: min(92vw, 470px);
+        padding: 22px;
+        line-height: 1.5;
+        box-shadow: 8px 8px 0 #16130d;
+      }
+      dialog::backdrop {
+        background: #16130d99;
+      }
+      dialog strong {
+        font-size: 13px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+      dialog textarea {
+        width: 100%;
+        height: 190px;
+        margin: 14px 0;
+        background: var(--paper-2);
+        color: var(--ink);
+        border: 1px solid #16130d66;
+        border-radius: 4px;
+        font: 14px/1.55 Manrope, Arial, sans-serif;
+        padding: 12px;
+        resize: vertical;
+      }
+      dialog form button {
+        margin-left: auto;
+        min-height: 38px;
+        padding: 0 18px;
+        border: 1.5px solid var(--ink);
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      dialog form button:hover {
+        background: var(--ink);
+        color: var(--paper);
+      }
+
+      /* ---------- phone ---------- */
+      @media (max-width: 700px) {
+        :root {
+          --pad: 14px;
+        }
+        body {
+          gap: 10px;
+          padding-top: max(12px, env(safe-area-inset-top));
+          padding-bottom: max(12px, env(safe-area-inset-bottom));
+        }
+        header {
+          gap: 8px;
+        }
+        header h1 {
+          font-size: 27px;
+          margin-right: auto;
+        }
+        .mast-meta {
+          display: none;
+        }
+        header a,
+        header button {
+          min-height: 36px;
+          padding: 0 13px;
+          font-size: 11px;
+        }
+        header button svg {
+          display: none;
+        }
+        .headline {
+          top: 16px;
+          left: 16px;
+          font-size: 13.4vw;
+        }
+        .issue-no {
+          top: 14px;
+          right: 16px;
+        }
+        .issue-no b {
+          font-size: 32px;
+        }
+        .note {
+          bottom: 14px;
+          font-size: 9.5px;
+          letter-spacing: 0.18em;
+        }
+        .note.left,
+        .note.right,
+        .fig,
+        .lede {
+          display: none;
+        }
+        main.ascii-animation .caption {
+          display: none;
+        }
+        footer {
+          gap: 10px;
+        }
+        #phase {
+          font-size: 10px;
+          min-width: 0;
+        }
+        .caps {
+          gap: 14px;
+        }
+        .cap {
+          padding-top: 7px;
+        }
+        .cap h2 {
+          font-size: 9.5px;
+          letter-spacing: 0.14em;
+          margin-bottom: 4px;
+        }
+        .cap p {
+          font-size: 11px;
+          line-height: 1.38;
+          letter-spacing: 0;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          transition: none !important;
+          animation: none !important;
         }
       }
     </style>
   </head>
   <body>
     <header>
-      <h1>APOLLO.EXE</h1>
-      <a href="/" aria-label="Back to Biton">↖ Biton</a>
+      <h1>Apollo</h1>
+      <div class="mast-meta" aria-hidden="true">
+        <span>Form — Light — Glyph</span>
+        <span class="issue">Issue 07</span>
+      </div>
+      <a href="/" aria-label="Back to Biton">Biton</a>
       <button id="copy">
-        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+        <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <rect x="7" y="7" width="11" height="11" rx="2" />
           <path d="M4 13H2V2h11v2" /></svg
         ><span>Copy prompt</span>
       </button>
     </header>
+
     <main
       class="ascii-animation"
-      aria-label="Move a spotlight across a live character rendering of Apollo."
-    ></main>
+      aria-label="A classical bust of Apollo rendered live as ASCII glyphs. Scroll to drag a light across the marble, move the pointer to hold the torch."
+    >
+      <div class="overlay" aria-hidden="true">
+        <p class="headline" id="headline">
+          <span class="line" data-text="MARBLE,">MARBLE,</span>
+          <span class="line" data-text="SET IN TYPE">SET IN TYPE</span>
+        </p>
+        <div class="issue-no"><b>07</b><span>Issue</span></div>
+        <p class="lede">
+          A bust is only light resting on stone. Read it row by row and the
+          marble turns into language — every curl a character, every shadow
+          <em>a space left blank.</em>
+        </p>
+        <p class="fig">
+          <b>Fig. 01</b> — Apollo, marble<br />
+          Sampled live · ramp .,:;~=+*xX#%@
+        </p>
+        <p class="note left">Glyph density <i>/</i> live</p>
+        <p class="note right">Scroll to read the stone</p>
+      </div>
+    </main>
+
+    <footer>
+      <div class="progress-row">
+        <span id="phase">01 / 03 — THE STONE</span>
+        <div class="track" aria-hidden="true"><div id="progress"></div></div>
+      </div>
+      <div class="caps">
+        <section class="cap active" data-i="0">
+          <h2>01 — The Stone</h2>
+          <p>A classical bust, sampled character by character.</p>
+        </section>
+        <section class="cap" data-i="1">
+          <h2>02 — The Light</h2>
+          <p>Scroll drags a light across the marble.</p>
+        </section>
+        <section class="cap" data-i="2">
+          <h2>03 — The Glyphs</h2>
+          <p>Brightness becomes type. Move to hold the torch.</p>
+        </section>
+      </div>
+    </footer>
+
     <dialog>
       <strong>Copy this prompt</strong
       ><textarea readonly aria-label="Design prompt">
-Render a classical marble bust as a live monospace character grid on black. Sample brightness to choose glyph density. Animate a traveling wave and use the pointer like a torch, changing green characters to ivory. Include touch support, keyboard interaction and reduced motion.</textarea
+Build an editorial journal issue about the Apollo bust, like a printed magazine cover brought to life. A paper-cream frame fills the viewport: a heavy uppercase masthead (APOLLO, small-caps issue details, outline pill links), then a large black panel inset with a paper margin and thin ink border. Inside the panel, render a classical marble bust as a live ASCII character grid, sampled character by character, the grid sized live to the frame — brightness chooses glyph density from a ramp like .,:;~=+*xX#%@, cream glyphs on near-black, lime only where the light lands. A giant cream headline, "MARBLE, / SET IN TYPE", sits top-left overlapping the bust and resolves letter by letter from scrambled glyphs on load. Scrolling drags a light sweep across the stone in three chapters; the pointer acts as a torch. Below the panel, three numbered captions on the paper (01 The Stone, 02 The Light, 03 The Glyphs) light up in turn with a progress track and phase label as you scroll. No dead space, no gradients, no emojis — paper, ink, one accent. Phone keeps the giant headline and all three captions; respect reduced motion, touch and keyboard.</textarea
       >
       <form method="dialog"><button>Close ×</button></form>
     </dialog>
+
+    <script>
+      /* Decrypted-text reveal (React Bits technique, rebuilt vanilla):
+         headline letters resolve from ASCII glyphs, once, fast, then rest.
+         Skipped entirely under reduced motion. */
+      (() => {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const ramp = '.:;~=+*xX#%@';
+        const lines = [...document.querySelectorAll('#headline .line')];
+        const cells = [];
+        for (const line of lines) {
+          const text = line.dataset.text;
+          line.textContent = '';
+          for (const ch of text) {
+            const s = document.createElement('span');
+            s.className = 'ch';
+            s.textContent = ch === ' ' ? ' ' : ch;
+            line.append(s);
+            if (ch !== ' ' && ch !== ',') cells.push({ s, ch });
+          }
+        }
+        /* lock each cell to its real width so scrambling never shifts layout */
+        for (const c of cells) c.s.style.width = c.s.offsetWidth + 'px';
+        let step = 0;
+        const STEPS = 26;
+        const finish = () => {
+          clearInterval(timer);
+          for (const c of cells) {
+            c.s.textContent = c.ch;
+            c.s.classList.remove('dec');
+            c.s.style.width = '';
+          }
+        };
+        const timer = setInterval(() => {
+          const t = Math.min(1, ++step / STEPS);
+          cells.forEach((c, i) => {
+            const settle = (i / cells.length) * 0.65 + 0.3;
+            if (t >= settle) {
+              c.s.textContent = c.ch;
+              c.s.classList.remove('dec');
+            } else {
+              c.s.textContent = ramp[(Math.random() * ramp.length) | 0];
+              c.s.classList.add('dec');
+            }
+          });
+          if (t >= 1) finish();
+        }, 20);
+        setTimeout(finish, 1100);
+      })();
+    </script>
     <script type="module" src="/sites/ascii-animation/app.js"></script>
   </body>
 </html>

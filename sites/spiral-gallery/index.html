@@ -3,48 +3,572 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Orbit Archive — Spiral Gallery</title>
-    <meta name="description" content="Scroll to orbit ten artworks. Select an image to inspect it." />
+    <title>Orbit Archive — Elsewhere, an atlas in orbit</title>
+    <meta
+      name="description"
+      content="Ten places and studies slowly orbiting one word. Scroll or drag to orbit; the plate at the front tells its story."
+    />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/sites/motion/base.css" />
     <style>
-      .word {
-        z-index: 3;
-        text-shadow: 0 2px 14px #000;
-        font: italic 10vmin Georgia;
-        letter-spacing: -0.06em;
+      :root {
+        --paper: #f5f0e6;
+        --paper-2: #efe7d7;
+        --plate: #fffdf6;
+        --ink: #1c1710;
+        --ink-soft: #5c5344;
+        --accent: #c8501e;
+        --rule: #1c171026;
+        --serif: Georgia, 'Times New Roman', serif;
+        --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+      }
+      html,
+      body {
+        background: var(--paper);
+        color: var(--ink);
+      }
+      body {
+        font-family: Manrope, Arial, sans-serif;
+      }
+      ::selection {
+        background: var(--accent);
+        color: var(--paper);
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+
+      /* ---------- stage: warm paper atlas ---------- */
+      main.spiral-gallery {
+        background:
+          radial-gradient(ellipse 90% 75% at 50% 44%, #faf6ec 0%, var(--paper) 55%, var(--paper-2) 100%);
+      }
+      /* faint lat/long graticule */
+      main.spiral-gallery::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          repeating-linear-gradient(to right, #1c171005 0 1px, transparent 1px 160px),
+          repeating-linear-gradient(to bottom, #1c171005 0 1px, transparent 1px 160px);
+      }
+      /* kill base.css dark vignette */
+      main.spiral-gallery::after {
+        background: radial-gradient(ellipse 120% 105% at 50% 46%, transparent 72%, #d9cbae33 100%);
+        z-index: 1;
+      }
+
+      /* orbit guide rings, centred on the ellipse centre (50% / 46%) */
+      .rings {
+        position: absolute;
+        left: 50%;
+        top: 46%;
+        width: 84vw;
+        height: 69dvh;
+        transform: translate(-50%, -50%);
+        border: 1px solid #1c17101f;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .rings::before,
+      .rings::after {
+        content: '';
+        position: absolute;
+        border-radius: 50%;
         pointer-events: none;
       }
-      .word.selected {
-        top: 88%;
-        z-index: 3;
-        font-size: 5vmin;
+      .rings::before {
+        inset: 11% 7%;
+        border: 1px dashed #1c17101a;
       }
+      .rings::after {
+        inset: -6.5% -4%;
+        border: 1px solid #c8501e14;
+      }
+
+      #orbit {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+      }
+
+      /* ---------- plates ---------- */
       .orb {
-        width: min(20vw, 23vh);
-        height: min(14vw, 16vh);
-        transition:
-          transform 0.4s ease-out,
-          opacity 0.4s;
+        position: absolute;
+        left: 50%;
+        top: 46%;
+        width: 168px;
+        aspect-ratio: 4 / 3;
+        padding: 6px;
+        background: var(--plate);
+        border: 1px solid #1c17102b;
+        border-radius: 3px;
+        box-shadow: 0 14px 34px #3a2c141f, 0 2px 6px #3a2c1414;
+        will-change: transform, opacity;
+      }
+      .orb.tall {
+        width: 128px;
+        aspect-ratio: 3 / 4;
+      }
+      .orb.wide {
+        width: 198px;
+        aspect-ratio: 16 / 10;
       }
       .orb img {
         width: 100%;
         height: 100%;
         object-fit: cover;
+        display: block;
+        border-radius: 1px;
+        pointer-events: none;
+        outline: 1px solid #1c17101c;
+        outline-offset: -1px;
+      }
+      .orb-tag {
+        position: absolute;
+        left: 10px;
+        bottom: 10px;
+        padding: 2px 7px;
+        background: var(--paper);
+        color: var(--ink);
+        border: 1px solid #1c171033;
+        border-radius: 2px;
+        font: 700 11px/1.5 var(--mono);
+        letter-spacing: 0.08em;
+        opacity: 0;
+        transform: translateY(3px);
+        transition: opacity 0.25s ease, transform 0.25s ease;
         pointer-events: none;
       }
-      .orb:hover img {
-        outline: 2px solid white;
+      .orb:hover .orb-tag,
+      .orb:focus-visible .orb-tag,
+      .orb.is-front .orb-tag {
+        opacity: 1;
+        transform: none;
       }
+      .orb.is-front {
+        border-color: var(--accent);
+        box-shadow: 0 22px 44px #3a2c1429, 0 0 0 1px var(--accent);
+      }
+      .orb.is-front .orb-tag {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff7ec;
+      }
+      .orb:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+
+      /* ---------- centre statement ---------- */
+      .center {
+        position: absolute;
+        left: 50%;
+        top: 43%;
+        transform: translate(-50%, -50%);
+        z-index: 20;
+        text-align: center;
+        pointer-events: none;
+        width: min(430px, 86vw);
+      }
+      .center-kicker {
+        margin: 0 0 10px;
+        font: 700 11px/1.4 var(--mono);
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      .center-word {
+        margin: 0;
+        font: italic 400 clamp(56px, 7.2vw, 92px)/0.95 var(--serif);
+        letter-spacing: -0.035em;
+        color: var(--ink);
+      }
+      .center-line {
+        margin: 14px auto 0;
+        max-width: 320px;
+        font-size: 14.5px;
+        font-weight: 500;
+        line-height: 1.55;
+        color: var(--ink-soft);
+      }
+      .center-line::before {
+        content: '';
+        display: block;
+        width: 34px;
+        height: 2px;
+        margin: 0 auto 13px;
+        background: var(--accent);
+      }
+
+      /* ---------- front-piece label panel ---------- */
+      #front-panel {
+        position: absolute;
+        left: 30px;
+        bottom: 92px;
+        z-index: 20;
+        width: 308px;
+        padding: 16px 18px 15px;
+        background: #f8f3e8f2;
+        border: 1px solid #1c17102b;
+        border-top: 3px solid var(--ink);
+        border-radius: 3px;
+        box-shadow: 0 16px 36px #3a2c141a;
+        transition: opacity 0.22s ease, transform 0.22s ease;
+      }
+      #front-panel.swap {
+        opacity: 0;
+        transform: translateY(7px);
+      }
+      #front-index {
+        font: 700 11px/1 var(--mono);
+        letter-spacing: 0.18em;
+        color: var(--accent);
+      }
+      #front-name {
+        margin: 7px 0 3px;
+        font: italic 400 31px/1.05 var(--serif);
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+      #front-meta {
+        margin: 0;
+        font: 600 11px/1.5 var(--mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+      #front-desc {
+        margin: 9px 0 0;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.55;
+        color: #37301f;
+      }
+
+      /* ---------- side captions ---------- */
+      .side-caption {
+        position: absolute;
+        top: 50%;
+        z-index: 20;
+        font: 700 10.5px/1 var(--mono);
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: #7a6f5a;
+        writing-mode: vertical-rl;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+      .side-caption.left {
+        left: 18px;
+        top: 33%;
+        transform: translateY(-50%) rotate(180deg);
+      }
+      .side-caption.right {
+        right: 18px;
+        transform: translateY(-50%);
+      }
+
+      /* ---------- footer index strip ---------- */
+      .index-strip {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        min-height: 64px;
+        padding: 10px 30px calc(10px + env(safe-area-inset-bottom));
+        background: #f3ecdcf5;
+        border-top: 1px solid var(--ink);
+        box-shadow: 0 -1px 0 #1c171014;
+      }
+      .index-strip .hint {
+        margin: 0;
+        font: 700 10.5px/1.5 var(--mono);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        white-space: nowrap;
+      }
+      #ticks {
+        display: flex;
+        align-items: stretch;
+        gap: 2px;
+        margin: 0 auto;
+      }
+      #ticks button {
+        position: relative;
+        min-width: 38px;
+        min-height: 42px;
+        padding: 12px 4px 2px;
+        font: 700 11px/1 var(--mono);
+        letter-spacing: 0.06em;
+        color: #8a7d64;
+        border-radius: 2px;
+        transition: color 0.2s ease, background 0.2s ease;
+      }
+      #ticks button::before {
+        content: '';
+        position: absolute;
+        top: 3px;
+        left: 50%;
+        width: 1px;
+        height: 7px;
+        background: #b3a583;
+        transition: height 0.2s ease, background 0.2s ease, width 0.2s ease;
+      }
+      #ticks button:hover {
+        color: var(--ink);
+        background: #1c17100d;
+      }
+      #ticks button.active {
+        color: var(--accent);
+      }
+      #ticks button.active::before {
+        width: 2px;
+        height: 11px;
+        background: var(--accent);
+      }
+      #front-coord {
+        font: 700 11px/1 var(--mono);
+        letter-spacing: 0.14em;
+        color: var(--ink);
+        white-space: nowrap;
+        min-width: 118px;
+        text-align: right;
+      }
+
+      /* stray caption() from shared input helper, if ever used: keep it ink + clear of footer */
+      .caption {
+        color: var(--ink-soft);
+        text-shadow: none;
+        bottom: 78px;
+        z-index: 20;
+      }
+
+      /* ---------- masthead header, ink on paper ---------- */
+      header {
+        inset: 0 0 auto;
+        padding: max(16px, env(safe-area-inset-top)) 30px 13px;
+        gap: 14px;
+        z-index: 50;
+        background: linear-gradient(#f5f0e6f2, #f5f0e6d9);
+        border-bottom: 1px solid var(--rule);
+        filter: none;
+        backdrop-filter: blur(6px);
+      }
+      header h1 {
+        font: italic 400 clamp(26px, 2.6vw, 36px)/1 var(--serif);
+        letter-spacing: -0.025em;
+        color: var(--ink);
+      }
+      header h1::after {
+        content: ' — Elsewhere';
+        font-size: 0.52em;
+        letter-spacing: 0.02em;
+        color: var(--ink-soft);
+      }
+      header a,
+      header button {
+        min-height: 40px;
+        padding: 0 17px;
+        border-radius: 999px;
+        font-size: 13.5px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      header a {
+        color: var(--ink);
+        background: transparent;
+        border: 1px solid #1c17104d;
+      }
+      header button {
+        color: #fff7ec;
+        background: var(--ink);
+        border: 1px solid var(--ink);
+        gap: 8px;
+      }
+      header a:hover,
+      header button:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff7ec;
+      }
+
+      /* ---------- copy-prompt dialog ---------- */
+      dialog {
+        color: var(--ink);
+        background: var(--plate);
+        border: 1px solid #1c171040;
+        border-top: 3px solid var(--accent);
+        border-radius: 6px;
+        width: min(92vw, 470px);
+        padding: 26px;
+        box-shadow: 0 30px 70px #2c201033;
+      }
+      dialog::backdrop {
+        background: #241b0f59;
+        backdrop-filter: blur(3px);
+      }
+      dialog strong {
+        font: italic 400 24px/1.1 var(--serif);
+        letter-spacing: -0.02em;
+      }
+      dialog textarea {
+        height: 190px;
+        margin: 16px 0;
+        padding: 13px;
+        background: var(--paper);
+        color: #37301f;
+        border: 1px solid #1c17102e;
+        border-radius: 4px;
+        font: 14px/1.6 Manrope, Arial, sans-serif;
+        resize: vertical;
+      }
+      dialog button {
+        min-height: 40px;
+        padding: 0 18px;
+        border-radius: 999px;
+        background: var(--ink);
+        color: #fff7ec;
+        font-size: 13.5px;
+        font-weight: 700;
+      }
+      dialog button:hover {
+        background: var(--accent);
+      }
+
+      /* ---------- phone ---------- */
       @media (max-width: 700px) {
-        .word { font-size: 7vw; }
+        header {
+          padding: max(12px, env(safe-area-inset-top)) 16px 10px;
+          gap: 8px;
+        }
+        header h1 {
+          font-size: 23px;
+        }
+        header h1::after {
+          content: '';
+        }
+        header a,
+        header button {
+          min-height: 38px;
+          padding: 0 13px;
+          font-size: 12.5px;
+        }
+        header button svg {
+          display: none;
+        }
+        .rings {
+          top: 43%;
+          width: 80vw;
+          height: 60dvh;
+        }
         .orb {
-          width: 27vw;
-          height: 21vw;
+          width: 84px;
+          padding: 4px;
+        }
+        .orb.tall {
+          width: 66px;
+        }
+        .orb.wide {
+          width: 98px;
+        }
+        .orb-tag {
+          left: 7px;
+          bottom: 7px;
+          font-size: 10px;
+          padding: 1px 5px;
+        }
+        .center {
+          top: 36.5%;
+          width: 88vw;
+        }
+        .center-kicker {
+          font-size: 10px;
+          letter-spacing: 0.13em;
+          margin-bottom: 7px;
+        }
+        .center-word {
+          font-size: 36px;
+        }
+        .center-line {
+          margin-top: 10px;
+          max-width: 240px;
+          font-size: 13px;
+          line-height: 1.5;
+        }
+        .center-line::before {
+          margin-bottom: 9px;
+        }
+        .side-caption {
+          display: none;
+        }
+        #front-panel {
+          left: 14px;
+          right: 14px;
+          bottom: 76px;
+          width: auto;
+          padding: 12px 15px 11px;
+        }
+        #front-name {
+          display: inline;
+          margin: 0 0 0 10px;
+          font-size: 24px;
+        }
+        #front-meta {
+          margin-top: 4px;
+          font-size: 10px;
+        }
+        #front-desc {
+          margin-top: 6px;
+          font-size: 13px;
+          line-height: 1.45;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+        }
+        .index-strip {
+          gap: 10px;
+          min-height: 58px;
+          padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+        }
+        .index-strip .hint {
+          display: none;
+        }
+        #ticks {
+          gap: 0;
+          margin: 0;
+          flex: 1;
+          justify-content: space-between;
+        }
+        #ticks button {
+          min-width: 31px;
+          min-height: 40px;
+          font-size: 10.5px;
+        }
+        #front-coord {
+          display: none;
+        }
+        .caption {
+          display: none;
         }
       }
-      h1 {
-        font: italic 32px Georgia;
+      @media (prefers-reduced-motion: reduce) {
+        #front-panel,
+        .orb-tag,
+        #ticks button,
+        #ticks button::before {
+          transition: none;
+        }
       }
     </style>
   </head>
@@ -53,20 +577,51 @@
       <h1>Orbit Archive</h1>
       <a href="/" aria-label="Back to Biton">↖ Biton</a>
       <button id="copy">
-        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
           <rect x="7" y="7" width="11" height="11" rx="2" />
           <path d="M4 13H2V2h11v2" /></svg
         ><span>Copy prompt</span>
       </button>
     </header>
+
     <main
       class="spiral-gallery"
-      aria-label="Scroll to orbit ten artworks. Select an image to inspect it."
-    ></main>
+      aria-label="Elsewhere, an atlas in orbit. Scroll or drag to orbit ten places; select a plate to bring it to the front."
+    >
+      <div class="rings" aria-hidden="true"></div>
+      <div id="orbit"></div>
+
+      <div class="center">
+        <p class="center-kicker">An atlas in orbit — ten places</p>
+        <h2 class="center-word">Elsewhere</h2>
+        <p class="center-line">
+          Ten plates circle one word. Whichever drifts to the front, its story is told below.
+        </p>
+      </div>
+
+      <section id="front-panel" aria-live="polite" aria-label="Front plate">
+        <span id="front-index">01 / 10</span>
+        <h3 id="front-name">Faroe Islands</h3>
+        <p id="front-meta">North Atlantic · 62.0°N 6.8°W</p>
+        <p id="front-desc">
+          Grass-roof villages under cliffs that drop straight into cold green water.
+        </p>
+      </section>
+
+      <p class="side-caption left" aria-hidden="true">Plates I–X · North Atlantic to the Namib</p>
+      <p class="side-caption right" aria-hidden="true">Scroll · drag · tap a plate</p>
+
+      <footer class="index-strip">
+        <p class="hint">Scroll or drag to orbit</p>
+        <nav id="ticks" aria-label="Choose a plate"></nav>
+        <span id="front-coord">62.0°N 6.8°W</span>
+      </footer>
+    </main>
+
     <dialog>
       <strong>Copy this prompt</strong
       ><textarea readonly aria-label="Design prompt">
-Build an orbital portfolio of ten original photographs and artworks. Rotate and scale the images around an italic serif title using a spiral path. Support dragging, scroll and tap to enlarge and reveal each title. Include touch support, keyboard interaction and reduced motion.</textarea
+Build "Elsewhere — an atlas in orbit": a bright warm-paper (#f5f0e6) editorial page, ink serif type, one burnt-orange accent (#c8501e), no gradients or glow. Ten photographic plates — places and studies, mixed 4/3, tall 3/4 and wide 16/10 shapes, each on a white plate border with a small numbered tag — slowly orbit on a full-frame ellipse around a centred italic serif statement ("Elsewhere") with one small mono kicker and a one-line story. Faint orbit guide rings and a lat/long graticule sit behind the plates; cards scale and fade with depth, back plates passing behind the centre text, front plates in front of it. The plate nearest the bottom centre is "front": it gets an accent outline and its label panel (bottom-left, paper card with ink top rule) updates with index "03 / 10", name, region and coordinates, and a one-line description, cross-fading on change. A footer index strip anchors the bottom: orbit hint left, ten numbered tick buttons centre (active tick in accent), live coordinates right. Vertical mono side captions on desktop, hidden on phone. Interaction: slow auto-orbit, scroll and drag to spin with inertia, click a plate or tick (or arrow keys) to bring it to the front and hold it briefly, pause on hover/focus/drag. Keyboard focus always visible in accent, aria labels on every plate and tick, reduced motion stops the auto-orbit. Phone: smaller centre word, label panel becomes a compact bottom card, ticks still fit, no horizontal overflow.</textarea
       >
       <form method="dialog"><button>Close ×</button></form>
     </dialog>

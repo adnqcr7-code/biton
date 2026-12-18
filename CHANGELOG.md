@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.33.0 — 2026-12-18
+
+- Rebuilt six motion sites visual-first: Before / After Hero (building-only blueprint with architect annotations), Parallax Depth (Glasshouse magazine cover, real layered depth, minimal text), Particle Portrait (giant type behind the point-cloud face), Image Accordion (full-bleed Meridian strips), Spiral Gallery (bright orbit atlas, front plate tells its story), ASCII Animation (Apollo marble bust in an editorial frame). New real screenshot previews for all six. Library stays 47 sites.
+
 ## 0.32.0
 
 - Split Formshift into ten individual sites. Updated the nine original motion pages, added /exploded-view, and routed previous gallery links to their corresponding sites.

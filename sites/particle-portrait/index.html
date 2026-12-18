@@ -4,20 +4,363 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Afterimage — Particle Portrait</title>
-    <meta name="description" content="Brush across a portrait to scatter thousands of points." />
+    <meta
+      name="description"
+      content="A portrait made of thousands of points of light. Brush through it to scatter the face — it always comes back."
+    />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/sites/motion/base.css" />
     <style>
-      h1 {
-        letter-spacing: 0.15em;
+      :root {
+        --ink: #f4f4f0;
+        --dim: rgba(244, 244, 240, 0.55);
+        --faint: rgba(244, 244, 240, 0.32);
+        --rule: rgba(244, 244, 240, 0.16);
+        --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      body {
+        background: #050505;
+        color: var(--ink);
+      }
+
+      /* ---------- header ---------- */
+      header h1 {
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.22em;
         text-transform: uppercase;
-        font-size: 16px;
+      }
+      header h1 .dot {
+        color: var(--lime);
+      }
+      .index {
+        font: 500 11px/1 var(--mono);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--ink);
+        white-space: nowrap;
+        pointer-events: none;
+        padding: 9px 14px;
+        border: 1px solid var(--rule);
+        border-radius: 999px;
+        background: rgba(5, 5, 5, 0.55);
+        backdrop-filter: blur(10px);
+      }
+
+      /* ---------- stage layers (DOM contract) ---------- */
+      main {
+        background:
+          radial-gradient(58% 52% at 67% 45%, rgba(244, 244, 240, 0.075), transparent 70%),
+          repeating-linear-gradient(
+            to right,
+            rgba(244, 244, 240, 0.035) 0,
+            rgba(244, 244, 240, 0.035) 1px,
+            transparent 1px,
+            transparent 25vw
+          ),
+          #050505;
+      }
+      .giant-type {
+        position: absolute;
+        z-index: 1;
+        top: clamp(84px, 11vh, 118px);
+        left: var(--gap);
+        right: var(--gap);
+        pointer-events: none;
+        user-select: none;
+      }
+      .giant-type .line {
+        display: flex;
+        justify-content: space-between;
+        font-size: 22.5vw;
+        font-weight: 800;
+        line-height: 0.8;
+        letter-spacing: -0.02em;
+        color: #1f1f1f;
+        -webkit-text-stroke: 1px rgba(244, 244, 240, 0.15);
+      }
+      .giant-type .line + .line {
+        margin-top: 0.04em;
+      }
+      main > canvas {
+        z-index: 2;
+      }
+      /* legacy captions from input.js are replaced by the story HUD */
+      main > .caption {
+        display: none;
+      }
+      .hud {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        pointer-events: none;
+      }
+      /* cinematic scrim so story/HUD stay readable over bright points */
+      .hud::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 40%;
+        background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.78) 82%);
+      }
+
+      /* ---------- editorial furniture ---------- */
+      .top-rule,
+      .bottom-rule {
+        position: absolute;
+        left: var(--gap);
+        right: var(--gap);
+        height: 1px;
+        background: var(--rule);
+      }
+      .top-rule {
+        top: clamp(76px, 10vh, 104px);
+      }
+      .bottom-rule {
+        bottom: calc(44px + env(safe-area-inset-bottom));
+      }
+      .footer {
+        position: absolute;
+        left: var(--gap);
+        right: var(--gap);
+        bottom: calc(18px + env(safe-area-inset-bottom));
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        font: 500 10px/1 var(--mono);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--faint);
+        white-space: nowrap;
+      }
+      .side-text {
+        position: absolute;
+        right: calc(var(--gap) - 14px);
+        top: 50%;
+        transform: translateY(-50%) rotate(180deg);
+        writing-mode: vertical-rl;
+        font: 500 10px/1 var(--mono);
+        letter-spacing: 0.34em;
+        text-transform: uppercase;
+        color: var(--faint);
+        white-space: nowrap;
+        text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+      }
+      .annotation {
+        position: absolute;
+        left: var(--gap);
+        top: 47%;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font: 500 11px/1 var(--mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--dim);
+        white-space: nowrap;
+      }
+      .annotation::after {
+        content: "";
+        width: 64px;
+        height: 1px;
+        background: linear-gradient(to right, var(--faint), transparent);
+      }
+      .annotation .tick {
+        width: 5px;
+        height: 5px;
+        background: var(--lime);
+        flex: none;
+      }
+
+      /* ---------- story block ---------- */
+      .story {
+        position: absolute;
+        left: var(--gap);
+        bottom: calc(76px + env(safe-area-inset-bottom));
+        max-width: min(430px, 42vw);
+      }
+      #state-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 14px;
+        font: 600 12px/1 var(--mono);
+        letter-spacing: 0.26em;
+        text-transform: uppercase;
+        color: var(--ink);
+      }
+      #state-label::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        background: var(--lime);
+        flex: none;
+      }
+      #state-copy {
+        margin: 0;
+        font-size: clamp(19px, 1.9vw, 26px);
+        font-weight: 600;
+        line-height: 1.28;
+        letter-spacing: -0.01em;
+        text-wrap: balance;
+        text-shadow: 0 1px 14px rgba(0, 0, 0, 0.85);
+      }
+      .meter-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-top: 22px;
+        font: 500 10px/1 var(--mono);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--dim);
+        white-space: nowrap;
+      }
+      #scatter-meter {
+        position: relative;
+        width: 168px;
+        height: 2px;
+        background: rgba(244, 244, 240, 0.18);
+        flex: none;
+      }
+      #scatter-fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 0%;
+        background: var(--lime);
+      }
+      #point-count {
+        color: var(--faint);
+      }
+
+      /* ---------- chapters ---------- */
+      .chapters {
+        position: absolute;
+        right: var(--gap);
+        bottom: calc(76px + env(safe-area-inset-bottom));
+        display: flex;
+        gap: clamp(20px, 2.6vw, 40px);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .chapter {
+        padding-top: 12px;
+        border-top: 1px solid var(--rule);
+        font: 600 11px/1 var(--mono);
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--faint);
+        transition: color 0.3s ease, border-color 0.3s ease;
+        white-space: nowrap;
+      }
+      .chapter .no {
+        display: block;
+        margin-bottom: 7px;
+        font-size: 10px;
+        letter-spacing: 0.18em;
+      }
+      .chapter.is-active,
+      .chapter.active,
+      .chapter[aria-current="true"] {
+        color: var(--ink);
+        border-top-color: var(--lime);
+      }
+
+      /* ---------- phone: filled top to bottom ---------- */
+      @media (max-width: 700px) {
+        header h1 {
+          font-size: 13px;
+          letter-spacing: 0.18em;
+        }
+        .index {
+          display: none;
+        }
+        main {
+          background:
+            radial-gradient(85% 42% at 50% 41%, rgba(244, 244, 240, 0.08), transparent 70%),
+            repeating-linear-gradient(
+              to right,
+              rgba(244, 244, 240, 0.035) 0,
+              rgba(244, 244, 240, 0.035) 1px,
+              transparent 1px,
+              transparent 33.333vw
+            ),
+            #050505;
+        }
+        .top-rule {
+          top: 66px;
+        }
+        .giant-type {
+          top: 80px;
+        }
+        .giant-type .line {
+          font-size: 33vw;
+          line-height: 0.82;
+          -webkit-text-stroke-width: 0.75px;
+        }
+        .annotation {
+          display: none;
+        }
+        .side-text {
+          right: 2px;
+          top: 44%;
+          font-size: 9px;
+          letter-spacing: 0.3em;
+        }
+        .story {
+          right: var(--gap);
+          bottom: calc(150px + env(safe-area-inset-bottom));
+          max-width: none;
+        }
+        #state-label {
+          margin-bottom: 10px;
+          font-size: 11px;
+        }
+        #state-copy {
+          font-size: 19px;
+          line-height: 1.32;
+          max-width: 30ch;
+        }
+        .meter-row {
+          margin-top: 16px;
+          gap: 10px;
+        }
+        #scatter-meter {
+          width: auto;
+          flex: 1;
+          min-width: 60px;
+        }
+        .chapters {
+          left: var(--gap);
+          right: var(--gap);
+          bottom: calc(72px + env(safe-area-inset-bottom));
+          justify-content: space-between;
+          gap: 12px;
+        }
+        .chapter {
+          flex: 1;
+        }
+        .chapter:last-child {
+          text-align: right;
+        }
+        .bottom-rule {
+          bottom: calc(42px + env(safe-area-inset-bottom));
+        }
+        .footer {
+          bottom: calc(16px + env(safe-area-inset-bottom));
+          font-size: 9px;
+          letter-spacing: 0.12em;
+        }
       }
     </style>
   </head>
   <body>
     <header>
-      <h1>Afterimage</h1>
+      <h1>Afterimage<span class="dot">.</span></h1>
+      <span class="index">N°06 — Particle Portrait</span>
       <a href="/" aria-label="Back to Biton">↖ Biton</a>
       <button id="copy">
         <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -26,17 +369,105 @@
         ><span>Copy prompt</span>
       </button>
     </header>
+
     <main
       class="particle-portrait"
-      aria-label="Brush across a portrait to scatter thousands of points."
-    ></main>
+      aria-label="A portrait made of points of light. Move, drag, or use the arrow keys to brush through it and scatter the points."
+    >
+      <div class="giant-type" aria-hidden="true">
+        <div class="line"><span>A</span><span>F</span><span>T</span><span>E</span><span>R</span></div>
+        <div class="line"><span>I</span><span>M</span><span>A</span><span>G</span><span>E</span></div>
+      </div>
+
+      <div class="hud">
+        <div class="top-rule" aria-hidden="true"></div>
+
+        <p class="annotation" aria-hidden="true">
+          <span class="tick"></span>Brightness → point size
+        </p>
+        <p class="side-text" aria-hidden="true">Move to scatter — it remembers its face</p>
+
+        <section class="story" aria-live="polite">
+          <p id="state-label">01 — Formed</p>
+          <p id="state-copy">
+            A face held together by light. Brush through it and the portrait comes apart in your
+            hands.
+          </p>
+          <div class="meter-row">
+            <span aria-hidden="true">Scatter</span>
+            <div id="scatter-meter" aria-hidden="true"><div id="scatter-fill"></div></div>
+            <span id="point-count">— pts</span>
+          </div>
+        </section>
+
+        <ol class="chapters" aria-label="Portrait states">
+          <li class="chapter is-active" data-chapter="form"><span class="no">01</span>Form</li>
+          <li class="chapter" data-chapter="scatter"><span class="no">02</span>Scatter</li>
+          <li class="chapter" data-chapter="return"><span class="no">03</span>Return</li>
+        </ol>
+
+        <div class="bottom-rule" aria-hidden="true"></div>
+        <div class="footer" aria-hidden="true">
+          <span>Move / drag to scatter</span>
+          <span>N°06 — It always comes back</span>
+        </div>
+      </div>
+    </main>
+
     <dialog>
       <strong>Copy this prompt</strong
       ><textarea readonly aria-label="Design prompt">
-Sample a high contrast monochrome portrait into thousands of luminous points. Use brightness to control size and opacity. Push points away from a moving cursor or touch and ease them home, with chartreuse highlights near the pointer. Include touch support, keyboard interaction and reduced motion.</textarea
+Build "Afterimage", a full-bleed editorial particle portrait on black. Giant dark-grey type spelling AFTER / IMAGE spans the full width behind the canvas, letters spread edge to edge, and a portrait sampled into thousands of luminous points overlaps the letters, composed right of centre on desktop and large in the centre on phone. Brightness controls each point's size and opacity; a moving cursor or touch pushes points away with chartreuse highlights near the pointer, then they ease home. Tell the story while it happens: a state label and one-line caption that change between Formed, Scatter and Return, a thin scatter meter with a live point count, and three numbered chapter markers (Form / Scatter / Return) that light up as the face breaks and reforms. Finish the frame like a magazine cover: small wordmark and index "N°06 — Particle Portrait" up top, a "brightness → point size" annotation with a leader line, vertical side text, and a hairline footer. No dead space on phone or desktop. Include touch support, keyboard interaction and reduced motion.</textarea
       >
       <form method="dialog"><button>Close ×</button></form>
     </dialog>
     <script type="module" src="/sites/particle-portrait/app.js"></script>
+    <script>
+      /* Decrypted Text (React Bits technique, rebuilt vanilla): when the
+         story state changes, the label/copy resolve out of scrambled glyphs —
+         the words reform the same way the portrait does. */
+      (() => {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz0123456789#%&/";
+        const keep = /[\s.,—'’\-/]/;
+        const scramble = (el, target) => {
+          cancelAnimationFrame(el._decryptRaf);
+          const duration = Math.min(750, 320 + target.length * 5);
+          const start = performance.now();
+          let last = 0;
+          const frame = (now) => {
+            if (now - last < 32 && now - start < duration) {
+              el._decryptRaf = requestAnimationFrame(frame);
+              return;
+            }
+            last = now;
+            const p = Math.min(1, (now - start) / duration);
+            const revealed = Math.floor(p * target.length);
+            let out = "";
+            for (let i = 0; i < target.length; i++) {
+              const ch = target[i];
+              out +=
+                i < revealed || keep.test(ch) || Math.random() < 0.45
+                  ? ch
+                  : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+            }
+            el._written = p === 1 ? target : out;
+            el.textContent = el._written;
+            if (p < 1) el._decryptRaf = requestAnimationFrame(frame);
+          };
+          el._decryptRaf = requestAnimationFrame(frame);
+        };
+        for (const id of ["state-label", "state-copy"]) {
+          const el = document.getElementById(id);
+          if (!el) continue;
+          el._written = el.textContent;
+          new MutationObserver(() => {
+            const text = el.textContent;
+            if (text === el._written || document.hidden) return; // our own frame
+            scramble(el, text);
+          }).observe(el, { childList: true, characterData: true, subtree: true });
+        }
+      })();
+    </script>
   </body>
 </html>

@@ -1,5 +1,5 @@
 {
-  "version": "0.32.0",
+  "version": "0.33.0",
   "sites": [
     {
       "slug": "exploded-view",
@@ -68,22 +68,22 @@
       "cat": "Design tools",
       "category": "Live websites",
       "eyebrow": "SOLA STUDIO",
-      "headline": "Casa Sola",
-      "job": "Drag the divider across a sunlit villa and its architectural blueprint.",
+      "headline": "First a line. Then a house.",
+      "job": "Drag the divider between a villa blueprint and the built house.",
       "name": "Before / After Hero",
       "palette": [
         "#1137A6",
-        "#101015"
+        "#D5FF71"
       ],
       "preview": {
-        "alt": "Sola Studio — Casa Sola",
+        "alt": "Sola Studio — First a line. Then a house.",
         "kind": "image",
         "src": "/previews/before-after-hero.jpg"
       },
-      "search": "Before / After Hero Sola Studio Drag the divider across a sunlit villa and its architectural blueprint. compare Casa Sola",
+      "search": "Before / After Hero Sola Studio blueprint villa divider annotations First a line Then a house compare",
       "slug": "before-after-hero",
-      "sub": "Drag the divider across a sunlit villa and its architectural blueprint.",
-      "theme": "dark"
+      "sub": "Drag the divider between a villa blueprint and the built house.",
+      "theme": "blue"
     },
     {
       "cat": "Design tools",
@@ -132,10 +132,10 @@
       "category": "Live websites",
       "eyebrow": "ORBIT ARCHIVE",
       "headline": "Elsewhere",
-      "job": "Scroll to orbit ten artworks. Select an image to inspect it.",
+      "job": "Orbit ten plates. The front one tells its story.",
       "name": "Spiral Gallery",
       "palette": [
-        "#CAC0D2",
+        "#F3EDE2",
         "#101015"
       ],
       "preview": {
@@ -143,16 +143,16 @@
         "kind": "image",
         "src": "/previews/spiral-gallery.jpg"
       },
-      "search": "Spiral Gallery Orbit Archive Scroll to orbit ten artworks. Select an image to inspect it. spiral Elsewhere",
+      "search": "Spiral Gallery Orbit Archive Elsewhere orbit plates atlas gallery",
       "slug": "spiral-gallery",
-      "sub": "Scroll to orbit ten artworks. Select an image to inspect it.",
-      "theme": "dark"
+      "sub": "Orbit ten plates. The front one tells its story.",
+      "theme": "light"
     },
     {
       "cat": "Design tools",
       "category": "Live websites",
       "eyebrow": "AFTERIMAGE",
-      "headline": "Point cloud",
+      "headline": "AFTER / IMAGE",
       "job": "Brush across a portrait to scatter thousands of points.",
       "name": "Particle Portrait",
       "palette": [
@@ -160,11 +160,11 @@
         "#101015"
       ],
       "preview": {
-        "alt": "Afterimage — Point cloud",
+        "alt": "Afterimage — AFTER / IMAGE",
         "kind": "image",
         "src": "/previews/particle-portrait.jpg"
       },
-      "search": "Particle Portrait Afterimage Brush across a portrait to scatter thousands of points. portrait Point cloud",
+      "search": "Particle Portrait Afterimage point cloud scatter portrait AFTER IMAGE",
       "slug": "particle-portrait",
       "sub": "Brush across a portrait to scatter thousands of points.",
       "theme": "dark"
@@ -173,7 +173,7 @@
       "cat": "Design tools",
       "category": "Live websites",
       "eyebrow": "MERIDIAN",
-      "headline": "Six destinations",
+      "headline": "MERIDIAN",
       "job": "Hover, focus or tap to open one of six destinations.",
       "name": "Image Accordion",
       "palette": [
@@ -181,11 +181,11 @@
         "#101015"
       ],
       "preview": {
-        "alt": "Meridian — Six destinations",
+        "alt": "Meridian — MERIDIAN",
         "kind": "image",
         "src": "/previews/image-accordion.jpg"
       },
-      "search": "Image Accordion Meridian Hover, focus or tap to open one of six destinations. accordion Six destinations",
+      "search": "Image Accordion Meridian destinations photo strips expand accordion",
       "slug": "image-accordion",
       "sub": "Hover, focus or tap to open one of six destinations.",
       "theme": "dark"
@@ -193,44 +193,44 @@
     {
       "cat": "Design tools",
       "category": "Live websites",
-      "eyebrow": "APOLLO.EXE",
-      "headline": "Apollo in ASCII",
-      "job": "Move a spotlight across a live character rendering of Apollo.",
+      "eyebrow": "APOLLO",
+      "headline": "MARBLE, SET IN TYPE",
+      "job": "Scroll a light across a marble bust set in characters.",
       "name": "ASCII Animation",
       "palette": [
-        "#C9FF72",
+        "#F3EDE2",
         "#101015"
       ],
       "preview": {
-        "alt": "APOLLO.EXE — Apollo in ASCII",
+        "alt": "Apollo — MARBLE, SET IN TYPE",
         "kind": "image",
         "src": "/previews/ascii-animation.jpg"
       },
-      "search": "ASCII Animation APOLLO.EXE Move a spotlight across a live character rendering of Apollo. ascii Apollo in ASCII",
+      "search": "ASCII Animation Apollo marble bust characters type scroll light",
       "slug": "ascii-animation",
-      "sub": "Move a spotlight across a live character rendering of Apollo.",
-      "theme": "dark"
+      "sub": "Scroll a light across a marble bust set in characters.",
+      "theme": "light"
     },
     {
       "cat": "Design tools",
       "category": "Live websites",
-      "eyebrow": "STRATA",
-      "headline": "Patagonia",
-      "job": "Tilt a glacier photograph in four floating layers.",
+      "eyebrow": "GLASSHOUSE",
+      "headline": "Come in from the cold.",
+      "job": "Move your cursor — the cover has depth.",
       "name": "Parallax Depth",
       "palette": [
-        "#84CAED",
-        "#101015"
+        "#F2A7D8",
+        "#123524"
       ],
       "preview": {
-        "alt": "Strata — Patagonia",
+        "alt": "Glasshouse — Come in from the cold.",
         "kind": "image",
         "src": "/previews/parallax-depth.jpg"
       },
-      "search": "Parallax Depth Strata Tilt a glacier photograph in four floating layers. depth Patagonia",
+      "search": "Parallax Depth Glasshouse magazine cover layers fern bird of paradise depth cursor",
       "slug": "parallax-depth",
-      "sub": "Tilt a glacier photograph in four floating layers.",
-      "theme": "dark"
+      "sub": "Move your cursor — the cover has depth.",
+      "theme": "green"
     },
     {
       "cat": "Design tools",

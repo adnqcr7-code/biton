@@ -53,6 +53,325 @@
       #compare:focus-visible ~ #split span {
         outline: 4px solid var(--lime);
       }
+
+      /* ---------- Blueprint sheet: annotations clipped to the drawn side ---------- */
+      .sheet {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        clip-path: inset(0 calc(100% - var(--cut, 50%)) 0 0);
+        color: #e8f6ff;
+        font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+      }
+      /* Building-tied linework lives in image coordinates (slice = same crop
+         as the photo), so leaders stay glued to the villa at any aspect. */
+      .sheet > svg.drawing {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .drawing text {
+        font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+        font-size: 16px;
+        letter-spacing: 0.16em;
+        fill: #eef9ff;
+        paint-order: stroke;
+        stroke: rgba(3, 30, 84, 0.88);
+        stroke-width: 4px;
+        stroke-linejoin: round;
+      }
+      .drawing .dim text {
+        font-size: 19px;
+        font-weight: 700;
+      }
+      .drawing .room-name {
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: 0.34em;
+      }
+      .drawing .room-size {
+        font-size: 14px;
+        fill: #bfe6ff;
+      }
+      .drawing .leader,
+      .drawing .dimline {
+        stroke: rgba(214, 243, 255, 0.92);
+        stroke-width: 1.3;
+        fill: none;
+      }
+      .drawing .ext {
+        stroke: rgba(170, 224, 255, 0.55);
+        stroke-width: 1;
+        stroke-dasharray: 5 5;
+        fill: none;
+      }
+      .drawing .dot {
+        fill: #fff;
+        stroke: #7fd8ff;
+        stroke-width: 1.6;
+      }
+      .drawing .tick {
+        stroke: #fff;
+        stroke-width: 2;
+      }
+      .drawing .only-phone {
+        display: none;
+      }
+      .drawing .room-rule {
+        stroke: rgba(214, 243, 255, 0.8);
+        stroke-width: 1.2;
+      }
+
+      /* Sheet furniture: frame, grid bubbles, north arrow, title block */
+      .frame {
+        position: absolute;
+        inset: 12px;
+        border: 1px solid rgba(190, 235, 255, 0.34);
+      }
+      .bubble {
+        position: absolute;
+        width: 23px;
+        height: 23px;
+        margin: -11.5px;
+        border: 1px solid rgba(205, 240, 255, 0.75);
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        background: rgba(4, 34, 92, 0.35);
+      }
+      .north {
+        position: absolute;
+        left: calc(var(--gap) + 2px);
+        top: calc(max(3vh, env(safe-area-inset-top)) + 74px);
+        width: 40px;
+        text-align: center;
+        font-size: 11px;
+        letter-spacing: 0.2em;
+      }
+      .north svg {
+        display: block;
+        margin: 0 auto 2px;
+      }
+      .titleblock {
+        position: absolute;
+        left: calc(var(--gap) + 2px);
+        bottom: calc(max(4%, env(safe-area-inset-bottom)) + 38px);
+        width: min(318px, 62vw);
+        border: 1.5px solid rgba(215, 244, 255, 0.85);
+        background: rgba(3, 27, 78, 0.58);
+        backdrop-filter: blur(3px);
+        text-transform: uppercase;
+      }
+      .titleblock .row {
+        display: grid;
+      }
+      .titleblock .row + .row {
+        border-top: 1px solid rgba(205, 240, 255, 0.55);
+      }
+      .titleblock .row.main {
+        grid-template-columns: 1.65fr 1fr;
+      }
+      .titleblock .row.meta {
+        grid-template-columns: 1fr 0.72fr 1.28fr;
+      }
+      .titleblock .cell {
+        padding: 7px 11px 8px;
+      }
+      .titleblock .cell + .cell {
+        border-left: 1px solid rgba(205, 240, 255, 0.55);
+      }
+      .titleblock small {
+        display: block;
+        font-size: 8px;
+        letter-spacing: 0.22em;
+        color: #a9dcff;
+        margin-bottom: 2px;
+      }
+      .titleblock b {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        white-space: nowrap;
+      }
+      .titleblock .sheet-no b {
+        font-size: 19px;
+        letter-spacing: 0.08em;
+      }
+
+      /* ---------- Editorial frame (always visible, both sides) ---------- */
+      .headline {
+        position: absolute;
+        z-index: 3;
+        right: var(--gap);
+        bottom: calc(max(4%, env(safe-area-inset-bottom)) + 40px);
+        text-align: right;
+        pointer-events: none;
+        color: white;
+      }
+      .headline h2 {
+        margin: 0;
+        font-size: clamp(42px, 6.4vw, 98px);
+        font-weight: 800;
+        line-height: 0.96;
+        letter-spacing: -0.032em;
+        text-shadow: 0 2px 26px rgba(0, 20, 40, 0.45);
+      }
+      .headline h2 .house {
+        color: var(--lime);
+      }
+      .headline p {
+        margin: 14px 0 0;
+        font: 500 clamp(10px, 0.95vw, 14px) ui-monospace, Menlo, Consolas, monospace;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        text-shadow: 0 1px 10px rgba(0, 20, 40, 0.6);
+      }
+      .drag-hint {
+        position: absolute;
+        z-index: 4;
+        left: clamp(88px, var(--cut, 50%), calc(100% - 88px));
+        top: calc(50% + clamp(38px, 3vw, 56px));
+        transform: translateX(-50%);
+        pointer-events: none;
+        white-space: nowrap;
+        font: 600 10.5px ui-monospace, Menlo, Consolas, monospace;
+        letter-spacing: 0.26em;
+        text-transform: uppercase;
+        color: white;
+        background: rgba(8, 14, 24, 0.74);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 999px;
+        padding: 7px 13px 7px 16px;
+        backdrop-filter: blur(6px);
+      }
+
+      /* Entrance: ink settles onto the sheet */
+      @keyframes ink-in {
+        from {
+          opacity: 0;
+        }
+      }
+      @keyframes draw-in {
+        from {
+          stroke-dashoffset: 1;
+        }
+      }
+      .drawing .leader,
+      .drawing .dimline,
+      .drawing .room-rule {
+        stroke-dasharray: 1;
+        animation: draw-in 1.15s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+      }
+      .drawing .anno:nth-child(2) :is(.leader, .dimline) { animation-delay: 0.25s; }
+      .drawing .anno:nth-child(3) :is(.leader, .dimline) { animation-delay: 0.4s; }
+      .drawing .anno:nth-child(4) :is(.leader, .dimline) { animation-delay: 0.55s; }
+      .drawing .anno:nth-child(5) :is(.leader, .dimline) { animation-delay: 0.7s; }
+      .drawing .anno:nth-child(6) .room-rule { animation-delay: 0.85s; }
+      .drawing .anno:nth-child(7) :is(.leader, .dimline) { animation-delay: 1s; }
+      @keyframes rise-in {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+      }
+      .drawing .anno {
+        animation: ink-in 0.9s ease backwards;
+      }
+      .drawing .anno:nth-child(2) { animation-delay: 0.15s; }
+      .drawing .anno:nth-child(3) { animation-delay: 0.3s; }
+      .drawing .anno:nth-child(4) { animation-delay: 0.45s; }
+      .drawing .anno:nth-child(5) { animation-delay: 0.6s; }
+      .drawing .anno:nth-child(6) { animation-delay: 0.75s; }
+      .drawing .anno:nth-child(7) { animation-delay: 0.9s; }
+      .titleblock,
+      .north,
+      .frame,
+      .bubble {
+        animation: ink-in 1s ease 0.35s backwards;
+      }
+      .headline {
+        animation: rise-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s backwards;
+      }
+      .drag-hint {
+        animation: ink-in 0.8s ease 1s backwards;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .drawing .anno,
+        .drawing .leader,
+        .drawing .dimline,
+        .drawing .room-rule,
+        .titleblock,
+        .north,
+        .frame,
+        .bubble,
+        .headline,
+        .drag-hint {
+          animation: none;
+        }
+      }
+
+      /* ---------- Phone: keep the sheet legible, drop the secondary ink ---------- */
+      @media (max-width: 700px) {
+        .frame {
+          inset: 8px;
+        }
+        .bubble,
+        .north,
+        .drawing .a-height,
+        .drawing .a-cedar,
+        .drawing .a-cantilever {
+          display: none;
+        }
+        /* Photo crops to the middle on phone; slide the two kept leaders
+           into the visible slice so their dots still land on the building. */
+        .drawing .a-travertine {
+          transform: translate(375px, 0);
+        }
+        .drawing .a-glazing {
+          transform: translate(-180px, 0);
+        }
+        .drawing .only-desktop {
+          display: none;
+        }
+        .drawing .only-phone {
+          display: block;
+        }
+        .drawing text {
+          font-size: 17px;
+        }
+        .titleblock {
+          width: 188px;
+          left: 16px;
+          bottom: calc(max(4%, env(safe-area-inset-bottom)) + 30px);
+        }
+        .titleblock .cell {
+          padding: 5px 8px 6px;
+        }
+        .titleblock b {
+          font-size: 10.5px;
+        }
+        .titleblock .sheet-no b {
+          font-size: 15px;
+        }
+        .headline {
+          right: 16px;
+          bottom: 18.5%;
+        }
+        .headline h2 {
+          font-size: clamp(36px, 10.5vw, 48px);
+        }
+        .headline p {
+          display: none;
+        }
+        .drag-hint {
+          font-size: 9.5px;
+          padding: 6px 11px 6px 14px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -69,11 +388,106 @@
     <main
       class="before-after-hero"
       aria-label="Drag the divider across a sunlit villa and its architectural blueprint."
-    ></main>
+    >
+      <!-- Architect's sheet: clipped to the blueprint side of the divider.
+           Decorative; the slider carries the accessible label. -->
+      <div class="sheet" aria-hidden="true">
+        <svg
+          class="drawing"
+          viewBox="0 0 1600 1000"
+          preserveAspectRatio="xMidYMid slice"
+          focusable="false"
+        >
+          <!-- Overall length, dimensioned along the roof edge -->
+          <g class="anno dim a-length">
+            <path class="ext" d="M330 115 L352 38" />
+            <path class="ext" d="M1375 398 L1397 321" />
+            <path class="dimline" pathLength="1" d="M346 56 L1391 339" />
+            <path class="tick" d="M338 66 L354 46" />
+            <path class="tick" d="M1383 349 L1399 329" />
+            <text x="868" y="182" text-anchor="middle" transform="rotate(15.2 868 197)">24.0 M</text>
+          </g>
+          <!-- Overall height, left of the slab -->
+          <g class="anno dim a-height">
+            <path class="ext" d="M96 322 L104 322" />
+            <path class="ext" d="M210 718 L104 718" />
+            <path class="dimline" pathLength="1" d="M118 322 L118 718" />
+            <path class="tick" d="M108 332 L128 312" />
+            <path class="tick" d="M108 728 L128 708" />
+            <text x="92" y="425" text-anchor="middle" transform="rotate(-90 92 425)">7.2 M</text>
+          </g>
+          <!-- Cedar screen -->
+          <g class="anno a-cedar">
+            <path class="leader" pathLength="1" d="M292 196 L392 240 L468 292" />
+            <circle class="dot" cx="476" cy="297" r="4" />
+            <text x="284" y="188" text-anchor="end">CEDAR SCREEN</text>
+          </g>
+          <!-- Cantilevered slab underside -->
+          <g class="anno a-cantilever">
+            <path class="leader" pathLength="1" d="M118 678 L168 578" />
+            <circle class="dot" cx="176" cy="568" r="4" />
+            <text x="112" y="704">CANTILEVER 4.2 M</text>
+          </g>
+          <!-- Travertine front band -->
+          <g class="anno a-travertine">
+            <path class="leader" pathLength="1" d="M470 606 L566 540 L618 512" />
+            <circle class="dot" cx="628" cy="507" r="4" />
+            <text class="only-desktop" x="462" y="630" text-anchor="end">TRAVERTINE SLAB · 600 MM</text>
+            <text class="only-phone" x="462" y="630" text-anchor="end">TRAVERTINE · 600 MM</text>
+          </g>
+          <!-- Room label inside the lower volume -->
+          <g class="anno a-living">
+            <text class="room-name" x="732" y="656" text-anchor="middle">LIVING</text>
+            <path class="room-rule" pathLength="1" d="M648 672 L816 672" />
+            <text class="room-size" x="732" y="698" text-anchor="middle">8.4 × 5.6 M</text>
+          </g>
+          <!-- Full-height glazing, revealed as the divider sweeps right -->
+          <g class="anno a-glazing">
+            <path class="leader" pathLength="1" d="M1078 528 L1040 585 L1028 626" />
+            <circle class="dot" cx="1022" cy="634" r="4" />
+            <text x="1085" y="520" text-anchor="end">FULL-HEIGHT GLAZING</text>
+          </g>
+        </svg>
+
+        <div class="frame"></div>
+        <span class="bubble" style="left: 28%; top: 12px">A</span>
+        <span class="bubble" style="left: 48%; top: 12px">B</span>
+        <span class="bubble" style="left: 68%; top: 12px">C</span>
+        <span class="bubble" style="left: 12px; top: 32%">1</span>
+        <span class="bubble" style="left: 12px; top: 56%">2</span>
+        <span class="bubble" style="left: 12px; top: 80%">3</span>
+
+        <div class="north">
+          <svg width="22" height="30" viewBox="0 0 22 30" fill="none" aria-hidden="true">
+            <circle cx="11" cy="15" r="10" stroke="rgba(205,240,255,.75)" />
+            <path d="M11 5 L15 21 L11 17.5 L7 21 Z" fill="#eef9ff" />
+          </svg>
+          N
+        </div>
+
+        <div class="titleblock">
+          <div class="row main">
+            <div class="cell"><small>Project</small><b>Sola Villa</b></div>
+            <div class="cell sheet-no"><small>Sheet</small><b>A-101</b></div>
+          </div>
+          <div class="row meta">
+            <div class="cell"><small>Scale</small><b>1:100</b></div>
+            <div class="cell"><small>Rev</small><b>C</b></div>
+            <div class="cell"><small>Note</small><b>Dims in M</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="headline" aria-hidden="true">
+        <h2>First a line.<br />Then a <span class="house">house.</span></h2>
+        <p>Travertine · Cedar · Glass</p>
+      </div>
+      <div class="drag-hint" aria-hidden="true">← Drag to build →</div>
+    </main>
     <dialog>
       <strong>Copy this prompt</strong
       ><textarea readonly aria-label="Design prompt">
-Create a full-screen comparison of a modern travertine villa and its matching blueprint. Derive fine white contours from the same photograph with an edge detector, overlay a cobalt grid and drafting marks. Reveal the blueprint with a draggable, keyboard-accessible range slider. Include touch support, keyboard interaction and reduced motion.</textarea
+Create a full-screen before/after hero for an architecture studio: a sunlit travertine villa photograph on one side of a draggable divider, its architectural blueprint on the other. Draw the blueprint as fine white linework of the BUILDING ONLY on a cobalt grid — slabs, cedar screens and glazing outlined, no furniture, trees, pool or reflections. Annotate the blueprint like a real architect's sheet, clipped to the drawn side so notes reveal as the divider sweeps: a 24.0 M dimension along the roof edge, a 7.2 M height dimension, leader-line callouts (cedar screen, travertine slab 600 mm, cantilever 4.2 M, full-height glazing), a room label (Living 8.4 × 5.6 M), grid bubbles, a north arrow and a bordered title block (Sola Villa, sheet A-101, scale 1:100, rev C) — thin lines, small monospace caps. Frame it editorially: huge headline "First a line. Then a house." over the pool, a materials caption, a drag hint riding the divider, and Blueprint / Built corner captions. The divider is a keyboard-accessible range slider with touch support and reduced-motion respect; on phones keep only the key annotations so the sheet stays legible.</textarea
       >
       <form method="dialog"><button>Close ×</button></form>
     </dialog>
