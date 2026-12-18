@@ -8,56 +8,37 @@
 <link rel="stylesheet" href="/sites/tempo/styles.css" />
 </head>
 <body>
-<main class="wrap">
-  <header>
-    <div class="logo">Tempo<span>.</span></div>
-    <p class="tag">Focus, one session at a time.</p>
-  </header>
-
-  <section class="timer-card" id="timerCard">
-    <div class="mode-row" id="modeRow">
-      <button type="button" class="mode on" data-mode="focus">Focus</button>
-      <button type="button" class="mode" data-mode="short">Short break</button>
-      <button type="button" class="mode" data-mode="long">Long break</button>
-    </div>
-    <div class="ring-wrap">
-      <svg class="ring" viewBox="0 0 220 220" aria-hidden="true">
-        <circle class="ring-bg" cx="110" cy="110" r="96" />
-        <circle class="ring-fg" id="ringFg" cx="110" cy="110" r="96" />
-      </svg>
-      <div class="time"><span id="time">25:00</span><small id="phaseLabel">Ready when you are</small></div>
-    </div>
-    <div class="controls">
-      <button type="button" class="btn primary" id="startBtn">Start focus</button>
-      <button type="button" class="btn ghost" id="resetBtn">Reset</button>
-    </div>
-    <p class="hint" id="hint">25 minutes of work, then a 5-minute break. Four focus sessions earn a long break.</p>
-  </section>
-
-  <section class="panel">
-    <h2>Your sessions</h2>
-    <div class="stats">
-      <div><b id="statToday">0</b><span>Focus sessions today</span></div>
-      <div><b id="statTotal">0</b><span>All-time sessions</span></div>
-      <div><b id="statStreak">0</b><span>Day streak</span></div>
-    </div>
-    <div class="dots" id="dots" aria-label="Progress toward long break"></div>
-    <p class="note">Sessions only count when a focus timer actually finishes. Closing the tab mid-session doesn't count it — that's the point.</p>
-  </section>
-
-  <section class="panel">
-    <h2>How it works</h2>
-    <ol class="steps">
-      <li><b>Pick a task.</b> One thing. Write it down if it helps.</li>
-      <li><b>Start focus.</b> 25 minutes, no switching.</li>
-      <li><b>Take the break.</b> 5 minutes after each session, 15 after every fourth.</li>
-    </ol>
-    <label class="field">What are you focusing on?
-      <input id="taskInput" maxlength="80" placeholder="e.g. Finish the maths homework" />
-    </label>
-  </section>
-  <footer><a href="/">← Back to BITON</a> · Tempo is part of BITON — free, no sign-up, nothing leaves your browser.</footer>
+<canvas aria-hidden="true"></canvas>
+<header>
+  <strong><svg viewBox="0 0 40 32" width="40" fill="none" stroke="currentColor" stroke-width="4"><path d="M2 26 13 5l7 14 7-14 11 21M11 26l9-17 9 17"/></svg>Tempo</strong>
+  <button id="stats" aria-label="Session history"><svg viewBox="0 0 24 24"><path d="M5 20V11m7 9V4m7 16V8" stroke-width="3"/></svg><span>Sessions</span></button>
+</header>
+<main>
+  <nav aria-label="Timer">
+    <button class="mode on" data-mode="focus">Focus</button>
+    <button class="mode" data-mode="short">Short break</button>
+    <button class="mode" data-mode="long">Long break</button>
+  </nav>
+  <div id="time" role="timer">25:00</div>
+  <div class="controls">
+    <button id="startBtn">Start focus</button>
+    <button id="resetBtn" aria-label="Reset timer"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+  </div>
+  <label><input id="taskInput" aria-label="Focus task" maxlength="80" placeholder="What are you focusing on?" autocomplete="off"></label>
 </main>
+<footer>
+  <button id="scene" aria-label="Change landscape"><svg viewBox="0 0 24 24"><path d="m2 19 7-13 4 8 3-5 6 10Z"/><circle cx="18" cy="5" r="2"/></svg><span>Rose dusk</span><span>↻</span></button>
+  <div id="dots" aria-label="Focus sessions toward a long break"></div>
+  <button id="sound" aria-pressed="false" aria-label="Ambient waves"><i></i><i></i><i></i><i></i><i></i><span>Sound off</span></button>
+</footer>
+<dialog>
+ <button id="close" aria-label="Close">×</button>
+ <h2>Your sessions</h2>
+ <section><div><b id="statToday"></b>Today</div><div><b id="statTotal"></b>All time</div><div><b id="statStreak"></b>Day streak</div></section>
+ <p>Finish a 25-minute focus session to add it to your history. Keep this tab open until the timer ends.</p>
+ <p>Take a 5-minute break after each session and 15 minutes after every fourth one.</p>
+ <a href="/">← Back to Biton</a>
+</dialog>
+<script src="/sites/tempo/landscape.js"></script>
 <script src="/sites/tempo/app.js"></script>
-</body>
-</html>
+</body></html>

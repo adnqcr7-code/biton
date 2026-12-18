@@ -345,14 +345,14 @@
       "cat": "Productivity",
       "search": "tempo focus timer pomodoro 25 minutes productivity live website",
       "palette": [
-        "#0B0B0F",
-        "#FE2C55"
+        "#262448",
+        "#FE8061"
       ],
       "theme": "dark",
       "preview": {
         "kind": "image",
         "src": "/previews/tempo.jpg",
-        "alt": "Tempo homepage preview"
+        "alt": "Tempo focus timer over an illustrated mountain sunset"
       }
     },
     {
@@ -441,8 +441,8 @@
       "cat": "Productivity",
       "search": "streak habits tracker one day at a time live website",
       "palette": [
-        "#F1F5F9",
-        "#22C55E"
+        "#07533D",
+        "#FFDD55"
       ],
       "theme": "green",
       "eyebrow": "STREAK / HABIT TRACKER",
@@ -451,7 +451,7 @@
       "preview": {
         "kind": "image",
         "src": "/previews/streak-habits.jpg",
-        "alt": "Streak homepage preview"
+        "alt": "Streak weekly habit journal with a running star"
       }
     },
     {

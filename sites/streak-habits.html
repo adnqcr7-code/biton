@@ -6,72 +6,206 @@
 <title>Streak — One day at a time</title>
 <meta name="description" content="Streak is a habit tracker that works. Add a habit, tap it done today, and watch your real streak grow from real dates." />
 <style>
+@font-face{font-family:Manrope;src:url(/fonts/manrope.woff2);font-weight:200 800}
 *{box-sizing:border-box}
-body{margin:0;background:#0F172A;color:#F1F5F9;font-family:Inter,system-ui,sans-serif}
-.wrap{max-width:680px;margin:0 auto;padding:28px 20px 48px}
-h1{font-size:34px;margin:0 0 4px}
-.lede{color:#94A3B8;margin:0 0 20px}
-.addrow{display:flex;gap:10px}
-input{flex:1;padding:12px 14px;border-radius:999px;border:1.5px solid #334155;background:#1E293B;color:#F1F5F9;font:inherit}
-button{border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:999px;padding:11px 18px;background:#22C55E;color:#052E16}
-.habit{background:#1E293B;border:1px solid #334155;border-radius:16px;padding:16px;margin-top:14px;display:flex;justify-content:space-between;gap:12px;align-items:center}
-.habit h2{margin:0;font-size:18px}
-.habit p{margin:4px 0 0;color:#94A3B8;font-size:14px}
-.done{background:#334155;color:#fff;padding:10px 14px}
-.done.on{background:#22C55E;color:#052E16}
-.del{background:transparent;color:#94A3B8;padding:8px 10px;font-size:13px}
-.today{color:#94A3B8;font-size:14px;margin-top:16px}
-.empty{color:#94A3B8}
-</style>
-</head>
+:root{--ink:#123f32;--green:#07533d;--yellow:#ffdd55;--line:#dadace}
+body{margin:0;background:#faf8ee;color:var(--ink);font:600 15px Manrope,sans-serif}
+main{width:min(94%,1000px);margin:0 auto 50px}
+header,.row,.habit,.logo,button,.dates,form{display:flex;align-items:center}
+header,.row,.dates{justify-content:space-between}
+header{padding:21px 0}
+.logo{font-size:32px;letter-spacing:-2px;font-weight:800;gap:8px}
+.logo svg{width:40px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;justify-content:center;gap:7px;padding:0;min-height:44px;font-weight:800}
+button:active{transform:scale(.96)}
+.primary{background:var(--green);color:white;border-radius:40px;padding:0 22px}
+.primary:hover{background:#137354}
+.banner{background:var(--green);color:#fffbee;position:relative;padding:36px 5%;border-radius:26px;overflow:hidden;isolation:isolate}
+.banner p{margin:0}
+#date{color:#ccedbd;font-size:14px;font-weight:800;letter-spacing:.05em}
+h1{font-size:clamp(56px,7vw,87px);line-height:1.05;letter-spacing:-.08em;margin:7px 0 21px}
+h1 span{color:var(--yellow)}
+#hero{height:100%;width:52%;position:absolute;right:0;top:0;z-index:-1}
+.dates{margin:20px 0 30px;gap:8px}
+.dates button{flex:1;flex-direction:column;border-radius:16px;min-height:86px;gap:3px;font-size:12px;font-weight:700}
+.dates button:hover,.del:hover{background:#e6ecdc}
+.dates b{font-size:21px;letter-spacing:-1px}
+.dates button[aria-pressed=true]{background:var(--yellow);color:#173c30}
+.dates i{width:32px;height:4px;background:linear-gradient(to right,var(--green) var(--pct),#0c423020 var(--pct));border-radius:8px}
+h2{font-size:28px;letter-spacing:-1.4px;margin:0}
+.row{margin-bottom:12px}
+#count{font-size:14px}
+.habit{border-top:1px solid var(--line);padding:16px 0;gap:16px}
+.icon{display:grid;place-items:center;width:50px;height:50px;border-radius:16px;flex-shrink:0}
+.icon svg,.del svg{width:25px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.name{margin-right:auto;overflow-wrap:anywhere;min-width:0}
+h3{margin:0;font-size:18px;letter-spacing:-.55px}
+small{display:block;color:#537266;margin-top:3px}
+.done,.suggest{border:1px solid #bdc7ba;border-radius:30px;padding:0 17px;white-space:nowrap;font-size:14px}
+.done.on,.done:hover,.suggest:hover{background:#ccefad;border-color:transparent}
+.del{width:44px;border-radius:50%;flex-shrink:0}
+.del svg{width:18px}
+dialog{border:none;border-radius:23px;color:inherit;background:#faf8ee;width:min(420px,92vw);padding:25px}
+dialog::backdrop{background:#062a21aa}
+form{gap:10px;margin-top:14px}
+input{width:100%;min-width:0;padding:13px;border:1px solid var(--line);border-radius:12px;font-size:16px}
+#cancel{font-size:24px;width:44px}
+#confirm{overflow-wrap:anywhere}
+@media(max-width:640px){
+ main{width:92%}header{padding:14px 0}.logo{font-size:27px}.logo svg{width:34px}
+ .primary{padding:0 16px;font-size:14px}
+ .banner{padding:26px 16px;border-radius:19px;font-size:12px}
+ #date{font-size:11px}h1{font-size:13vw;margin:10px 0 20px}
+ #hero{width:55%;right:-4%;top:4%}
+ .dates{gap:1px;margin:15px 0 21px}.dates button{min-height:72px;font-size:11px;border-radius:13px}
+ .dates b{font-size:18px}.dates i{width:22px}
+ h2{font-size:22px}.habit{gap:9px;padding:14px 0}
+ .icon{width:38px;height:41px;border-radius:12px}.icon svg{width:21px}
+ h3{font-size:15px}small{font-size:11px}.done,.suggest{font-size:12px;padding:0 12px;min-height:40px}.del{width:33px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #runner{transform-origin:60% 50%;animation:stride 3s ease-in-out infinite}
+ @keyframes stride{50%{transform:translateY(-8px) rotate(3deg)}}
+ .on{animation:check .3s}@keyframes check{50%{transform:scale(1.06)}}
+}
+</style></head>
 <body>
-<div class="wrap">
-  <h1>Streak</h1>
-  <p class="lede">One day at a time. Tap a habit done today — your streak is counted from real dates, not made up.</p>
-  <div class="addrow"><input id="name" placeholder="New habit — e.g. Read 10 pages" aria-label="New habit" /><button id="add" type="button">Add</button></div>
-  <p class="today" id="today"></p>
-  <div id="list"></div>
-</div>
+<main>
+<header><div class="logo"><svg viewBox="0 0 40 40" fill="currentColor"><path d="M0 32 10 14h8L8 32zm11 0L25 6h8L19 32zm11 0 10-18h8L30 32z"/></svg>Streak</div>
+<button class="primary" id="new">＋ New habit</button></header>
+<section class="banner">
+<p id="date"></p><h1>Today<span>.</span></h1><p id="progress" aria-live="polite"></p>
+<svg id="hero" viewBox="0 0 500 260" aria-hidden="true">
+<g fill="none" stroke="#92c196" opacity=".35">
+<path d="M-10 240Q260 202 520 42M-10 257Q260 219 520 68M0 276Q260 236 520 94M0 295Q260 253 520 120M0 314Q260 270 520 146"/>
+</g>
+<g fill="#fff6d9"><path id="spark" d="M112 54q0 20 17 21-17 0-17 20 0-20-17-20 17-1 17-21"/>
+<use href="#spark" x="302" y="-33"/><use href="#spark" x="268" y="118"/>
+</g>
+<ellipse cx="263" cy="239" rx="112" ry="6" fill="#073b2b"/>
+<g id="runner" stroke="#112e27" stroke-linejoin="round" stroke-linecap="round" stroke-width="4">
+<path d="M90 128h68m-92 16h55m-12 15h46" stroke="#ffdf56" stroke-width="3"/>
+<path d="M251 147Q216 231 157 174M283 151Q294 103 355 182M299 109Q346 130 365 75M221 117Q176 94 156 131" fill="none" stroke-width="16"/>
+<g fill="#fff9e7">
+<path d="M143 131c-13-9-20 5-13 14-9 15 6 31 21 25 13-5 23-24 14-33-3-7-14-10-22-6Z"/>
+<path d="M346 79q-15-13 0-23-2-15 12-14 11-12 19 0 18 0 9 24-4 20-25 21Z"/>
+<path d="M353 176q14-37 28-38 17-2 32 19l-53 54-25-23Z"/>
+<path d="M164 165q-22-7-36 12l-2 51q29 5 34-27l17-14Z"/>
+</g>
+<path d="m341 196 15 10 52-53m-274 22 1 53m222-60 10 5m-6-13 9 5m-213 25 10 5" fill="none"/>
+<path fill="#ffdb45" d="M245 72 277 22Q288 6 294 27L307 79 355 89Q371 92 356 104L310 132 310 185Q309 201 296 190L255 157 205 176Q184 182 194 161L217 117 183 78Q171 62 194 65Z"/>
+<g fill="#102f25" stroke="none" transform="rotate(11 275 100)">
+<ellipse cx="265" cy="94" rx="5" ry="13"/><ellipse cx="289" cy="91" rx="5" ry="13"/>
+<path d="M245 108q30 20 55-5-20 52-55 5"/>
+</g>
+<path d="M239 116l9-10m-93 35q-14 1-10 15m215-92q-12-11-20 0" fill="none"/>
+</g></svg>
+</section>
+<nav class="dates" aria-label="Last seven days"></nav>
+<div class="row"><h2 id="heading"></h2><span id="count"></span></div>
+<div id="list"></div>
+</main>
+<dialog>
+ <div class="row"><h2 id="title">New habit</h2><button id="cancel" aria-label="Cancel">×</button></div>
+ <p id="confirm"></p>
+ <form><input id="name" placeholder="New habit" aria-label="New habit" maxlength="70" required><button class="primary" id="add">Add</button></form>
+</dialog>
 <script>
-function day(d){ var x = d ? new Date(d) : new Date(); return x.getFullYear() + "-" + (x.getMonth()+1) + "-" + x.getDate(); }
-function yesterday(){ var d = new Date(); d.setDate(d.getDate()-1); return day(d); }
-var habits = JSON.parse(localStorage.getItem("streak-habits") || "[]");
-document.getElementById("today").textContent = "Today is " + new Date().toLocaleDateString(undefined, {weekday:"long", month:"long", day:"numeric"});
+const $=s=>document.querySelector(s);
+const habits=JSON.parse(localStorage.getItem('streak-habits')||'[]');
+const suggestions=['Read 10 pages','Morning walk','Drink water'];
+const icons=[
+ ['#fbc8e1','M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14'],
+ ['#ffdc63','M3 14a9 9 0 0 1 18 0M12 9V3m-4 8L4 7m12 4 4-4M2 15h20M5 19h14M9 22h6'],
+ ['#b6ddff','M12 2Q5 11 5 15a7 7 0 0 0 14 0q0-4-7-13M9 15q0 2 2 3'],
+ ['#cfebac','M4 12l5 5L20 6']
+];
+const dialog=$('dialog'),input=$('#name');
+let offset=0,removing=null;
+function date(n=0){const d=new Date();d.setDate(d.getDate()+n);return d}
+function key(n=0){const d=date(n);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function streak(h){
-  var s = 0, d = new Date();
-  if (!h.days[day(d)]) d.setDate(d.getDate()-1);
-  while (h.days[day(d)]) { s++; d.setDate(d.getDate()-1); }
-  return s;
+ let n=h.days[key()]?0:-1,total=0;
+ while(h.days[key(n--)])total++;
+ return total;
 }
+function save(){
+ localStorage.setItem('streak-habits',JSON.stringify(habits));
+ render();
+}
+function add(name){habits.push({name,days:{}});offset=0;save()}
+function openForm(h){
+ removing=h;
+ $('#title').textContent=h?'Delete habit?':'New habit';
+ $('#confirm').textContent=h?'Remove “'+h.name+'” and all its history?':'';
+ input.disabled=input.hidden=!!h;
+ input.value='';
+ $('#add').textContent=h?'Delete':'Add';
+ dialog.showModal();
+ if(!h)input.focus();
+}
+$('#new').onclick=()=>openForm(null);
+$('#cancel').onclick=()=>dialog.close();
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ if(removing){
+   habits.splice(habits.indexOf(removing),1);save();
+ }else{
+   if(!input.value.trim())return;
+   add(input.value.trim());
+ }
+ dialog.close();
+};
 function render(){
-  var list = document.getElementById("list");
-  list.innerHTML = habits.length ? "" : "<p class='empty'>No habits yet — add your first one above.</p>";
-  habits.forEach(function(h, i){
-    var done = !!h.days[day()];
-    var el = document.createElement("div");
-    el.className = "habit";
-    el.innerHTML = "<div><h2>" + h.name.replace(/</g,"&lt;") + "</h2><p>" + streak(h) + "-day streak · " + Object.keys(h.days).length + " days done</p></div>";
-    var btn = document.createElement("button");
-    btn.type = "button"; btn.className = "done" + (done ? " on" : ""); btn.textContent = done ? "Done today ✓" : "Mark done";
-    btn.onclick = function(){
-      if (done) delete habits[i].days[day()]; else habits[i].days[day()] = true;
-      localStorage.setItem("streak-habits", JSON.stringify(habits)); render();
-    };
-    var del = document.createElement("button");
-    del.type = "button"; del.className = "del"; del.textContent = "Delete";
-    del.onclick = function(){ habits.splice(i,1); localStorage.setItem("streak-habits", JSON.stringify(habits)); render(); };
-    var wrap = document.createElement("div"); wrap.appendChild(btn); wrap.appendChild(del);
-    el.appendChild(wrap); list.appendChild(el);
-  });
+ const total=habits.length;
+ const done=n=>habits.filter(h=>h.days[key(n)]).length;
+ $('#date').textContent=date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+ $('#progress').textContent=!total?'Start with one small habit.':done(0)===total?'All habits complete!':done(0)+' of '+total+' habits complete';
+ $('.dates').replaceChildren();
+ for(let n=-6;n<=0;n++){
+   const d=date(n),btn=document.createElement('button');
+   btn.innerHTML=d.toLocaleDateString('en-US',{weekday:'short'})+'<b>'+d.getDate()+'</b><i></i>';
+   btn.style.setProperty('--pct',(total?100*done(n)/total:0)+'%');
+   btn.setAttribute('aria-label',d.toDateString()+', '+done(n)+' of '+total+' complete');
+   btn.setAttribute('aria-pressed',offset===n);
+   btn.onclick=()=>{offset=n;render();$('.dates [aria-pressed=true]').focus({preventScroll:true})};
+   $('.dates').append(btn);
+ }
+ $('#heading').textContent=total?(offset?date(offset).toLocaleDateString('en-US',{month:'long',day:'numeric'}):'My habits'):'Try a habit';
+ $('#count').textContent=total?done(offset)+' / '+total+' done':'';
+ $('#list').replaceChildren();
+ (total?habits:suggestions.map(name=>({name}))).forEach((h,i)=>{
+   const row=document.createElement('div'),checked=total&&h.days[key(offset)];
+   const [color,path]=icons[/read|study|book/i.test(h.name)?0:/walk|run|morning/i.test(h.name)?1:/water|drink/i.test(h.name)?2:i%4];
+   row.className='habit';
+   row.innerHTML='<div class="icon" style="background:'+color+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg></div><div class="name"><h3></h3><small></small></div><button></button>';
+   row.querySelector('h3').textContent=h.name;
+   const action=row.querySelector('button');
+   if(total){
+     row.querySelector('small').textContent=streak(h)+'-day streak · '+Object.keys(h.days).length+' total';
+     action.className=checked?'done on':'done';
+     action.textContent=checked?'✓ Done':'Check in';
+     action.setAttribute('aria-label','Check in for '+h.name);
+     action.setAttribute('aria-pressed',!!checked);
+     action.onclick=()=>{
+       if(checked)delete h.days[key(offset)];else h.days[key(offset)]=true;
+       save();document.querySelectorAll('.done')[i].focus({preventScroll:true});
+     };
+     const del=document.createElement('button');
+     del.className='del';del.setAttribute('aria-label','Delete '+h.name);
+     del.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>';
+     del.onclick=()=>openForm(h);
+     row.append(del);
+   }else{
+     action.className='suggest';action.textContent='＋ Add';
+     action.setAttribute('aria-label','Add '+h.name);
+     action.onclick=()=>add(h.name);
+   }
+   $('#list').append(row);
+ });
 }
-document.getElementById("add").addEventListener("click", function(){
-  var v = document.getElementById("name").value.trim();
-  if (!v) return;
-  habits.push({name:v, days:{}});
-  document.getElementById("name").value = "";
-  localStorage.setItem("streak-habits", JSON.stringify(habits)); render();
-});
 render();
-</script>
-</body>
-</html>
+let lastDay=key();
+setInterval(()=>{if(key()!==lastDay){lastDay=key();render()}},10000);
+</script></body></html>

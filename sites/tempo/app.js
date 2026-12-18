@@ -1,10 +1,10 @@
+var deadline;
 var MODES = {focus: 25 * 60, short: 5 * 60, long: 15 * 60};
 var LABELS = {focus: "Focus", short: "Short break", long: "Long break"};
 var mode = "focus";
 var remaining = MODES.focus;
 var running = false;
 var timer = null;
-var CIRC = 603;
 
 function todayKey(){ return new Date().toISOString().slice(0, 10); }
 function loadStats(){
@@ -16,18 +16,13 @@ if (!stats.days) stats.days = {};
 if (!stats.total) stats.total = 0;
 
 var timeEl = document.getElementById("time");
-var phaseEl = document.getElementById("phaseLabel");
-var ringEl = document.getElementById("ringFg");
 var startBtn = document.getElementById("startBtn");
-var hintEl = document.getElementById("hint");
 
 function fmt(s){ var m = Math.floor(s / 60), sec = s % 60; return (m < 10 ? "0" : "") + m + ":" + (sec < 10 ? "0" : "") + sec; }
 function render(){
   timeEl.textContent = fmt(remaining);
-  ringEl.style.strokeDashoffset = CIRC * (1 - remaining / MODES[mode]);
-  ringEl.style.stroke = mode === "focus" ? "#FE2C55" : "#D5FF71";
-  var task = document.getElementById("taskInput").value.trim();
-  phaseEl.textContent = running ? (mode === "focus" ? (task ? "Focusing: " + task : "Focusing — stay with it") : "On a break — breathe") : LABELS[mode] + " · " + fmt(MODES[mode]);
+  startBtn.classList.toggle('running',running);
+  document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
   startBtn.textContent = running ? "Pause" : (remaining < MODES[mode] ? "Resume" : "Start " + LABELS[mode].toLowerCase());
   document.title = fmt(remaining) + " · Tempo — " + LABELS[mode];
 }
@@ -46,14 +41,11 @@ function renderStats(){
 function setMode(m){
   mode = m; remaining = MODES[m]; stopTimer();
   document.querySelectorAll(".mode").forEach(function(b){ b.classList.toggle("on", b.dataset.mode === m); });
-  hintEl.textContent = m === "focus" ? "25 minutes of work, then a 5-minute break. Four focus sessions earn a long break."
-    : m === "short" ? "5 minutes. Stand up, drink water, look away from the screen."
-    : "15 minutes. You've earned it — four focus sessions done.";
   render();
 }
 function stopTimer(){ running = false; if (timer){ clearInterval(timer); timer = null; } }
 function tick(){
-  remaining--;
+  remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));
   if (remaining <= 0){
     stopTimer();
     if (mode === "focus"){
@@ -62,10 +54,8 @@ function tick(){
       saveStats(stats);
       renderStats();
       var done = stats.days[todayKey()] % 4;
-      hintEl.textContent = "Session done. " + (done === 0 ? "Four in a row — take the long break." : "Take a 5-minute break, then go again.");
       setMode(done === 0 ? "long" : "short");
     } else {
-      hintEl.textContent = "Break over. Ready for another focus session?";
       setMode("focus");
     }
     render();
@@ -74,13 +64,36 @@ function tick(){
   render();
 }
 startBtn.addEventListener("click", function(){
-  if (running){ stopTimer(); render(); return; }
+  if (running){ tick(); stopTimer(); render(); return; }
   running = true;
-  timer = setInterval(tick, 1000);
+  deadline=Date.now()+remaining*1000;
+  timer = setInterval(tick, 500);
   render();
 });
 document.getElementById("resetBtn").addEventListener("click", function(){ stopTimer(); remaining = MODES[mode]; render(); });
-document.querySelectorAll(".mode").forEach(function(b){ b.addEventListener("click", function(){ setMode(b.dataset.mode); }); });
-document.getElementById("taskInput").addEventListener("input", render);
+document.querySelectorAll(".mode").forEach(function(b){ b.addEventListener("click", function(){ if(mode!==b.dataset.mode)setMode(b.dataset.mode); }); });
 render();
 renderStats();
+const dialog=document.querySelector('dialog');
+document.querySelector('#stats').onclick=()=>dialog.showModal();
+document.querySelector('#close').onclick=()=>dialog.close();
+const sound=document.querySelector('#sound');
+let audio;
+sound.onclick=async()=>{
+  if(!audio){
+    audio=new AudioContext();
+    const noise=audio.createBuffer(1,audio.sampleRate*6,audio.sampleRate);
+    const samples=noise.getChannelData(0);
+    let previous=0;
+    for(let i=0;i<samples.length;i++){
+      previous=(previous+.025*(Math.random()*2-1))*.991;
+      samples[i]=previous*(.47-.34*Math.cos(2*Math.PI*i/samples.length));
+    }
+    const source=audio.createBufferSource();
+    source.buffer=noise;source.loop=true;source.connect(audio.destination);source.start();
+  }
+  const on=sound.getAttribute('aria-pressed')==='false';
+  await (on?audio.resume():audio.suspend());
+  sound.setAttribute('aria-pressed',on);
+  sound.querySelector('span').textContent=on?'Sound on':'Sound off';
+};
