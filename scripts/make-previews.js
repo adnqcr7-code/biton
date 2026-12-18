@@ -14,6 +14,11 @@ const catalog = JSON.parse(fs.readFileSync(path.join(root, "catalog.json"), "utf
 
 // Per-site best shot: viewport, scroll, and/or actions before capture.
 const BEST = {
+  "pelagic": { w: 1280, h: 800, act: async (page) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(400);
+  } },
   "tempo": { w: 760, h: 560, act: async (p) => { await p.click('button:has-text("Start focus")'); await p.waitForTimeout(1400); } },
   "palette-studio": { w: 820, h: 560 },
   "field-notes": { w: 1280, h: 800, act: async (p) => {
