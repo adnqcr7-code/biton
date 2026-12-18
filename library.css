@@ -22,7 +22,7 @@ nav a:first-child,nav a:hover{color:black}
 .dark:hover{background:#363933}
 #saved[aria-pressed=true] svg,[data-tool=save][aria-pressed=true] svg{fill:currentColor}
 #menu{display:none}
-.hero{isolation:isolate;background:#162719;position:relative;overflow:hidden;border-radius:24px;color:white;display:flex;align-items:center;min-height:clamp(320px,28vw,450px);padding:38px 5%}
+.hero{isolation:isolate;box-shadow:0 20px 50px #1220161a;background:#162719;position:relative;overflow:hidden;border-radius:24px;color:white;display:flex;align-items:center;min-height:clamp(320px,28vw,450px);padding:38px 5%}
 .scene,.glow,.shine{position:absolute;inset:0;pointer-events:none}
 .scene{z-index:-1;background:url(/previews/highlands.webp) center/cover no-repeat;animation:drift 16s ease-in-out infinite alternate}
 .glow{background:radial-gradient(ellipse at 75% 72%,#c4ff3e36,transparent 29%);mix-blend-mode:screen;animation:breathe 4s ease-in-out infinite alternate}
@@ -41,6 +41,7 @@ h1{font-size:clamp(40px,4.5vw,75px);letter-spacing:-.06em;font-weight:650;line-h
 .intro p{margin:0;color:#eef0eb;font-size:clamp(14px,1.18vw,19px);font-weight:480;line-height:1.55;max-width:58%}
 #finder{display:flex;align-items:center;gap:12px;margin-top:28px;background:white;color:#434841;width:min(50%,510px);padding:0 16px 0 20px;height:54px;border-radius:14px}
 #finder:focus-within{box-shadow:0 0 0 4px #c6fd4788}
+.signal-bar{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:1px;background:#dfe3dc;border:1px solid #dfe3dc;border-radius:16px;overflow:hidden;margin:26px 0 6px}.signal-bar>div,.signal-bar>a{background:#f5f6f2;padding:18px 20px}.signal-bar strong{display:block;font-size:24px;letter-spacing:-.06em}.signal-bar span{display:block;color:#6a706a;font-size:12px;margin-top:3px}.signal-bar>a{display:flex;align-items:center;gap:10px;color:#1b2a1d;font-weight:750}.signal-bar>a span{color:#607052;font-size:18px;margin:0}
 #search{flex:1;min-width:0;outline:none;height:100%;color:#111}
 kbd{border:1px solid #dedede;color:#737573;padding:3px 8px;border-radius:5px}
 .bar{gap:12px;padding:34px 0 24px}
@@ -58,10 +59,10 @@ select{max-width:100%}
 .thumb,.preview video,.site-art{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
 .art-window{padding:10%;font-size:16px}
 .art-window.dark{background:#222;color:white;height:100%}
-.caption{justify-content:space-between;font-size:17px;letter-spacing:-.04em;font-weight:760;padding:10px 0 2px}
+.caption{justify-content:space-between;gap:12px;font-size:17px;letter-spacing:-.04em;font-weight:760;padding:10px 0 2px}
 .caption button{width:35px;height:35px;border-radius:50%}
 .caption button:hover{background:#eee}
-.tools{gap:14px;color:#676a65;font-size:12px;font-weight:630}
+.job-chip{margin-right:auto;color:#252925;font-size:11px;letter-spacing:.08em;text-transform:uppercase}.tools{gap:14px;color:#676a65;font-size:12px;font-weight:630}
 .tools button{min-height:32px}
 .tools button:hover,.caption a:hover,footer a:hover{text-decoration:underline;color:black}
 .tag{margin-right:auto}
@@ -113,6 +114,7 @@ footer{justify-content:space-between}
  #finder{width:65%}
 }
 @media(max-width:620px){
+ .signal-bar{grid-template-columns:1fr 1fr}.signal-bar>a{grid-column:1/-1}.signal-bar>div,.signal-bar>a{padding:14px}.signal-bar strong{font-size:20px}
  .brand{font-size:21px;gap:4px}
  .brand svg{width:24px;height:24px}
  #saved{font-size:0;gap:0}
@@ -154,4 +156,5 @@ footer{justify-content:space-between}
 .site-card[data-category="Mobile apps"] .preview{background:#ebedea;padding:10px 0 0}
 .site-card[data-category="Mobile apps"] .thumb{width:48%;height:auto;margin:auto;border-radius:12px 12px 0 0;box-shadow:0 4px 16px #10151026}
 @media(max-width:1000px){.scene:before{display:none}}
-@media(max-width:620px){.scene{background-size:auto 68%;background-position:86% top}.scene:after{background:linear-gradient(0deg,#122016 32%,transparent 62%),linear-gradient(90deg,#101a14a1,transparent 75%)}}
+@media(max-width:620px){
+ .signal-bar{grid-template-columns:1fr 1fr}.signal-bar>a{grid-column:1/-1}.signal-bar>div,.signal-bar>a{padding:14px}.signal-bar strong{font-size:20px}.scene{background-size:auto 68%;background-position:86% top}.scene:after{background:linear-gradient(0deg,#122016 32%,transparent 62%),linear-gradient(90deg,#101a14a1,transparent 75%)}}

@@ -60,13 +60,13 @@
   .bar{height:12px;background:#F1E4CC;border-radius:99px;overflow:hidden}
   .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .45s cubic-bezier(.22,1,.36,1)}
 
-  .card-scene{perspective:1400px;margin-top:18px}
+  .card-scene{perspective:1400px;margin-top:18px;position:relative}.card-scene:before{content:"PHRASEBOOK / SAY IT · FLIP IT · KEEP IT";display:block;color:var(--accent-dark);font-size:10px;letter-spacing:.18em;font-weight:800;margin:0 0 10px 4px}
   .card{position:relative;height:430px;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.22,1,.36,1);cursor:pointer}
   .card.flipped{transform:rotateY(180deg)}
   .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
     border-radius:26px;border:1.5px solid var(--line);background:var(--paper);
-    box-shadow:0 24px 50px rgba(90,60,20,.13);padding:34px;display:flex;flex-direction:column}
-  .face.back{transform:rotateY(180deg);background:var(--ink);color:#FFF6E9;border-color:var(--ink)}
+    box-shadow:0 24px 50px rgba(90,60,20,.13);padding:34px;display:flex;flex-direction:column;background-image:linear-gradient(135deg,rgba(255,255,255,.5),transparent 38%),repeating-linear-gradient(0deg,transparent 0 31px,rgba(234,223,203,.28) 32px)
+  .face.back{transform:rotateY(180deg);background:var(--ink);background-image:linear-gradient(135deg,rgba(255,255,255,.06),transparent 42%);color:#FFF6E9;border-color:var(--ink)}
   .face-top{display:flex;justify-content:space-between;align-items:center}
   .tag{background:var(--accent-soft);color:var(--accent-dark);font-weight:750;font-size:12px;
     letter-spacing:.08em;text-transform:uppercase;border-radius:99px;padding:6px 12px}
@@ -132,7 +132,7 @@
     .stats{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
     .stats h2{grid-column:1/-1}
     .hint{display:none}
-    .card{height:400px}
+    .card{height:400px}.card-scene:before{font-size:9px}
     .face{padding:24px 20px}
     .answer{padding:16px 10px;font-size:15.5px}
     .brand p{display:none}

@@ -7,13 +7,14 @@
 <title>Ledgerly — Small-business finance dashboard</title>
 <style>
   :root {
-    --bg: #F4F7F9;
+    --bg: #EEF4F2;
     --surface: #FFFFFF;
     --text: #0F1E2E;
     --muted: #475569;
     --border: #D3DEE6;
     --primary: #0F766E;
-    --radius: 12px;
+    --ink-soft: #DCEBE5;
+    --radius: 14px;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -74,7 +75,7 @@
   }
   .sidebar-footer a:hover { transform: translateX(4px); opacity: 0.9; }
   /* Main */
-  main { padding: 32px; max-width: 1120px; width: 100%; margin: 0 auto; }
+  main { padding: 32px; background:linear-gradient(135deg,rgba(220,235,229,.32),transparent 28%); max-width: 1120px; width: 100%; margin: 0 auto; }
   section { margin-bottom: 64px; }
   section:last-of-type { margin-bottom: 32px; }
   .topbar {
@@ -105,11 +106,13 @@
     transition: transform 250ms ease, opacity 250ms ease;
   }
   .btn:hover { transform: translateY(-2px); opacity: 0.92; }
+  :focus-visible{outline:3px solid #F2B84B;outline-offset:3px}
   .btn-secondary {
     background: var(--surface);
     color: var(--text);
     border: 1px solid var(--border);
   }
+  .proof-rail{display:grid;grid-template-columns:1.2fr .8fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:38px}.proof-rail article{background:var(--surface);padding:18px 20px}.proof-rail strong{display:block;font-size:20px;letter-spacing:-.03em}.proof-rail span{display:block;color:var(--muted);font-size:13px;margin-top:4px}.export-status{min-height:20px;color:var(--primary);font-size:13px;margin:10px 0 0}
   /* Stats cards */
   .stats {
     display: grid;
@@ -169,6 +172,7 @@
   }
   /* Responsive: single column at phone width, sidebar collapses */
   @media (max-width: 640px) {
+    .proof-rail{grid-template-columns:1fr}.proof-rail article{padding:14px 16px}
     .layout { grid-template-columns: minmax(0, 1fr); }
     .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border); padding: 16px; gap: 16px; }
     .nav { flex-direction: row; flex-wrap: wrap; }
@@ -203,8 +207,10 @@
         <h1>Rivera Bakery — finance at a glance</h1>
         <p>Your money at a glance — what came in, what went out, and what is still owed.</p>
       </div>
-      <button class="btn" type="button" id="exportBtn">Export report</button>
+      <div><button class="btn" type="button" id="exportBtn">Export report</button><div class="export-status" id="exportStatus" role="status" aria-live="polite"></div></div>
     </div>
+
+    <div class="proof-rail" aria-label="October close summary"><article><strong>October close</strong><span>5 transactions need a glance</span></article><article><strong>$8,560</strong><span>net after expenses</span></article><article><strong>3 open</strong><span>invoices still owed</span></article></div>
 
     <section id="overview" aria-labelledby="overview-heading">
       <h2 id="overview-heading">Overview</h2>
@@ -304,7 +310,7 @@
     </section>
 
     <footer>
-      <p>skill C Pipeline · website Ledgerly · palette: bg #F4F7F9, surface #FFFFFF, text #0F1E2E, muted #475569, border #D3DEE6, primary #0F766E · MCP not live yet — built from the supplied spec.</p>
+      <p>Ledgerly demo · Rivera Bakery · sample figures for interface exploration.</p>
     </footer>
   </main>
 </div>
@@ -318,12 +324,13 @@
       ["Oct 24", "Rent", "Overhead", "-1800.00"],
       ["Oct 21", "Catering invoice paid", "Sales", "2150.00"]
     ];
-    var csv = rows.map(function (r) { return r.join(","); }).join("\n");
+    var csv = rows.map(function (r) { return r.map(function (cell) { return /[",\n]/.test(cell) ? "\"" + cell.replace(/\"/g, "\"\"") + "\"" : cell; }).join(","); }).join("\n");
     var blob = new Blob([csv], { type: "text/csv" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "ledgerly-report.csv";
     a.click();
+    document.getElementById("exportStatus").textContent = "CSV ready — your sample report downloaded.";
     URL.revokeObjectURL(a.href);
   }
   document.getElementById("exportBtn").addEventListener("click", downloadReport);

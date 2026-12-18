@@ -65,10 +65,10 @@
   .btn-day[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
 
   /* Hero */
-  .hero { padding-top: 64px; padding-bottom: 64px; }
+  .hero { padding-top: 74px; padding-bottom: 74px; background:linear-gradient(90deg,rgba(20,16,30,.97) 0%,rgba(20,16,30,.88) 42%,rgba(20,16,30,.28) 76%,rgba(20,16,30,.12)),url('/previews/neon-stage.jpg') center/cover; border-bottom:1px solid var(--border); }
   .hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px; align-items: start; }
-  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
-  .hero-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+  .hero-stamp{display:inline-block;border:1px solid var(--primary);color:var(--primary);font-size:11px;letter-spacing:.16em;padding:7px 10px;margin-bottom:14px}.hero-actions { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
+  .hero-card { background: rgba(30,25,48,.88); backdrop-filter:blur(10px); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
   .hero-card p { color: var(--muted); }
   .stat-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 32px; }
   .stat { border-top: 1px solid var(--border); padding-top: 16px; }
@@ -128,7 +128,7 @@
       <a href="#schedule">Schedule</a>
       <a href="#tickets">Tickets</a>
       <a href="#faq">FAQ</a>
-      <a class="btn btn-primary" href="#tickets">Buy tickets</a>
+      <a class="btn btn-primary" href="#tickets">See ticket options</a>
     </nav>
   </div>
 </header>
@@ -140,7 +140,7 @@
       <div class="hero-grid">
         <div>
           <p class="eyebrow">Three nights &middot; One city &middot; August 14&ndash;16</p>
-          <h1>Neon Nights <span class="gold">Music Festival</span></h1>
+          <p class="hero-stamp">RIVERSIDE PARK / AUG 14—16 / 2026</p><h1>Neon Nights <span class="gold">Music Festival</span></h1>
           <p class="muted">Three nights of electronic, indie, and hip-hop under the lights. See who is playing, pick your day, and get your ticket before it sells out.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#lineup">See the lineup</a>
@@ -157,7 +157,7 @@
           <p><strong style="color: var(--text);">When:</strong> Friday August 14 to Sunday August 16. Gates open at 4:00 p.m. daily.</p>
           <p><strong style="color: var(--text);">Where:</strong> Riverside Park, main stage and neon stage.</p>
           <p><strong style="color: var(--text);">Good to know:</strong> All ages. Rain or shine. Food, water stations, and accessible viewing on site.</p>
-          <a class="btn btn-primary" href="#tickets" style="width: 100%;">Buy tickets</a>
+          <a class="btn btn-primary" href="#tickets" style="width: 100%;">See ticket options</a>
         </aside>
       </div>
     </div>
@@ -236,7 +236,7 @@
         <div class="show"><div><strong>June Harbor</strong><p>Neon stage</p></div><time>6:00 p.m.</time></div>
         <div class="show"><div><strong>Local opener</strong><p>Neon stage</p></div><time>4:30 p.m.</time></div>
       </div>
-      <p style="margin-top: 24px;"><a class="btn btn-primary" href="#tickets">Buy a ticket for this day</a></p>
+      <p style="margin-top: 24px;"><a class="btn btn-primary" href="#tickets">View entry details for this day</a></p>
     </div>
   </section>
 
@@ -255,7 +255,7 @@
             <li>Both stages</li>
             <li>General admission</li>
           </ul>
-          <a class="btn btn-outline" href="#faq" style="width: 100%;">Buy single day</a>
+          <a class="btn btn-outline" href="#faq" style="width: 100%;">View single-day details</a>
         </article>
         <article class="card featured">
           <span class="tag">Best value</span>
@@ -266,7 +266,7 @@
             <li>Both stages</li>
             <li>Priority entry lane</li>
           </ul>
-          <a class="btn btn-primary" href="#faq" style="width: 100%;">Buy 3-day pass</a>
+          <a class="btn btn-primary" href="#faq" style="width: 100%;">View weekend details</a>
         </article>
         <article class="card">
           <h3>VIP weekend</h3>
@@ -276,7 +276,7 @@
             <li>Viewing deck and lounge</li>
             <li>Festival poster and lanyard</li>
           </ul>
-          <a class="btn btn-outline" href="#faq" style="width: 100%;">Buy VIP</a>
+          <a class="btn btn-outline" href="#faq" style="width: 100%;">View VIP details</a>
         </article>
       </div>
       <p class="muted" style="margin-top: 24px;">Checkout is a demo link on this page: ticket buttons lead to the FAQ section for entry and refund details. No payment is collected here.</p>

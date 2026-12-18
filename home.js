@@ -263,6 +263,8 @@ loadPages().then(loaded => {
   mixer.disabled=false;
   mixer.onclick=()=>window.openMixer(grid.querySelector('article:not([hidden])')?.dataset.slug);
   document.querySelector('[data-count]').textContent=pages.length;
+  document.getElementById('signalTotal').textContent=pages.length;
+  document.getElementById('signalTypes').textContent=[...new Set(pages.map(p=>p.category).filter(Boolean))].length;
   if(window.bitOnStatic) document.querySelector('#mcp a').href='/mcp.html';
   document.querySelectorAll('.flow-card a').forEach(link => {
     const page = pages.find(p => '/'+p.slug === link.pathname);
