@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Alex Voss — Driver 27</title>
-<meta name="description" content="Move a circular lens over Alex Voss to reveal his racing helmet and suit. An interactive driver portrait.">
+<meta name="description" content="Move across Alex Voss to reveal flashes of his racing helmet and suit. An interactive driver portrait.">
 <link rel="preload" as="image" href="/sites/apex-driver/driver.webp">
 <style>
 @font-face{font-family:Anton;src:url(/sites/pulse-fitness/anton.ttf);font-display:swap}
 @font-face{font-family:Manrope;src:url(/fonts/manrope.woff2);font-display:swap}
-:root{--paper:#f8f5ed;--ink:#10100f;--orange:#ff510e;--pad:3vw;--size:min(105dvh,88vw);--r:min(18dvh,13vw)}
+:root{--paper:#f8f5ed;--ink:#10100f;--orange:#ff510e;--pad:3vw;--size:min(105dvh,88vw)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:800 14px Manrope,Arial,sans-serif}
-main{position:relative;height:100dvh;overflow:hidden;isolation:isolate;user-select:none;-webkit-user-select:none;touch-action:none;cursor:none}
+main{position:relative;height:100dvh;overflow:hidden;isolation:isolate;user-select:none;-webkit-user-select:none;touch-action:none}
 header,footer{position:absolute;z-index:4;left:var(--pad);right:var(--pad);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 header{top:max(2.3vh,env(safe-area-inset-top))}
 footer{bottom:max(4vh,env(safe-area-inset-bottom))}
@@ -31,11 +31,10 @@ button:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
 .portrait{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:var(--size);height:calc(var(--size)*.91);overflow:hidden}
 .portrait:before{content:'';position:absolute;top:0;left:5.55%;width:100%;aspect-ratio:1;background:url(/sites/apex-driver/driver.webp) left top / 200% 100% no-repeat;clip-path:inset(0 12.6% 0 0)}
 section .portrait{clip-path:polygon(0 0,100% 0,100% 90%,90% 90%,91.6% 94%,92.15% 96%,92.4% 98%,92.55% 100%,8.8% 100%,9% 98%,9.3% 96%,10% 94%,12% 90%,0 90%)}
-.race{background:#141414;color:var(--orange);clip-path:circle(var(--radius,0px) at var(--x,50%) var(--y,50%))}
+.race{background:#141414;color:var(--orange);clip-path:url(#strokes);opacity:0;transition:opacity 190ms ease-out}
+.race.active,main.full .race{opacity:1;transition:none}
+main.full .race{clip-path:none}
 .race .portrait:before{left:-45.45%;width:200%;background-size:100% 100%;aspect-ratio:2;transform:translateX(-25%);clip-path:inset(0 0 0 44.5%)}
-#ring{position:absolute;top:var(--y);left:var(--x);width:calc(2 * var(--radius));aspect-ratio:1;border:1px solid #fffc;box-shadow:0 0 0 1px #0002;border-radius:50%;transform:translate(-50%,-50%);display:grid;place-items:center;pointer-events:none}
-#ring:before,#ring:after{content:'';position:absolute;background:white;width:16px;height:1px;box-shadow:0 0 3px #0004}
-#ring:after{transform:rotate(90deg)}
 .number{font-size:11px;text-transform:uppercase;letter-spacing:.19em}
 .number strong{color:var(--orange);font:clamp(34px,5vw,80px)/1 Anton;letter-spacing:-.04em}
 #mode{font-size:12px;letter-spacing:.12em}
@@ -44,9 +43,8 @@ section .portrait{clip-path:polygon(0 0,100% 0,100% 90%,90% 90%,91.6% 94%,92.15%
 #mode[aria-checked=true] #toggle:after{transform:translateX(25px)}
 #hint{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:white;white-space:nowrap;text-shadow:0 1px 4px #000;pointer-events:none}
 #hint:before{content:'＋';margin-right:10px;color:var(--orange)}
-main.full{cursor:auto}
 main.full header,main.full footer{color:white}
-main.full #ring,main.full #hint{visibility:hidden}
+main.full #hint{visibility:hidden}
 dialog{width:min(445px,90vw);border:0;color:var(--ink);padding:32px;background:var(--paper)}
 dialog::backdrop{background:#12121299;backdrop-filter:blur(7px)}
 dialog button{position:absolute;right:22px;top:16px;width:44px;justify-content:center}
@@ -54,7 +52,7 @@ h2{font:56px/1 Anton;margin:22px 0}
 p{font:500 16px/1.55 Manrope,Arial}
 small{color:#b83b00;text-transform:uppercase;letter-spacing:.14em}
 @media(max-aspect-ratio:1/1){
- :root{--size:min(142vw,88dvh);--pad:5vw;--r:min(23vw,15dvh)}
+ :root{--size:min(142vw,88dvh);--pad:5vw}
  .name{inset:13% 3% 54%}
  .name span{width:48.8%}
  .brand{font-size:14px;gap:8px}.brand svg{width:44px}
@@ -68,7 +66,7 @@ small{color:#b83b00;text-transform:uppercase;letter-spacing:.14em}
 }
 @media(min-aspect-ratio:2/1){.name{inset-block:17% 25%}}
 @media(max-height:460px){header{top:0}.brand{font-size:12px}.brand svg{width:36px}button,#mode,.number{font-size:10px}.number strong{font-size:28px}#hint{font-size:9px}}
-@media(prefers-reduced-motion:reduce){#toggle:after{transition:none}}
+@media(prefers-reduced-motion:reduce){#toggle:after,.race{transition:none}}
 </style>
 </head>
 <body>
@@ -76,8 +74,11 @@ small{color:#b83b00;text-transform:uppercase;letter-spacing:.14em}
  <header><div class="brand"><svg viewBox="0 0 72 20" aria-hidden="true" fill="currentColor"><path d="M0 20 20 0h14L14 20zm19 0L39 0h14L33 20zm19 0L58 0h14L52 20z"/></svg>A / V</div>
  <button id="info">Driver info <span class="plus" aria-hidden="true">+</span></button></header>
  <section class="layer"><h1 class="name"><span><b>ALEX</b></span> <span><b>VOSS</b></span></h1><div class="portrait" role="img" aria-label="Alex Voss in a black T-shirt"></div></section>
+ <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+  <clipPath id="strokes"><path id="lines"/></clipPath>
+ </defs></svg>
  <div class="layer race" id="track" aria-hidden="true"><div class="name"><span><b>ALEX</b></span><span><b>VOSS</b></span></div><div class="portrait"></div></div>
- <div id="ring"></div>
+
  <div id="hint">Move to reveal</div>
  <footer><div class="number"><strong>27</strong> Driver</div>
  <button role="switch" aria-checked="false" id="mode">Race mode <span id="toggle"></span></button></footer>
@@ -86,75 +87,43 @@ small{color:#b83b00;text-transform:uppercase;letter-spacing:.14em}
  <button class="plus" aria-label="Close">×</button>
  <small>Driver 27 / Profile</small><h2 id="bio">ALEX VOSS</h2>
  <p>A fictional single-seater driver, captured in two moments. Off the track in a black tee. On the grid in a carbon helmet and a fireproof suit.</p>
- <p>Move your cursor or drag a finger across the portrait. Use Race mode to see the full kit. On a keyboard, use the arrow keys to move the lens and Escape to reset.</p>
+ <p>Move your cursor or drag a finger across the portrait. Use Race mode to see the full kit. On a keyboard, use the arrow keys to reveal streaks of the racing kit and Escape to reset.</p>
 </dialog>
 <script>
 const hero=document.querySelector('main'),mode=document.querySelector('#mode'),panel=document.querySelector('dialog');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const touch=matchMedia('(pointer:coarse)');
-let x,y,r,tx,ty,targetR,base,full=false,frame;
-const track=document.querySelector('#track'),ring=document.querySelector('#ring');
-// Two thin displaced strips share the exact sizing and artwork of the racing layer.
-const strips=[-1,1].map(dir=>{
-  const slice=track.cloneNode(true);
-  slice.removeAttribute('id');
-  slice.style.visibility='hidden';
-  slice.style.filter=dir<0?'hue-rotate(157deg)':'saturate(1.7)';
-  track.after(slice);
-  return slice;
-});
-let energy=0,lastTime=0;
-function glitch(time,distance){
-  const dt=Math.min(60,time-lastTime);
-  lastTime=time;
-  const active=!full&&!reduced.matches&&targetR===base&&r<=base;
-  energy=active?Math.max(Math.min(1,distance/(base*.2)),energy*Math.exp(-dt/57)):0;
-  if(energy<.035)energy=0;
-  ring.style.opacity=r>base*1.1||r<8?0:Math.max(0,1-energy*10);
-  if(!energy){
-    track.style.clipPath='';
-    for(const strip of strips)strip.style.visibility='hidden';
-    return;
-  }
-  // Approximate the lens with chords. Only the edges break into scan lines.
-  const left=[],right=[],phase=Math.floor(time/65);
-  const rows=46;
-  for(let i=0;i<rows;i++){
-    const dy=(i+.5)*2/rows-1;
-    const half=Math.sqrt(1-dy*dy)*r;
-    const noise=Math.sin(i*73.1+phase*1.78);
-    const shift=energy*r*.16*noise**9;
-    const top=Math.round(y+r*(dy-1/rows)),bottom=Math.round(y+r*(dy+1/rows));
-    const a=Math.round(x-half+shift),b=Math.round(x+half+shift);
-    left.push(a+'px '+top+'px',a+'px '+bottom+'px');
-    right.push(b+'px '+top+'px',b+'px '+bottom+'px');
-  }
-  track.style.clipPath='polygon('+left.concat(right.reverse()).join(',')+')';
-  strips.forEach((strip,i)=>{
-    const dir=i?1:-1;
-    const mid=y+dir*r*(.25+.23*Math.sin(phase+i));
-    const h=Math.max(1,energy*r*(i?.06:.025));
-    strip.style.visibility='visible';
-    strip.style.opacity=energy*.8;
-    strip.style.transform='translateX('+dir*energy*r*.13+'px)';
-    strip.style.clipPath='inset('+mid+'px '+(hero.clientWidth-x-r)+'px '+(hero.clientHeight-mid-h)+'px '+(x-r)+'px)';
-  });
+const track=document.querySelector('#track'),lines=document.querySelector('#lines');
+let tx,ty,scale,full=false,timeout,lastBurst=0,pattern;
+// Vertical offsets, lengths and weights keep clear gaps between the strokes.
+const strokes=[
+  [-.56,.48,.018],[-.42,.9,.045],[-.3,.55,.015],
+  [-.17,1.32,.09],[0,1.85,.17],[.15,1.05,.025],
+  [.27,1.48,.085],[.42,.6,.018],[.55,.92,.035]
+];
+function clearBurst(){
+  clearTimeout(timeout);
+  track.classList.remove('active');
+  pattern=null;
 }
-function animate(time){
-  frame=0;
-  const step=(v,t)=>reduced.matches||Math.abs(t-v)<.3?t:v+(t-v)*.32;
-  const distance=Math.hypot(tx-x,ty-y);
-  x=step(x,tx); y=step(y,ty); r=step(r,targetR);
-  hero.style.setProperty('--x',x+'px');
-  hero.style.setProperty('--y',y+'px');
-  hero.style.setProperty('--radius',r+'px');
-  glitch(time,distance);
-  if(energy||x!==tx||y!==ty||r!==targetR)frame=requestAnimationFrame(animate);
-}
-function draw(){if(!frame)frame=requestAnimationFrame(animate)}
-function place(){
-  const rect=document.querySelector('.portrait').getBoundingClientRect();
-  tx=rect.left+rect.width*.623;ty=rect.top+rect.width*.415;
+function reveal(){
+  const now=performance.now();
+  // Hold the pattern across frames so the lines follow the pointer smoothly.
+  if(!pattern||(!reduced.matches&&now-lastBurst>105)){
+    lastBurst=now;
+    const jitter=()=>reduced.matches?0:Math.random()-.5;
+    pattern=strokes.map(([y,w,h])=>[
+      jitter()*.78,y+jitter()*.045,w*(1+jitter()*.55),h*(1+jitter()*.55)
+    ]);
+  }
+  lines.setAttribute('d',pattern.map(([x,y,w,h])=>{
+    const left=Math.round(tx+(x-w/2)*scale),top=Math.round(ty+(y-h/2)*scale);
+    const width=Math.round(w*scale),height=Math.max(1,Math.round(h*scale));
+    return 'M'+left+' '+top+'h'+width+'v'+height+'h-'+width+'Z';
+  }).join(''));
+  track.classList.add('active');
+  clearTimeout(timeout);
+  timeout=setTimeout(clearBurst,140);
 }
 function layout(){
   for(const text of document.querySelectorAll('.name b')){
@@ -162,25 +131,23 @@ function layout(){
     const sy=slot.clientHeight/87;
     text.style.transform='translateY('+(-6*sy)+'px) scale('+slot.clientWidth/text.offsetWidth+','+sy+')';
   }
-  const probe=document.createElement('div');
-  probe.style='position:absolute;width:var(--r)';
-  hero.append(probe);base=probe.offsetWidth;probe.remove();
-  place();x=tx;y=ty;r=targetR=full?Math.hypot(hero.clientWidth,hero.clientHeight):base;draw();
+  const rect=document.querySelector('.portrait').getBoundingClientRect();
+  scale=rect.width*.19;
+  tx=rect.left+rect.width*.5;
+  ty=rect.top+rect.width*.38;
+  clearBurst();
 }
 function toggle(on){
   full=on;
   hero.classList.toggle('full',on);
   mode.setAttribute('aria-checked',on);
   document.querySelector('.portrait').setAttribute('aria-label',on?'Alex Voss in a racing helmet and suit':'Alex Voss in a black T-shirt');
-  if(!on)place();
-  targetR=on?Math.hypot(hero.clientWidth,hero.clientHeight):base;
-  draw();
+  clearBurst();
 }
 function move(e){
   if(full||!e.isPrimary||e.target.closest('button'))return;
   tx=e.clientX;ty=e.clientY;
-  targetR=base;
-  draw();
+  reveal();
 }
 hero.onpointerdown=e=>{
   if(e.target.closest('button')||full)return;
@@ -188,7 +155,7 @@ hero.onpointerdown=e=>{
   move(e);
 };
 hero.onpointermove=move;
-hero.onpointerleave=e=>{if(!full&&e.pointerType==='mouse'){targetR=0;draw()}};
+hero.onpointerleave=hero.onpointercancel=clearBurst;
 mode.onclick=()=>toggle(!full);
 document.querySelector('#info').onclick=()=>panel.showModal();
 panel.querySelector('button').onclick=()=>panel.close();
@@ -209,7 +176,7 @@ document.onkeydown=e=>{
   e.preventDefault();
   tx=Math.min(hero.clientWidth,Math.max(0,tx+(e.key==='ArrowRight'?32:e.key==='ArrowLeft'?-32:0)));
   ty=Math.min(hero.clientHeight,Math.max(0,ty+(e.key==='ArrowDown'?32:e.key==='ArrowUp'?-32:0)));
-  targetR=base;draw();
+  reveal();
 };
 document.querySelector('#hint').textContent=touch.matches?'Drag to reveal':'Move to reveal';
 window.addEventListener('resize',layout);
