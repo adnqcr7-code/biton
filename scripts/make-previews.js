@@ -16,11 +16,20 @@ const catalog = JSON.parse(fs.readFileSync(path.join(root, "catalog.json"), "utf
 const BEST = {
   "tempo": { w: 760, h: 560, act: async (p) => { await p.click('button:has-text("Start focus")'); await p.waitForTimeout(1400); } },
   "palette-studio": { w: 820, h: 560 },
-  "field-notes": { w: 820, h: 560, act: async (p) => {
-    const box = p.getByPlaceholder(/Write a note/);
-    for (const t of ["Ideas for Saturday", "Packing list — camera, charger, snacks", "Quote: make it simple, but significant"]) {
-      await box.fill(t); await p.click('button:has-text("Add note")'); await p.waitForTimeout(300);
-    } } },
+  "field-notes": { w: 1280, h: 800, act: async (p) => {
+    for (const [title,body] of [
+      ["Packing list", "Notebook, camera, spare pencils."],
+      ["Sketchbook ideas", "Study shadows at the edge of the trail."],
+      ["Morning on the trail", "The ferns were still curled up when I reached the stream.\n\nA wren landed on the footbridge, shook the rain from its wings and disappeared into the reeds."]]) {
+      await p.click("#new");
+      await p.fill("#title",title);
+      await p.fill("#folder","Journal");
+      await p.fill("#editor",body);
+    }
+    await p.click("#pin");
+  } },
+  "pulse-fitness": { w: 1280, h: 800 },
+  "clearcast": { w: 1280, h: 800 },
   "streak-habits": { w: 860, h: 560, act: async (p) => {
     for (const t of ["Read 10 pages", "Morning walk", "No phone after 10pm"]) {
       await p.fill('input[placeholder^="New habit"]', t); await p.click('button:has-text("Add")'); await p.waitForTimeout(250);

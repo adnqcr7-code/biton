@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse Fitness — Train your way</title>
+<meta name="description" content="Choose a workout program and track your week on this device.">
+<style>
+@font-face{font-family:Anton;src:url(/sites/pulse-fitness/anton.ttf);font-display:swap}
+@font-face{font-family:Manrope;src:url(/fonts/manrope.woff2)}
+*{box-sizing:border-box}
+:root{--lime:#d2ff31;--line:#363635;color-scheme:dark}
+body{margin:0;background:#080808;color:white;font:550 16px/1.55 Manrope,system-ui}
+header,section,footer{padding-inline:max(6vw,(100vw - 1260px)/2)}
+header,nav,.actions,.track-head,.tabs{display:flex;align-items:center;gap:16px}
+header{justify-content:space-between;height:78px;border-bottom:1px solid var(--line)}
+a{color:inherit;text-decoration:none}
+a:hover,em{color:var(--lime)}
+em{font-style:normal}
+nav{gap:30px;font-size:14px}
+.brand,h1,h2,h3{font:400 30px/1 Anton,Impact,sans-serif;text-transform:uppercase;transform:skew(-9deg);width:fit-content;margin:0}
+.brand{font-size:25px}
+.brand span{color:var(--lime)}
+.hero{background:linear-gradient(90deg,#0005,transparent),url(/sites/pulse-fitness/run.webp) center 28%/cover;min-height:540px;display:flex;align-items:center;padding-block:48px}
+h1{font-size:clamp(85px,9.5vw,140px);line-height:.95;letter-spacing:-.025em;margin-left:.15em}
+.actions{margin-top:32px;flex-wrap:wrap}
+button,.btn{font:800 14px Manrope,system-ui;cursor:pointer;padding:14px 20px;border:1px solid var(--line);border-radius:7px;background:#121212;color:white;min-height:46px}
+.btn,button:hover,button[aria-pressed=true]{background:var(--lime);color:#0c1001;border-color:var(--lime)}
+.btn:hover{background:white;color:black}
+section:not(.hero){padding-block:52px;border-top:1px solid var(--line)}
+h2{font-size:clamp(36px,4vw,58px)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}
+article{display:flex;flex-direction:column;align-items:start;padding:28px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(140deg,#222,#101010 80%)}
+article:has([aria-pressed=true]){border-color:var(--lime)}
+small{color:var(--lime);font-size:12px;letter-spacing:.12em;font-weight:800;text-transform:uppercase}
+h3{margin-top:26px;font-size:clamp(25px,2.8vw,42px)}
+p,footer{color:#c2c2c0}
+article button{margin-top:auto}
+#tracker{background:#101010}
+.track-head{justify-content:space-between}
+#ring{--fill:0%;background:conic-gradient(var(--lime) var(--fill),#323232 0);border-radius:50%;padding:8px}
+#score{display:grid;place-items:center;width:94px;height:94px;border-radius:50%;background:#101010;font:30px Anton}
+.tabs{margin:22px 0;flex-wrap:wrap;gap:8px}
+label{display:flex;gap:16px;padding:20px 0;align-items:center;border-top:1px solid var(--line);cursor:pointer}
+label:has(:checked){color:var(--lime)}
+input{accent-color:var(--lime);width:25px;height:25px;flex:none}
+footer{padding-block:24px;font-size:14px}
+@media(max-width:760px){
+ nav{gap:14px;font-size:13px}.brand{font-size:20px}nav a:last-child{display:none}
+ .hero{background-image:linear-gradient(0deg,#000 0%,transparent 72%),url(/sites/pulse-fitness/run.webp);background-position:95% top;align-items:end;min-height:560px;padding-bottom:28px}
+ h1{font-size:78px;text-shadow:0 3px 16px #0007}
+ .cards{grid-template-columns:1fr}.actions{gap:10px}.btn,button{padding:13px}
+ #score{width:64px;height:64px;font-size:22px}
+ .track-head{align-items:start}.tabs button{flex:auto}
+}
+</style>
+</head>
+<body>
+<header><a class="brand" href="#top">Pulse<span>Fitness</span></a><nav><a href="#plans">Programs</a><a href="#tracker">Tracker</a><a href="#pricing">Pricing</a></nav></header>
+<main id="top">
+<section class="hero"><div>
+<h1>Train<br>your<br><em>way.</em></h1>
+<div class="actions"><a class="btn" href="#plans">Choose a program ↘</a><a href="#tracker">My week →</a></div>
+</div></section>
+<section id="plans"><h2>Workout programs</h2><div class="cards" id="programs"></div></section>
+<section id="tracker">
+<div class="track-head"><div><small id="week"></small><h2 id="active"></h2><p id="progress" aria-live="polite"></p></div>
+<div id="ring"><span id="score"></span></div></div>
+<p role="status" id="trial-status"></p><div id="sessions" class="tabs" role="group" aria-label="Select session"></div>
+<div id="steps"></div>
+<p id="storage">Progress stays in this browser. A new week starts on Monday.</p>
+</section>
+<section id="pricing"><h2>Memberships</h2>
+<p>Preview a seven-day trial. No account or payment required.</p>
+<div class="cards">
+<article><small>Basic</small><h3>$0 / month</h3><p>Start Moving and weekly tracking.</p><button data-tier="Basic">Preview Basic</button></article>
+<article><small>Plus</small><h3>$9 / month</h3><p>All three programs and weekly tracking.</p><button data-tier="Plus">Preview Plus</button></article>
+<article><small>Pro</small><h3>$19 / month</h3><p>Plus membership and personalized coaching.</p><button data-tier="Pro">Preview Pro</button></article>
+</div>
+</section>
+</main>
+<footer>Pulse Fitness · Demo memberships only. No enrollment or billing.</footer>
+<script>
+const $ = id => document.getElementById(id);
+const plans = [
+  ['Start Moving','Walking and easy bodyweight movement',['Walk at a comfortable pace','Practice sit-to-stands from a stable chair','Take a relaxed walk outside']],
+  ['Balanced Week','A mix of strength, cardio and mobility',['Practice wall push-ups and chair squats','Walk or cycle at an easy pace','Explore gentle shoulder and ankle mobility','Alternate steady walking and easy recovery']],
+  ['Build Strength','Controlled bodyweight sessions',['Practice slow chair squats','Try wall push-ups with elbows close','Practice supported calf raises','Combine chair squats and wall push-ups']]
+];
+function monday(){
+  const d = new Date();
+  d.setDate(d.getDate()-(d.getDay()+6)%7);
+  return d.toDateString();
+}
+const key='pulse-week-v1';
+let state={week:monday(),plan:1,done:{}};
+function warn(){ $('storage').textContent='Storage unavailable. Progress is temporary.' }
+try{
+  const old=JSON.parse(localStorage.getItem(key));
+  if(old?.week===state.week && Number.isInteger(old.plan) && plans[old.plan] && old.done && typeof old.done==='object') state=old;
+}catch{warn()}
+let session=0;
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(state))}catch{warn()}
+}
+function button(text,action){
+  const b=document.createElement('button');
+  b.textContent=text;
+  b.onclick=action;
+  return b;
+}
+function select(i){
+  state.plan=i;
+  session=0;
+  save();
+  show();
+  location.hash='tracker';
+}
+plans.forEach(([name,desc,list],i)=>{
+  const card=document.createElement('article');
+  card.innerHTML='<small>0'+(i+1)+' / '+list.length+' sessions</small><h3>'+name+'</h3><p>'+desc+'</p>';
+  const b=button('Select '+name,()=>select(i));
+  b.dataset.plan=name;
+  card.append(b);
+  $('programs').append(card);
+});
+function show(){
+  const [name,,list]=plans[state.plan];
+  $('week').textContent='Week of '+state.week;
+  $('active').textContent=name;
+  document.querySelectorAll('[data-plan]').forEach((b,i)=>b.setAttribute('aria-pressed',i===state.plan));
+  $('sessions').replaceChildren();
+  list.forEach((_,i)=>{
+    const b=button('Session '+(i+1),()=>{session=i;show();$('sessions').children[i].focus()});
+    b.setAttribute('aria-pressed',i===session);
+    $('sessions').append(b);
+  });
+  $('steps').replaceChildren();
+  ['Warm up with easy movement',list[session],'Cool down and stretch gently'].forEach((text,i)=>{
+    const label=document.createElement('label'), box=document.createElement('input');
+    const id=[state.plan,session,i].join('-');
+    box.type='checkbox';
+    box.checked=!!state.done[id];
+    box.onchange=()=>{state.done[id]=box.checked;save();progress()};
+    label.append(box,text);
+    $('steps').append(label);
+  });
+  progress();
+}
+function progress(){
+  const total=plans[state.plan][2].length;
+  let count=0,finished=0;
+  for(let i=0;i<total;i++){
+    const n=[0,1,2].filter(k=>state.done[[state.plan,i,k].join('-')]).length;
+    count+=n;
+    if(n===3)finished++;
+    $('sessions').children[i].textContent='Session '+(i+1)+(n===3?' ✓':'');
+  }
+  const pct=Math.round(100*count/(3*total))+'%';
+  $('score').textContent=pct;
+  $('ring').style.setProperty('--fill',pct);
+  $('progress').textContent=finished+' of '+total+' sessions complete · '+count+' of '+total*3+' steps';
+}
+document.querySelectorAll('[data-tier]').forEach(b=>b.onclick=()=>{
+  const tier=b.dataset.tier;
+  $('trial-status').textContent=tier+' demo selected. No subscription started.';
+  select(tier==='Basic'?0:state.plan);
+});
+show();
+</script>
+</body>
+</html>
