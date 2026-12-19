@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.33.1
+
+- MCP `list_pages`/`search_designs` now return a compact page list (slug, name, url, job, palette, screenshot) instead of full records with prompts — the old ~60KB response was truncated by agent tool outputs. `&full=1` restores full records; `&limit=&offset=` pages through.
+- New MCP `get_screenshot?slug=` tool returns a page's real screenshot URL (or the image itself with `&format=image`), so agents without a browser can still see a design. `get_design` also carries the absolute `screenshot` URL.
+
 ## 0.33.0 — 2026-12-18
 
 - Rebuilt six motion sites visual-first: Before / After Hero (building-only blueprint with architect annotations), Parallax Depth (Glasshouse magazine cover, real layered depth, minimal text), Particle Portrait (giant type behind the point-cloud face), Image Accordion (full-bleed Meridian strips), Spiral Gallery (bright orbit atlas, front plate tells its story), ASCII Animation (Apollo marble bust in an editorial frame). New real screenshot previews for all six. Library stays 47 sites.

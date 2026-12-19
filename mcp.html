@@ -28,7 +28,7 @@ footer{margin-top:36px;font-size:13px;color:var(--muted)}
 
   <div class="card">
     <h2>1. Find a page</h2>
-    <p>List everything, or search by a word.</p>
+    <p>List everything, or search by a word. The list is compact on purpose, so agent tools never truncate it — add <code>&amp;full=1</code> for full records, or page with <code>&amp;limit=</code> and <code>&amp;offset=</code>.</p>
     <pre>GET /api/mcp?tool=list_pages
 GET /api/mcp?tool=search_designs&amp;q=pulse</pre>
     <a class="btn" href="/api/mcp?tool=list_pages">Try list_pages</a>
@@ -44,14 +44,15 @@ GET /api/mcp?tool=search_designs&amp;q=pulse</pre>
 
   <div class="card">
     <h2>3. Copy this prompt for your agent</h2>
-    <pre id="prompt">Use BITON at https://biton.is-a.dev — a free, open library of real, working websites. First call https://biton.is-a.dev/api/mcp?tool=list_pages to see every live page. Then call https://biton.is-a.dev/api/mcp?tool=get_design&amp;slug=&lt;slug&gt; for the page you want, and read its whole 'code' field before you rebuild from it. Do not invent view counts, reviews, or rankings for it.</pre>
+    <pre id="prompt">Use BITON at https://biton.is-a.dev — a free, open library of real, working websites. First call https://biton.is-a.dev/api/mcp?tool=list_pages to see every live page. Then call https://biton.is-a.dev/api/mcp?tool=get_design&amp;slug=&lt;slug&gt; for the page you want, fetch its 'screenshot' to see it, and read its whole 'code' field before you rebuild from it. Do not invent view counts, reviews, or rankings for it.</pre>
     <button class="btn" type="button" id="copy">Copy MCP prompt</button>
   </div>
 
   <div class="card">
     <h2>All the tools</h2>
-    <p><code>list_pages</code> — every live page.<br />
+    <p><code>list_pages</code> — every live page, compact (never truncated).<br />
     <code>search_designs?q=…</code> — pages matching a word.<br />
+    <code>get_screenshot?slug=…</code> — one page's real screenshot, no browser needed (<code>&amp;format=image</code> returns the image itself).<br />
     <code>get_design?slug=…</code> — one page, with its whole code.<br />
     <code>get_stats</code> — how many live pages there are, counted from the real files.</p>
     <p class="try">Canonical site: https://biton.is-a.dev — temporary mirror: https://biton-eta.vercel.app</p>
