@@ -86,13 +86,13 @@ Pick a page with list_pages or search_designs, open its live URL to click throug
 - [Ruckus](https://biton.is-a.dev/ruckus): Explore campaign posters and download a project brief.
 - [Glyph Press](https://biton.is-a.dev/glyph-press): Typeset a kinetic specimen and copy its CSS.
 - [Phase Space](https://biton.is-a.dev/phase-space): Integrate a Lorenz system and explore its attractor.
-- [Veloce](https://biton.is-a.dev/veloce): Scroll through a rotating electric concept coupe.
-- [Umbra](https://biton.is-a.dev/umbra): Deploy the solar arrays of a satellite.
+- [Veloce](https://biton.is-a.dev/veloce): Explore an electric coupe in four chapters and rotate its 3D model.
+- [Umbra](https://biton.is-a.dev/umbra): Deploy solar arrays and separate satellite modules in orbit.
 - [Spool](https://biton.is-a.dev/spool): Configure and rotate a ribbed side table.
 - [Strata](https://biton.is-a.dev/strata): Tour two residences and inspect construction notes.
 - [Stillwater](https://biton.is-a.dev/stillwater): Browse a landscape triptych with keyboard navigation.
 - [Kigi](https://biton.is-a.dev/kigi): Choose a stool size and manage a saved basket.
-- [Focal](https://biton.is-a.dev/focal): Inspect the controls of a digital rangefinder.
+- [Focal](https://biton.is-a.dev/focal): Compose, expose and save a photograph in a rangefinder simulator.
 - [Relief](https://biton.is-a.dev/relief): Curate a print from movable abstract shapes.
 - [Margin](https://biton.is-a.dev/margin): Train a nearest-neighbor classifier in your browser.
 - [Stringkit](https://biton.is-a.dev/stringkit): Test and copy JavaScript text utility functions.

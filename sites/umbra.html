@@ -1,193 +1,724 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><title>Umbra — Aerospace</title
-  ><style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      background: #061123;
-      color: #d9edff;
-      font:
-        16px Arial,
-        sans-serif;
-    }
-    button,
-    input,
-    select,
-    textarea {
-      font: inherit;
-      color: inherit;
-      accent-color: currentColor;
-    }
-    button,
-    select {
-      cursor: pointer;
-      background: transparent;
-      border: 1px solid;
-      padding: 0.65em 1em;
-    }
-    button:hover {
-      opacity: 0.72;
-    }
-    button:focus-visible {
-      outline: 3px solid currentColor;
-      outline-offset: 3px;
-    }
-    h1,
-    p {
-      margin: 0;
-    }
-    canvas {
-      display: block;
-    }
-    body {
-      padding: 3vw;
-      background-image: radial-gradient(#304862 1px, transparent 1px);
-      background-size: 33px 33px;
-    }
-    header,
-    footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      font: 14px monospace;
-    }
-    main {
-      height: 62vh;
-      touch-action: pan-y;
-      cursor: grab;
-    }
-    h1 {
-      font: normal 9vw/1 Arial;
-      letter-spacing: -0.08em;
-    }
-    footer {
-      border-top: 1px solid;
-      padding-top: 24px;
-      color: #85deff;
-    }
-    input {
-      width: 42vw;
-    }
-  </style>
-  <header>
-    <h1>Umbra–7</h1>
-    ORBITAL SYSTEMS / DRAG TO TURN
-  </header>
-  <main></main>
-  <footer>
-    <label>Array deployment <input type="range" value="85" /></label
-    ><output></output><button>Exploded view</button>
-  </footer>
-  <script type="module">
-    import * as T from "/sites/onyx-audio/three.module.js";
-    const scene = new T.Scene(),
-      group = new T.Group(),
-      camera = new T.PerspectiveCamera(33, 1, 0.1, 100);
-    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
-    const stage = document.querySelector("main");
-    stage.append(renderer.domElement);
-    scene.add(group, new T.HemisphereLight(0xffffff, 0x536078, 1.9));
-    const key = new T.DirectionalLight(0xfff4db, 3);
-    key.position.set(3, 6, 4);
-    scene.add(key);
-    const rim = new T.DirectionalLight(0xbbeaff, 3);
-    rim.position.set(-5, 2, -4);
-    scene.add(rim);
-    function mesh(geo, color, x = 0, y = 0, z = 0) {
-      const obj = new T.Mesh(
-        geo,
-        new T.MeshStandardMaterial({ color, roughness: 0.31, metalness: 0.42 }),
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Umbra–7 / Orbital systems</title>
+    <style>
+      @font-face {
+        font-family: Manrope;
+        src: url(/fonts/manrope.woff2);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        color: #f5f9ff;
+        background: #020305 url(/art/orbit.webp) center bottom/cover fixed;
+        font:
+          14px Manrope,
+          sans-serif;
+        --edge: 4vw;
+        --line: 1px solid #ffffff52;
+        --blue: #a9ddff;
+      }
+      header,
+      footer,
+      nav,
+      .control {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      header,
+      footer {
+        margin: 0 var(--edge);
+      }
+      header {
+        height: 84px;
+        border-bottom: var(--line);
+      }
+      button,
+      input {
+        cursor: pointer;
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        border: none;
+        background: none;
+        padding: 0;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 6px;
+      }
+      button:hover {
+        color: var(--blue);
+      }
+      header strong {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        line-height: 1.1;
+        letter-spacing: 0.18em;
+        font-size: 12px;
+      }
+      header svg {
+        width: 46px;
+      }
+      small,
+      output,
+      header span,
+      dt,
+      aside,
+      footer label,
+      nav button,
+      .action {
+        font: 11px/1.5 monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+      }
+      header span {
+        color: #b9cee1;
+      }
+      main {
+        position: relative;
+        height: calc(100svh - 200px);
+        min-height: 540px;
+      }
+      #stage {
+        position: absolute;
+        inset: 0 0 0 26%;
+        touch-action: pan-y;
+        cursor: grab;
+        overflow: hidden;
+      }
+      #stage:active {
+        cursor: grabbing;
+      }
+      canvas {
+        display: block;
+      }
+      section {
+        position: absolute;
+        top: 15%;
+        left: var(--edge);
+        width: 27%;
+        pointer-events: none;
+      }
+      h1 {
+        font: 400 6.35vw/1 Manrope;
+        letter-spacing: -0.075em;
+        margin: 16px 0;
+      }
+      small {
+        color: var(--blue);
+      }
+      h2 {
+        font-weight: 500;
+        font-size: 22px;
+        letter-spacing: -0.03em;
+        margin: 10px 0;
+      }
+      p {
+        font: 15px/1.63 Manrope;
+        color: #c9d6e2;
+        max-width: 32ch;
+        margin: 14px 0 28px;
+      }
+      .action {
+        pointer-events: auto;
+        border: var(--line);
+        padding: 14px 19px;
+        border-radius: 2px;
+        background: #070c1199;
+      }
+      .action:hover {
+        border-color: white;
+      }
+      nav button {
+        padding: 12px 0;
+        border-bottom: 1px solid transparent;
+        color: #a3afbb;
+      }
+      nav button[aria-pressed="true"] {
+        border-color: white;
+        color: white;
+      }
+      aside {
+        position: absolute;
+        right: var(--edge);
+        bottom: 5%;
+        text-align: right;
+        pointer-events: none;
+        text-shadow: 0 1px 6px black;
+      }
+      aside b {
+        display: block;
+        letter-spacing: 0.2em;
+        margin-bottom: 4px;
+      }
+      footer {
+        height: 116px;
+        border-top: var(--line);
+        position: relative;
+      }
+      body:after {
+        content: "";
+        position: fixed;
+        inset: auto 0 0;
+        height: 34vh;
+        z-index: -1;
+        background: linear-gradient(transparent, #02060cf5);
+      }
+      dl {
+        display: flex;
+        gap: 4vw;
+        margin: 0;
+      }
+      dt {
+        color: #a6c4dc;
+      }
+      dd {
+        margin: 6px 0 0;
+        font: 18px monospace;
+      }
+      dd span {
+        font-size: 12px;
+      }
+      footer label {
+        display: grid;
+        gap: 8px;
+        min-width: 21vw;
+      }
+      input {
+        width: 100%;
+        margin: 0;
+        accent-color: white;
+      }
+      output {
+        color: var(--blue);
+        float: right;
+      }
+      #reset {
+        font: 24px Arial;
+        border: var(--line);
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+      }
+      #ruler {
+        position: absolute;
+        top: 6%;
+        right: var(--edge);
+        height: 15px;
+        width: 17%;
+        background: repeating-linear-gradient(
+          to right,
+          #bed8ef80 0 1px,
+          transparent 1px 9%
+        );
+        border-block-start: var(--line);
+        pointer-events: none;
+      }
+      @media (max-width: 960px) {
+        header span,
+        #ruler {
+          display: none;
+        }
+        main {
+          min-height: 660px;
+        }
+        #stage {
+          inset: 28% 0 4%;
+        }
+        section {
+          width: 90%;
+          top: 4%;
+        }
+        h1 {
+          font-size: 9vw;
+        }
+        section p {
+          max-width: 48ch;
+          margin: 8px 0;
+        }
+        section button {
+          position: absolute;
+          right: 0;
+          top: 25px;
+        }
+        dd {
+          font-size: 15px;
+        }
+        dl {
+          gap: 20px;
+        }
+        aside {
+          bottom: 2%;
+        }
+      }
+      @media (max-width: 640px) {
+        body {
+          --edge: 5vw;
+          background-position: 58% bottom;
+        }
+        header {
+          height: 66px;
+        }
+        header strong {
+          font-size: 0;
+          gap: 0;
+        }
+        header svg {
+          width: 37px;
+        }
+        nav {
+          gap: 14px;
+        }
+        nav button {
+          font-size: 10px;
+        }
+        main {
+          height: calc(100svh - 222px);
+          min-height: 540px;
+        }
+        section {
+          top: 5%;
+        }
+        h1 {
+          font-size: 13vw;
+          margin: 10px 0;
+        }
+        h2 {
+          font-size: 17px;
+        }
+        section button {
+          position: static;
+        }
+        .action {
+          padding: 8px 12px;
+          font-size: 10px;
+        }
+        section p {
+          font-size: 13px;
+          max-width: 37ch;
+          margin-bottom: 14px;
+        }
+        #stage {
+          inset: 40% 0 6%;
+        }
+        aside {
+          font-size: 9px;
+          bottom: 1%;
+        }
+        footer {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 14px;
+          padding: 16px 0;
+          height: auto;
+        }
+        dl {
+          justify-content: space-between;
+        }
+        dt,
+        footer label {
+          font-size: 10px;
+        }
+        .control label {
+          flex: 1;
+        }
+        #reset {
+          flex: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg
+          viewBox="0 0 64 64"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+        >
+          <circle cx="32" cy="32" r="25" />
+          <ellipse
+            cx="32"
+            cy="32"
+            rx="38"
+            ry="8"
+            transform="rotate(-41 32 32)"
+          />
+          <circle cx="47" cy="10" r="4" fill="white" /></svg
+        >ORBITAL<br />SYSTEMS</strong
+      ><span>Engineering model　/　U–07</span>
+      <nav>
+        <button aria-pressed="true">Overview</button><button>Power</button
+        ><button>Optics</button>
+      </nav>
+    </header>
+    <main>
+      <div
+        id="stage"
+        aria-label="Satellite model. Drag to turn or use arrow keys."
+        tabindex="0"
+      ></div>
+      <div id="ruler"></div>
+      <section>
+        <small>Earth observation platform</small>
+        <h1>Umbra–7</h1>
+        <h2></h2>
+        <p aria-live="polite">
+          Twin solar wings power an optical instrument in low Earth orbit. Fold
+          the arrays or separate the modules to see how they fit.
+        </p>
+        <button class="action">Exploded view</button>
+      </section>
+      <aside><b>↔　Drag to rotate</b>Arrow keys to adjust</aside>
+    </main>
+    <footer>
+      <dl>
+        <div>
+          <dt>Altitude</dt>
+          <dd>520 <span>km</span></dd>
+        </div>
+        <div>
+          <dt>Orbit period</dt>
+          <dd id="period"></dd>
+        </div>
+        <div>
+          <dt>Wingspan</dt>
+          <dd id="span"></dd>
+        </div>
+      </dl>
+      <div class="control">
+        <label
+          ><span>Array deployment <output></output></span
+          ><input
+            type="range"
+            min="0"
+            max="100"
+            value="100"
+            aria-label="Array deployment" /></label
+        ><button
+          id="reset"
+          aria-label="Reset orientation and panels"
+          title="Reset model"
+        >
+          ↺
+        </button>
+      </div>
+    </footer>
+    <script type="module">
+      import * as T from "/sites/onyx-audio/three.module.js";
+      const $ = (s) => document.querySelector(s),
+        stage = $("#stage"),
+        slider = $("input"),
+        tabs = [...document.querySelectorAll("nav button")];
+      const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
+      stage.append(renderer.domElement);
+      const scene = new T.Scene(),
+        camera = new T.OrthographicCamera(-5, 5, 3, -3, 0.1, 100);
+      camera.position.z = 15;
+      const craft = new T.Group();
+      scene.add(craft, new T.HemisphereLight(0xd5eaff, 0x7396d4, 1.6));
+      for (const [x, y, z, power, col] of [
+        [4, 7, 3, 2.5, 0xfff4db],
+        [-4, -4, -3, 4, 0x99ccff],
+        [-5, 1, 4, 0.65, 0xffffff],
+      ]) {
+        const sun = new T.DirectionalLight(col, power);
+        sun.position.set(x, y, z);
+        scene.add(sun);
+      }
+      const mat = (color, metalness = 0.45, roughness = 0.37) =>
+        new T.MeshStandardMaterial({ color, metalness, roughness });
+      const steel = mat(0xbfc9d1),
+        white = mat(0xfff9ec, 0.36),
+        black = mat(0x191c20),
+        gold = mat(0xe7a235, 0.62),
+        glass = mat(0x144a67, 0.55, 0.16);
+      function group(parent = craft) {
+        const g = new T.Group();
+        parent.add(g);
+        return g;
+      }
+      function mesh(parent, geo, m, x, y, z) {
+        const o = new T.Mesh(geo, m);
+        o.position.set(x, y, z);
+        parent.add(o);
+        return o;
+      }
+      const box = (p, m, x, y, z, w, h, d) =>
+        mesh(p, new T.BoxGeometry(w, h, d), m, x, y, z);
+      function disk(p, m, x, y, z, r, h) {
+        const o = mesh(p, new T.CylinderGeometry(r, r, h, 48), m, x, y, z);
+        o.rotation.x = Math.PI / 2;
+        return o;
+      }
+      function rod(parent, m, a, b, r = 0.015) {
+        let from = new T.Vector3(...a),
+          to = new T.Vector3(...b),
+          dir = to.clone().sub(from);
+        const o = mesh(
+          parent,
+          new T.CylinderGeometry(r, r, dir.length(), 8),
+          m,
+          ...from.lerp(to, 0.5).toArray(),
+        );
+        o.quaternion.setFromUnitVectors(
+          new T.Vector3(0, 1, 0),
+          dir.normalize(),
+        );
+        return o;
+      }
+      // A deterministic crinkled foil surface catches light on individual facets.
+      let seed = 17;
+      const noise = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const foil = new T.BoxGeometry(
+        1.36,
+        1.34,
+        1.31,
+        27,
+        27,
+        27,
+      ).toNonIndexed();
+      const pos = foil.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const v = new T.Vector3().fromBufferAttribute(pos, i);
+        const f =
+          1 +
+          0.018 * Math.sin(v.x * 58 + v.y * 13) * Math.cos(v.z * 44 - v.y * 50);
+        pos.setXYZ(i, v.x * f, v.y * f, v.z * f);
+      }
+      foil.computeVertexNormals();
+      mesh(craft, foil, gold, 0, 0, 0);
+      for (const s of [-1, 1]) {
+        for (const t of [-1, 1]) {
+          box(craft, steel, s * 0.69, t * 0.67, 0, 0.065, 0.065, 1.47);
+          box(craft, steel, s * 0.69, 0, t * 0.67, 0.058, 1.36, 0.06);
+          box(craft, steel, 0, s * 0.68, t * 0.68, 1.4, 0.06, 0.06);
+          disk(craft, black, s * 0.53, t * 0.53, 0.71, 0.076, 0.17);
+          disk(craft, steel, s * 0.53, t * 0.53, 0.81, 0.052, 0.045);
+        }
+        for (let n = 0; n < 9; n++)
+          box(
+            craft,
+            black,
+            s * 0.692,
+            0.28,
+            n * 0.085 - 0.35,
+            0.04,
+            0.43,
+            0.043,
+          );
+        rod(craft, steel, [s * 0.62, -0.59, 0], [s * 1.05, -1.19, 0.5]);
+        rod(
+          craft,
+          white,
+          [s * 1.05, -1.19, 0.5],
+          [s * 1.18, -1.38, 0.66],
+          0.026,
+        );
+      }
+      const optics = group(),
+        dish = group();
+      for (const [r, z, h, m] of [
+        [0.48, 0, 0.15, steel],
+        [0.42, 0.15, 0.27, black],
+        [0.43, 0.3, 0.03, white],
+        [0.39, 0.4, 0.19, black],
+        [0.34, 0.5, 0.03, steel],
+        [0.3, 0.52, 0.025, glass],
+        [0.23, 0.535, 0.014, black],
+        [0.18, 0.55, 0.015, glass],
+      ])
+        disk(optics, m, 0, 0, z, r, h);
+      for (let n = 0; n < 8; n++)
+        disk(optics, steel, 0, 0, 0.07 + n * 0.026, 0.425, 0.006);
+      rod(dish, steel, [0, 0, 0], [0, 0.35, 0], 0.09);
+      const bell = mesh(
+        dish,
+        new T.LatheGeometry(
+          Array.from(
+            { length: 16 },
+            (_, i) => new T.Vector2(i * 0.035, i * i * 0.00092),
+          ),
+          56,
+        ),
+        white,
+        0,
+        0.33,
+        0,
       );
-      obj.position.set(x, y, z);
-      group.add(obj);
-      return obj;
-    }
-    function box(w, h, d, ...args) {
-      return mesh(new T.BoxGeometry(w, h, d), ...args);
-    }
-    function cyl(r, h, ...args) {
-      return mesh(new T.CylinderGeometry(r, r, h, 64), ...args);
-    }
-    function draw() {
-      renderer.render(scene, camera);
-    }
-    function resize() {
-      const w = stage.clientWidth,
-        h = stage.clientHeight;
-      renderer.setSize(w, h);
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-      camera.aspect = w / h;
-      camera.position.z = 8 / Math.min(1, w / h);
-      camera.updateProjectionMatrix();
-      draw();
-    }
-    let start;
-    stage.onpointerdown = (e) => {
-      start = e.clientX;
-      stage.setPointerCapture(e.pointerId);
-    };
-    stage.onpointermove = (e) => {
-      if (start != null) {
-        group.rotation.y += (e.clientX - start) * 0.012;
-        start = e.clientX;
+      white.side = T.DoubleSide;
+      for (const s of [-1, 1])
+        rod(dish, steel, [s * 0.49, 0.51, 0], [0, 0.87, 0]);
+      rod(dish, black, [0, 0.8, 0], [0, 0.95, 0], 0.065);
+      dish.rotation.x = 0.32;
+      const surface = document.createElement("canvas");
+      surface.width = 1024;
+      surface.height = 512;
+      const g = surface.getContext("2d");
+      g.fillStyle = "#b8a372";
+      g.fillRect(0, 0, 1024, 512);
+      for (let i = 0; i < 24; i++)
+        for (let j = 0; j < 10; j++) {
+          const x = (i * 1024) / 24,
+            y = j * 51.2;
+          g.fillStyle =
+            "hsl(" +
+            (218 + noise() * 14) +
+            " 64% " +
+            (21 + noise() * 17) +
+            "%)";
+          g.fillRect(x + 1, y + 1, 41, 49);
+          g.fillStyle = "#98b8fb60";
+          for (let n = 1; n < 8; n++) g.fillRect(x + 2, y + n * 6, 40, 0.7);
+        }
+      const cells = mat(0xffffff, 0.23, 0.35);
+      cells.map = new T.CanvasTexture(surface);
+      cells.map.colorSpace = T.SRGBColorSpace;
+      cells.map.anisotropy = 4;
+      const wings = [];
+      for (const side of [-1, 1]) {
+        const mount = group(),
+          wing = group(mount);
+        wings.push({ side, mount, wing });
+        rod(mount, steel, [0, 0, 0], [side * 0.55, 0, 0], 0.082);
+        for (let s of [-1, 1])
+          rod(mount, steel, [0, 0, 0], [side * 0.54, s * 0.49, 0], 0.022);
+        wing.position.x = side * 0.54;
+        box(wing, steel, side * 1.53, 0, 0, 3.09, 1.36, 0.06);
+        box(wing, cells, side * 1.53, 0, 0, 3.06, 1.31, 0.065);
+        for (let j = 0; j < 5; j++)
+          box(
+            wing,
+            j % 2 ? gold : steel,
+            side * j * 0.765,
+            0,
+            0,
+            0.025,
+            1.36,
+            0.087,
+          );
+      }
+      let state = 0,
+        exploded = false,
+        angle = -0.48,
+        tilt = 0.3,
+        roll = -0.28,
+        offset = 0,
+        zoom = 1;
+      const views = [
+        [-0.48, 0.3, -0.28, 1],
+        [0.08, 0.12, 0, 1],
+        [-0.64, 0.12, -0.08, 1.36],
+      ];
+      const copy = [
+        $("p").textContent,
+        "At full extension, both wings span 8.6 metres. Move the slider to fold the panels behind their support arms.",
+        "The front barrel shields the sensor from stray light. Separate the optics to inspect the lens stack and mounting plate.",
+      ];
+      $("#period").textContent =
+        ((2 * Math.PI * Math.sqrt((6371 + 520) ** 3 / 398600)) / 60).toFixed(
+          1,
+        ) + " min";
+      function draw() {
+        const a = ((100 - slider.value) * Math.PI) / 200;
+        for (const { side, mount, wing } of wings) {
+          mount.position.x = side * (0.7 + offset * 0.62);
+          wing.rotation.y = side * a;
+        }
+        optics.position.z = 0.71 + offset * 0.86;
+        dish.position.y = 0.69 + offset * 0.59;
+        craft.rotation.set(tilt, angle, roll);
+        $("output").value = slider.value + "%";
+        $("#span").textContent = (2.48 + 6.12 * Math.cos(a)).toFixed(2) + " m";
+        const aspect = stage.clientWidth / stage.clientHeight;
+        const w = Math.max(9.9 + offset, aspect * (5.15 + offset)) / zoom;
+        Object.assign(camera, {
+          left: -w / 2,
+          right: w / 2,
+          top: w / 2 / aspect,
+          bottom: -w / 2 / aspect,
+        });
+        camera.updateProjectionMatrix();
+        renderer.render(scene, camera);
+      }
+      function resize() {
+        renderer.setPixelRatio(Math.min(1.6, devicePixelRatio));
+        renderer.setSize(stage.clientWidth, stage.clientHeight);
         draw();
       }
-    };
-    stage.onlostpointercapture = () => (start = null);
-    onresize = resize;
-
-    group.rotation.set(0.39, -0.55, 0.26);
-    group.scale.setScalar(1.32);
-    box(0.94, 1.17, 0.91, 0xd89132);
-    cyl(0.44, 0.28, 0xbecad4, 0, 0.66);
-    cyl(0.11, 0.45, 0xe1e2df, 0, 0.9);
-    mesh(new T.ConeGeometry(0.55, 0.23, 64), 0xffffff, 0, 1.12).rotation.x =
-      Math.PI;
-    const panels = [];
-    for (let side of [-1, 1]) {
-      let wing = new T.Group();
-      group.add(wing);
-      panels.push(wing);
-      wing.position.x = side * 0.5;
-      for (let j = 0; j < 8; j++)
-        for (let k = -2; k < 3; k++) {
-          const cell = box(
-            0.193,
-            0.213,
-            0.048,
-            j % 2 ? 0x2e64dd : 0x274b9d,
-            side * (0.25 + j * 0.21),
-            k * 0.23,
+      new ResizeObserver(resize).observe(stage);
+      let frame;
+      function move(i) {
+        state = i;
+        tabs.forEach((b, j) => (b.ariaPressed = String(i === j)));
+        $("h2").textContent = ["", "Solar array", "Optical payload"][i];
+        $("p").textContent = copy[i];
+        const from = [angle, tilt, roll, zoom, offset],
+          to = [...views[i], +exploded],
+          start = performance.now();
+        cancelAnimationFrame(frame);
+        function step(now) {
+          let t = matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? 1
+            : Math.min(1, Math.max(0, (now - start) / 600));
+          t = t * t * (3 - 2 * t);
+          [angle, tilt, roll, zoom, offset] = from.map(
+            (n, j) => n + (to[j] - n) * t,
           );
-          wing.add(cell);
+          draw();
+          if (t < 1) frame = requestAnimationFrame(step);
         }
-      wing.add(box(1.88, 0.055, 0.09, 0xeeeeee, 0.94 * side, 0, -0.06));
-    }
-    let explode = false;
-    const slider = document.querySelector("input");
-    function update() {
-      panels.forEach((p, i) => {
-        p.rotation.y = ((i ? 1 : -1) * (100 - slider.value) * Math.PI) / 200;
-        p.position.x = (i ? 1 : -1) * (explode ? 1.05 : 0.5);
-      });
-      document.querySelector("output").value = slider.value + "% open";
-      draw();
-    }
-    slider.oninput = update;
-    document.querySelector("button").onclick = (e) => {
-      explode = !explode;
-      e.target.textContent = explode ? "Assemble" : "Exploded view";
-      update();
-    };
-    resize();
-    update();
-  </script>
+        frame = requestAnimationFrame(step);
+      }
+      tabs.forEach((b, i) => (b.onclick = () => move(i)));
+      $(".action").onclick = () => {
+        exploded = !exploded;
+        $(".action").textContent = exploded ? "Assemble" : "Exploded view";
+        move(state);
+      };
+      $("#reset").onclick = () => {
+        slider.value = 100;
+        exploded = false;
+        $(".action").textContent = "Exploded view";
+        move(0);
+      };
+      slider.oninput = draw;
+      let point;
+      stage.onpointerdown = (e) => {
+        cancelAnimationFrame(frame);
+        point = [e.clientX, e.clientY];
+        stage.setPointerCapture(e.pointerId);
+      };
+      stage.onpointermove = (e) => {
+        if (!point) return;
+        angle += (e.clientX - point[0]) * 0.01;
+        tilt += (e.clientY - point[1]) * 0.01;
+        point = [e.clientX, e.clientY];
+        draw();
+      };
+      stage.onlostpointercapture = () => (point = null);
+      stage.onkeydown = (e) => {
+        if (!e.key.startsWith("Arrow")) return;
+        e.preventDefault();
+        cancelAnimationFrame(frame);
+        angle += { ArrowLeft: -0.18, ArrowRight: 0.18 }[e.key] || 0;
+        tilt += { ArrowUp: -0.18, ArrowDown: 0.18 }[e.key] || 0;
+        draw();
+      };
+      resize();
+    </script>
+  </body>
 </html>

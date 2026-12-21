@@ -186,7 +186,7 @@ function pageFiles(root, slug, opts = {}) {
       extra.add(match[1]);
     }
     for (const rel of extra) {
-      if (!/^(art|previews|sites|categories)\/[\w./-]+$/.test(rel) || rel.includes("..")) {
+      if (!/^(art|previews|sites|categories|fonts)\/[\w./-]+$/.test(rel) || rel.includes("..")) {
         throw Error("Invalid catalog asset: " + rel);
       }
       add(path.join(root,rel),rel);

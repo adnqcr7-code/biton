@@ -1303,23 +1303,29 @@
    "name": "Veloce",
    "category": "Live websites",
    "cat": "Automotive",
-   "job": "Scroll through a rotating electric concept coupe.",
-   "search": "Veloce 3d scroll automotive cinematic red showroom car Scroll through a rotating electric concept coupe.",
+   "job": "Explore an electric coupe in four chapters and rotate its 3D model.",
+   "search": "Veloce 3d scroll automotive cinematic red showroom car Explore an electric coupe in four chapters and rotate its 3D model.",
    "theme": "dark",
    "preview": {
     "kind": "image",
     "src": "/previews/veloce.jpg",
-    "alt": "Veloce \u2014 Scroll through a rotating electric concept coupe."
+    "alt": "Veloce \u2014 Explore an electric coupe in four chapters and rotate its 3D model."
    },
    "headline": "Veloce",
-   "sub": "Scroll through a rotating electric concept coupe.",
+   "sub": "Explore an electric coupe in four chapters and rotate its 3D model.",
    "palette": [
-    "#191719",
-    "#fceada"
+    "#391c15",
+    "#fff8e8"
    ],
-   "keywords": "3d scroll automotive cinematic red showroom car orbit scroll-driven electric",
+   "keywords": "3d scroll automotive cinematic red showroom car orbit scroll-driven electric editorial photography serif paint configurator",
    "path": "/sites/veloce.html",
    "assets": [
+    "art/salt.webp",
+    "art/salt-portrait.webp",
+    "art/cabin.webp",
+    "art/fins.webp",
+    "fonts/bodoni.woff2",
+    "fonts/bodoni-OFL.txt",
     "sites/onyx-audio/three.module.js"
    ]
   },
@@ -1328,23 +1334,26 @@
    "name": "Umbra",
    "category": "Live websites",
    "cat": "Aerospace",
-   "job": "Deploy the solar arrays of a satellite.",
-   "search": "Umbra blue aerospace interactive satellite technical 3d Deploy the solar arrays of a satellite.",
+   "job": "Deploy solar arrays and separate satellite modules in orbit.",
+   "search": "Umbra blue aerospace interactive satellite technical 3d Deploy solar arrays and separate satellite modules in orbit.",
    "theme": "dark",
    "preview": {
     "kind": "image",
     "src": "/previews/umbra.jpg",
-    "alt": "Umbra \u2014 Deploy the solar arrays of a satellite."
+    "alt": "Umbra \u2014 Deploy solar arrays and separate satellite modules in orbit."
    },
    "headline": "Umbra",
-   "sub": "Deploy the solar arrays of a satellite.",
+   "sub": "Deploy solar arrays and separate satellite modules in orbit.",
    "palette": [
-    "#061123",
-    "#d9edff"
+    "#020305",
+    "#a9ddff"
    ],
-   "keywords": "blue aerospace interactive satellite technical 3d space spacecraft ",
+   "keywords": "blue aerospace interactive satellite technical 3d space spacecraft earth orbital engineering exploded view",
    "path": "/sites/umbra.html",
    "assets": [
+    "art/orbit.webp",
+    "fonts/manrope.woff2",
+    "fonts/LICENSE.txt",
     "sites/onyx-audio/three.module.js"
    ]
   },
@@ -1456,24 +1465,29 @@
    "name": "Focal",
    "category": "Live websites",
    "cat": "Camera",
-   "job": "Inspect the controls of a digital rangefinder.",
-   "search": "Focal premium black photography camera product hotspots Inspect the controls of a digital rangefinder.",
+   "job": "Compose, expose and save a photograph in a rangefinder simulator.",
+   "search": "Focal premium black photography camera product hotspots Compose, expose and save a photograph in a rangefinder simulator.",
    "theme": "dark",
    "preview": {
     "kind": "image",
     "src": "/previews/focal.jpg",
-    "alt": "Focal \u2014 Inspect the controls of a digital rangefinder."
+    "alt": "Focal \u2014 Compose, expose and save a photograph in a rangefinder simulator."
    },
    "headline": "Focal",
-   "sub": "Inspect the controls of a digital rangefinder.",
+   "sub": "Compose, expose and save a photograph in a rangefinder simulator.",
    "palette": [
-    "#0c0c0c",
-    "#efefed"
+    "#0b0b0b",
+    "#ff662b"
    ],
-   "keywords": "premium black photography camera product hotspots",
+   "keywords": "premium black photography camera product hotspots interactive viewfinder shutter zoom film histogram export",
    "path": "/sites/focal.html",
    "assets": [
-    "art/camera.webp"
+    "art/rangefinder.webp",
+    "art/horse.webp",
+    "art/rocks.webp",
+    "art/tree.webp",
+    "fonts/manrope.woff2",
+    "fonts/LICENSE.txt"
    ]
   },
   {

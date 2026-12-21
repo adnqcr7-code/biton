@@ -59,9 +59,18 @@ with sync_playwright() as pw:
     page.wait_for_selector("canvas")
     page.keyboard.press("End")
     page.get_by_text("03. Split-spoke wheels").wait_for()
+    button("Verde")
+    assert page.locator('#paint span').inner_text() == "Verde"
+    drag("#studio")
     visit("umbra")
     button("Exploded view")
     button("Assemble")
+    page.locator("input").press("Home")
+    assert page.locator("#span").inner_text()=="2.48 m"
+    button("Optics")
+    assert page.locator("h2").inner_text()=="Optical payload"
+    button("Reset orientation and panels")
+    assert page.locator("input").input_value()=="100"
     visit("spool")
     page.locator("input").last.press("End")
     assert "60 flutes" in page.inner_text("p")
@@ -76,7 +85,19 @@ with sync_playwright() as pw:
     assert "18,000" in page.inner_text("aside")
     visit("focal")
     button("02")
-    assert "Shutter" in page.inner_text("footer")
+    assert "Shutter" in page.inner_text("#details")
+    button("Viewfinder")
+    page.select_option("#scene","rocks")
+    page.wait_for_selector("#shutter:enabled")
+    page.locator("#zoom").press("End")
+    assert page.text_content("#length")=="100 mm"
+    before=page.evaluate("document.querySelector('#meter canvas').toDataURL()")
+    button("Amber")
+    assert before!=page.evaluate("document.querySelector('#meter canvas').toDataURL()")
+    with page.expect_download() as capture:
+        button("Capture photo")
+    assert capture.value.suggested_filename=="Focal-D1-rocks.jpg"
+    assert capture.value.path().read_bytes().startswith(bytes([255,216]))
     visit("relief")
     before=page.evaluate("c.toDataURL()")
     drag("canvas")

@@ -14,6 +14,9 @@ const catalog = JSON.parse(fs.readFileSync(path.join(root, "catalog.json"), "utf
 
 // Per-site best shot: viewport, scroll, and/or actions before capture.
 const BEST = {
+  veloce: { w: 1440, h: 850 },
+  umbra: { w: 1440, h: 850 },
+  focal: { w: 1440, h: 850 },
   "wing-notes": { w: 1440, h: 900 },
   "pocket-beat": { w: 1440, h: 900 },
   "warp-loom": { w: 1440, h: 900 },

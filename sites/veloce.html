@@ -1,233 +1,681 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><title>Veloce — Automotive</title
-  ><style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      background: #191719;
-      color: #fceada;
-      font:
-        16px Arial,
-        sans-serif;
-    }
-    button,
-    input,
-    select,
-    textarea {
-      font: inherit;
-      color: inherit;
-      accent-color: currentColor;
-    }
-    button,
-    select {
-      cursor: pointer;
-      background: transparent;
-      border: 1px solid;
-      padding: 0.65em 1em;
-    }
-    button:hover {
-      opacity: 0.72;
-    }
-    button:focus-visible {
-      outline: 3px solid currentColor;
-      outline-offset: 3px;
-    }
-    h1,
-    p {
-      margin: 0;
-    }
-    canvas {
-      display: block;
-    }
-    body {
-      height: 330vh;
-    }
-    section {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      overflow: hidden;
-      background: radial-gradient(ellipse at 50% 50%, #843b32, transparent 68%);
-    }
-    header,
-    footer {
-      position: absolute;
-      left: 4%;
-      right: 4%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      letter-spacing: 0.14em;
-      font-size: 12px;
-    }
-    header {
-      top: 5%;
-    }
-    footer {
-      bottom: 6%;
-      border-top: 1px solid;
-      padding-top: 20px;
-    }
-    h1 {
-      text-align: center;
-      font: italic 1000 21vw/0.9 Arial;
-      letter-spacing: -0.1em;
-      margin: 11vh 4vw 0 0;
-      color: #ff6545;
-    }
-    main {
-      position: absolute;
-      inset: 10% 0 0;
-      touch-action: pan-y;
-      cursor: grab;
-    }
-    p {
-      position: absolute;
-      bottom: 15%;
-      left: 4%;
-      font: italic clamp(28px, 4vw, 65px) Georgia;
-    }
-    b {
-      font-size: 22px;
-    }
-    @media (max-width: 650px) {
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Veloce — Forma 01</title>
+    <style>
+      @font-face {
+        font-family: Bodoni;
+        src: url(/fonts/bodoni.woff2);
+        font-style: italic;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #1d1412;
+        color: #fff8e8;
+        font:
+          13px Arial,
+          sans-serif;
+        --edge: clamp(22px, 4vw, 84px);
+        height: 480svh;
+      }
+      button {
+        cursor: pointer;
+        background: none;
+        color: inherit;
+        border: 0;
+        font: inherit;
+        padding: 0;
+      }
+      button:focus-visible {
+        outline: 2px solid #ffd8a8;
+        outline-offset: 6px;
+      }
+      main {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        overflow: hidden;
+        isolation: isolate;
+      }
+      picture,
+      img,
+      .plate,
+      main:after,
+      #studio {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      img {
+        object-fit: cover;
+      }
+      picture img {
+        object-position: 94% 48%;
+      }
+      .plate {
+        opacity: 0;
+        transition: opacity 0.65s;
+        object-position: center;
+      }
+      picture {
+        z-index: -4;
+      }
+      .plate {
+        z-index: -3;
+      }
+      #studio {
+        z-index: -2;
+        opacity: 0;
+        background: radial-gradient(ellipse at center, #332623, #110e0e 73%);
+        transition: opacity 0.65s;
+        touch-action: pan-y;
+        cursor: grab;
+      }
+      #studio:active {
+        cursor: grabbing;
+      }
+      main:after {
+        content: "";
+        pointer-events: none;
+        background: linear-gradient(
+          180deg,
+          #16080385,
+          transparent 32%,
+          transparent 61%,
+          #160c07df
+        );
+        z-index: -1;
+      }
+      header,
+      footer {
+        position: absolute;
+        left: var(--edge);
+        right: var(--edge);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-size: 11px;
+      }
+      header {
+        top: 4vh;
+      }
+      header b {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        letter-spacing: 0.22em;
+      }
+      header svg {
+        width: 48px;
+      }
+      header button,
+      .round {
+        border: 1px solid #fff9;
+        border-radius: 50px;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        height: 44px;
+        padding: 0 21px;
+      }
+      button:hover {
+        color: white;
+        border-color: white;
+      }
+      header button:hover,
+      .round:hover {
+        background: #fff2;
+      }
+      article {
+        position: absolute;
+        left: var(--edge);
+        top: 14vh;
+        pointer-events: none;
+        text-shadow: 0 2px 30px #270e0a4d;
+      }
       h1 {
-        margin-top: 26vh;
+        font:
+          italic 470 clamp(96px, 14.8vw, 300px)/0.99 Bodoni,
+          Georgia;
+        letter-spacing: -0.09em;
+        margin: 0 0 2vh -0.065em;
+        font-optical-sizing: auto;
       }
-    }
-  </style>
-  <section>
-    <header><b>V / 01</b> ELECTRIC CONCEPT</header>
-    <h1>Veloce</h1>
-    <main></main>
-    <p>01. The silhouette</p>
-    <footer>SCROLL TO ORBIT <span>DRAG TO ROTATE</span></footer>
-  </section>
-  <script type="module">
-    import * as T from "/sites/onyx-audio/three.module.js";
-    const scene = new T.Scene(),
-      group = new T.Group(),
-      camera = new T.PerspectiveCamera(33, 1, 0.1, 100);
-    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
-    const stage = document.querySelector("main");
-    stage.append(renderer.domElement);
-    scene.add(group, new T.HemisphereLight(0xffffff, 0x536078, 1.9));
-    const key = new T.DirectionalLight(0xfff4db, 3);
-    key.position.set(3, 6, 4);
-    scene.add(key);
-    const rim = new T.DirectionalLight(0xbbeaff, 3);
-    rim.position.set(-5, 2, -4);
-    scene.add(rim);
-    function mesh(geo, color, x = 0, y = 0, z = 0) {
-      const obj = new T.Mesh(
-        geo,
-        new T.MeshStandardMaterial({ color, roughness: 0.31, metalness: 0.42 }),
-      );
-      obj.position.set(x, y, z);
-      group.add(obj);
-      return obj;
-    }
-    function box(w, h, d, ...args) {
-      return mesh(new T.BoxGeometry(w, h, d), ...args);
-    }
-    function cyl(r, h, ...args) {
-      return mesh(new T.CylinderGeometry(r, r, h, 64), ...args);
-    }
-    function draw() {
-      renderer.render(scene, camera);
-    }
-    function resize() {
-      const w = stage.clientWidth,
-        h = stage.clientHeight;
-      renderer.setSize(w, h);
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-      camera.aspect = w / h;
-      camera.position.z = 8 / Math.min(1, w / h);
-      camera.updateProjectionMatrix();
-      draw();
-    }
-    let start;
-    stage.onpointerdown = (e) => {
-      start = e.clientX;
-      stage.setPointerCapture(e.pointerId);
-    };
-    stage.onpointermove = (e) => {
-      if (start != null) {
-        group.rotation.y += (e.clientX - start) * 0.012;
-        start = e.clientX;
-        draw();
+      p {
+        font: 12px Arial;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        margin: 0 0 18px;
       }
-    };
-    stage.onlostpointercapture = () => (start = null);
-    onresize = resize;
+      article span {
+        display: block;
+        font: italic 22px/1.35 Georgia;
+        max-width: 31ch;
+      }
+      main[data-index="1"] article,
+      main[data-index="2"] article {
+        top: 30%;
+      }
+      main:not([data-index="0"]) h1 {
+        font-size: 8vw;
+        letter-spacing: -0.07em;
+      }
+      main[data-index="3"] h1 {
+        font-size: 6vw;
+      }
+      footer {
+        bottom: 4vh;
+        gap: 30px;
+        border-top: 1px solid #fff6;
+        padding-top: 20px;
+      }
+      nav {
+        display: flex;
+        gap: 4vw;
+        flex: 1;
+      }
+      nav button {
+        text-transform: uppercase;
+        letter-spacing: 0.13em;
+        color: #ffffffa6;
+        padding: 14px 0;
+      }
+      nav b {
+        margin-right: 10px;
+        font-weight: 400;
+      }
+      nav button[aria-current="true"] {
+        color: #fff;
+      }
+      nav button[aria-current="true"] b {
+        color: #ffc69f;
+      }
+      progress {
+        position: absolute;
+        top: -2px;
+        left: 0;
+        background: none;
+        width: 100%;
+        height: 2px;
+        border: 0;
+      }
+      progress::-webkit-progress-bar {
+        background: transparent;
+      }
+      progress::-webkit-progress-value {
+        background: #ffe2bd;
+      }
+      .round {
+        padding: 0;
+        width: 46px;
+        height: 46px;
+        font-size: 21px;
+      }
+      .arrows {
+        display: flex;
+        gap: 10px;
+      }
+      #paint {
+        position: absolute;
+        right: var(--edge);
+        bottom: 18vh;
+        align-items: center;
+        display: flex;
+        gap: 12px;
+        text-shadow: 0 1px 6px black;
+      }
+      #paint button {
+        height: 28px;
+        width: 28px;
+        border-radius: 100%;
+        border: 1px solid #fff6;
+        background: var(--swatch);
+      }
+      #paint button[aria-pressed="true"] {
+        outline: 1px solid white;
+        outline-offset: 4px;
+      }
+      #paint[hidden] {
+        display: none;
+      }
+      .hint {
+        position: absolute;
+        bottom: 17vh;
+        left: var(--edge);
+        font-size: 11px;
+        letter-spacing: 0.17em;
+        text-transform: uppercase;
+      }
+      @media (max-width: 850px) {
+        nav {
+          gap: 3vw;
+        }
+        nav span {
+          display: none;
+        }
+        article {
+          top: 18vh;
+        }
+        h1 {
+          font-size: 25vw;
+        }
+        main:not([data-index="0"]) h1 {
+          font-size: 15vw;
+        }
+        header,
+        footer,
+        p {
+          font-size: 10px;
+        }
+        header button {
+          padding: 0 14px;
+        }
+        main[data-index="3"] h1 {
+          font-size: 12vw;
+        }
+        picture img {
+          object-position: center 56%;
+        }
+        #paint {
+          bottom: 23vh;
+          left: var(--edge);
+        }
+        .plate {
+          object-position: 58% 50%;
+        }
+        main[data-index="1"] article,
+        main[data-index="2"] article {
+          top: 14vh;
+        }
+        article span {
+          font-size: 18px;
+          max-width: 25ch;
+        }
+        main[data-index="1"]:after,
+        main[data-index="2"]:after {
+          background: linear-gradient(
+            #130601b0 24%,
+            transparent 70%,
+            #100604cc
+          );
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .plate,
+        #studio {
+          transition: none;
+        }
+      }
 
-    function shell(points, color) {
-      const shape = new T.Shape(points.map(([x, y]) => new T.Vector2(x, y)));
-      const geo = new T.ExtrudeGeometry(shape, {
-        depth: 1.35,
-        bevelThickness: 0.15,
-        bevelSize: 0.11,
-        bevelSegments: 6,
-      });
-      mesh(geo, color, 0, 0, -0.675);
-    }
-    shell(
-      [
-        [-2, -0.25],
-        [-2, 0],
-        [-1.3, 0.18],
-        [1.1, 0.13],
-        [1.92, -0.04],
-        [2, -0.27],
-      ],
-      0xe43719,
-    );
-    shell(
-      [
-        [-1.45, 0.13],
-        [-0.65, 0.54],
-        [0.18, 0.54],
-        [1, 0.12],
-      ],
-      0x20252b,
-    );
-    box(1, 0.07, 1.53, 0xd53518, -0.26, 0.66);
-    box(4, 0.09, 1.58, 0x15151a, 0, -0.37);
-    for (const side of [-1, 1]) {
-      box(0.045, 0.09, 0.52, 0xfffada, 2.075, -0.12, side * 0.48);
-      box(0.05, 0.08, 0.62, 0xff0000, -2.11, -0.05, side * 0.45);
-      box(0.07, 0.48, 0.03, 0x15151a, -0.38, 0.38, side * 0.83);
-      for (const x of [-1.33, 1.33]) {
-        const z = side * 0.81;
-        cyl(0.44, 0.33, 0x111111, x, -0.31, z).rotation.x = Math.PI / 2;
-        cyl(0.32, 0.35, 0x383536, x, -0.31, z).rotation.x = Math.PI / 2;
-        for (let i = 0; i < 6; i++)
-          box(0.035, 0.57, 0.02, 0xa69f95, x, -0.31, side * 0.993).rotation.z =
-            (i * Math.PI) / 6;
-        cyl(0.1, 0.39, 0x131416, x, -0.31, z).rotation.x = Math.PI / 2;
+      @media (max-aspect-ratio: 9/16) {
+        picture {
+          background: #39201a;
+        }
+        picture img {
+          height: auto;
+          top: 57%;
+          transform: translateY(-55%);
+          mask-image: linear-gradient(
+            transparent,
+            black 16%,
+            black 86%,
+            transparent
+          );
+        }
+        article {
+          top: 21vh;
+        }
       }
-    }
-    const shadow = mesh(new T.SphereGeometry(1), 0x190f12, 0, -0.8);
-    shadow.scale.set(2.4, 0.04, 1.2);
-    onscroll = () => {
-      const f = scrollY / (document.body.scrollHeight - innerHeight);
-      group.scale.set(1, 0.84, 1);
-      group.rotation.set(0.19 + f * 0.48, -0.45 - f * 4.8, 0);
-      document.querySelector("p").textContent =
-        f < 0.33
-          ? "01. The silhouette"
-          : f < 0.67
-            ? "02. Panoramic glass"
-            : "03. Split-spoke wheels";
-      draw();
-    };
-    resize();
-    onscroll();
-  </script>
+    </style>
+  </head>
+  <body>
+    <main data-index="0">
+      <picture
+        ><source
+          media="(max-aspect-ratio: 6/5)"
+          srcset="/art/salt-portrait.webp" />
+        <img
+          src="/art/salt.webp"
+          alt="A red wedge coupe parked on a salt flat at sunset"
+          fetchpriority="high"
+      /></picture>
+      <img
+        class="plate"
+        src="/art/cabin.webp"
+        alt="Perforated steering wheel and amber instruments"
+      /><img class="plate" src="/art/fins.webp" alt="Rear deck louvers" />
+      <div id="studio"></div>
+      <header>
+        <b
+          ><svg viewBox="0 0 64 34" fill="currentColor" aria-hidden="true">
+            <path d="M0 0h17l15 21L47 0h17L32 34z" />
+            <path d="M23 0h18l-9 13z" /></svg
+          >Forma / 01</b
+        ><button id="jump">3D studio ↗</button>
+      </header>
+      <article aria-live="polite">
+        <h1>Veloce</h1>
+        <p>Electric grand tourer</p>
+        <span></span>
+      </article>
+      <div id="paint" hidden>
+        <span></span
+        ><button aria-label="Rosso" style="--swatch: #ab2519"></button
+        ><button aria-label="Argento" style="--swatch: #b9b6ad"></button
+        ><button aria-label="Verde" style="--swatch: #19433a"></button>
+      </div>
+      <div class="hint">↓　Scroll to explore</div>
+      <footer>
+        <progress aria-label="Journey" max="1" value="0"></progress>
+        <nav>
+          <button aria-label="Silhouette">
+            <b>01</b><span>Silhouette</span></button
+          ><button aria-label="Cockpit"><b>02</b><span>Cockpit</span></button
+          ><button aria-label="Bodywork"><b>03</b><span>Bodywork</span></button
+          ><button aria-label="Studio"><b>04</b><span>Studio</span></button>
+        </nav>
+        <div class="arrows">
+          <button class="round" aria-label="Previous chapter">←</button
+          ><button class="round" aria-label="Next chapter">→</button>
+        </div>
+      </footer>
+    </main>
+    <script type="module">
+      const $ = (s) => document.querySelector(s),
+        items = [...document.querySelectorAll("nav button")],
+        paint = $("#paint"),
+        stage = $("#studio"),
+        motion = matchMedia("(prefers-reduced-motion:reduce)");
+      const chapters = [
+        ["Veloce", "Electric grand tourer", ""],
+        [
+          "The cockpit",
+          "Driver position",
+          "A low seating position. A thin wheel rim. Two amber dials in direct view.",
+        ],
+        [
+          "Cut in light",
+          "Rear louvers",
+          "Parallel blades shade the rear glass and carry the roofline down to the tail.",
+        ],
+        ["Atelier", "03. Split-spoke wheels", ""],
+      ];
+      let active = -1,
+        turn = 0,
+        progress = 0,
+        render = () => {};
+      const max = () => document.documentElement.scrollHeight - innerHeight;
+      function go(i) {
+        scrollTo({
+          top: max() * [0, 0.258, 0.505, 0.79][(i + 4) % 4],
+          behavior: motion.matches ? "instant" : "smooth",
+        });
+      }
+      items.forEach((b, i) => (b.onclick = () => go(i)));
+      $("#jump").onclick = () => go(active === 3 ? 0 : 3);
+      document
+        .querySelectorAll(".round")
+        .forEach((b, i) => (b.onclick = () => go(active + (i ? 1 : -1))));
+      onkeydown = (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft")
+          go(active + (e.key === "ArrowRight" ? 1 : -1));
+      };
+      function update() {
+        progress = Math.max(0, Math.min(1, scrollY / max()));
+        $("progress").value = progress;
+        const i = Math.min(3, Math.floor(progress * 4));
+        if (active !== i) {
+          active = i;
+          $("main").dataset.index = i;
+          [
+            $("h1").textContent,
+            $("p").textContent,
+            $("article span").textContent,
+          ] = chapters[i];
+          if (!motion.matches)
+            $("article").animate(
+              [
+                { opacity: 0, translate: "0 20px" },
+                { opacity: 1, translate: "0" },
+              ],
+              480,
+            );
+          document
+            .querySelectorAll(".plate")
+            .forEach((el, k) => (el.style.opacity = +(i === k + 1)));
+          items.forEach((el, k) => el.setAttribute("aria-current", k === i));
+          paint.hidden = i !== 3;
+          stage.style.opacity = +(i === 3);
+          stage.style.pointerEvents = i === 3 ? "auto" : "none";
+          $("#jump").textContent = i === 3 ? "Back to start ↑" : "3D studio ↗";
+          $(".hint").textContent =
+            i === 3
+              ? "Drag to rotate　/　Scroll to orbit"
+              : "↓　Scroll to explore";
+        }
+        if (i === 3) render();
+      }
+      onscroll = update;
+      update();
+      const T = await import("/sites/onyx-audio/three.module.js");
+      const scene = new T.Scene(),
+        car = new T.Group(),
+        camera = new T.PerspectiveCamera(32, 1, 0.1, 80);
+      const gl = new T.WebGLRenderer({ alpha: true, antialias: true });
+      stage.append(gl.domElement);
+      scene.add(car, new T.HemisphereLight(0xfff5eb, 0x9a8090, 1.7));
+      for (const [x, y, z, power] of [
+        [-2, 5, 3, 3],
+        [2, 4, -5, 4],
+        [-5, 1, -2, 1],
+      ]) {
+        let l = new T.DirectionalLight(0xffede0, power);
+        l.position.set(x, y, z);
+        scene.add(l);
+      }
+      const material = (color, metalness = 0.35, roughness = 0.28) =>
+        new T.MeshStandardMaterial({ color, metalness, roughness });
+      const lacquer = material(0xb52d19, 0.47, 0.43),
+        black = material(0x0c0c0d, 0.12, 0.72),
+        windowGlass = material(0x1e2730, 0.75, 0.34),
+        silver = material(0xbcbab2, 0.62),
+        rubber = material(0x141417, 0, 0.84);
+      function part(geo, mat, x = 0, y = 0, z = 0) {
+        const m = new T.Mesh(geo, mat);
+        m.position.set(x, y, z);
+        car.add(m);
+        return m;
+      }
+      function box(w, h, d, ...rest) {
+        return part(new T.BoxGeometry(w, h, d), ...rest);
+      }
+      // Longitudinal body stations: x, floor, shoulder, crown, half beam, roof half width.
+      function shell(stations, mat) {
+        const points = [],
+          triangles = [];
+        stations.forEach(([x, base, belt, roof, width, top], i) => {
+          const profile = [
+            [base, width * 0.88],
+            [belt, width],
+            [roof, top],
+            [roof + 0.022, 0],
+            [roof, -top],
+            [belt, -width],
+            [base, -width * 0.88],
+          ];
+          for (const [y, z] of profile) points.push(x, y, z);
+          if (i)
+            for (let j = 0; j < 7; j++) {
+              let a = (i - 1) * 7 + j,
+                b = (i - 1) * 7 + ((j + 1) % 7);
+              triangles.push(a, b, a + 7, b, b + 7, a + 7);
+            }
+        });
+        for (let j = 1; j < 6; j++) {
+          let last = points.length / 3 - 7;
+          triangles.push(0, j + 1, j, last, last + j, last + j + 1);
+        }
+        const g = new T.BufferGeometry();
+        g.setAttribute("position", new T.Float32BufferAttribute(points, 3));
+        g.setIndex(triangles);
+        g.computeVertexNormals();
+        mat.side = T.DoubleSide;
+        part(g, mat);
+      }
+      shell(
+        [
+          [-2.34, -0.22, -0.15, -0.1, 0.79, 0.72],
+          [-2.12, -0.34, -0.01, 0.03, 0.94, 0.81],
+          [-1.48, -0.36, 0.12, 0.16, 1, 0.79],
+          [-0.88, -0.36, 0.14, 0.17, 0.96, 0.84],
+          [0.42, -0.36, 0.15, 0.21, 0.95, 0.8],
+          [1.38, -0.34, 0.21, 0.25, 1.01, 0.8],
+          [2.14, -0.31, 0.22, 0.26, 0.93, 0.81],
+        ],
+        lacquer,
+      );
+      shell(
+        [
+          [-1.2, 0.135, 0.14, 0.16, 0.88, 0.8],
+          [-0.18, 0.15, 0.2, 0.663, 0.91, 0.69],
+          [0.66, 0.18, 0.2, 0.65, 0.91, 0.68],
+          [1.83, 0.2, 0.22, 0.24, 0.9, 0.72],
+        ],
+        windowGlass,
+      );
+      box(0.92, 0.046, 1.42, lacquer, 0.24, 0.683);
+      box(4.27, 0.07, 1.77, black, 0, -0.36);
+      for (let i = 0; i < 10; i++) {
+        const m = box(
+          0.09,
+          0.035,
+          1.43,
+          black,
+          0.8 + i * 0.109,
+          0.649 - i * 0.039,
+        );
+        m.rotation.z = -0.34;
+      }
+      for (const sign of [-1, 1]) {
+        box(
+          0.045,
+          0.048,
+          0.64,
+          new T.MeshBasicMaterial({ color: 0xffe1ab }),
+          -2.33,
+          -0.14,
+          sign * 0.46,
+        );
+        box(
+          0.05,
+          0.085,
+          0.77,
+          new T.MeshBasicMaterial({ color: 0xff3122 }),
+          2.14,
+          0.105,
+          sign * 0.47,
+        );
+        const pillar = box(0.054, 0.55, 0.055, black, 0.53, 0.435, sign * 0.8);
+        pillar.rotation.x = -sign * 0.43;
+        box(0.21, 0.09, 0.13, lacquer, -0.59, 0.285, sign * 0.956);
+        box(0.22, 0.026, 0.035, silver, 0.25, 0.086, sign * 0.951);
+        for (const x of [-1.43, 1.43]) {
+          const z = sign * 1.01;
+          part(new T.TorusGeometry(0.342, 0.1, 16, 64), rubber, x, -0.25, z);
+          for (const [r, depth, mat, offset] of [
+            [0.32, 0.105, black, 0],
+            [0.265, 0.04, silver, 0.052],
+            [0.071, 0.08, black, 0.08],
+          ]) {
+            part(
+              new T.CylinderGeometry(r, r, depth, 64),
+              mat,
+              x,
+              -0.25,
+              z + sign * offset,
+            ).rotation.x = Math.PI / 2;
+          }
+          part(
+            new T.TorusGeometry(0.296, 0.018, 8, 64),
+            silver,
+            x,
+            -0.25,
+            z + sign * 0.08,
+          );
+          for (let i = 0; i < 14; i++) {
+            let a = (i * Math.PI) / 7;
+            const m = box(
+              0.035,
+              0.23,
+              0.018,
+              black,
+              x + 0.166 * Math.sin(a),
+              -0.25 + 0.166 * Math.cos(a),
+              z + sign * 0.078,
+            );
+            m.rotation.z = -a + 0.22;
+          }
+        }
+      }
+      const shadow = part(
+        new T.SphereGeometry(1, 48, 16),
+        new T.MeshBasicMaterial({ color: 0x080607 }),
+        0,
+        -0.7,
+      );
+      shadow.scale.set(2.5, 0.012, 1.19);
+      render = () => {
+        car.rotation.set(
+          0.24,
+          turn +
+            0.61 +
+            (motion.matches
+              ? 0
+              : Math.max(0, progress - 0.79) * Math.PI * 9.52),
+          0,
+        );
+        gl.render(scene, camera);
+      };
+      onresize = () => {
+        gl.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+        gl.setSize(innerWidth, innerHeight);
+        camera.aspect = innerWidth / innerHeight;
+        camera.position.z = Math.max(7.4, 10.5 / camera.aspect);
+        camera.updateProjectionMatrix();
+        update();
+      };
+      onresize();
+      let x;
+      stage.onpointerdown = (e) => {
+        x = e.clientX;
+        stage.setPointerCapture(e.pointerId);
+      };
+      stage.onpointermove = (e) => {
+        if (x != null) {
+          turn += (e.clientX - x) * 0.011;
+          x = e.clientX;
+          render();
+        }
+      };
+      stage.onlostpointercapture = () => (x = null);
+      const swatches = [...paint.querySelectorAll("button")];
+      swatches.forEach(
+        (button, i) =>
+          (button.onclick = () => {
+            lacquer.color.set(button.style.getPropertyValue("--swatch"));
+            swatches.forEach((el) => (el.ariaPressed = String(el === button)));
+            $("#paint span").textContent = button.ariaLabel;
+            render();
+          }),
+      );
+      swatches[0].click();
+    </script>
+  </body>
 </html>

@@ -1,142 +1,741 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><title>Focal — Camera</title
-  ><style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      background: #0c0c0c;
-      color: #efefed;
-      font:
-        16px Arial,
-        sans-serif;
-    }
-    button,
-    input,
-    select,
-    textarea {
-      font: inherit;
-      color: inherit;
-      accent-color: currentColor;
-    }
-    button,
-    select {
-      cursor: pointer;
-      background: transparent;
-      border: 1px solid;
-      padding: 0.65em 1em;
-    }
-    button:hover {
-      opacity: 0.72;
-    }
-    button:focus-visible {
-      outline: 3px solid currentColor;
-      outline-offset: 3px;
-    }
-    h1,
-    p {
-      margin: 0;
-    }
-    canvas {
-      display: block;
-    }
-    header,
-    footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 2vw 5vw;
-      gap: 20px;
-    }
-    h1 {
-      font: normal 7vw/1 Arial;
-      letter-spacing: -0.07em;
-    }
-    main {
-      position: relative;
-      width: min(94vw, 100vh);
-      margin: auto;
-    }
-    img {
-      width: 100%;
-    }
-    button {
-      position: absolute;
-      border-radius: 50%;
-      background: #fe5827;
-      color: #111;
-      border: none;
-      font-weight: bold;
-      padding: 12px;
-      transform: translate(-50%, -50%);
-    }
-    button[aria-pressed="true"] {
-      outline: 2px solid white;
-      outline-offset: 4px;
-    }
-    footer {
-      border-top: 1px solid #555;
-      margin-top: 2vh;
-    }
-    b {
-      font-size: 24px;
-    }
-    p {
-      max-width: 40ch;
-      color: #ccc;
-    }
-    @media (max-width: 670px) {
-      main {
-        margin: 15vh auto;
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Focal D1 — Rangefinder</title>
+    <style>
+      @font-face {
+        font-family: Manrope;
+        src: url(/fonts/manrope.woff2);
       }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0b0b0b;
+        color: #faf9f4;
+        font:
+          15px Manrope,
+          sans-serif;
+        --orange: #ff662b;
+        --metal: linear-gradient(
+          110deg,
+          #ccc6bd,
+          #f4f0eb 26%,
+          #dbd5cc 60%,
+          #f0ede6 86%,
+          #c8c3bb
+        );
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+      }
+      header,
       footer {
-        display: block;
-        padding: 6vw;
+        background: var(--metal);
+        color: #191817;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 4vw;
+        gap: 20px;
+      }
+      header {
+        height: 80px;
+      }
+      button,
+      select {
+        cursor: pointer;
+        color: inherit;
+        font: inherit;
+        border: 0;
+        background: none;
+        padding: 0;
+      }
+      button:hover {
+        opacity: 0.76;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid var(--orange);
+        outline-offset: 4px;
+      }
+      header strong {
+        font: bold 25px Arial;
+        letter-spacing: -0.08em;
+        transform: scaleX(1.35);
+        transform-origin: left;
+      }
+      header span {
+        font: normal 17px Arial;
+        margin-left: 15px;
+        border-left: 1px solid;
+        padding-left: 14px;
+      }
+      nav {
+        display: flex;
+        gap: 3vw;
+      }
+      nav button,
+      small,
+      .eyebrow,
+      footer label,
+      footer > button,
+      output {
+        font: bold 11px monospace;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      nav button {
+        padding: 9px 0;
+        border-bottom: 2px solid transparent;
+      }
+      nav button[aria-pressed="true"] {
+        border-color: #e84c00;
+      }
+      main {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 22% 54% 24%;
+        align-items: center;
+        padding: 3vw 4vw;
+        position: relative;
+      }
+      h1 {
+        font-size: clamp(38px, 4.6vw, 100px);
+        letter-spacing: -0.06em;
+        line-height: 1;
+        margin: 14px 0;
+      }
+      em {
+        color: var(--orange);
+        font-style: normal;
       }
       p {
-        margin-top: 16px;
+        color: #b0afa9;
+        line-height: 1.6;
+        max-width: 27ch;
+        margin: 18px 0;
       }
-    }
-  </style>
-  <header>
-    <h1>Focal / D1</h1>
-    DIGITAL RANGEFINDER
-  </header>
-  <main>
-    <img src="/art/camera.webp" alt="Black and titanium rangefinder" /><button
-      style="left: 56%; top: 58%"
-    >
-      01</button
-    ><button style="left: 24%; top: 12%">02</button
-    ><button style="left: 86%; top: 21%">03</button>
-  </main>
-  <footer aria-live="polite">
-    <b></b>
-    <p></p>
-  </footer>
-  <script>
-    const btns = document.querySelectorAll("button");
-    btns.forEach(
-      (b, i) =>
-        (b.onclick = () => {
-          btns.forEach((t) => (t.ariaPressed = String(t === b)));
-          document.querySelector("b").textContent = [
-            "35 mm prime",
-            "Shutter dial",
-            "Optical finder",
-          ][i];
-          document.querySelector("p").textContent = [
-            "Turn the knurled ring to bring the two rangefinder images into alignment.",
-            "Set a short exposure to freeze movement or a long one to record light trails.",
-            "Frame lines show what the sensor captures while leaving the edges of the scene in view.",
-          ][i];
-        }),
-    );
-    btns[0].click();
-  </script>
+      .eyebrow,
+      small {
+        color: #b8b3af;
+      }
+      #details {
+        border-top: 2px solid var(--orange);
+        width: fit-content;
+        padding-top: 16px;
+        margin-top: 36px;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 0;
+      }
+      #info p {
+        font-size: 14px;
+      }
+      figure {
+        margin: 0;
+        position: relative;
+        aspect-ratio: 1.5;
+        align-self: center;
+      }
+      img {
+        width: 100%;
+        display: block;
+      }
+      figure button {
+        position: absolute;
+        border-radius: 50%;
+        background: #101010;
+        width: 34px;
+        height: 34px;
+        transform: translate(-50%, -50%);
+        border: 1px solid white;
+        font: bold 12px monospace;
+        box-shadow: 0 0 0 4px #0006;
+      }
+      figure button[aria-pressed="true"] {
+        background: var(--orange);
+        color: #111;
+        border-color: var(--orange);
+      }
+      aside {
+        margin-left: 1vw;
+      }
+      aside button {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        width: 100%;
+        text-align: left;
+        border-bottom: 1px solid #3b3b39;
+        padding: 22px 0;
+        font-weight: 650;
+      }
+      aside button:after {
+        content: "↗";
+        margin-left: auto;
+      }
+      aside span {
+        font: 12px monospace;
+        color: var(--orange);
+      }
+      aside button[aria-pressed="true"] {
+        color: var(--orange);
+      }
+      footer {
+        padding-block: 26px;
+        min-height: 135px;
+      }
+      footer section {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 2vw;
+      }
+      footer label {
+        display: grid;
+        gap: 12px;
+      }
+      output {
+        text-transform: none;
+        font-size: 13px;
+      }
+      select {
+        font: 600 16px Manrope;
+        min-width: 115px;
+      }
+      input {
+        width: 14vw;
+        accent-color: #191919;
+        margin: 0;
+      }
+      footer > button {
+        border: 1px solid #77736e;
+        padding: 12px 18px;
+        border-radius: 30px;
+      }
+      #shutter {
+        border: 2px solid #e65421;
+        background: repeating-conic-gradient(
+          #b2ada6,
+          #fff 15%,
+          #938e86 28%,
+          #ddd 40%,
+          #aaa 50%
+        );
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        box-shadow:
+          inset 0 0 0 3px #eee9e1,
+          0 4px 8px #0006;
+        flex: none;
+      }
+      #shutter:active {
+        transform: translateY(3px);
+      }
+      #finder {
+        display: block;
+        width: min(94%, 88vh);
+        margin: auto;
+        position: relative;
+        touch-action: none;
+        cursor: crosshair;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        border: 1px solid #888;
+      }
+      #finder:after {
+        content: "";
+        position: absolute;
+        inset: 33.33%;
+        border: 1px solid #ffffff96;
+        box-shadow: 0 0 0 1px #0002;
+        pointer-events: none;
+      }
+      #finder span {
+        position: absolute;
+        bottom: 12px;
+        left: 12px;
+        background: #141413c2;
+        color: white;
+        padding: 7px 10px;
+        font: 12px monospace;
+      }
+      body.shooting main {
+        display: block;
+        padding: 2vh 2vw;
+      }
+      body.shooting main > :not(#finder, #films, #meter),
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 950px) {
+        main {
+          grid-template-columns: 32% 68%;
+        }
+        aside {
+          grid-column: 1/-1;
+          display: flex;
+          gap: 14px;
+        }
+        aside button {
+          font-size: 13px;
+        }
+        aside button:after {
+          display: none;
+        }
+        footer {
+          gap: 14px;
+          padding: 18px 3vw;
+          flex-wrap: wrap;
+        }
+        footer > button {
+          padding: 10px;
+        }
+        footer section {
+          gap: 12px;
+        }
+      }
+      @media (max-width: 620px) {
+        header {
+          height: 66px;
+        }
+        header strong {
+          font-size: 17px;
+        }
+        header span {
+          display: none;
+        }
+        nav {
+          gap: 14px;
+        }
+        nav button {
+          font-size: 10px;
+        }
+        main {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          justify-content: center;
+          padding: 24px 5vw;
+        }
+        #info {
+          display: contents;
+        }
+        h1 {
+          font-size: 44px;
+          margin: 8px 0;
+        }
+        #details {
+          order: 3;
+          margin: 14px 0 0;
+          padding-top: 10px;
+          width: 100%;
+        }
+        #info p {
+          max-width: none;
+          margin: 6px 0;
+        }
+        #intro {
+          display: none;
+        }
+        aside {
+          display: none;
+        }
+        figure {
+          width: 100%;
+        }
+        figure button {
+          width: 30px;
+          height: 30px;
+        }
+        footer {
+          position: relative;
+          display: grid;
+          grid-template-columns: 1fr 1fr 70px;
+          gap: 24px 8px;
+          padding: 18px 5vw;
+        }
+        footer section {
+          display: contents;
+        }
+        label[for="shutter"] {
+          display: none;
+        }
+        #shutter {
+          position: relative;
+        }
+        #shutter:after {
+          content: "SAVE JPG";
+          position: absolute;
+          top: -16px;
+          left: 0;
+          width: 100%;
+          font: bold 10px monospace;
+        }
+        footer label {
+          gap: 7px;
+          font-size: 10px;
+        }
+        footer label:nth-child(2) {
+          grid-column: 2;
+        }
+        footer label:last-child {
+          grid-row: 2;
+          grid-column: 1/3;
+        }
+        footer label:last-child input {
+          width: 95%;
+        }
+        footer > button {
+          grid-row: 1;
+          grid-column: 3;
+          font-size: 10px;
+          padding: 8px;
+        }
+        input {
+          width: 29vw;
+        }
+        #shutter {
+          grid-row: 2;
+          grid-column: 3;
+          width: 55px;
+          height: 55px;
+        }
+        #finder {
+          width: 100%;
+        }
+        body.shooting main {
+          display: flex;
+        }
+      }
+
+      #films,
+      #meter {
+        display: none;
+      }
+      body.shooting main {
+        display: grid;
+        grid-template-columns: 18% 64% 18%;
+        align-items: center;
+        justify-items: center;
+      }
+      body.shooting #films,
+      body.shooting #meter {
+        display: grid;
+        gap: 14px;
+        width: 84%;
+        max-width: 195px;
+      }
+      #meter canvas {
+        width: 100%;
+        height: 75px;
+        border: none;
+        border-bottom: 1px solid #666;
+      }
+      #meter div {
+        font: 10px monospace;
+        color: #aaa;
+        display: flex;
+        justify-content: space-between;
+      }
+      #films button {
+        padding: 10px 0;
+        text-align: left;
+        border-bottom: 1px solid #444;
+      }
+      #films button[aria-pressed="true"] {
+        color: var(--orange);
+        border-color: currentColor;
+      }
+      #finder {
+        width: min(96%, 90svh);
+      }
+      @media (max-width: 850px) {
+        body.shooting main {
+          display: flex;
+          flex-direction: column;
+          gap: 28px;
+          justify-content: center;
+        }
+        body.shooting #films {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6vw;
+          max-width: none;
+          width: 100%;
+        }
+        #films small {
+          display: none;
+        }
+        #meter canvas {
+          height: 42px;
+        }
+        #meter small {
+          font-size: 10px;
+        }
+        body.shooting #meter {
+          gap: 5px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>FOCAL<sup>®</sup><span>D1</span></strong>
+      <nav>
+        <button id="product" aria-pressed="true">Overview</button
+        ><button id="view" aria-pressed="false">Viewfinder</button>
+      </nav>
+    </header>
+    <main>
+      <section id="info">
+        <div class="eyebrow">Digital rangefinder</div>
+        <h1>FOCAL <em>D1</em></h1>
+        <p id="intro">
+          Explore the camera, then compose a frame through its lens.
+        </p>
+        <div id="details" aria-live="polite">
+          <h2></h2>
+          <p></p>
+        </div>
+      </section>
+      <figure>
+        <img
+          src="/art/rangefinder.webp"
+          alt="Black and silver D1 with a textured grip and metal dials"
+        /><button style="left: 66%; top: 62%">01</button
+        ><button style="left: 40%; top: 16%">02</button
+        ><button style="left: 79%; top: 26%">03</button
+        ><button style="left: 19%; top: 63%">04</button>
+      </figure>
+      <aside><small>Component index</small></aside>
+      <div id="films">
+        <small>Film profile</small><button aria-pressed="true">Neutral</button
+        ><button>Silver</button><button>Amber</button>
+      </div>
+      <div id="finder" hidden>
+        <canvas width="1800" height="1200" aria-label="Photo preview"></canvas
+        ><span id="readout"></span>
+      </div>
+      <div id="meter">
+        <small>Luminance</small
+        ><canvas
+          width="256"
+          height="96"
+          aria-label="Brightness histogram"
+        ></canvas>
+        <div><span>0</span><span>128</span><span>255</span></div>
+      </div>
+    </main>
+    <footer>
+      <section>
+        <label
+          >Subject<select id="scene">
+            <option value="horse">Low tide</option>
+            <option value="rocks">Sea stacks</option>
+            <option value="tree">Headland</option>
+          </select></label
+        >
+        <label
+          >Shutter <output id="time">1/250 s</output
+          ><input id="speed" type="range" min="-2" max="2" value="0"
+        /></label>
+        <label
+          >Focal length <output id="length">35 mm</output
+          ><input id="zoom" type="range" min="35" max="100" value="35"
+        /></label>
+      </section>
+      <button id="reset">Reset</button>
+      <section>
+        <label for="shutter">Save JPG</label
+        ><button
+          id="shutter"
+          title="Capture photo"
+          aria-label="Capture photo"
+        ></button>
+      </section>
+    </footer>
+    <script>
+      const $ = (s) => document.querySelector(s);
+      const parts = [
+        [
+          "35 mm lens",
+          "Start wide, or crop to 100 mm with the focal length slider.",
+        ],
+        [
+          "Shutter dial",
+          "At a fixed aperture and ISO, doubling exposure time brightens the frame by one stop.",
+        ],
+        [
+          "Rangefinder",
+          "Use the central guide in the viewfinder to align the subject.",
+        ],
+        [
+          "Textured grip",
+          "A recessed thumb rest balances the lens against the palm.",
+        ],
+      ];
+      const pins = [...document.querySelectorAll("figure button")];
+      const rows = parts.map(([name], i) => {
+        const b = document.createElement("button");
+        b.innerHTML = "<span>0" + (i + 1) + "</span>" + name;
+        $("aside").append(b);
+        return b;
+      });
+      pins.forEach(
+        (pin, i) =>
+          (pin.onclick = rows[i].onclick =
+            () => {
+              pins.forEach(
+                (p, j) =>
+                  (p.ariaPressed = rows[j].ariaPressed = String(i === j)),
+              );
+              $("h2").textContent = parts[i][0];
+              $("#details p").textContent = parts[i][1];
+            }),
+      );
+      pins[0].click();
+      const c = $("#finder canvas"),
+        ctx = c.getContext("2d"),
+        photo = new Image(),
+        zoom = $("#zoom"),
+        speed = $("#speed"),
+        scene = $("#scene");
+      let x = 0.5,
+        y = 0.5,
+        profile = 0;
+      const films = [...document.querySelectorAll("#films button")];
+      function film(i) {
+        profile = i;
+        films.forEach((b, k) => (b.ariaPressed = String(k === i)));
+        render();
+      }
+      films.forEach((button, i) => (button.onclick = () => film(i)));
+      const meter = $("#meter canvas").getContext("2d", {
+        willReadFrequently: true,
+      });
+      function histogram() {
+        meter.clearRect(0, 0, 256, 96);
+        meter.drawImage(c, 0, 0, 256, 96);
+        const pixels = meter.getImageData(0, 0, 256, 96).data,
+          bins = new Uint32Array(256);
+        for (let i = 0; i < pixels.length; i += 4)
+          bins[
+            Math.round(
+              pixels[i] * 0.2126 +
+                pixels[i + 1] * 0.7152 +
+                pixels[i + 2] * 0.0722,
+            )
+          ]++;
+        meter.clearRect(0, 0, 256, 96);
+        const peak = Math.max(...bins);
+        bins.forEach((count, i) => {
+          meter.fillStyle = i === 0 || i === 255 ? "#ff662b" : "#dcd7cf";
+          meter.fillRect(i, 96, 1, (-95 * count) / peak);
+        });
+      }
+
+      function mode(active) {
+        document.body.classList.toggle("shooting", active);
+        $("#finder").hidden = !active;
+        $("#product").ariaPressed = String(!active);
+        $("#view").ariaPressed = String(active);
+      }
+      $("#product").onclick = () => mode(false);
+      $("#view").onclick = () => mode(true);
+      function render() {
+        $("#time").value =
+          "1/" + [1000, 500, 250, 125, 60][+speed.value + 2] + " s";
+        $("#length").value = zoom.value + " mm";
+        $("#readout").textContent =
+          zoom.value + " mm   ·   " + $("#time").value + "   /   Drag to frame";
+        if (!photo.complete || !photo.naturalWidth) return;
+        const scale =
+          (Math.max(c.width / photo.width, c.height / photo.height) *
+            zoom.value) /
+          35;
+        const w = photo.width * scale,
+          h = photo.height * scale;
+        ctx.filter =
+          ["", "grayscale(1) contrast(1.3) ", "sepia(.6) saturate(1.4) "][
+            profile
+          ] +
+          "brightness(" +
+          2 ** (+speed.value / 2.2) +
+          ")";
+        ctx.drawImage(photo, (c.width - w) * x, (c.height - h) * y, w, h);
+        histogram();
+      }
+      function load() {
+        x = y = 0.5;
+        $("#shutter").disabled = true;
+        photo.src = "/art/" + scene.value + ".webp";
+      }
+      photo.onload = () => {
+        render();
+        $("#shutter").disabled = false;
+      };
+      load();
+      scene.onchange = () => {
+        mode(true);
+        load();
+      };
+      zoom.oninput = speed.oninput = () => {
+        mode(true);
+        render();
+      };
+      $("#reset").onclick = () => {
+        zoom.value = 35;
+        speed.value = 0;
+        scene.selectedIndex = 0;
+        load();
+        film(0);
+      };
+      c.tabIndex = 0;
+      c.onkeydown = (e) => {
+        if (!e.key.startsWith("Arrow")) return;
+        e.preventDefault();
+        x = Math.min(
+          1,
+          Math.max(0, x + ({ ArrowLeft: -0.05, ArrowRight: 0.05 }[e.key] || 0)),
+        );
+        y = Math.min(
+          1,
+          Math.max(0, y + ({ ArrowUp: -0.05, ArrowDown: 0.05 }[e.key] || 0)),
+        );
+        render();
+      };
+      let drag;
+      c.onpointerdown = (e) => {
+        c.setPointerCapture(e.pointerId);
+        drag = [e.clientX, e.clientY, x, y];
+      };
+      c.onlostpointercapture = () => (drag = null);
+      c.onpointermove = (e) => {
+        if (!drag) return;
+        const clip = (n) => Math.min(1, Math.max(0, n));
+        x = clip(drag[2] + ((drag[0] - e.clientX) / c.clientWidth) * 2);
+        y = clip(drag[3] + ((drag[1] - e.clientY) / c.clientHeight) * 2);
+        render();
+      };
+      $("#shutter").onclick = () => {
+        mode(true);
+        render();
+        const a = document.createElement("a");
+        a.download = "Focal-D1-" + scene.value + ".jpg";
+        a.href = c.toDataURL("image/jpeg", 0.95);
+        a.click();
+        c.animate([{ opacity: 0.15 }, { opacity: 1 }], 240);
+      };
+    </script>
+  </body>
 </html>
