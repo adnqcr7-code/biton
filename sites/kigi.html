@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Kigi — Furniture</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f4ed;
+      color: #41342a;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      accent-color: currentColor;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid;
+      padding: 0.65em 1em;
+    }
+    button:hover {
+      opacity: 0.72;
+    }
+    button:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 3px;
+    }
+    h1,
+    p {
+      margin: 0;
+    }
+    canvas {
+      display: block;
+    }
+    body {
+      display: grid;
+      grid-template-columns: 55% 1fr;
+      align-items: center;
+    }
+    img {
+      height: 100svh;
+      width: 100%;
+      object-fit: cover;
+    }
+    main {
+      padding: 6vw;
+    }
+    h1 {
+      font: normal clamp(56px, 7vw, 130px)/1 Georgia;
+      letter-spacing: -0.05em;
+      margin: 8vh 0 12px;
+    }
+    p {
+      line-height: 1.6;
+      margin: 30px 0;
+    }
+    button {
+      display: block;
+      width: 100%;
+      background: #41342a;
+      color: white;
+      margin: 16px 0;
+    }
+    aside {
+      border-top: 1px solid;
+      padding-top: 12px;
+    }
+    select {
+      margin-left: 12px;
+    }
+    @media (max-width: 740px) {
+      body {
+        display: block;
+      }
+      img {
+        height: 48vh;
+        object-position: center 58%;
+      }
+      h1 {
+        margin-top: 16px;
+      }
+    }
+  </style>
+  <img src="/art/stool.webp" alt="Ash stool in morning sunlight" />
+  <main>
+    木々　 K I G I　 /　 SEATING
+    <h1>Mori</h1>
+    丸椅子　·　Solid ash
+    <p>
+      Three turned legs, one round seat. Finished with a clear oil that leaves
+      the grain open to the touch.
+    </p>
+    <label
+      >Height<select>
+        <option>42 cm · ¥18,000</option>
+        <option>52 cm · ¥21,000</option>
+      </select></label
+    ><button>Add to basket ＋</button>
+    <aside aria-live="polite"></aside>
+  </main>
+  <script>
+    const sizes = document.querySelector("select"),
+      bag = document.querySelector("aside");
+    let counts = [0, 0];
+    try {
+      counts = JSON.parse(localStorage.kigi || "[0,0]");
+    } catch {}
+    function render() {
+      bag.textContent =
+        "Basket · ¥" +
+        (18000 * counts[0] + 21000 * counts[1]).toLocaleString("en-US");
+      counts.forEach((n, i) => {
+        if (n) {
+          const b = document.createElement("button");
+          b.textContent = sizes.options[i].text + " × " + n + " / Remove one";
+          b.onclick = () => {
+            counts[i]--;
+            render();
+          };
+          bag.append(b);
+        }
+      });
+      try {
+        localStorage.kigi = JSON.stringify(counts);
+      } catch {}
+    }
+    document.querySelector("button").onclick = () => {
+      counts[sizes.selectedIndex]++;
+      render();
+    };
+    render();
+  </script>
+</html>

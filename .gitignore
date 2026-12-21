@@ -1,2 +1,3 @@
 .vercel
 api/_generated.js
+node_modules/

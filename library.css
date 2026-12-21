@@ -158,3 +158,10 @@ footer{justify-content:space-between}
 @media(max-width:1000px){.scene:before{display:none}}
 @media(max-width:620px){
  .signal-bar{grid-template-columns:1fr 1fr}.signal-bar>a{grid-column:1/-1}.signal-bar>div,.signal-bar>a{padding:14px}.signal-bar strong{font-size:20px}.scene{background-size:auto 68%;background-position:86% top}.scene:after{background:linear-gradient(0deg,#122016 32%,transparent 62%),linear-gradient(90deg,#101a14a1,transparent 75%)}}
+#comparison{margin:auto;width:96vw;background:var(--bg);color:var(--text);padding:12px;border:1px solid var(--line)}
+#comparison::backdrop{background:#000b}
+#comparison div{display:flex;gap:10px;overflow:auto}
+#comparison section{flex:1;min-width:310px;padding:0}
+#comparison iframe{width:100%;height:72dvh;border:0;background:white}
+#comparison select{margin:8px 0;max-width:100%}
+.site-card{content-visibility:auto;contain-intrinsic-size:auto 320px}

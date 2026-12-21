@@ -66,7 +66,7 @@ function nearWord(a,b) {
 }
 function matchesQuery(text,query) {
   const words = text.split(/[^\p{L}\p{N}]+/u);
-  return query.split(/\s+/).every(term => text.includes(term) ||
+  return designTerms(query).every(term => text.includes(term) ||
     (term.length>=4 && words.some(word=>nearWord(term,word))));
 }
 
@@ -104,3 +104,46 @@ document.querySelector('#library-grid').addEventListener('click',event=>{
   if (action.dataset.tool==='inspect') window.openInspector(slug);
   if (action.dataset.tool==='mix') window.openMixer(slug);
 });
+
+document.querySelector('#exportSaved').onclick=()=>{
+  const a=document.createElement('a');
+  a.download='biton-collections.json';
+  a.href=URL.createObjectURL(new Blob([JSON.stringify([...collections].map(([k,v])=>[k,[...v]]))],{type:'application/json'}));
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]'))return;
+  if(e.key==='Escape'&&e.target===search){search.value='';filterCards();return}
+  if(e.target.matches('input,textarea,select,[contenteditable]'))return;
+  if(e.key==='/'){e.preventDefault();search.focus()}
+  const cards=[...grid.querySelectorAll('article:not([hidden]) .preview')];
+  if(['j','k'].includes(e.key)){
+    const i=cards.indexOf(document.activeElement);
+    cards[Math.max(0,Math.min(cards.length-1,i+(e.key==='j'?1:-1)))]?.focus();
+  }
+});
+document.querySelector('#compare').onclick=()=>{
+  const dialog=document.createElement('dialog');
+  dialog.id='comparison';
+  dialog.innerHTML='<button class="outline">Close ×</button><div></div>';
+  dialog.querySelector('button').onclick=()=>dialog.close();
+  dialog.onclose=()=>dialog.remove();
+  const shown=[...grid.querySelectorAll('article:not([hidden])')].map(a=>a.dataset.slug);
+  for(let i=0;i<2;i++){
+    const col=document.createElement('section'), select=document.createElement('select');
+    select.className='outline';
+    select.ariaLabel='Design '+(i+1);
+    pages.forEach(p=>select.add(new Option(p.name,p.slug)));
+    const frame=document.createElement('iframe');
+    frame.sandbox='allow-scripts';
+    select.onchange=()=>{
+      const page=pages.find(p=>p.slug===select.value);
+      frame.title=page.name;
+      frame.src=referencePath(page);
+    };
+    select.value=shown[i]||pages[i].slug;
+    col.append(select,frame);dialog.querySelector('div').append(col);select.onchange();
+  }
+  document.body.append(dialog);dialog.showModal();
+};

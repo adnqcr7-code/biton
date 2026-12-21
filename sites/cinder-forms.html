@@ -1,13 +1,478 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Ask better questions. Forms that feel like a conversation."><title>Cinder Forms — Ask better questions.</title>
-<style>
-:root{--bg:#f5f1ea;--paper:#fffdf8;--ink:#171719;--muted:#78736b;--accent:#dd4b31;--soft:#f0e9de;--line:#ded6cb;font:15px Inter,system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 48px));margin:auto}header{height:82px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.brand{font-weight:850;letter-spacing:-.07em}.brand b{display:inline-grid;place-items:center;background:var(--accent);color:#fff;width:26px;height:26px;border-radius:8px;margin-right:8px}nav{display:flex;gap:24px;align-items:center;font-size:13px;color:var(--muted)}nav a:hover{text-decoration:underline}.nav-cta,.cta{background:var(--ink);color:#fff;border-radius:999px;padding:12px 17px;font-weight:700}.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:64px;align-items:end;padding:92px 0 76px}.eyebrow{font-size:11px;color:var(--accent);letter-spacing:.18em;text-transform:uppercase;font-weight:800}.hero h1{font-size:clamp(58px,8vw,112px);line-height:.88;letter-spacing:-.1em;margin:18px 0 26px;max-width:720px}.hero p{font-size:18px;color:var(--muted);max-width:470px;line-height:1.65;margin:0}.hero-meta{display:flex;gap:18px;margin-top:30px;font-size:12px;color:var(--muted)}.hero-meta strong{color:var(--ink)}.demo{display:grid;grid-template-columns:.72fr 1.28fr;gap:16px;padding-bottom:86px}.panel{border:1px solid var(--line);border-radius:22px;background:var(--paper);padding:28px;min-height:390px}.panel.dark{background:#202023;color:#fff;border-color:#202023;display:flex;flex-direction:column}.panel h2{font-size:30px;line-height:1;letter-spacing:-.07em;margin:12px 0}.panel p{color:var(--muted);line-height:1.65;max-width:420px}.dark p{color:#b7b3b6}.progress{height:5px;background:#e8e0d5;border-radius:5px;margin:32px 0}.progress i{display:block;width:62%;height:100%;background:var(--accent);border-radius:5px}.field{margin:23px 0}.field label{display:block;font-size:10px;letter-spacing:.12em;color:var(--muted);margin-bottom:8px;font-weight:750}.input{border:1px solid var(--line);border-radius:10px;height:46px;padding:0 13px;color:#9c978e;background:#fff;display:flex;align-items:center}.dark .input{border-color:#464348;background:#2c2b30;color:#f1eeee}.choice{display:inline-block;border:1px solid #4b484e;border-radius:999px;padding:10px 14px;margin:4px 3px;color:#eee;font-size:12px}.choice.selected{background:var(--accent);border-color:var(--accent)}.note{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:12px;margin-top:auto}.dark .note{border-color:#3b393e}.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:86px}.strip article{background:var(--paper);padding:22px}.strip strong{display:block;font-size:24px;letter-spacing:-.06em;margin-bottom:5px}.strip span{color:var(--muted);font-size:12px;line-height:1.5}@media(max-width:760px){.wrap{width:min(100% - 32px,560px)}header{height:70px}nav a:not(.nav-cta){display:none}.hero{grid-template-columns:1fr;gap:35px;padding:60px 0 48px}.hero h1{font-size:clamp(54px,16vw,88px)}.demo{grid-template-columns:1fr;padding-bottom:50px}.panel{min-height:340px}.strip{grid-template-columns:1fr;margin-bottom:50px}}
-:focus-visible{outline:3px solid var(--accent);outline-offset:3px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
-</style></head>
-<body><header class="wrap"><a class="brand" href="/"><b>C</b>CINDER FORMS</a><nav><a href="#how">How it works</a><a href="#templates">Templates</a><a class="nav-cta" href="#demo">Try Cinder ↗</a></nav></header>
-<main class="wrap"><section class="hero" id="how"><div><div class="eyebrow">Form builder for thoughtful teams</div><h1>Ask better questions.</h1><p>Forms that feel like a conversation, not a chore. Build a clearer brief, collect sharper answers, and keep every response moving.</p><div class="hero-meta"><span><strong>2 min</strong> to start</span><span><strong>12k+</strong> thoughtful forms</span></div></div><a class="panel" href="#demo" aria-label="Jump to the interactive form demo"><div class="eyebrow">A calmer way to collect</div><h2>Good answers start with the right prompt.</h2><p>One focused question at a time, with enough context to make the next step obvious.</p><div class="progress"><i style="width:34%"></i></div><div class="note"><span>Preview the experience</span><span>Open demo →</span></div></a></section>
-<section class="demo" id="demo"><div class="panel"><div class="eyebrow">01 / Your brief</div><h2>Make it easy to say yes.</h2><p>Choose a starting point and Cinder handles the details that make a form feel considered.</p><div class="progress"><i></i></div><div class="field"><label>WHAT ARE YOU MAKING?</label><div class="input">A new digital product</div></div><div class="note"><span>2 minutes to complete</span><span>Next →</span></div></div><div class="panel dark"><div class="eyebrow">02 / Your audience</div><h2>Who is this for?</h2><p>Good answers start with the right prompt.</p><div class="field"><div class="choice selected">Curious builders</div><div class="choice">Small teams</div><div class="choice">Big ideas</div></div><div class="field"><label>ONE THING THEY SHOULD FEEL</label><div class="input">Clear, capable, excited</div></div><div class="note"><span>Powered by Cinder</span><span>Save draft ↗</span></div></div></section>
-<section class="strip" id="templates"><article><strong>Clarity</strong><span>Prompts that make the next answer feel natural.</span></article><article><strong>Momentum</strong><span>Short steps, visible progress, fewer drop-offs.</span></article><article><strong>Signal</strong><span>Answers your team can actually use.</span></article></section></main></body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Ask better questions. Forms that feel like a conversation."
+    />
+    <title>Cinder Forms — Ask better questions.</title>
+    <style>
+      :root {
+        --bg: #f5f1ea;
+        --paper: #fffdf8;
+        --ink: #171719;
+        --muted: #78736b;
+        --accent: #dd4b31;
+        --soft: #f0e9de;
+        --line: #ded6cb;
+        font:
+          15px Inter,
+          system-ui,
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .wrap {
+        width: min(1120px, calc(100% - 48px));
+        margin: auto;
+      }
+      header {
+        height: 82px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-weight: 850;
+        letter-spacing: -0.07em;
+      }
+      .brand b {
+        display: inline-grid;
+        place-items: center;
+        background: var(--accent);
+        color: #fff;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        margin-right: 8px;
+      }
+      nav {
+        display: flex;
+        gap: 24px;
+        align-items: center;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      nav a:hover {
+        text-decoration: underline;
+      }
+      .nav-cta,
+      .cta {
+        background: var(--ink);
+        color: #fff;
+        border-radius: 999px;
+        padding: 12px 17px;
+        font-weight: 700;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 64px;
+        align-items: end;
+        padding: 92px 0 76px;
+      }
+      .eyebrow {
+        font-size: 11px;
+        color: var(--accent);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        font-weight: 800;
+      }
+      .hero h1 {
+        font-size: clamp(58px, 8vw, 112px);
+        line-height: 0.88;
+        letter-spacing: -0.1em;
+        margin: 18px 0 26px;
+        max-width: 720px;
+      }
+      .hero p {
+        font-size: 18px;
+        color: var(--muted);
+        max-width: 470px;
+        line-height: 1.65;
+        margin: 0;
+      }
+      .hero-meta {
+        display: flex;
+        gap: 18px;
+        margin-top: 30px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .hero-meta strong {
+        color: var(--ink);
+      }
+      .demo {
+        display: grid;
+        grid-template-columns: 0.72fr 1.28fr;
+        gap: 16px;
+        padding-bottom: 86px;
+      }
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: var(--paper);
+        padding: 28px;
+        min-height: 390px;
+      }
+      .panel.dark {
+        background: #202023;
+        color: #fff;
+        border-color: #202023;
+        display: flex;
+        flex-direction: column;
+      }
+      .panel h2 {
+        font-size: 30px;
+        line-height: 1;
+        letter-spacing: -0.07em;
+        margin: 12px 0;
+      }
+      .panel p {
+        color: var(--muted);
+        line-height: 1.65;
+        max-width: 420px;
+      }
+      .dark p {
+        color: #b7b3b6;
+      }
+      .progress {
+        height: 5px;
+        background: #e8e0d5;
+        border-radius: 5px;
+        margin: 32px 0;
+      }
+      .progress i {
+        display: block;
+        width: 62%;
+        height: 100%;
+        background: var(--accent);
+        border-radius: 5px;
+      }
+      .field {
+        margin: 23px 0;
+      }
+      .field label {
+        display: block;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+        margin-bottom: 8px;
+        font-weight: 750;
+      }
+      .input {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        height: 46px;
+        padding: 0 13px;
+        color: #9c978e;
+        background: #fff;
+        display: flex;
+        align-items: center;
+      }
+      .dark .input {
+        border-color: #464348;
+        background: #2c2b30;
+        color: #f1eeee;
+      }
+      .choice {
+        display: inline-block;
+        border: 1px solid #4b484e;
+        border-radius: 999px;
+        padding: 10px 14px;
+        margin: 4px 3px;
+        color: #eee;
+        font-size: 12px;
+      }
+      .choice.selected {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .note {
+        display: flex;
+        justify-content: space-between;
+        border-top: 1px solid var(--line);
+        padding-top: 18px;
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: auto;
+      }
+      .dark .note {
+        border-color: #3b393e;
+      }
+      .strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1px;
+        background: var(--line);
+        border: 1px solid var(--line);
+        margin-bottom: 86px;
+      }
+      .strip article {
+        background: var(--paper);
+        padding: 22px;
+      }
+      .strip strong {
+        display: block;
+        font-size: 24px;
+        letter-spacing: -0.06em;
+        margin-bottom: 5px;
+      }
+      .strip span {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      @media (max-width: 760px) {
+        .wrap {
+          width: min(100% - 32px, 560px);
+        }
+        header {
+          height: 70px;
+        }
+        nav a:not(.nav-cta) {
+          display: none;
+        }
+        .hero {
+          grid-template-columns: 1fr;
+          gap: 35px;
+          padding: 60px 0 48px;
+        }
+        .hero h1 {
+          font-size: clamp(54px, 16vw, 88px);
+        }
+        .demo {
+          grid-template-columns: 1fr;
+          padding-bottom: 50px;
+        }
+        .panel {
+          min-height: 340px;
+        }
+        .strip {
+          grid-template-columns: 1fr;
+          margin-bottom: 50px;
+        }
+      }
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+        }
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+      }
+      input.input {
+        width: 100%;
+        cursor: text;
+        font-size: 16px;
+        font-weight: 400;
+        margin-top: 10px;
+        color: var(--ink);
+      }
+      .dark input.input {
+        color: #fff;
+      }
+      .dark .field label,
+      .dark .note,
+      .dark p {
+        color: #ccc;
+      }
+      #next,
+      #save,
+      #download {
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      #next {
+        color: var(--ink);
+      }
+      #save {
+        color: #fff;
+      }
+      .panel {
+        min-width: 0;
+      }
+      .choice.selected {
+        outline: 2px solid currentColor;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="wrap">
+      <a class="brand" href="/"><b>C</b>CINDER FORMS</a>
+      <nav>
+        <a href="#how">How it works</a><a href="#templates">Principles</a
+        ><a class="nav-cta" href="#demo">Try Cinder ↗</a>
+      </nav>
+    </header>
+    <main class="wrap">
+      <section class="hero" id="how">
+        <div>
+          <div class="eyebrow">Form builder for thoughtful teams</div>
+          <h1>Ask better questions.</h1>
+          <p>
+            Forms that feel like a conversation, not a chore. Build a clearer
+            brief, collect sharper answers, and keep every response moving.
+          </p>
+          <div class="hero-meta">
+            <span><strong>2 min</strong> to start</span
+            ><span><strong>Local</strong> draft storage</span>
+          </div>
+        </div>
+        <a
+          class="panel"
+          href="#demo"
+          aria-label="Jump to the interactive form demo"
+          ><div class="eyebrow">A calmer way to collect</div>
+          <h2>Good answers start with the right prompt.</h2>
+          <p>
+            One focused question at a time, with enough context to make the next
+            step obvious.
+          </p>
+          <div class="progress"><i style="width: 34%"></i></div>
+          <div class="note">
+            <span>Preview the experience</span><span>Open demo →</span>
+          </div></a
+        >
+      </section>
+      <section class="demo" id="demo">
+        <div class="panel">
+          <div class="eyebrow">01 / Your brief</div>
+          <h2>Make it easy to say yes.</h2>
+          <p>
+            Describe the project, choose an audience and export your answers as
+            a text brief.
+          </p>
+          <div class="progress"><i></i></div>
+          <div class="field">
+            <label
+              >WHAT ARE YOU MAKING?<input
+                class="input"
+                value="A new digital product"
+            /></label>
+          </div>
+          <div class="note">
+            <span>2 minutes to complete</span><button id="next">Next →</button>
+          </div>
+        </div>
+        <div class="panel dark">
+          <div class="eyebrow">02 / Your audience</div>
+          <h2>Who is this for?</h2>
+          <p>Good answers start with the right prompt.</p>
+          <div class="field">
+            <button class="choice selected">Curious builders</button
+            ><button class="choice">Small teams</button
+            ><button class="choice">Big ideas</button>
+          </div>
+          <div class="field">
+            <label
+              >ONE THING THEY SHOULD FEEL<input
+                class="input"
+                value="Clear, capable, excited"
+            /></label>
+          </div>
+          <div class="note">
+            <button id="download">Export brief ↓</button
+            ><button id="save">Save draft</button>
+          </div>
+        </div>
+      </section>
+      <section class="strip" id="templates">
+        <article>
+          <strong>Clarity</strong
+          ><span>Prompts that make the next answer feel natural.</span>
+        </article>
+        <article>
+          <strong>Momentum</strong
+          ><span>Short steps, visible progress, fewer drop-offs.</span>
+        </article>
+        <article>
+          <strong>Signal</strong
+          ><span>Answers your team can actually use.</span>
+        </article>
+      </section>
+    </main>
+    <script>
+      const inputs = [...document.querySelectorAll("input")],
+        options = [...document.querySelectorAll(".choice")];
+      function choose(index) {
+        options.forEach((b, i) => {
+          b.classList.toggle("selected", i === index);
+          b.ariaPressed = String(i === index);
+        });
+      }
+      options.forEach((b, i) => (b.onclick = () => choose(i)));
+      choose(0);
+      const save = document.querySelector("#save");
+      try {
+        const draft = JSON.parse(localStorage.cinder || "null");
+        if (draft) {
+          inputs.forEach((e, i) => (e.value = draft.values[i]));
+          choose(draft.audience);
+        }
+      } catch {}
+      document.querySelector("#next").onclick = () => options[0].focus();
+      save.onclick = () => {
+        try {
+          localStorage.cinder = JSON.stringify({
+            values: inputs.map((e) => e.value),
+            audience: options.findIndex((e) => e.matches(".selected")),
+          });
+          save.textContent = "Saved on this device ✓";
+        } catch {
+          save.textContent = "Storage unavailable";
+        }
+      };
+      document.querySelector("#demo").oninput = () =>
+        (save.textContent = "Save draft");
+      options.forEach((b) =>
+        b.addEventListener("click", () => (save.textContent = "Save draft")),
+      );
+
+      document.querySelector("#download").onclick = () => {
+        const link = document.createElement("a");
+        const brief = [
+          "Project: " + inputs[0].value,
+          "Audience: " +
+            options.find((o) => o.matches(".selected")).textContent,
+          "Desired feeling: " + inputs[1].value,
+        ];
+        link.href = URL.createObjectURL(
+          new Blob([brief.join("\n")], { type: "text/plain" }),
+        );
+        link.download = "cinder-brief.txt";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      };
+    </script>
+  </body>
+</html>

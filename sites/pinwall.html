@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Pinwall — Collaboration</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #fbfaf6;
+      color: #1c2232;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      accent-color: currentColor;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid;
+      padding: 0.65em 1em;
+    }
+    button:hover {
+      opacity: 0.72;
+    }
+    button:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 3px;
+    }
+    h1,
+    p {
+      margin: 0;
+    }
+    canvas {
+      display: block;
+    }
+    body {
+      background: radial-gradient(#bfbdb7 1px, transparent 1px) 0 0/22px 22px;
+    }
+    header {
+      padding: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      border-bottom: 1px solid #ccc;
+      gap: 12px;
+    }
+    canvas {
+      width: 100%;
+      height: calc(100svh - 130px);
+      cursor: crosshair;
+      touch-action: none;
+    }
+    footer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
+    button {
+      background: white;
+      border-radius: 16px;
+    }
+    b {
+      font-size: 24px;
+      letter-spacing: -0.06em;
+    }
+  </style>
+  <header>
+    <b>✎ Pinwall</b><small>Shared across local tabs</small
+    ><button>Save PNG</button>
+  </header>
+  <canvas width="1500" height="950"></canvas>
+  <footer>
+    <input type="color" value="#5444df" aria-label="Ink" /><button>Undo</button
+    ><button>Clear</button>
+  </footer>
+  <script>
+    const c = document.querySelector("canvas"),
+      g = c.getContext("2d"),
+      [save, undo, clear] = document.querySelectorAll("button");
+    let strokes = [],
+      current;
+    const channel = new BroadcastChannel("pinwall-v1");
+    function paint() {
+      g.clearRect(0, 0, c.width, c.height);
+      g.lineCap = "round";
+      g.lineJoin = "round";
+      g.lineWidth = 9;
+      if (!strokes.length) {
+        g.fillStyle = "#5550ba";
+        g.font = "italic 86px Georgia";
+        g.textAlign = "center";
+        g.fillText("Sketch together", 750, 460);
+        g.font = "32px Arial";
+        g.fillText("Draw here to begin", 750, 540);
+      }
+      for (let [color, ...points] of strokes) {
+        g.strokeStyle = color;
+        g.beginPath();
+        for (let p of points) g.lineTo(...p);
+        g.stroke();
+      }
+    }
+    // Merge finished strokes by ID so concurrent drawings survive.
+    const ink = new Map(),
+      removed = new Set();
+    function refresh() {
+      strokes = [...ink]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([, stroke]) => stroke);
+      if (current) strokes.push(current);
+      paint();
+    }
+    function apply({ add = [], remove = [] }) {
+      for (const id of remove) {
+        removed.add(id);
+        ink.delete(id);
+      }
+      for (const [id, stroke] of add) if (!removed.has(id)) ink.set(id, stroke);
+      refresh();
+    }
+    function publish(change) {
+      apply(change);
+      channel.postMessage(change);
+    }
+    channel.onmessage = ({ data }) => {
+      if (data === "join")
+        channel.postMessage({ add: [...ink], remove: [...removed] });
+      else apply(data);
+    };
+    channel.postMessage("join");
+    paint();
+    function point(e) {
+      return [
+        (e.offsetX * 1500) / c.clientWidth,
+        (e.offsetY * 950) / c.clientHeight,
+      ];
+    }
+    c.onpointerdown = (e) => {
+      if (current) return;
+      current = [document.querySelector("input").value, point(e)];
+      strokes.push(current);
+      c.setPointerCapture(e.pointerId);
+    };
+    c.onpointermove = (e) => {
+      if (current) {
+        current.push(point(e));
+        paint();
+      }
+    };
+    c.onlostpointercapture = () => {
+      if (!current) return;
+      const stroke = current;
+      current = null;
+      publish({ add: [[Date.now() + "-" + Math.random(), stroke]] });
+    };
+    undo.onclick = () => {
+      if (ink.size) publish({ remove: [[...ink.keys()].sort().at(-1)] });
+    };
+    clear.onclick = () => {
+      publish({ remove: [...ink.keys()] });
+    };
+    save.onclick = () => {
+      const a = document.createElement("a");
+      a.href = c.toDataURL();
+      a.download = "pinwall.png";
+      a.click();
+    };
+  </script>
+</html>

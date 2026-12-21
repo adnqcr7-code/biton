@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Umbra — Aerospace</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #061123;
+      color: #d9edff;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      accent-color: currentColor;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid;
+      padding: 0.65em 1em;
+    }
+    button:hover {
+      opacity: 0.72;
+    }
+    button:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 3px;
+    }
+    h1,
+    p {
+      margin: 0;
+    }
+    canvas {
+      display: block;
+    }
+    body {
+      padding: 3vw;
+      background-image: radial-gradient(#304862 1px, transparent 1px);
+      background-size: 33px 33px;
+    }
+    header,
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      font: 14px monospace;
+    }
+    main {
+      height: 62vh;
+      touch-action: pan-y;
+      cursor: grab;
+    }
+    h1 {
+      font: normal 9vw/1 Arial;
+      letter-spacing: -0.08em;
+    }
+    footer {
+      border-top: 1px solid;
+      padding-top: 24px;
+      color: #85deff;
+    }
+    input {
+      width: 42vw;
+    }
+  </style>
+  <header>
+    <h1>Umbra–7</h1>
+    ORBITAL SYSTEMS / DRAG TO TURN
+  </header>
+  <main></main>
+  <footer>
+    <label>Array deployment <input type="range" value="85" /></label
+    ><output></output><button>Exploded view</button>
+  </footer>
+  <script type="module">
+    import * as T from "/sites/onyx-audio/three.module.js";
+    const scene = new T.Scene(),
+      group = new T.Group(),
+      camera = new T.PerspectiveCamera(33, 1, 0.1, 100);
+    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+    const stage = document.querySelector("main");
+    stage.append(renderer.domElement);
+    scene.add(group, new T.HemisphereLight(0xffffff, 0x536078, 1.9));
+    const key = new T.DirectionalLight(0xfff4db, 3);
+    key.position.set(3, 6, 4);
+    scene.add(key);
+    const rim = new T.DirectionalLight(0xbbeaff, 3);
+    rim.position.set(-5, 2, -4);
+    scene.add(rim);
+    function mesh(geo, color, x = 0, y = 0, z = 0) {
+      const obj = new T.Mesh(
+        geo,
+        new T.MeshStandardMaterial({ color, roughness: 0.31, metalness: 0.42 }),
+      );
+      obj.position.set(x, y, z);
+      group.add(obj);
+      return obj;
+    }
+    function box(w, h, d, ...args) {
+      return mesh(new T.BoxGeometry(w, h, d), ...args);
+    }
+    function cyl(r, h, ...args) {
+      return mesh(new T.CylinderGeometry(r, r, h, 64), ...args);
+    }
+    function draw() {
+      renderer.render(scene, camera);
+    }
+    function resize() {
+      const w = stage.clientWidth,
+        h = stage.clientHeight;
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+      camera.aspect = w / h;
+      camera.position.z = 8 / Math.min(1, w / h);
+      camera.updateProjectionMatrix();
+      draw();
+    }
+    let start;
+    stage.onpointerdown = (e) => {
+      start = e.clientX;
+      stage.setPointerCapture(e.pointerId);
+    };
+    stage.onpointermove = (e) => {
+      if (start != null) {
+        group.rotation.y += (e.clientX - start) * 0.012;
+        start = e.clientX;
+        draw();
+      }
+    };
+    stage.onlostpointercapture = () => (start = null);
+    onresize = resize;
+
+    group.rotation.set(0.39, -0.55, 0.26);
+    group.scale.setScalar(1.32);
+    box(0.94, 1.17, 0.91, 0xd89132);
+    cyl(0.44, 0.28, 0xbecad4, 0, 0.66);
+    cyl(0.11, 0.45, 0xe1e2df, 0, 0.9);
+    mesh(new T.ConeGeometry(0.55, 0.23, 64), 0xffffff, 0, 1.12).rotation.x =
+      Math.PI;
+    const panels = [];
+    for (let side of [-1, 1]) {
+      let wing = new T.Group();
+      group.add(wing);
+      panels.push(wing);
+      wing.position.x = side * 0.5;
+      for (let j = 0; j < 8; j++)
+        for (let k = -2; k < 3; k++) {
+          const cell = box(
+            0.193,
+            0.213,
+            0.048,
+            j % 2 ? 0x2e64dd : 0x274b9d,
+            side * (0.25 + j * 0.21),
+            k * 0.23,
+          );
+          wing.add(cell);
+        }
+      wing.add(box(1.88, 0.055, 0.09, 0xeeeeee, 0.94 * side, 0, -0.06));
+    }
+    let explode = false;
+    const slider = document.querySelector("input");
+    function update() {
+      panels.forEach((p, i) => {
+        p.rotation.y = ((i ? 1 : -1) * (100 - slider.value) * Math.PI) / 200;
+        p.position.x = (i ? 1 : -1) * (explode ? 1.05 : 0.5);
+      });
+      document.querySelector("output").value = slider.value + "% open";
+      draw();
+    }
+    slider.oninput = update;
+    document.querySelector("button").onclick = (e) => {
+      explode = !explode;
+      e.target.textContent = explode ? "Assemble" : "Exploded view";
+      update();
+    };
+    resize();
+    update();
+  </script>
+</html>

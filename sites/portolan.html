@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Portolan — Maps</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #eeeada;
+      color: #143e31;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      accent-color: currentColor;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid;
+      padding: 0.65em 1em;
+    }
+    button:hover {
+      opacity: 0.72;
+    }
+    button:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 3px;
+    }
+    h1,
+    p {
+      margin: 0;
+    }
+    canvas {
+      display: block;
+    }
+    body {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+    }
+    aside {
+      padding: 32px;
+    }
+    h1 {
+      font: normal 64px Georgia;
+      letter-spacing: -0.08em;
+    }
+    p {
+      margin: 24px 0;
+      line-height: 1.45;
+    }
+    button {
+      display: block;
+      width: 100%;
+      border: 0;
+      border-top: 1px solid;
+      text-align: left;
+      font-weight: bold;
+      padding: 20px 0;
+    }
+    button[aria-pressed="true"] {
+      background: #143e31;
+      color: white;
+      padding-left: 12px;
+    }
+    svg {
+      height: 100vh;
+      width: 100%;
+      background: #e4dfcc;
+    }
+    circle {
+      cursor: pointer;
+    }
+    @media (max-width: 750px) {
+      body {
+        display: flex;
+        flex-direction: column-reverse;
+      }
+      svg {
+        height: 48vh;
+      }
+      aside {
+        padding: 20px;
+      }
+      h1 {
+        font-size: 42px;
+      }
+      button {
+        padding: 12px;
+      }
+    }
+  </style>
+  <aside>
+    WALKING ATLAS / 01
+    <h1>Eastport</h1>
+    <p>
+      From Central Station to the waterfront. Choose a stop on this fictional
+      city walk.
+    </p>
+    <button>01　 Glassworks</button><button>02　 River garden</button
+    ><button>03　 Harbor light</button>
+    <p aria-live="polite"></p>
+  </aside>
+  <svg viewBox="0 0 800 800" role="img" aria-label="Eastport walking map">
+    <defs>
+      <pattern id="blocks" width="80" height="80" patternUnits="userSpaceOnUse">
+        <path fill="#c7c4ae" d="M8 8H45V35H8ZM52 8H72V70H52ZM8 43H45V70H8Z" />
+        <path stroke="white" stroke-width="7" d="M0 0H80M0 0V80" />
+      </pattern>
+    </defs>
+    <path fill="url(#blocks)" d="M0 0H800V800H0Z" />
+    <path fill="#a4c77d" d="M320 240H558V476H320Z" />
+    <path d="M670 -10Q490 260 690 410T580 820H810V-10" fill="#85bfc6" />
+    <path stroke="white" stroke-width="20" d="M0 560H800M240 0V800" />
+    <path id="route" fill="none" stroke="#e64a27" stroke-width="10" />
+    <g fill="#143e31" font-size="26">
+      <text x="75" y="685">Central Station</text>
+      <text x="360" y="370">Gardens</text>
+      <text x="44" y="115">Old town</text>
+    </g>
+    <g fill="#e64a27" stroke="white" stroke-width="6">
+      <circle cx="160" cy="640" r="14" />
+      <circle cx="240" cy="160" r="22" />
+      <circle cx="480" cy="400" r="22" />
+      <circle cx="720" cy="560" r="22" />
+    </g>
+  </svg>
+  <script>
+    const buttons = document.querySelectorAll("button");
+    buttons.forEach((b, i) => {
+      b.onclick = () => {
+        buttons.forEach((x) => (x.ariaPressed = String(x === b)));
+        document
+          .querySelector("#route")
+          .setAttribute(
+            "d",
+            "M160 640V560H240" + ["V160", "H480V400", "H720"][i],
+          );
+        document.querySelector("aside p:last-child").textContent = [
+          "Follow Station Lane north to the old furnace hall.",
+          "Turn east at the arcade and enter the park through the south gate.",
+          "Stay on Bridge Street to the lighthouse overlook.",
+        ][i];
+      };
+      document.querySelectorAll("circle")[i + 1].onclick = b.onclick;
+    });
+    buttons[1].click();
+  </script>
+</html>

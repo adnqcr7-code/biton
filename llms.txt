@@ -1,6 +1,6 @@
 # BITON
 
-> BITON is a free, open library of real, working websites for people and AI agents. Every entry is a live website you can open and click through — not a screenshot or a mockup — and its whole source code is available through the API below so an agent can rebuild an original version for a new project. Version 0.35.0, 51 live pages.
+> BITON is a free, open library of real, working websites for people and AI agents. Every entry is a live website you can open and click through — not a screenshot or a mockup — and its whole source code is available through the API below so an agent can rebuild an original version for a new project. Version 0.36.0, 71 live pages.
 
 Home: https://biton.is-a.dev/
 Agent docs: https://biton.is-a.dev/mcp
@@ -8,23 +8,28 @@ Sitemap: https://biton.is-a.dev/sitemap.xml
 
 ## API for AI agents
 
-Base: https://biton.is-a.dev/api/mcp — call it with no tool for help. Tools:
+Base: https://biton.is-a.dev/api/mcp — call it with no tool for the compact list or tool=help for discovery. Tools:
 
 - list_pages: GET https://biton.is-a.dev/api/mcp?tool=list_pages — every live page, compact (slug, name, url, job, palette, screenshot). Add &limit=&offset= to page through, &full=1 for full records including prompts.
-- search_designs: GET https://biton.is-a.dev/api/mcp?tool=search_designs&q=bank — pages matching the query across name, job, category and keywords. Multi-word queries match word-by-word (every word must appear, in any order).
-- get_design: GET https://biton.is-a.dev/api/mcp?tool=get_design&slug=pulse-fitness — one page's metadata, prompt, screenshot, its main HTML in 'code' (the file is named in 'main_file' and is not repeated in 'files'), and every other text file (JS/CSS) in 'files'. Read 'code' plus all of 'files' before rebuilding. Binary/large assets are listed in 'assets' to fetch from the live page.
+- search_designs: GET https://biton.is-a.dev/api/mcp?tool=search_designs&q=bank — pages matching the query across name, job, category and keywords. Multi-word queries match word-by-word (every meaningful term must appear, in any order).
+- get_design: GET https://biton.is-a.dev/api/mcp?tool=get_design&slug=pulse-fitness — one page's metadata, prompt, screenshot, its main HTML in 'code' and a 'files' map including the same HTML under 'main_file'. Use assets[].url for binary and oversized files.
 - get_screenshot: GET https://biton.is-a.dev/api/mcp?tool=get_screenshot&slug=pulse-fitness — the page's real screenshot URL, to see the design without a browser. Add &format=image to get the image itself.
 - list_components: GET https://biton.is-a.dev/api/mcp?tool=list_components&slug=pulse-fitness — static semantic blocks (nav/header/section/footer/…) in source order.
-- get_component: GET https://biton.is-a.dev/api/mcp?tool=get_component&slug=pulse-fitness&id=section-1 — one HTML fragment; use get_design for shared CSS and JS.
+- get_component: GET https://biton.is-a.dev/api/mcp?tool=get_component&slug=pulse-fitness&id=section-1 — one HTML fragment and page-level dependencies. Use get_file for shared CSS and JS.
+- get_summary: GET https://biton.is-a.dev/api/mcp?tool=get_summary&slug=folia — compact metadata and page dependencies.
+- get_file: GET https://biton.is-a.dev/api/mcp?tool=get_file&slug=folia&file=index.html — one exact file name from dependencies.files.
+- get_tokens: GET https://biton.is-a.dev/api/mcp?tool=get_tokens&slug=folia — palette and declared variables.
 - get_stats: GET https://biton.is-a.dev/api/mcp?tool=get_stats — how many live pages there are, counted from the real files.
 
 The home page's catalog feed is also public: GET https://biton.is-a.dev/api/pages
+
+Search ranks all meaningful words across style, layout, color, component, industry and interaction metadata. The optional MCP stdio server lives in integrations/mcp.
 
 ## How to use a design
 
 Pick a page with list_pages or search_designs, open its live URL to click through the real thing, fetch its screenshot, then get_design for the whole code. Build an original version from its palette, typography, spacing, flow and components — do not copy it 1:1, and do not invent view counts, reviews or rankings for BITON.
 
-## Live pages (51)
+## Live pages (71)
 
 - [Wing Notes](https://biton.is-a.dev/wing-notes): Identify songbirds and keep a life list.
 - [Pocket Beat](https://biton.is-a.dev/pocket-beat): Tilt a 3D drum machine and sequence three rhythm rings.
@@ -64,10 +69,10 @@ Pick a page with list_pages or search_designs, open its live URL to click throug
 - [Vault Bank](https://biton.is-a.dev/vault-bank): Checking your balance
 - [Apex Fitness](https://biton.is-a.dev/apex-fitness): Logging a workout
 - [Crave](https://biton.is-a.dev/crave-food-delivery): Ordering food delivery
-- [Echo Archive](https://biton.is-a.dev/echo-archive): Listening to a set
-- [Orbit Studio](https://biton.is-a.dev/orbit-studio): Starting a studio
-- [Cinder Forms](https://biton.is-a.dev/cinder-forms): Collecting responses
-- [Haven Home](https://biton.is-a.dev/haven-home): Furnishing a room
+- [Echo Archive](https://biton.is-a.dev/echo-archive): Listen to original synthesized loops.
+- [Orbit Studio](https://biton.is-a.dev/orbit-studio): Explore agency case studies.
+- [Cinder Forms](https://biton.is-a.dev/cinder-forms): Write and save a project brief.
+- [Haven Home](https://biton.is-a.dev/haven-home): Build a saved homeware basket.
 - [Orbit Defender](https://biton.is-a.dev/orbit-defender): Playing a quick game
 - [Maison Arlo](https://biton.is-a.dev/maison-arlo): Shopping for clothes
 - [Lingua Loop](https://biton.is-a.dev/lingua-loop): Learning French words
@@ -77,3 +82,23 @@ Pick a page with list_pages or search_designs, open its live URL to click throug
 - [Nest](https://biton.is-a.dev/nest-home): Controlling your home
 - [Atlas Go](https://biton.is-a.dev/atlas-go): Booking a stay
 - [Northern Sky Train](https://biton.is-a.dev/northern-sky-train): Scrolling rear to front through a private train
+- [Offset](https://biton.is-a.dev/offset): Read a Swiss design journal.
+- [Ruckus](https://biton.is-a.dev/ruckus): Explore campaign posters and download a project brief.
+- [Glyph Press](https://biton.is-a.dev/glyph-press): Typeset a kinetic specimen and copy its CSS.
+- [Phase Space](https://biton.is-a.dev/phase-space): Integrate a Lorenz system and explore its attractor.
+- [Veloce](https://biton.is-a.dev/veloce): Scroll through a rotating electric concept coupe.
+- [Umbra](https://biton.is-a.dev/umbra): Deploy the solar arrays of a satellite.
+- [Spool](https://biton.is-a.dev/spool): Configure and rotate a ribbed side table.
+- [Strata](https://biton.is-a.dev/strata): Tour two residences and inspect construction notes.
+- [Stillwater](https://biton.is-a.dev/stillwater): Browse a landscape triptych with keyboard navigation.
+- [Kigi](https://biton.is-a.dev/kigi): Choose a stool size and manage a saved basket.
+- [Focal](https://biton.is-a.dev/focal): Inspect the controls of a digital rangefinder.
+- [Relief](https://biton.is-a.dev/relief): Curate a print from movable abstract shapes.
+- [Margin](https://biton.is-a.dev/margin): Train a nearest-neighbor classifier in your browser.
+- [Stringkit](https://biton.is-a.dev/stringkit): Test and copy JavaScript text utility functions.
+- [Tempo OS](https://biton.is-a.dev/tempo-os): Run focus sessions with a clock and persistent scratchpad.
+- [Foundry](https://biton.is-a.dev/foundry): Analyze local file sizes by extension.
+- [Portolan](https://biton.is-a.dev/portolan): Explore a fictional harbor district and plan a walking route.
+- [Pinwall](https://biton.is-a.dev/pinwall): Draw together across tabs in the same browser.
+- [Pea School](https://biton.is-a.dev/pea-school): Practice counting peas with instant feedback.
+- [Carrier](https://biton.is-a.dev/carrier): Synthesize a loop and inspect its waveform.

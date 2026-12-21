@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Margin — AI</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5efed;
+      color: #302750;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      accent-color: currentColor;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid;
+      padding: 0.65em 1em;
+    }
+    button:hover {
+      opacity: 0.72;
+    }
+    button:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 3px;
+    }
+    h1,
+    p {
+      margin: 0;
+    }
+    canvas {
+      display: block;
+    }
+    body {
+      padding: 4vw;
+    }
+    header {
+      border-bottom: 2px solid;
+      padding: 16px 0;
+      display: flex;
+      justify-content: space-between;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 5vw;
+      align-items: center;
+      margin-top: 4vh;
+    }
+    canvas {
+      width: 100%;
+      cursor: crosshair;
+    }
+    h1 {
+      font: normal clamp(42px, 6vw, 110px)/1 Georgia;
+      letter-spacing: -0.06em;
+    }
+    p {
+      line-height: 1.5;
+      margin: 22px 0;
+    }
+    button {
+      border-radius: 30px;
+    }
+    button[aria-pressed="true"] {
+      background: #302750;
+      color: white;
+    }
+    label,
+    output {
+      display: block;
+      margin: 24px 0;
+    }
+    input {
+      width: 100%;
+    }
+    @media (max-width: 760px) {
+      main {
+        display: block;
+      }
+      canvas {
+        margin-bottom: 18px;
+      }
+    }
+  </style>
+  <header><b>◐ MARGIN</b>Local ML / k-NN</header>
+  <main>
+    <canvas width="720" height="560"></canvas>
+    <article>
+      <h1>Draw the line.</h1>
+      <p>
+        Add examples to the plot. The nearest neighbors vote on the class of
+        each square.
+      </p>
+      <button aria-pressed="true">● Violet</button> <button>▲ Coral</button
+      ><label
+        >Neighbors <b id="kval"></b
+        ><input type="range" min="1" max="15" step="2" value="3" /></label
+      ><output></output><button>Undo</button> <button>Reset</button>
+    </article>
+  </main>
+  <script>
+    const c = document.querySelector("canvas"),
+      g = c.getContext("2d"),
+      range = document.querySelector("input"),
+      bs = document.querySelectorAll("button");
+    let points,
+      cat = 0;
+    function train() {
+      const k = +range.value;
+      document.querySelector("#kval").textContent = k;
+      for (let y = 4; y < 560; y += 8)
+        for (let x = 4; x < 720; x += 8) {
+          const votes = points
+            .map(([a, b, t]) => [(x - a) ** 2 + (y - b) ** 2, t])
+            .sort((a, b) => a[0] - b[0])
+            .slice(0, k)
+            .reduce((s, p) => s + p[1], 0);
+          g.fillStyle = votes > k / 2 ? "#ffb499" : "#c4b4fe";
+          g.fillRect(x - 4, y - 4, 8, 8);
+          g.fillStyle = "#ffffff80";
+          g.fillRect(x, y, 1, 1);
+        }
+      for (let [x, y, t] of points) {
+        g.fillStyle = t ? "#ad2b0b" : "#4521b6";
+        g.beginPath();
+        if (t) {
+          g.moveTo(x, y - 11);
+          g.lineTo(x + 10, y + 8);
+          g.lineTo(x - 10, y + 8);
+        } else g.arc(x, y, 9, 0, 7);
+        g.fill();
+      }
+      document.querySelector("output").value =
+        points.length + " training samples";
+      bs[2].disabled = points.length === 25;
+    }
+    bs[3].onclick = () => {
+      points = Array.from({ length: 25 }, (_, i) => [
+        40 + ((i * 149) % 635),
+        35 + ((i * 89) % 490),
+        +((i * 89) % 490 > 214 + 125 * Math.sin(((i * 149) % 635) / 96)),
+      ]);
+      train();
+    };
+    bs[3].click();
+    bs[2].onclick = () => {
+      if (points.length > 25) points.pop();
+      train();
+    };
+    for (let i = 0; i < 2; i++)
+      bs[i].onclick = () => {
+        cat = i;
+        bs[0].ariaPressed = String(!i);
+        bs[1].ariaPressed = String(!!i);
+      };
+    range.oninput = train;
+    c.onclick = (e) => {
+      points.push([
+        (720 * e.offsetX) / c.clientWidth,
+        (560 * e.offsetY) / c.clientHeight,
+        cat,
+      ]);
+      train();
+    };
+  </script>
+</html>

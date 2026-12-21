@@ -13,7 +13,7 @@ const SITE = "https://biton.is-a.dev";
 // Absolute screenshot URL for a page, or null when it has no image preview.
 // Agents without a browser/screenshot tool can fetch this image directly.
 function screenshotOf(page) {
-  const src = page && page.preview && page.preview.kind === "image" ? page.preview.src : null;
+  const src = page && page.preview && page.preview.kind === "image" ? page.preview.src : page?.preview?.poster;
   return src ? SITE + (src.startsWith("/") ? src : "/" + src) : null;
 }
 
@@ -55,10 +55,7 @@ module.exports = function handler(req, res) {
   }
   if (tool === "search" || tool === "search_designs") {
     const q = String(req.query.q || "").trim().toLowerCase();
-    const hits = q
-      ? pages.filter((p) => [p.name, p.slug, p.kind, p.category, p.job, p.cat, p.search, p.headline]
-          .join(" ").toLowerCase().includes(q))
-      : pages;
+    const hits = require("../search").rankedDesigns(pages,q);
     const list = pageList(req, hits);
     return res.status(200).send(JSON.stringify({ tool: "search_designs", query: q, count: hits.length, ...list }));
   }
@@ -80,12 +77,29 @@ module.exports = function handler(req, res) {
       note: "Fetch the screenshot URL to see this page without a browser. Add &format=image to get the image directly from this endpoint.",
     }));
   }
-  if (["get_design", "get_page", "list_components", "get_component"].includes(tool)) {
+  if (["get_file", "get_summary", "get_tokens", "get_design", "get_page", "list_components", "get_component"].includes(tool)) {
     const slug = String(req.query.slug || "").trim();
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return res.status(400).send(JSON.stringify({ error: "Invalid slug." }));
     const bundle = pageFiles(process.cwd(), slug);
     if (!bundle) return res.status(404).send(JSON.stringify({ error: "No page found for slug: " + slug }));
-    const code = bundle.files["index.html"] || Object.values(bundle.files)[0] || "";
+    const main_file = Object.hasOwn(bundle.files,"index.html") ? "index.html" : slug+".html";
+    const code = bundle.files[main_file] || "";
+    const meta = pages.find(p=>p.slug===slug);
+    const files = Object.keys(bundle.files);
+    const dependencies = { main_file, scope:'page', files, assets:bundle.assets };
+    const send = data=>res.status(200).send(JSON.stringify({tool,slug,...data}));
+    if (tool === 'get_file') {
+      const file = req.query.file;
+      if (typeof file !== 'string' || !files.includes(file))
+        return res.status(404).send(JSON.stringify({error:'Unknown source file',files}));
+      return send({file,code:bundle.files[file]});
+    }
+    if (tool === 'get_summary') return send({...compact(meta),category:meta.cat,keywords:meta.keywords,dependencies});
+    if (tool === 'get_tokens') {
+      const css = files.filter(f=>/\.(css|html)$/.test(f)).map(f=>bundle.files[f]).join('\n');
+      const variables = [...css.matchAll(/(--[\w-]+)\s*:\s*([^;{}]+)[;}]/g)].map(m=>[m[1],m[2].trim()]);
+      return send({palette:meta.palette,variables:Object.fromEntries(variables),scope:'source declarations, last occurrence'});
+    }
     if (tool === "list_components" || tool === "get_component") {
       const items = components(code);
       if (tool === "list_components") {
@@ -96,15 +110,15 @@ module.exports = function handler(req, res) {
       if (!item) return res.status(404).send(JSON.stringify({ error: "Unknown component. See list_components for valid IDs." }));
       const { id, tag, label, start, end } = item;
       return res.status(200).send(JSON.stringify({
-        tool, slug, id, tag, label, code: code.slice(start, end),
+        tool, slug, id, tag, label, dependencies, code: code.slice(start, end),
         design: "/api/mcp?tool=get_design&slug=" + slug,
       }));
     }
-    const meta = pages.find((p) => p.slug === slug) || { slug, url: "/" + slug };
+
     return res.status(200).send(JSON.stringify({
-      tool: "get_design", ...meta, screenshot: screenshotOf(meta), code, code_bytes: Buffer.byteLength(code, "utf8"),
+      tool: "get_design", ...meta, main_file, screenshot: screenshotOf(meta), code, code_bytes: Buffer.byteLength(code, "utf8"),
       files: bundle.files, assets: bundle.assets,
-      note: "Read every file in 'files' before rebuilding — folder sites split HTML, JS and CSS. 'assets' are binary/large files to fetch from https://biton.is-a.dev" + meta.url,
+      note: "Read every file in 'files' before rebuilding — folder sites split HTML, JS and CSS. 'assets' are binary/large files to fetch from each asset URL",
     }));
   }
   if (tool === "get_stats") {
@@ -118,7 +132,10 @@ module.exports = function handler(req, res) {
     name: "BITON MCP",
     description: "BITON is a free, open library of real, working websites. Use these tools to find a page, then get its whole code.",
     tools: [
-      { name: "list_pages", usage: "/api/mcp?tool=list_pages", returns: "Every live page, compact (slug, name, url, job, palette, screenshot) so the response is never truncated. &limit=&offset= pages through; &full=1 returns full records incl. prompts." },
+      {name:'get_summary',usage:'/api/mcp?tool=get_summary&slug=folia'},
+      {name:'get_tokens',usage:'/api/mcp?tool=get_tokens&slug=folia'},
+      {name:'get_file',usage:'/api/mcp?tool=get_file&slug=folia&file=index.html'},
+      { name: "list_pages", usage: "/api/mcp?tool=list_pages", returns: "Every live page, compact (slug, name, url, job, palette, screenshot) to reduce response size. &limit=&offset= pages through; &full=1 returns full records incl. prompts." },
       { name: "search_designs", usage: "/api/mcp?tool=search_designs&q=bank", returns: "Pages matching the query across name, job, category and keywords, in the same compact shape as list_pages." },
       { name: "get_screenshot", usage: "/api/mcp?tool=get_screenshot&slug=pulse-fitness", returns: "The page's real screenshot URL — see the design without a browser. Add &format=image to get the image itself." },
       { name: "get_design", usage: "/api/mcp?tool=get_design&slug=pulse-fitness", returns: "The page's metadata, prompt, its HTML in 'code', and every text file (HTML/JS/CSS) in 'files' — read them all before you rebuild from it." },

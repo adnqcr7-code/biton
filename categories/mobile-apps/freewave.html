@@ -159,7 +159,7 @@ h2.sec{font-size:20px;margin:0 0 12px;letter-spacing:-.02em}
 </main>
 <div class="plist" id="plist"></div>
 <div class="mini" id="mini" onclick="openNP()">
-  <img id="miniImg" alt=""/><div class="meta"><div class="t" id="miniTitle"></div><div class="s" id="miniArtist"></div></div>
+  <img id="miniImg" src="/categories/mobile-apps/assets/freewave/cover1.jpg" alt=""/><div class="meta"><div class="t" id="miniTitle"></div><div class="s" id="miniArtist"></div></div>
   <button onclick="event.stopPropagation();toggleLike(cur)" id="miniHeart" class="heart"></button>
   <button onclick="event.stopPropagation();togglePlay()" id="miniPlay" style="color:#fff;padding:6px"></button>
   <div class="pbar"><i id="miniBar"></i></div>
@@ -170,7 +170,7 @@ h2.sec{font-size:20px;margin:0 0 12px;letter-spacing:-.02em}
     <span id="npFrom">PLAYING FROM PLAYLIST</span>
     <button onclick="toast('Song options')" style="color:#fff;padding:6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
   </div>
-  <img class="np-cover" id="npCover" alt=""/>
+  <img class="np-cover" id="npCover" src="/categories/mobile-apps/assets/freewave/cover1.jpg" alt=""/>
   <div class="np-head"><div style="flex:1;min-width:0"><div class="np-title" id="npTitle"></div><div class="np-artist" id="npArtist"></div></div>
   <button class="heart" id="npHeart" onclick="toggleLike(cur)"></button></div>
   <input class="seek" id="seek" type="range" min="0" max="1000" value="0"/>
@@ -203,7 +203,7 @@ h2.sec{font-size:20px;margin:0 0 12px;letter-spacing:-.02em}
 </nav>
 </div>
 <script>
-const A='assets/freewave/';
+const A='/categories/mobile-apps/assets/freewave/';
 const SONGS=[
  {t:'Midnight Frequency',a:'Neon Coast',c:1,d:214,g:'Electronic',flags:['Profanity']},
  {t:'Glass Horizon',a:'Velvet Static',c:2,d:187,g:'Indie',flags:[]},

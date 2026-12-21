@@ -108,6 +108,8 @@ function listPages(root = process.cwd(), opts = {}) {
     const page = {
       slug,
       url: "/" + slug,
+      path: "/" + path.relative(root,file).split(path.sep).join("/"),
+      keywords: meta.keywords || "",
       title: meta.name || auto.name,
       name: meta.name || auto.name,
       kind: category === "Mobile apps" ? "Mobile app" : "Live website",
@@ -171,13 +173,24 @@ function pageFiles(root, slug, opts = {}) {
     if (TEXT_EXT.has(path.extname(abs).toLowerCase()) && bytes <= 300 * 1024) {
       files[rel] = fs.readFileSync(abs, "utf8");
     } else {
-      assets.push({ path: rel, bytes, note: bytes > 300 * 1024 ? "too large to inline — fetch it from the live site" : "binary asset — fetch it from the live site" });
+      assets.push({ path: rel, url: "https://biton.is-a.dev/" + path.relative(root,abs).split(path.sep).map(encodeURIComponent).join("/"), bytes, note: bytes > 300 * 1024 ? "too large to inline — fetch it from the live site" : "binary asset — fetch it from the live site" });
     }
   };
   const dir = path.dirname(main);
   const isFolderSite = path.basename(main) === "index.html" && path.basename(dir) === slug;
   if (!isFolderSite) {
     add(main, path.basename(main));
+    const meta = loadCatalog(root).bySlug.get(slug);
+    const extra = new Set(meta?.assets || []);
+    for (const match of files[path.basename(main)]?.matchAll(/\/(previews\/[\w-]+\.(?:jpg|png|webp))/g) || []) {
+      extra.add(match[1]);
+    }
+    for (const rel of extra) {
+      if (!/^(art|previews|sites|categories)\/[\w./-]+$/.test(rel) || rel.includes("..")) {
+        throw Error("Invalid catalog asset: " + rel);
+      }
+      add(path.join(root,rel),rel);
+    }
   } else {
     const walk = (d, rel) => {
       for (const e of fs.readdirSync(d, { withFileTypes: true })) {

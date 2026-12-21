@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Offset — Editorial</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #eeeae0;
+      color: #161513;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      accent-color: currentColor;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid;
+      padding: 0.65em 1em;
+    }
+    button:hover {
+      opacity: 0.72;
+    }
+    button:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 3px;
+    }
+    h1,
+    p {
+      margin: 0;
+    }
+    canvas {
+      display: block;
+    }
+    body {
+      padding: 2vw;
+    }
+    header,
+    footer {
+      display: flex;
+      justify-content: space-between;
+      border-top: 4px solid;
+      padding: 12px 0;
+      font-weight: bold;
+    }
+    h1 {
+      font: bold 24vw/0.85 Arial;
+      letter-spacing: -0.105em;
+      margin-left: -1.2vw;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 4vw;
+      align-items: end;
+      margin: 3vh 0;
+    }
+    section {
+      background: #ed351c;
+      height: 43vh;
+      position: relative;
+      overflow: hidden;
+    }
+    i {
+      background: #151515;
+      position: absolute;
+      left: 48%;
+      top: 0;
+      width: 5%;
+      height: 100%;
+      mix-blend-mode: multiply;
+    }
+    h2 {
+      font: bold clamp(32px, 4vw, 80px)/0.94 Arial;
+      letter-spacing: -0.06em;
+      margin: 18px 0;
+    }
+    p {
+      font: 20px/1.35 Georgia;
+    }
+    button {
+      border: 0;
+      padding: 0;
+    }
+    @media (max-width: 700px) {
+      main {
+        display: block;
+      }
+      section {
+        height: 32vh;
+        margin-bottom: 18px;
+      }
+      header {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <header>
+    O / F<span>Independent review of visual culture</span> Zürich, CH
+  </header>
+  <h1>Offset.</h1>
+  <main>
+    <section></section>
+    <article>
+      <b></b>
+      <h2></h2>
+      <p></p>
+    </article>
+  </main>
+  <footer><button>← Previous</button><button>Next essay →</button></footer>
+  <script>
+    let index = 0;
+    function draw() {
+      const [title, copy, color] = [
+        [
+          "Order in motion",
+          "Take one bar and turn it slightly. Repeat the turn. The eye connects the separate marks into a single rotating surface. A grid can describe time as easily as space.",
+          "#ed351c",
+        ],
+        [
+          "A field of pauses",
+          "The blank interval between marks gives them a beat. Widen every third gap and the same shapes begin to read as groups. Silence has a measurable width.",
+          "#4087de",
+        ],
+        [
+          "An unstable axis",
+          "Tilt the vertical and the page starts to lean. Alternating the direction restores balance across the spread, even as each part threatens to fall.",
+          "#f3ba25",
+        ],
+      ][index];
+      document.querySelector("b").textContent =
+        "Nº 0" + (index + 1) + "   /   FORM STUDIES";
+      document.querySelector("h2").textContent = title;
+      document.querySelector("p").textContent = copy;
+      const art = document.querySelector("section");
+      art.style.background = color;
+      art.replaceChildren();
+      for (let i = -10; i <= 10; i++) {
+        let bar = document.createElement("i");
+        bar.style.transform =
+          index === 0
+            ? "rotate(" + i * 8 + "deg) translateX(9vw)"
+            : index === 1
+              ? "translateX(" + (i * 2.6 + Math.floor(i / 3) * 2) + "vw)"
+              : "translateX(" +
+                i * 3 +
+                "vw) rotate(" +
+                (i % 2 ? 25 : -25) +
+                "deg)";
+        bar.style.width = index ? "1.2vw" : "4%";
+        art.append(bar);
+      }
+    }
+    document.querySelectorAll("button").forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          index = (index + (i ? 1 : 2)) % 3;
+          draw();
+        }),
+    );
+    draw();
+  </script>
+</html>

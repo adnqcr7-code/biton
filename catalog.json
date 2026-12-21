@@ -1,5 +1,5 @@
 {
- "version": "0.35.0",
+ "version": "0.36.0",
  "sites": [
   {
    "slug": "wing-notes",
@@ -20,7 +20,9 @@
    "palette": [
     "#C8EAFA",
     "#162E43"
-   ]
+   ],
+   "path": "/sites/wing-notes.html",
+   "keywords": "illustration serif split sky blue bird index"
   },
   {
    "slug": "pocket-beat",
@@ -41,7 +43,9 @@
    "palette": [
     "#FF673B",
     "#131416"
-   ]
+   ],
+   "path": "/sites/pocket-beat.html",
+   "keywords": "radial drum sequencer dark orange audio"
   },
   {
    "slug": "warp-loom",
@@ -62,7 +66,9 @@
    "palette": [
     "#D33D19",
     "#FFE4BA"
-   ]
+   ],
+   "path": "/sites/warp-loom.html",
+   "keywords": "textile geometric pattern split cream red slider"
   },
   {
    "slug": "exploded-view",
@@ -83,7 +89,9 @@
    "palette": [
     "#FF5829",
     "#101015"
-   ]
+   ],
+   "path": "/sites/exploded-view/index.html",
+   "keywords": "3d cinematic lens dark scroll photography"
   },
   {
    "slug": "apex-driver",
@@ -104,7 +112,9 @@
     "kind": "image",
     "src": "/previews/apex-driver.jpg",
     "alt": "Horizontal glitch streaks showing an orange racing helmet over a driver's face"
-   }
+   },
+   "path": "/sites/apex-driver/index.html",
+   "keywords": "condensed poster portrait racing scroll white"
   },
   {
    "slug": "pelagic",
@@ -125,7 +135,9 @@
     "kind": "image",
     "src": "/previews/pelagic.jpg",
     "alt": "Translucent blue moon jelly in the Pelagic exhibit"
-   }
+   },
+   "path": "/sites/pelagic/index.html",
+   "keywords": "underwater serif cinematic blue 3d gallery"
   },
   {
    "cat": "Design tools",
@@ -146,7 +158,9 @@
    "search": "Before / After Hero Sola Studio blueprint villa divider annotations First a line Then a house compare",
    "slug": "before-after-hero",
    "sub": "Drag the divider between a villa blueprint and the built house.",
-   "theme": "blue"
+   "theme": "blue",
+   "path": "/sites/before-after-hero/index.html",
+   "keywords": "split slider architecture photography reveal"
   },
   {
    "cat": "Design tools",
@@ -167,7 +181,9 @@
    "search": "Liquid Distortion Flux\u00ae Drag or scroll to send ripples through liquid chrome. liquid Liquid chrome",
    "slug": "liquid-distortion",
    "sub": "Drag or scroll to send ripples through liquid chrome.",
-   "theme": "dark"
+   "theme": "dark",
+   "path": "/sites/liquid-distortion/index.html",
+   "keywords": "chrome blue distortion pointer shader typography"
   },
   {
    "cat": "Design tools",
@@ -188,7 +204,9 @@
    "search": "Venom Button Symbiote Move or drag near the button to draw out its tendrils. Tap to feed it. venom Feed the symbiote",
    "slug": "venom-button",
    "sub": "Move or drag near the button to draw out its tendrils. Tap to feed it.",
-   "theme": "dark"
+   "theme": "dark",
+   "path": "/sites/venom-button/index.html",
+   "keywords": "red minimal hover button interaction"
   },
   {
    "cat": "Design tools",
@@ -209,7 +227,9 @@
    "search": "Spiral Gallery Orbit Archive Elsewhere orbit plates atlas gallery",
    "slug": "spiral-gallery",
    "sub": "Orbit ten plates. The front one tells its story.",
-   "theme": "light"
+   "theme": "light",
+   "path": "/sites/spiral-gallery/index.html",
+   "keywords": "cream editorial carousel photography spiral"
   },
   {
    "cat": "Design tools",
@@ -230,7 +250,9 @@
    "search": "Particle Portrait Afterimage point cloud scatter portrait AFTER IMAGE",
    "slug": "particle-portrait",
    "sub": "Brush across a portrait to scatter thousands of points.",
-   "theme": "dark"
+   "theme": "dark",
+   "path": "/sites/particle-portrait/index.html",
+   "keywords": "black monochrome portrait particle typography"
   },
   {
    "cat": "Design tools",
@@ -251,7 +273,9 @@
    "search": "Image Accordion Meridian destinations photo strips expand accordion",
    "slug": "image-accordion",
    "sub": "Hover, focus or tap to open one of six destinations.",
-   "theme": "dark"
+   "theme": "dark",
+   "path": "/sites/image-accordion/index.html",
+   "keywords": "accordion photography travel hover horizontal"
   },
   {
    "cat": "Design tools",
@@ -272,7 +296,9 @@
    "search": "ASCII Animation Apollo marble bust characters type scroll light",
    "slug": "ascii-animation",
    "sub": "Scroll a light across a marble bust set in characters.",
-   "theme": "light"
+   "theme": "light",
+   "path": "/sites/ascii-animation/index.html",
+   "keywords": "ascii text animation mono"
   },
   {
    "cat": "Design tools",
@@ -293,7 +319,9 @@
    "search": "Parallax Depth Glasshouse magazine cover layers fern bird of paradise depth cursor",
    "slug": "parallax-depth",
    "sub": "Move your cursor \u2014 the cover has depth.",
-   "theme": "green"
+   "theme": "green",
+   "path": "/sites/parallax-depth/index.html",
+   "keywords": "parallax scroll layered depth"
   },
   {
    "cat": "Design tools",
@@ -314,7 +342,9 @@
    "search": "Dither Explosion Dot Bloom Drag or scroll to burst a halftone flower into fiery streaks. dither Tiger lily",
    "slug": "dither-explosion",
    "sub": "Drag or scroll to burst a halftone flower into fiery streaks.",
-   "theme": "dark"
+   "theme": "dark",
+   "path": "/sites/dither-explosion/index.html",
+   "keywords": "dither particle animation"
   },
   {
    "slug": "folia",
@@ -335,7 +365,9 @@
     "kind": "image",
     "src": "/previews/folia.jpg",
     "alt": "Folia preview"
-   }
+   },
+   "path": "/sites/folia/index.html",
+   "keywords": "botanical illustration serif zoom notebook split"
   },
   {
    "slug": "orbitarium",
@@ -356,7 +388,9 @@
     "kind": "image",
     "src": "/previews/orbitarium.jpg",
     "alt": "Orbitarium preview"
-   }
+   },
+   "path": "/sites/orbitarium.html",
+   "keywords": "dark solar science astronomy 3d orbit"
   },
   {
    "slug": "syncopate",
@@ -377,7 +411,9 @@
     "kind": "image",
     "src": "/previews/syncopate.jpg",
     "alt": "Syncopate preview"
-   }
+   },
+   "path": "/sites/syncopate.html",
+   "keywords": "audio drum sequencer grid"
   },
   {
    "slug": "starfall",
@@ -398,7 +434,9 @@
     "kind": "image",
     "src": "/previews/starfall.jpg",
     "alt": "Starfall preview"
-   }
+   },
+   "path": "/sites/starfall.html",
+   "keywords": "arcade space canvas game"
   },
   {
    "slug": "lumen",
@@ -419,7 +457,9 @@
     "kind": "image",
     "src": "/previews/lumen.jpg",
     "alt": "Lumen preview"
-   }
+   },
+   "path": "/sites/lumen.html",
+   "keywords": "3d lighting product configurator slider"
   },
   {
    "slug": "nxtgen-ai",
@@ -440,7 +480,9 @@
     "kind": "image",
     "src": "/previews/nxtgen-ai.jpg",
     "alt": "NxtGen AI homepage preview"
-   }
+   },
+   "path": "/sites/nxtgen-ai/index.html",
+   "keywords": "technology landing ai pricing"
   },
   {
    "slug": "onyx-audio",
@@ -461,7 +503,9 @@
     "kind": "image",
     "src": "/previews/onyx-audio.jpg",
     "alt": "ONYX One homepage preview"
-   }
+   },
+   "path": "/sites/onyx-audio/index.html",
+   "keywords": "dark 3d product headphones scroll"
   },
   {
    "slug": "atlas-coast",
@@ -482,7 +526,9 @@
     "kind": "image",
     "src": "/previews/atlas-coast.jpg",
     "alt": "Atlas Coast homepage preview"
-   }
+   },
+   "path": "/sites/atlas-coast.html",
+   "keywords": "coastal travel booking photography"
   },
   {
    "slug": "coffee-roasters",
@@ -503,7 +549,9 @@
     "kind": "image",
     "src": "/previews/coffee-roasters.jpg",
     "alt": "Ember & Oak homepage preview"
-   }
+   },
+   "path": "/sites/coffee-roasters.html",
+   "keywords": "warm coffee shop product cart"
   },
   {
    "slug": "ledgerly-dashboard",
@@ -524,7 +572,9 @@
     "kind": "image",
     "src": "/previews/ledgerly-dashboard.jpg",
     "alt": "Ledgerly homepage preview"
-   }
+   },
+   "path": "/sites/ledgerly-dashboard.html",
+   "keywords": "finance dashboard chart sidebar"
   },
   {
    "slug": "neon-nights",
@@ -545,7 +595,9 @@
     "kind": "image",
     "src": "/previews/neon-nights.jpg",
     "alt": "Neon Nights homepage preview"
-   }
+   },
+   "path": "/sites/neon-nights.html",
+   "keywords": "dark neon music festival"
   },
   {
    "slug": "northbound",
@@ -566,7 +618,9 @@
     "kind": "image",
     "src": "/previews/northbound.jpg",
     "alt": "Northbound homepage preview"
-   }
+   },
+   "path": "/sites/northbound/index.html",
+   "keywords": "travel cinematic photography scroll"
   },
   {
    "slug": "pulse-fitness",
@@ -587,7 +641,9 @@
     "kind": "image",
     "src": "/previews/pulse-fitness.jpg",
     "alt": "Pulse Fitness homepage preview"
-   }
+   },
+   "path": "/sites/pulse-fitness/index.html",
+   "keywords": "fitness landing pricing"
   },
   {
    "slug": "saffron-kitchen",
@@ -608,7 +664,9 @@
     "kind": "image",
     "src": "/previews/saffron-kitchen.jpg",
     "alt": "Saffron Kitchen homepage preview"
-   }
+   },
+   "path": "/sites/saffron-kitchen/index.html",
+   "keywords": "restaurant menu reservation"
   },
   {
    "slug": "tempo",
@@ -626,7 +684,9 @@
     "kind": "image",
     "src": "/previews/tempo.jpg",
     "alt": "Tempo focus timer over an illustrated mountain sunset"
-   }
+   },
+   "path": "/sites/tempo/index.html",
+   "keywords": "timer minimal clock"
   },
   {
    "slug": "palette-studio",
@@ -644,7 +704,9 @@
     "kind": "image",
     "src": "/previews/palette-studio.jpg",
     "alt": "Palette Studio homepage preview"
-   }
+   },
+   "path": "/sites/palette-studio/index.html",
+   "keywords": "color generator swatches"
   },
   {
    "slug": "wanderlust-travel",
@@ -665,7 +727,9 @@
     "kind": "image",
     "src": "/previews/wanderlust-travel.jpg",
     "alt": "Wanderlust Travel homepage preview"
-   }
+   },
+   "path": "/sites/wanderlust-travel/index.html",
+   "keywords": "travel booking"
   },
   {
    "slug": "drift",
@@ -683,7 +747,9 @@
     "kind": "video",
     "src": "/sites/drift/assets/clip1.mp4",
     "poster": "/sites/drift/assets/poster.jpg"
-   }
+   },
+   "path": "/sites/drift/index.html",
+   "keywords": "cinematic video automotive"
   },
   {
    "slug": "field-notes",
@@ -704,7 +770,9 @@
     "kind": "image",
     "src": "/previews/field-notes.jpg",
     "alt": "Field Notes homepage preview"
-   }
+   },
+   "path": "/sites/field-notes/index.html",
+   "keywords": "editor sidebar notes"
   },
   {
    "slug": "streak-habits",
@@ -725,7 +793,9 @@
     "kind": "image",
     "src": "/previews/streak-habits.jpg",
     "alt": "Streak weekly habit journal with a running star"
-   }
+   },
+   "path": "/sites/streak-habits.html",
+   "keywords": "calendar habit tracker grid"
   },
   {
    "slug": "vault-bank",
@@ -746,7 +816,9 @@
     "kind": "image",
     "src": "/previews/vault-bank.jpg",
     "alt": "Vault Bank homepage preview"
-   }
+   },
+   "path": "/categories/mobile-apps/vault-bank.html",
+   "keywords": "mobile finance cards"
   },
   {
    "slug": "apex-fitness",
@@ -767,7 +839,9 @@
     "kind": "image",
     "src": "/previews/apex-fitness.jpg",
     "alt": "Apex Fitness homepage preview"
-   }
+   },
+   "path": "/categories/mobile-apps/apex-fitness.html",
+   "keywords": "mobile training fitness"
   },
   {
    "slug": "crave-food-delivery",
@@ -788,13 +862,15 @@
     "kind": "image",
     "src": "/previews/crave-food-delivery.jpg",
     "alt": "Crave homepage preview"
-   }
+   },
+   "path": "/categories/mobile-apps/crave-food-delivery.html",
+   "keywords": "mobile food cart"
   },
   {
    "slug": "echo-archive",
    "name": "Echo Archive",
    "category": "Live websites",
-   "job": "Listening to a set",
+   "job": "Listen to original synthesized loops.",
    "cat": "Culture",
    "search": "echo archive field recordings music culture live website",
    "palette": [
@@ -809,13 +885,15 @@
     "kind": "image",
     "src": "/previews/echo-archive.jpg",
     "alt": "Echo Archive homepage preview"
-   }
+   },
+   "path": "/sites/echo-archive.html",
+   "keywords": "dark orange audio player grid"
   },
   {
    "slug": "orbit-studio",
    "name": "Orbit Studio",
    "category": "Live websites",
-   "job": "Starting a studio",
+   "job": "Explore agency case studies.",
    "cat": "Studio",
    "search": "orbit studio agency brand systems digital product creative studio live website",
    "palette": [
@@ -830,13 +908,15 @@
     "kind": "image",
     "src": "/previews/orbit-studio.jpg",
     "alt": "Orbit Studio homepage preview"
-   }
+   },
+   "path": "/sites/orbit-studio.html",
+   "keywords": "blue agency portfolio typography grid"
   },
   {
    "slug": "cinder-forms",
    "name": "Cinder Forms",
    "category": "Live websites",
-   "job": "Collecting responses",
+   "job": "Write and save a project brief.",
    "cat": "Productivity",
    "search": "cinder forms survey form builder questions productivity live website",
    "palette": [
@@ -851,13 +931,15 @@
     "kind": "image",
     "src": "/previews/cinder-forms.jpg",
     "alt": "Cinder Forms homepage preview"
-   }
+   },
+   "path": "/sites/cinder-forms.html",
+   "keywords": "red form input wizard split"
   },
   {
    "slug": "haven-home",
    "name": "Haven Home",
    "category": "Live websites",
-   "job": "Furnishing a room",
+   "job": "Build a saved homeware basket.",
    "cat": "Home",
    "search": "haven home furniture objects interiors home shopping live website",
    "palette": [
@@ -872,7 +954,15 @@
     "kind": "image",
     "src": "/previews/haven-home.jpg",
     "alt": "Haven Home homepage preview"
-   }
+   },
+   "path": "/sites/haven-home.html",
+   "keywords": "olive furniture shop cart grid",
+   "assets": [
+    "art/lamp.webp",
+    "art/table.webp",
+    "art/vase.webp",
+    "art/throw.webp"
+   ]
   },
   {
    "slug": "orbit-defender",
@@ -893,7 +983,9 @@
     "kind": "image",
     "src": "/previews/orbit-defender.jpg",
     "alt": "Orbit Defender homepage preview"
-   }
+   },
+   "path": "/sites/orbit-defender.html",
+   "keywords": "space arcade game"
   },
   {
    "slug": "maison-arlo",
@@ -914,7 +1006,9 @@
     "kind": "image",
     "src": "/previews/maison-arlo.jpg",
     "alt": "Maison Arlo homepage preview"
-   }
+   },
+   "path": "/sites/maison-arlo.html",
+   "keywords": "fashion product shop"
   },
   {
    "slug": "lingua-loop",
@@ -935,7 +1029,9 @@
     "kind": "image",
     "src": "/previews/lingua-loop.jpg",
     "alt": "Lingua Loop homepage preview"
-   }
+   },
+   "path": "/sites/lingua-loop.html",
+   "keywords": "language flashcards"
   },
   {
    "slug": "clearcast",
@@ -956,7 +1052,9 @@
     "kind": "image",
     "src": "/previews/clearcast.jpg",
     "alt": "Clearcast homepage preview"
-   }
+   },
+   "path": "/sites/clearcast/index.html",
+   "keywords": "weather forecast"
   },
   {
    "slug": "june-park",
@@ -977,7 +1075,9 @@
     "kind": "image",
     "src": "/previews/june-park.jpg",
     "alt": "June Park homepage preview"
-   }
+   },
+   "path": "/sites/june-park.html",
+   "keywords": "portfolio contact form photography"
   },
   {
    "slug": "freewave",
@@ -998,7 +1098,26 @@
     "kind": "image",
     "src": "/previews/freewave.jpg",
     "alt": "FREEWAVE mobile app preview"
-   }
+   },
+   "path": "/categories/mobile-apps/freewave.html",
+   "keywords": "mobile audio player",
+   "assets": [
+    "categories/mobile-apps/assets/freewave/cover1.jpg",
+    "categories/mobile-apps/assets/freewave/cover10.jpg",
+    "categories/mobile-apps/assets/freewave/cover11.jpg",
+    "categories/mobile-apps/assets/freewave/cover12.jpg",
+    "categories/mobile-apps/assets/freewave/cover13.jpg",
+    "categories/mobile-apps/assets/freewave/cover14.jpg",
+    "categories/mobile-apps/assets/freewave/cover15.jpg",
+    "categories/mobile-apps/assets/freewave/cover2.jpg",
+    "categories/mobile-apps/assets/freewave/cover3.jpg",
+    "categories/mobile-apps/assets/freewave/cover4.jpg",
+    "categories/mobile-apps/assets/freewave/cover5.jpg",
+    "categories/mobile-apps/assets/freewave/cover6.jpg",
+    "categories/mobile-apps/assets/freewave/cover7.jpg",
+    "categories/mobile-apps/assets/freewave/cover8.jpg",
+    "categories/mobile-apps/assets/freewave/cover9.jpg"
+   ]
   },
   {
    "slug": "nest-home",
@@ -1019,7 +1138,15 @@
     "kind": "image",
     "src": "/previews/nest-home.jpg",
     "alt": "Nest smart home app preview"
-   }
+   },
+   "path": "/categories/mobile-apps/nest-home.html",
+   "keywords": "mobile dashboard controls",
+   "assets": [
+    "categories/mobile-apps/assets/nest/bedroom.jpg",
+    "categories/mobile-apps/assets/nest/kitchen.jpg",
+    "categories/mobile-apps/assets/nest/living.jpg",
+    "categories/mobile-apps/assets/nest/office.jpg"
+   ]
   },
   {
    "slug": "atlas-go",
@@ -1040,7 +1167,25 @@
     "kind": "image",
     "src": "/previews/atlas-go.jpg",
     "alt": "Atlas Go travel app preview"
-   }
+   },
+   "path": "/categories/mobile-apps/atlas-go.html",
+   "keywords": "mobile map route",
+   "assets": [
+    "categories/mobile-apps/assets/atlas/extra1.jpg",
+    "categories/mobile-apps/assets/atlas/extra2.jpg",
+    "categories/mobile-apps/assets/atlas/extra3.jpg",
+    "categories/mobile-apps/assets/atlas/extra4.jpg",
+    "categories/mobile-apps/assets/atlas/extra5.jpg",
+    "categories/mobile-apps/assets/atlas/extra6.jpg",
+    "categories/mobile-apps/assets/atlas/stay1.jpg",
+    "categories/mobile-apps/assets/atlas/stay2.jpg",
+    "categories/mobile-apps/assets/atlas/stay3.jpg",
+    "categories/mobile-apps/assets/atlas/stay4.jpg",
+    "categories/mobile-apps/assets/atlas/stay5.jpg",
+    "categories/mobile-apps/assets/atlas/stay6.jpg",
+    "categories/mobile-apps/assets/atlas/stay7.jpg",
+    "categories/mobile-apps/assets/atlas/stay8.jpg"
+   ]
   },
   {
    "slug": "northern-sky-train",
@@ -1056,12 +1201,478 @@
    "theme": "dark",
    "eyebrow": "3D / SCROLL JOURNEY",
    "headline": "Rear to front, through the mountain.",
-   "sub": "A scroll-driven 3D private train \u2014 every door, real glass, a brick tunnel, no text. Just the train.",
+   "sub": "A scroll-driven 3D private train \u2014 every door, real glass, a brick tunnel and seven chapters.",
    "preview": {
     "kind": "image",
     "src": "/previews/northern-sky-train.jpg",
     "alt": "Red and silver private train before a tunnel mountain at golden hour"
-   }
+   },
+   "path": "/sites/northern-sky-train/index.html",
+   "keywords": "travel train cinematic 3d scroll"
+  },
+  {
+   "slug": "offset",
+   "name": "Offset",
+   "category": "Live websites",
+   "cat": "Editorial",
+   "job": "Read a Swiss design journal.",
+   "search": "Offset red swiss magazine editorial grid typography Read a Swiss design journal.",
+   "theme": "light",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/offset.jpg",
+    "alt": "Offset \u2014 Read a Swiss design journal."
+   },
+   "headline": "Offset",
+   "sub": "Read a Swiss design journal.",
+   "palette": [
+    "#eeeae0",
+    "#161513"
+   ],
+   "keywords": "red swiss magazine editorial grid typography",
+   "path": "/sites/offset.html"
+  },
+  {
+   "slug": "ruckus",
+   "name": "Ruckus",
+   "category": "Live websites",
+   "cat": "Agency",
+   "job": "Explore campaign posters and download a project brief.",
+   "search": "Ruckus brutalist black yellow creative agency poster accordion Explore campaign posters and download a project brief.",
+   "theme": "light",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/ruckus.jpg",
+    "alt": "Ruckus \u2014 Explore campaign posters and download a project brief."
+   },
+   "headline": "Ruckus",
+   "sub": "Explore campaign posters and download a project brief.",
+   "palette": [
+    "#d7ff32",
+    "#111111"
+   ],
+   "keywords": "brutalist black yellow creative agency poster accordion",
+   "path": "/sites/ruckus.html"
+  },
+  {
+   "slug": "glyph-press",
+   "name": "Glyph Press",
+   "category": "Live websites",
+   "cat": "Typography",
+   "job": "Typeset a kinetic specimen and copy its CSS.",
+   "search": "Glyph Press pink typography experimental playground sliders serif Typeset a kinetic specimen and copy its CSS.",
+   "theme": "light",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/glyph-press.jpg",
+    "alt": "Glyph Press \u2014 Typeset a kinetic specimen and copy its CSS."
+   },
+   "headline": "Glyph Press",
+   "sub": "Typeset a kinetic specimen and copy its CSS.",
+   "palette": [
+    "#ffadd6",
+    "#411438"
+   ],
+   "keywords": "pink typography experimental playground sliders serif",
+   "path": "/sites/glyph-press.html"
+  },
+  {
+   "slug": "phase-space",
+   "name": "Phase Space",
+   "category": "Live websites",
+   "cat": "Science",
+   "job": "Integrate a Lorenz system and explore its attractor.",
+   "search": "Phase Space science visualization data canvas interactive math blue Integrate a Lorenz system and explore its attractor.",
+   "theme": "dark",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/phase-space.jpg",
+    "alt": "Phase Space \u2014 Integrate a Lorenz system and explore its attractor."
+   },
+   "headline": "Phase Space",
+   "sub": "Integrate a Lorenz system and explore its attractor.",
+   "palette": [
+    "#091829",
+    "#a3e6ff"
+   ],
+   "keywords": "science visualization data canvas interactive math blue",
+   "path": "/sites/phase-space.html"
+  },
+  {
+   "slug": "veloce",
+   "name": "Veloce",
+   "category": "Live websites",
+   "cat": "Automotive",
+   "job": "Scroll through a rotating electric concept coupe.",
+   "search": "Veloce 3d scroll automotive cinematic red showroom car Scroll through a rotating electric concept coupe.",
+   "theme": "dark",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/veloce.jpg",
+    "alt": "Veloce \u2014 Scroll through a rotating electric concept coupe."
+   },
+   "headline": "Veloce",
+   "sub": "Scroll through a rotating electric concept coupe.",
+   "palette": [
+    "#191719",
+    "#fceada"
+   ],
+   "keywords": "3d scroll automotive cinematic red showroom car orbit scroll-driven electric",
+   "path": "/sites/veloce.html",
+   "assets": [
+    "sites/onyx-audio/three.module.js"
+   ]
+  },
+  {
+   "slug": "umbra",
+   "name": "Umbra",
+   "category": "Live websites",
+   "cat": "Aerospace",
+   "job": "Deploy the solar arrays of a satellite.",
+   "search": "Umbra blue aerospace interactive satellite technical 3d Deploy the solar arrays of a satellite.",
+   "theme": "dark",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/umbra.jpg",
+    "alt": "Umbra \u2014 Deploy the solar arrays of a satellite."
+   },
+   "headline": "Umbra",
+   "sub": "Deploy the solar arrays of a satellite.",
+   "palette": [
+    "#061123",
+    "#d9edff"
+   ],
+   "keywords": "blue aerospace interactive satellite technical 3d space spacecraft ",
+   "path": "/sites/umbra.html",
+   "assets": [
+    "sites/onyx-audio/three.module.js"
+   ]
+  },
+  {
+   "slug": "spool",
+   "name": "Spool",
+   "category": "Live websites",
+   "cat": "Product",
+   "job": "Configure and rotate a ribbed side table.",
+   "search": "Spool 3d furniture product configurator orange cream Configure and rotate a ribbed side table.",
+   "theme": "light",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/spool.jpg",
+    "alt": "Spool \u2014 Configure and rotate a ribbed side table."
+   },
+   "headline": "Spool",
+   "sub": "Configure and rotate a ribbed side table.",
+   "palette": [
+    "#ebe5d9",
+    "#35271d"
+   ],
+   "keywords": "3d furniture product configurator orange cream",
+   "path": "/sites/spool.html",
+   "assets": [
+    "sites/onyx-audio/three.module.js"
+   ]
+  },
+  {
+   "slug": "strata",
+   "name": "Strata",
+   "category": "Live websites",
+   "cat": "Architecture",
+   "job": "Tour two residences and inspect construction notes.",
+   "search": "Strata luxury architecture full bleed gallery serif terracotta Tour two residences and inspect construction notes.",
+   "theme": "dark",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/strata.jpg",
+    "alt": "Strata \u2014 Tour two residences and inspect construction notes."
+   },
+   "headline": "Strata",
+   "sub": "Tour two residences and inspect construction notes.",
+   "palette": [
+    "#261a12",
+    "#fff5e5"
+   ],
+   "keywords": "luxury architecture full bleed gallery serif terracotta portfolio minimalist architectural",
+   "path": "/sites/strata.html",
+   "assets": [
+    "art/house.webp",
+    "art/museum.webp"
+   ]
+  },
+  {
+   "slug": "stillwater",
+   "name": "Stillwater",
+   "category": "Live websites",
+   "cat": "Photography",
+   "job": "Browse a landscape triptych with keyboard navigation.",
+   "search": "Stillwater cinematic film photography gray fullscreen gallery Browse a landscape triptych with keyboard navigation.",
+   "theme": "dark",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/stillwater.jpg",
+    "alt": "Stillwater \u2014 Browse a landscape triptych with keyboard navigation."
+   },
+   "headline": "Stillwater",
+   "sub": "A generated landscape triptych.",
+   "palette": [
+    "#10100f",
+    "#efece4"
+   ],
+   "keywords": "cinematic film photography gray fullscreen gallery",
+   "path": "/sites/stillwater.html",
+   "assets": [
+    "art/horse.webp",
+    "art/tree.webp",
+    "art/rocks.webp"
+   ]
+  },
+  {
+   "slug": "kigi",
+   "name": "Kigi",
+   "category": "Live websites",
+   "cat": "Furniture",
+   "job": "Choose a stool size and manage a saved basket.",
+   "search": "Kigi japanese furniture minimal ecommerce cream shop cart Choose a stool size and manage a saved basket.",
+   "theme": "light",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/kigi.jpg",
+    "alt": "Kigi \u2014 Choose a stool size and manage a saved basket."
+   },
+   "headline": "Kigi",
+   "sub": "Choose a stool size and manage a saved basket.",
+   "palette": [
+    "#f6f4ed",
+    "#41342a"
+   ],
+   "keywords": "japanese furniture minimal ecommerce cream shop cart",
+   "path": "/sites/kigi.html",
+   "assets": [
+    "art/stool.webp"
+   ]
+  },
+  {
+   "slug": "focal",
+   "name": "Focal",
+   "category": "Live websites",
+   "cat": "Camera",
+   "job": "Inspect the controls of a digital rangefinder.",
+   "search": "Focal premium black photography camera product hotspots Inspect the controls of a digital rangefinder.",
+   "theme": "dark",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/focal.jpg",
+    "alt": "Focal \u2014 Inspect the controls of a digital rangefinder."
+   },
+   "headline": "Focal",
+   "sub": "Inspect the controls of a digital rangefinder.",
+   "palette": [
+    "#0c0c0c",
+    "#efefed"
+   ],
+   "keywords": "premium black photography camera product hotspots",
+   "path": "/sites/focal.html",
+   "assets": [
+    "art/camera.webp"
+   ]
+  },
+  {
+   "slug": "relief",
+   "name": "Relief",
+   "category": "Live websites",
+   "cat": "Museum",
+   "job": "Curate a print from movable abstract shapes.",
+   "search": "Relief bauhaus museum exhibition geometric interactive art Curate a print from movable abstract shapes.",
+   "theme": "light",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/relief.jpg",
+    "alt": "Relief \u2014 Curate a print from movable abstract shapes."
+   },
+   "headline": "Relief",
+   "sub": "Curate a print from movable abstract shapes.",
+   "palette": [
+    "#e9dfc8",
+    "#2c2820"
+   ],
+   "keywords": "bauhaus museum exhibition geometric interactive art",
+   "path": "/sites/relief.html"
+  },
+  {
+   "slug": "margin",
+   "name": "Margin",
+   "category": "Live websites",
+   "cat": "AI",
+   "job": "Train a nearest-neighbor classifier in your browser.",
+   "search": "Margin ai model playground machine learning canvas decision boundary Train a nearest-neighbor classifier in your browser.",
+   "theme": "light",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/margin.jpg",
+    "alt": "Margin \u2014 Train a nearest-neighbor classifier in your browser."
+   },
+   "headline": "Margin",
+   "sub": "Train a nearest-neighbor classifier in your browser.",
+   "palette": [
+    "#f5efed",
+    "#302750"
+   ],
+   "keywords": "ai model playground machine learning canvas decision boundary interactive classifier",
+   "path": "/sites/margin.html"
+  },
+  {
+   "slug": "stringkit",
+   "name": "Stringkit",
+   "category": "Live websites",
+   "cat": "Documentation",
+   "job": "Test and copy JavaScript text utility functions.",
+   "search": "Stringkit developer documentation sidebar code playground yellow Test and copy JavaScript text utility functions.",
+   "theme": "light",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/stringkit.jpg",
+    "alt": "Stringkit \u2014 Test and copy JavaScript text utility functions."
+   },
+   "headline": "Stringkit",
+   "sub": "Test and copy JavaScript text utility functions.",
+   "palette": [
+    "#fafafa",
+    "#202326"
+   ],
+   "keywords": "developer documentation sidebar code playground yellow",
+   "path": "/sites/stringkit.html"
+  },
+  {
+   "slug": "tempo-os",
+   "name": "Tempo OS",
+   "category": "Live websites",
+   "cat": "Dashboard",
+   "job": "Run focus sessions with a clock and persistent scratchpad.",
+   "search": "Tempo OS os dashboard clock widget desktop futuristic cyan dark Run focus sessions with a clock and persistent scratchpad.",
+   "theme": "dark",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/tempo-os.jpg",
+    "alt": "Tempo OS \u2014 Run focus sessions with a clock and persistent scratchpad."
+   },
+   "headline": "Tempo OS",
+   "sub": "Run focus sessions with a clock and persistent scratchpad.",
+   "palette": [
+    "#0d1516",
+    "#bdf6e1"
+   ],
+   "keywords": "os dashboard clock widget desktop futuristic cyan dark",
+   "path": "/sites/tempo-os.html"
+  },
+  {
+   "slug": "foundry",
+   "name": "Foundry",
+   "category": "Live websites",
+   "cat": "Linux",
+   "job": "Analyze local file sizes by extension.",
+   "search": "Foundry linux desktop application file analyzer professional bar chart Analyze local file sizes by extension.",
+   "theme": "dark",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/foundry.jpg",
+    "alt": "Foundry \u2014 Analyze local file sizes by extension."
+   },
+   "headline": "Foundry",
+   "sub": "Analyze local file sizes by extension.",
+   "palette": [
+    "#302d35",
+    "#efedf1"
+   ],
+   "keywords": "linux desktop application file analyzer professional bar chart file manager app",
+   "path": "/sites/foundry.html"
+  },
+  {
+   "slug": "portolan",
+   "name": "Portolan",
+   "category": "Live websites",
+   "cat": "Maps",
+   "job": "Explore a fictional harbor district and plan a walking route.",
+   "search": "Portolan map interactive city street route green cartography Explore a fictional harbor district and plan a walking route.",
+   "theme": "light",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/portolan.jpg",
+    "alt": "Portolan \u2014 Explore a fictional harbor district and plan a walking route."
+   },
+   "headline": "Portolan",
+   "sub": "Explore a fictional harbor district and plan a walking route.",
+   "palette": [
+    "#eeeada",
+    "#143e31"
+   ],
+   "keywords": "map interactive city street route green cartography",
+   "path": "/sites/portolan.html"
+  },
+  {
+   "slug": "pinwall",
+   "name": "Pinwall",
+   "category": "Live websites",
+   "cat": "Collaboration",
+   "job": "Draw together across tabs in the same browser.",
+   "search": "Pinwall whiteboard drawing collaborative canvas marker grid Draw together across tabs in the same browser.",
+   "theme": "light",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/pinwall.jpg",
+    "alt": "Pinwall \u2014 Draw together across tabs in the same browser."
+   },
+   "headline": "Pinwall",
+   "sub": "Draw together across tabs in the same browser.",
+   "palette": [
+    "#fbfaf6",
+    "#1c2232"
+   ],
+   "keywords": "whiteboard drawing collaborative canvas marker grid",
+   "path": "/sites/pinwall.html"
+  },
+  {
+   "slug": "pea-school",
+   "name": "Pea School",
+   "category": "Live websites",
+   "cat": "Education",
+   "job": "Practice counting peas with instant feedback.",
+   "search": "Pea School kids educational math playful green illustration Practice counting peas with instant feedback.",
+   "theme": "light",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/pea-school.jpg",
+    "alt": "Pea School \u2014 Practice counting peas with instant feedback."
+   },
+   "headline": "Pea School",
+   "sub": "Practice counting peas with instant feedback.",
+   "palette": [
+    "#fff3c6",
+    "#114f38"
+   ],
+   "keywords": "kids educational math playful green illustration",
+   "path": "/sites/pea-school.html"
+  },
+  {
+   "slug": "carrier",
+   "name": "Carrier",
+   "category": "Live websites",
+   "cat": "Audio",
+   "job": "Synthesize a loop and inspect its waveform.",
+   "search": "Carrier audio visualization studio original synth oscilloscope orange mono Synthesize a loop and inspect its waveform.",
+   "theme": "dark",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/carrier.jpg",
+    "alt": "Carrier \u2014 Synthesize a loop and inspect its waveform."
+   },
+   "headline": "Carrier",
+   "sub": "Synthesize a loop and inspect its waveform.",
+   "palette": [
+    "#161516",
+    "#ff7939"
+   ],
+   "keywords": "audio visualization studio original synth oscilloscope orange mono",
+   "path": "/sites/carrier.html"
   }
  ]
 }

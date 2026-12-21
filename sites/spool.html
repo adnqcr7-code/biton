@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Spool — Product</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #ebe5d9;
+      color: #35271d;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      accent-color: currentColor;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid;
+      padding: 0.65em 1em;
+    }
+    button:hover {
+      opacity: 0.72;
+    }
+    button:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 3px;
+    }
+    h1,
+    p {
+      margin: 0;
+    }
+    canvas {
+      display: block;
+    }
+    body {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      align-items: center;
+      min-height: 100svh;
+    }
+    main {
+      height: 85vh;
+      touch-action: pan-y;
+      cursor: grab;
+    }
+    article {
+      padding: 4vw;
+    }
+    h1 {
+      font: normal clamp(56px, 8vw, 140px)/1 Georgia;
+      letter-spacing: -0.08em;
+      margin: 22px 0;
+    }
+    label {
+      display: block;
+      padding: 22px 0;
+      border-bottom: 1px solid #a99b85;
+    }
+    input {
+      vertical-align: middle;
+      float: right;
+    }
+    p {
+      margin: 30px 0;
+      font: 24px Georgia;
+    }
+    @media (max-width: 740px) {
+      body {
+        display: block;
+      }
+      main {
+        height: 45vh;
+      }
+      article {
+        padding: 0 7vw;
+      }
+    }
+  </style>
+  <main></main>
+  <article>
+    FURNITURE / 03
+    <h1>Spool</h1>
+    <i>Drag the object to turn it.</i
+    ><label>Clay finish<input type="color" value="#dc5227" /></label
+    ><label
+      >Height (cm)<input type="range" min="32" max="65" value="46" /></label
+    ><label>Flutes<input type="range" min="8" max="60" value="32" /></label>
+    <p></p>
+  </article>
+  <script type="module">
+    import * as T from "/sites/onyx-audio/three.module.js";
+    const scene = new T.Scene(),
+      group = new T.Group(),
+      camera = new T.PerspectiveCamera(33, 1, 0.1, 100);
+    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+    const stage = document.querySelector("main");
+    stage.append(renderer.domElement);
+    scene.add(group, new T.HemisphereLight(0xffffff, 0x536078, 1.9));
+    const key = new T.DirectionalLight(0xfff4db, 3);
+    key.position.set(3, 6, 4);
+    scene.add(key);
+    const rim = new T.DirectionalLight(0xbbeaff, 3);
+    rim.position.set(-5, 2, -4);
+    scene.add(rim);
+    function mesh(geo, color, x = 0, y = 0, z = 0) {
+      const obj = new T.Mesh(
+        geo,
+        new T.MeshStandardMaterial({ color, roughness: 0.31, metalness: 0.42 }),
+      );
+      obj.position.set(x, y, z);
+      group.add(obj);
+      return obj;
+    }
+    function box(w, h, d, ...args) {
+      return mesh(new T.BoxGeometry(w, h, d), ...args);
+    }
+    function cyl(r, h, ...args) {
+      return mesh(new T.CylinderGeometry(r, r, h, 64), ...args);
+    }
+    function draw() {
+      renderer.render(scene, camera);
+    }
+    function resize() {
+      const w = stage.clientWidth,
+        h = stage.clientHeight;
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+      camera.aspect = w / h;
+      camera.position.z = 8 / Math.min(1, w / h);
+      camera.updateProjectionMatrix();
+      draw();
+    }
+    let start;
+    stage.onpointerdown = (e) => {
+      start = e.clientX;
+      stage.setPointerCapture(e.pointerId);
+    };
+    stage.onpointermove = (e) => {
+      if (start != null) {
+        group.rotation.y += (e.clientX - start) * 0.012;
+        start = e.clientX;
+        draw();
+      }
+    };
+    stage.onlostpointercapture = () => (start = null);
+    onresize = resize;
+
+    group.rotation.x = 0.36;
+    const [color, height, n] = document.querySelectorAll("input");
+    function update() {
+      for (const m of [...group.children]) {
+        m.geometry.dispose();
+        m.material.dispose();
+        group.remove(m);
+      }
+      const h = height.value / 21;
+      cyl(1.52, 0.15, color.value, 0, h / 2);
+      cyl(0.85, h, color.value);
+      for (let i = 0; i < n.value; i++) {
+        let a = (i * 2 * Math.PI) / n.value;
+        cyl(
+          2.8 / n.value,
+          h,
+          color.value,
+          0.84 * Math.sin(a),
+          0,
+          0.84 * Math.cos(a),
+        );
+      }
+      document.querySelector("p").textContent =
+        "Ø 64 × " + height.value + " cm / " + n.value + " flutes";
+      draw();
+    }
+    document.oninput = update;
+    resize();
+    update();
+  </script>
+</html>

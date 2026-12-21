@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Glyph Press — Typography</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #ffadd6;
+      color: #411438;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      accent-color: currentColor;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid;
+      padding: 0.65em 1em;
+    }
+    button:hover {
+      opacity: 0.72;
+    }
+    button:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 3px;
+    }
+    h1,
+    p {
+      margin: 0;
+    }
+    canvas {
+      display: block;
+    }
+    body {
+      padding: 3vw;
+      display: flex;
+      flex-direction: column;
+      min-height: 100svh;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font: bold 22px Georgia;
+    }
+    main {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    h1 {
+      font: italic 22vw/1 Georgia;
+      letter-spacing: -0.1em;
+      transform: skew(-10deg);
+      outline: none;
+      overflow-wrap: anywhere;
+      max-width: 85vw;
+      text-align: center;
+    }
+    footer {
+      border-top: 1px solid;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 22px;
+      padding: 24px 0;
+    }
+    input {
+      display: block;
+      width: 20vw;
+    }
+    select {
+      background: #ffadd6;
+    }
+  </style>
+  <header>G/P ✽ Type lab<button>Copy CSS</button></header>
+  <main><h1 contenteditable spellcheck="false">Velvet</h1></main>
+  <small>Click the letters to edit</small>
+  <footer>
+    <label>Size<input type="range" min="4" max="32" value="22" /></label
+    ><label>Tracking<input type="range" min="-15" max="15" value="-10" /></label
+    ><label>Slant<input type="range" min="-36" max="36" value="-10" /></label
+    ><select aria-label="Family">
+      <option>Georgia</option>
+      <option>Arial</option>
+      <option>monospace</option>
+    </select>
+  </footer>
+  <script>
+    const h = document.querySelector("h1"),
+      b = document.querySelector("button");
+    document.oninput = () => {
+      const [size, spacing, angle] = Array.from(
+        document.querySelectorAll("input"),
+        (e) => e.value,
+      );
+      h.style.cssText =
+        "font:italic " +
+        size +
+        "vw/1 " +
+        document.querySelector("select").value +
+        ";letter-spacing:" +
+        spacing / 100 +
+        "em;transform:skew(" +
+        angle +
+        "deg)";
+      b.textContent = "Copy CSS";
+    };
+    document.oninput();
+    b.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(h.style.cssText);
+        b.textContent = "Copied ✓";
+      } catch {
+        prompt("Copy CSS", h.style.cssText);
+      }
+    };
+  </script>
+</html>

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.36.0
+
+- Added 20 interactive references for a total of 71, including original Three.js models, local classification, synthesis and drawing tools.
+- Repaired Cinder Forms, Echo Archive, Haven Home and Orbit Studio, mobile asset routes, Lingua Loop layout and Atlas Coast copy.
+- Added catalog paths, multi-term search, inspector measurements, comparison, collection export, keyboard controls and Mixer options.
+- Added file, summary and token HTTP tools, page dependencies, absolute asset URLs, optional MCP stdio and a BASEMITS adapter. Unknown routes return 404.
+- Restored Northern Sky chapter controls and fixed clean URL assets for both rail designs.
+- Added browser and API regressions, preview failure checks and updated documentation.
+
 ## 0.35.0
 
 - Added Wing Notes, Pocket Beat and Warp Loom as featured interactive websites. The library now contains 45 websites and 6 mobile app references.

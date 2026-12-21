@@ -1,6 +1,6 @@
 // Compose a portable brief locally. No project details leave the browser.
 (() => {
-  const parts = ['Navigation', 'Hero', 'Color palette', 'Typography', 'Pricing', 'Footer'];
+  const parts = ['Navigation', 'Hero', 'Color palette', 'Typography', 'Pricing', 'Footer', 'Form', 'Gallery', 'Sidebar', 'Data visualization', 'Motion', 'Product controls'];
   const dialog = document.createElement('dialog');
   dialog.id = 'design-mixer';
   dialog.setAttribute('aria-labelledby', 'mix-title');
@@ -63,7 +63,7 @@
         'https://biton.is-a.dev/' + encodeURIComponent(page.slug),
         'https://biton.is-a.dev/api/mcp?tool=get_design&slug=' + encodeURIComponent(page.slug)
       ].filter(Boolean).join('\n')),
-      'Inspect each live reference and its design files for the assigned parts. Invent missing sections in the same style. Use one cohesive design system, accessible controls and working interactions. Do not clone a site or invent statistics.'
+      'Specify keyboard focus, loading, empty and error states. Verify at 390, 768 and 1440px. Respect reduced motion. Inspect each live reference and its design files for the assigned parts. Invent missing sections in the same style. Use one cohesive design system, accessible controls and working interactions. Do not clone a site or invent statistics.'
     ].filter(Boolean).join('\n\n');
     const cli = find('#mix-output').selectedIndex === 1;
     if (cli) {

@@ -79,14 +79,11 @@ function previewHTML(p) {
 }
 
 function referencePath(p) {
-  if (!window.bitOnStatic) return '/' + p.slug;
-  if (p.category === 'Mobile apps') return '/categories/mobile-apps/' + p.slug + '.html';
-  const folder = ['nxtgen-ai','onyx-audio','palette-studio','northbound','drift','tempo','folia'].includes(p.slug);
-  return '/sites/' + p.slug + (folder ? '/index.html' : '.html');
+  return window.bitOnStatic ? p.path : p.url;
 }
 
 function cardHTML(p) {
-  const text = [p.search,p.name,p.slug,p.job,p.cat,p.category,p.headline,p.sub,p.theme,p.keywords].join(' ').toLowerCase();
+  const text = designText(p);
   const category = /^games?$/i.test(p.cat) ? 'Games' : p.category;
   const href = esc(referencePath(p));
   return `<article class="site-card" data-slug="${esc(p.slug)}" data-category="${esc(category)}" data-job="${esc(p.job)}" data-cat="${esc(category==="Games" ? "Games" : p.cat)}" data-search="${esc(text)}">
@@ -155,12 +152,6 @@ document.querySelector('#finder').onsubmit=e=>{
   e.preventDefault();
   grid.scrollIntoView();
 };
-document.addEventListener('keydown',e=>{
-  if(e.key==='/' && !document.querySelector('dialog[open]') && !e.target.matches('input,select,textarea')){
-    e.preventDefault();
-    search.focus();
-  }
-});
 const filters=document.querySelector('#filters');
 const options=document.querySelector('#options');
 filters.onclick=()=>{

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Stringkit — Documentation</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #fafafa;
+      color: #202326;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      accent-color: currentColor;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid;
+      padding: 0.65em 1em;
+    }
+    button:hover {
+      opacity: 0.72;
+    }
+    button:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 3px;
+    }
+    h1,
+    p {
+      margin: 0;
+    }
+    canvas {
+      display: block;
+    }
+    body {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100svh;
+    }
+    nav {
+      background: #eff0ed;
+      padding: 32px;
+    }
+    b {
+      font: bold 24px monospace;
+    }
+    button {
+      display: block;
+      text-align: left;
+      width: 100%;
+      border: 0;
+      margin: 8px 0;
+      font: 17px monospace;
+    }
+    button[aria-current="true"] {
+      background: #ffdc49;
+    }
+    main {
+      padding: 7vw;
+      max-width: 980px;
+      min-width: 0;
+    }
+    h1 {
+      font: 600 clamp(36px, 6vw, 110px) monospace;
+      letter-spacing: -0.09em;
+    }
+    pre {
+      background: #1f2425;
+      color: #b2f4bd;
+      padding: 32px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 17px;
+      line-height: 1.6;
+    }
+    input,
+    output {
+      display: block;
+      width: 100%;
+      padding: 18px;
+      font: 18px monospace;
+      overflow-wrap: anywhere;
+    }
+    output {
+      background: #fff3bc;
+    }
+    nav p {
+      margin: 48px 0 16px;
+    }
+    @media (max-width: 700px) {
+      body {
+        display: block;
+      }
+      nav {
+        padding: 14px;
+      }
+      nav button {
+        width: auto;
+        display: inline-block;
+        padding: 8px;
+      }
+      nav p {
+        margin: 12px 0;
+      }
+    }
+  </style>
+  <nav>
+    <b>❯_ stringkit</b>
+    <p>REFERENCE</p>
+    <button>slugify</button><button>initials</button><button>reverse</button>
+  </nav>
+  <main>
+    API　 /　 TEXT
+    <h1></h1>
+    <p></p>
+    <pre></pre>
+    <button id="copy">Copy function ↗</button
+    ><label>Try a string<input value="The Open Web" /></label><output></output>
+  </main>
+  <script>
+    function slugify(s) {
+      return s
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+    }
+    function initials(s) {
+      return s
+        .trim()
+        .split(/\s+/)
+        .map((w) => Array.from(w)[0])
+        .join("")
+        .toUpperCase();
+    }
+    function reverse(s) {
+      return Array.from(s).reverse().join("");
+    }
+    const input = document.querySelector("input"),
+      buttons = document.querySelectorAll("nav button"),
+      copy = document.querySelector("#copy");
+    buttons.forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          buttons.forEach((t) =>
+            t.setAttribute("aria-current", String(t === b)),
+          );
+          const fn = [slugify, initials, reverse][i];
+          document.querySelector("h1").textContent = fn.name + "()";
+          document.querySelector("p").textContent = [
+            "Turn English text into a lowercase ASCII path segment.",
+            "Take the first letter of each word and capitalize it.",
+            "Reverse Unicode code points. Combining marks move separately.",
+          ][i];
+          const code = fn.toString();
+          document.querySelector("pre").textContent = code;
+          input.oninput = () =>
+            (document.querySelector("output").value = fn(input.value));
+          input.oninput();
+          copy.textContent = "Copy function ↗";
+          copy.onclick = async () => {
+            try {
+              await navigator.clipboard.writeText(code);
+              copy.textContent = "Copied";
+            } catch {
+              prompt("Source", code);
+            }
+          };
+        }),
+    );
+    buttons[0].click();
+  </script>
+</html>

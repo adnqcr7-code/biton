@@ -62,10 +62,11 @@ const BEST = {
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.CHROME_PATH || undefined,
-    args: ["--no-sandbox"],
+    args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
   });
   fs.mkdirSync(path.join(root, "previews"), { recursive: true });
   for (const site of catalog.sites) {
+    if (process.argv.length > 2 && !process.argv.slice(2).includes(site.slug)) continue;
     if (site.slug === "drift") continue; // card keeps its live video
     const mobile = site.category === "Mobile apps";
     const best = BEST[site.slug] || {};
@@ -73,9 +74,16 @@ const BEST = {
       viewport: mobile ? { width: 430, height: 860 } : { width: best.w || 1024, height: best.h || 600 },
       deviceScaleFactor: 1.25,
     });
-    await page.goto(`${base}/${site.slug}`, { waitUntil: "networkidle", timeout: 20000 }).catch(() => {});
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    const response = await page.goto(new URL(site.path, base).href, {waitUntil:'load', timeout:20000});
+    if (!response?.ok()) throw Error(site.slug + ' HTTP ' + response?.status());
     await page.waitForTimeout(800);
-    if (best.act) await best.act(page).catch((e) => console.log("act fail", site.slug, e.message));
+    if (best.act) await best.act(page);
+    const broken = await page.evaluate(() => !document.body.childElementCount ||
+      !!document.querySelector('#library-grid') ||
+      [...document.images].some(i=>i.currentSrc && i.complete && !i.naturalWidth));
+    if (broken || errors.length) throw Error(site.slug+' invalid preview '+errors.join(', '));
     if (best.scroll) { await page.evaluate((y) => window.scrollTo(0, y), best.scroll); await page.waitForTimeout(500); }
     await page.screenshot({
       path: path.join(root, "previews", `${site.slug}.jpg`),
@@ -86,4 +94,4 @@ const BEST = {
     await page.close();
   }
   await browser.close();
-})();
+})().catch(error=>{ console.error(error); process.exit(1); });

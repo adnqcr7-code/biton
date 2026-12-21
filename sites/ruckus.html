@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Ruckus — Agency</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #d7ff32;
+      color: #111111;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      accent-color: currentColor;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid;
+      padding: 0.65em 1em;
+    }
+    button:hover {
+      opacity: 0.72;
+    }
+    button:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 3px;
+    }
+    h1,
+    p {
+      margin: 0;
+    }
+    canvas {
+      display: block;
+    }
+    body {
+      font-weight: 900;
+    }
+    header {
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 {
+      font: 1000 22vw/0.93 Arial;
+      letter-spacing: -0.065em;
+      transform: scaleY(1.32);
+      margin: 5vw 0 6vw -1vw;
+    }
+    summary {
+      cursor: pointer;
+      list-style: none;
+      border-top: 4px solid;
+      padding: 1.3vw 3vw;
+      font-size: clamp(24px, 4vw, 80px);
+      letter-spacing: -0.06em;
+    }
+    summary:after {
+      content: "+";
+      float: right;
+    }
+    details[open] summary:after {
+      content: "−";
+    }
+    article {
+      display: flex;
+      align-items: center;
+      background: black;
+      color: white;
+      padding: 2vw;
+      gap: 6vw;
+      overflow: hidden;
+    }
+    strong {
+      font: bold italic 10vw/0.9 Arial;
+      letter-spacing: -0.09em;
+      transform: rotate(-7deg);
+      color: #ff633d;
+    }
+    p {
+      max-width: 28ch;
+      font-size: clamp(16px, 2vw, 34px);
+    }
+    button {
+      background: #111;
+      color: white;
+      transform: rotate(3deg);
+    }
+  </style>
+  <header>✳ INDEPENDENT STUDIO <button>Get brief ↓</button></header>
+  <h1>RUCKUS</h1>
+  <main>
+    <details name="x" open>
+      <summary>01 / Street press</summary>
+      <article>
+        <strong>LOUDER!</strong>
+        <p>
+          A photocopied wordmark for a neighborhood print festival. Set in one
+          ink per pass.
+        </p>
+      </article>
+    </details>
+    <details name="x">
+      <summary>02 / Skate weekend</summary>
+      <article>
+        <strong style="color: cyan">SL/IP</strong>
+        <p>Cut letters follow the paths of skaters across the plaza.</p>
+      </article>
+    </details>
+    <details name="x">
+      <summary>03 / Radio club</summary>
+      <article>
+        <strong style="color: pink">98—99</strong>
+        <p>A shifting dial becomes a weekly radio poster series.</p>
+      </article>
+    </details>
+  </main>
+  <script>
+    document.querySelector("button").onclick = () => {
+      const a = document.createElement("a");
+      a.download = "ruckus-brief.txt";
+      a.href =
+        "data:text/plain," +
+        encodeURIComponent(
+          "RUCKUS / Project brief\nProject name:\nAudience:\nWhat should change?\nFormats and dimensions:\nDeadline:\nBudget:\nContact:",
+        );
+      a.click();
+    };
+  </script>
+</html>

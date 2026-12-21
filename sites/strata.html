@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Strata — Architecture</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #261a12;
+      color: #fff5e5;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      accent-color: currentColor;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid;
+      padding: 0.65em 1em;
+    }
+    button:hover {
+      opacity: 0.72;
+    }
+    button:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 3px;
+    }
+    h1,
+    p {
+      margin: 0;
+    }
+    canvas {
+      display: block;
+    }
+    body {
+      height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 3vw;
+      background: black;
+    }
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+      opacity: 0.79;
+    }
+    header,
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header {
+      font: 38px Georgia;
+    }
+    h1 {
+      font: normal 11vw/1 Georgia;
+      letter-spacing: -0.075em;
+    }
+    main {
+      text-shadow: 0 2px 12px #36200d;
+      margin-top: auto;
+      margin-bottom: 4vh;
+    }
+    button {
+      font: 15px Arial;
+      border-radius: 40px;
+      background: #20120d70;
+    }
+    footer {
+      border-top: 1px solid;
+      padding: 20px 0;
+    }
+    p {
+      background: #35221b;
+      padding: 22px;
+      max-width: 440px;
+      font: 20px/1.5 Georgia;
+    }
+  </style>
+  <img src="/art/house.webp" alt="Desert cantilever" />
+  <header>strata®<button>Project notes +</button></header>
+  <p hidden></p>
+  <main>
+    SELECTED ARCHITECTURE
+    <h1>Earth House</h1>
+  </main>
+  <footer><span>01 / 02 — Sonora</span><button>Next project →</button></footer>
+  <script>
+    let i = 0;
+    const [notes, next] = document.querySelectorAll("button"),
+      p = document.querySelector("p");
+    notes.onclick = () => {
+      p.hidden = !p.hidden;
+      notes.textContent = p.hidden ? "Project notes +" : "Close −";
+    };
+    function show() {
+      const [name, file, loc, text] = [
+        [
+          "Earth House",
+          "house",
+          "Sonora",
+          "A deep cantilever shades the west terrace. Iron oxide gives the board-formed walls the color of the surrounding soil.",
+        ],
+        [
+          "Pine Court",
+          "museum",
+          "Nagano",
+          "Two low concrete wings bend around a stand of pines. The slot between them brings diffuse light into a private gallery.",
+        ],
+      ][i];
+      const img = document.querySelector("img");
+      img.src = "/art/" + file + ".webp";
+      img.alt = document.querySelector("h1").textContent = name;
+      p.textContent = text;
+      document.querySelector("span").textContent =
+        "0" + (i + 1) + " / 02 — " + loc;
+    }
+    next.onclick = () => {
+      i = 1 - i;
+      show();
+    };
+    show();
+  </script>
+</html>

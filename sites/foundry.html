@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Foundry — Linux</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #302d35;
+      color: #efedf1;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      accent-color: currentColor;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid;
+      padding: 0.65em 1em;
+    }
+    button:hover {
+      opacity: 0.72;
+    }
+    button:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 3px;
+    }
+    h1,
+    p {
+      margin: 0;
+    }
+    canvas {
+      display: block;
+    }
+    body {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: repeating-linear-gradient(
+        125deg,
+        #2a242c 0 120px,
+        #342f38 120px 240px
+      );
+    }
+    main {
+      background: #29282c;
+      border-radius: 15px;
+      width: min(960px, 96vw);
+      box-shadow: 0 24px 70px #0008;
+      overflow: hidden;
+    }
+    header {
+      padding: 15px;
+      background: #424045;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    button {
+      border: 0;
+      background: #57565a;
+      border-radius: 8px;
+    }
+    article {
+      padding: 4vw;
+    }
+    h1 {
+      font: 500 clamp(42px, 6vw, 96px) Arial;
+      margin: 16px 0;
+    }
+    section {
+      display: flex;
+      gap: 4px;
+      height: 48px;
+      margin-bottom: 28px;
+    }
+    p {
+      padding: 14px 0;
+      border-bottom: 1px solid #555;
+      display: flex;
+      justify-content: space-between;
+    }
+    i {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border-radius: 4px;
+      margin-right: 12px;
+    }
+  </style>
+  <main>
+    <header>
+      <button>Open files</button><b>Foundry</b><button>Sample</button>
+    </header>
+    <article>
+      <input hidden type="file" multiple /><small></small>
+      <h1></h1>
+      <section></section>
+      <div></div>
+    </article>
+  </main>
+  <script>
+    const [openFiles, sample] = document.querySelectorAll("button"),
+      input = document.querySelector("input");
+    function show(data, label) {
+      document.querySelector("small").textContent = label;
+      const sum = [...data.values()].reduce((a, b) => a + b, 0);
+      const format = (n) =>
+        n < 1024
+          ? n + " B"
+          : n < 1048576
+            ? (n / 1024).toFixed(1) + " KiB"
+            : (n / 1048576).toFixed(2) + " MiB";
+      document.querySelector("h1").textContent = format(sum);
+      const bar = document.querySelector("section"),
+        rows = document.querySelector("div");
+      bar.replaceChildren();
+      rows.replaceChildren();
+      [...data]
+        .sort((a, b) => b[1] - a[1])
+        .forEach(([key, size], i) => {
+          const part = document.createElement("span"),
+            row = document.createElement("p"),
+            dot = document.createElement("i"),
+            name = document.createElement("span");
+          part.style.background = dot.style.background =
+            "hsl(" + ((210 + i * 91) % 360) + " 72% 68%)";
+          part.style.flex = String(size);
+          part.title = key;
+          name.append(dot, key);
+          row.append(name, format(size));
+          bar.append(part);
+          rows.append(row);
+        });
+    }
+    openFiles.onclick = () => input.click();
+    input.onchange = () => {
+      const map = new Map();
+      for (let f of input.files) {
+        let ext = f.name.includes(".")
+          ? f.name.split(".").pop().toLowerCase()
+          : "Other";
+        map.set(ext, (map.get(ext) || 0) + f.size);
+      }
+      show(map, input.files.length + " local files · metadata only");
+    };
+    sample.onclick = () =>
+      show(
+        new Map([
+          ["webm", 412300000],
+          ["png", 247300000],
+          ["flac", 198420000],
+          ["svg", 45000000],
+          ["txt", 14133000],
+        ]),
+        "Sample folder / Studio",
+      );
+    sample.click();
+  </script>
+</html>

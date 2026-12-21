@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#ffffff" />
-<meta name="description" content="BITON is a free, open-source design library of 51 real, working websites, apps and games for developers and AI agents. Open any design live, inspect its UI, copy its prompt, and build from the real thing." />
+<meta name="description" content="BITON is a free, open-source design library of 71 real, working websites, apps and games for developers and AI agents. Open any design live, inspect its UI, copy its prompt, and build from the real thing." />
 <meta name="google-site-verification" content="63zjInxtNXlTfJf1Uc3GyxpLfutjInBDMxSdigElxqU" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <title>BITON — Real, Working Websites for Developers &amp; AI Agents</title>
@@ -13,17 +13,17 @@
 <meta property="og:url" content="https://biton.is-a.dev/" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="BITON — Real, Working Websites for Developers &amp; AI Agents" />
-<meta property="og:description" content="A free, open-source library of 51 real, working websites, apps and games. Every card opens a live site — inspect it, copy its prompt, and build from the real thing." />
+<meta property="og:description" content="A free, open-source library of 71 real, working websites, apps and games. Every card opens a live site — inspect it, copy its prompt, and build from the real thing." />
 <meta property="og:image" content="https://biton.is-a.dev/og.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="BITON — Real, working websites for developers and AI agents" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="BITON — Real, Working Websites for Developers &amp; AI Agents" />
-<meta name="twitter:description" content="A free, open-source library of 51 real, working websites, apps and games. Open any design live and build from the real thing." />
+<meta name="twitter:description" content="A free, open-source library of 71 real, working websites, apps and games. Open any design live and build from the real thing." />
 <meta name="twitter:image" content="https://biton.is-a.dev/og.png" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://biton.is-a.dev/#website","url":"https://biton.is-a.dev/","name":"BITON","alternateName":"BITON design library","description":"A free, open-source library of real, working websites, apps and games for developers and AI agents.","inLanguage":"en"},{"@type":"SoftwareApplication","name":"BITON","url":"https://biton.is-a.dev/","applicationCategory":"DesignApplication","operatingSystem":"Web","description":"Free, open-source interactive design library: 51 live websites, apps and games you can open, inspect, remix, and build from with an AI agent.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://github.com/adnqcr7-code/biton/blob/main/LICENSE","sameAs":["https://github.com/adnqcr7-code/biton"]}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://biton.is-a.dev/#website","url":"https://biton.is-a.dev/","name":"BITON","alternateName":"BITON design library","description":"A free, open-source library of real, working websites, apps and games for developers and AI agents.","inLanguage":"en"},{"@type":"SoftwareApplication","name":"BITON","url":"https://biton.is-a.dev/","applicationCategory":"DesignApplication","operatingSystem":"Web","description":"Free, open-source interactive design library: 71 live websites, apps and games you can open, inspect, remix, and build from with an AI agent.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://github.com/adnqcr7-code/biton/blob/main/LICENSE","sameAs":["https://github.com/adnqcr7-code/biton"]}]}
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308090b'/%3E%3Crect x='4' y='4' width='56' height='56' rx='12' fill='none' stroke='%23d5ff71' stroke-width='3'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='800' fill='%23d5ff71' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E" />
 <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
@@ -47,7 +47,7 @@
   <div class="intro">
    <div class="eyebrow">BITON · Interactive design library</div>
    <h1>Designs you can try.</h1>
-   <p>BITON is a free, open-source library of 51 real, working websites, apps and games for developers and AI agents. Explore them live, inspect and remix your favorites.</p>
+   <p>BITON is a free, open-source library of 71 real, working websites, apps and games for developers and AI agents. Explore them live, inspect and remix your favorites.</p>
    <form role="search" id="finder">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
     <input type="search" id="search" placeholder="Search designs, styles or categories" aria-label="Search designs">
@@ -76,9 +76,9 @@
   <div id="options" hidden>
    <select id="job" aria-label="Filter by task"><option value="All">All tasks</option></select>
    <select id="topic" aria-label="Filter by category"><option value="">All categories</option></select>
-   <button id="clear">Reset filters</button>
+   <button id="compare">Compare designs</button><button id="clear">Reset filters</button>
   </div>
-  <div id="collection" hidden><select id="shelf" aria-label="Saved collections"></select></div>
+  <div id="collection" hidden><select id="shelf" aria-label="Saved collections"></select><button id="exportSaved" class="outline">Export JSON</button></div>
   <div id="status" hidden><span id="count" role="status">Loading designs…</span><button id="resetLibrary">Clear filters</button></div>
   <div id="library-grid"></div>
   <div id="empty" hidden>No matches. Try another search or clear your filters.</div>
@@ -102,6 +102,7 @@
 <button type="button" onclick="this.closest('dialog').close()">Cancel</button>
 <button type="submit">Save changes</button>
 </form></dialog>
+<script src="/search.js"></script>
 <script src="/library.js"></script>
 <script src="/mixer.js"></script>
 <script src="/inspector.js"></script>

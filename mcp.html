@@ -28,7 +28,7 @@ footer{margin-top:36px;font-size:13px;color:var(--muted)}
 
   <div class="card">
     <h2>1. Find a page</h2>
-    <p>List everything, or search by a word. The list is compact on purpose, so agent tools never truncate it — add <code>&amp;full=1</code> for full records, or page with <code>&amp;limit=</code> and <code>&amp;offset=</code>.</p>
+    <p>List everything, or search by description. The list is compact by default — add <code>&amp;full=1</code> for full records, or page with <code>&amp;limit=</code> and <code>&amp;offset=</code>.</p>
     <pre>GET /api/mcp?tool=list_pages
 GET /api/mcp?tool=search_designs&amp;q=pulse</pre>
     <a class="btn" href="/api/mcp?tool=list_pages">Try list_pages</a>
@@ -36,7 +36,7 @@ GET /api/mcp?tool=search_designs&amp;q=pulse</pre>
 
   <div class="card">
     <h2>2. Get the whole code</h2>
-    <p>Ask for a page by its slug. The answer includes the page's title, url, and its full HTML in <code>code</code>. Your agent should read all of it before rebuilding from it.</p>
+    <p>Ask for a page by its slug. The answer includes the page's title, url, and its full HTML in <code>code</code>. The files map includes that HTML under the name given by main_file. Fetch external assets from assets[].url.</p>
     <pre>GET /api/mcp?tool=get_design&amp;slug=pulse-fitness</pre>
     <a class="btn" href="/api/mcp?tool=get_design&amp;slug=pulse-fitness">Try get_design — Pulse Fitness</a>
     <p class="try">Also try: <a href="/api/mcp?tool=get_design&amp;slug=drift">drift</a>, <a href="/api/mcp?tool=get_design&amp;slug=field-notes">field-notes</a>, <a href="/api/mcp?tool=get_design&amp;slug=northbound">northbound</a>, <a href="/api/mcp?tool=get_design&amp;slug=vault-bank">vault-bank</a></p>
@@ -49,11 +49,15 @@ GET /api/mcp?tool=search_designs&amp;q=pulse</pre>
   </div>
 
   <div class="card">
-    <h2>All the tools</h2>
-    <p><code>list_pages</code> — every live page, compact (never truncated).<br />
-    <code>search_designs?q=…</code> — pages matching a word.<br />
+    <h2>All the tools</h2><p>Use /api/mcp?tool=help for HTTP discovery. The optional MCP stdio server runs locally from integrations/mcp/server.mjs.</p>
+    <p><code>list_pages</code> — every live page, compact by default.<br />
+    <code>search_designs?q=…</code> — ranked matches for multiple words.<br />
     <code>get_screenshot?slug=…</code> — one page's real screenshot, no browser needed (<code>&amp;format=image</code> returns the image itself).<br />
     <code>get_design?slug=…</code> — one page, with its whole code.<br />
+    <code>list_components</code> and <code>get_component</code> — use slug and then id for a fragment with page dependencies.<br>
+    <code>get_summary</code> — compact metadata and dependency paths for a slug.<br>
+    <code>get_file</code> — pass slug and an exact file name from dependencies.files.<br>
+    <code>get_tokens</code> — palette and declared CSS variables for a slug.<br>
     <code>get_stats</code> — how many live pages there are, counted from the real files.</p>
     <p class="try">Canonical site: https://biton.is-a.dev — temporary mirror: https://biton-eta.vercel.app</p>
   </div>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Phase Space — Science</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #091829;
+      color: #a3e6ff;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      accent-color: currentColor;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid;
+      padding: 0.65em 1em;
+    }
+    button:hover {
+      opacity: 0.72;
+    }
+    button:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 3px;
+    }
+    h1,
+    p {
+      margin: 0;
+    }
+    canvas {
+      display: block;
+    }
+    body {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4vw;
+      font: 14px monospace;
+    }
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+    h1 {
+      font: normal clamp(46px, 7vw, 115px)/1 Georgia;
+      letter-spacing: -0.06em;
+    }
+    footer {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      border-top: 1px solid #426075;
+      padding-top: 18px;
+    }
+    input {
+      display: block;
+      margin: 12px 0;
+    }
+    p {
+      margin-top: 14px;
+    }
+  </style>
+  <canvas></canvas>
+  <header>
+    NONLINEAR DYNAMICS / 01
+    <h1>Phase space</h1>
+    <p>Lorenz attractor · x,z projection</p>
+  </header>
+  <footer>
+    <label
+      >σ <output></output
+      ><input type="range" min="4" max="20" value="10" /></label
+    ><label
+      >ρ <output></output
+      ><input type="range" min="15" max="45" value="28" /></label
+    ><label
+      >β <output></output
+      ><input type="range" min="1" max="5" step=".01" value="2.67" /></label
+    ><button>Reset</button>
+  </footer>
+  <script>
+    const c = document.querySelector("canvas"),
+      g = c.getContext("2d");
+    function plot() {
+      const [s, r, b] = Array.from(
+        document.querySelectorAll("input"),
+        (e) => +(e.previousElementSibling.value = e.value),
+      );
+      const w = (c.width = innerWidth * 2),
+        h = (c.height = innerHeight * 2);
+      let x = 0.1,
+        y = 0,
+        z = 0;
+      let k = (Math.min(w / 51, h / 76) * 28) / r;
+      g.translate(w * 0.5, h * 0.49);
+      g.scale(k, -k);
+      g.lineWidth = 0.035;
+      for (let j = 0; j < 280; j++) {
+        g.beginPath();
+        for (let i = 0; i < 160; i++) {
+          [x, y, z] = [
+            x + 0.003 * s * (y - x),
+            y + 0.003 * (x * (r - z) - y),
+            z + 0.003 * (x * y - b * z),
+          ];
+          g.lineTo(x, z - r);
+        }
+        g.strokeStyle = "hsla(" + (174 + j * 0.24) + ",93%,70%,.65)";
+        g.stroke();
+      }
+    }
+    onresize = document.oninput = plot;
+    document.querySelector("button").onclick = () => {
+      document
+        .querySelectorAll("input")
+        .forEach((i) => (i.value = i.defaultValue));
+      plot();
+    };
+    plot();
+  </script>
+</html>

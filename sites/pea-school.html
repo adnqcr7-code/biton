@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Pea School — Education</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #fff3c6;
+      color: #114f38;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      accent-color: currentColor;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid;
+      padding: 0.65em 1em;
+    }
+    button:hover {
+      opacity: 0.72;
+    }
+    button:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 3px;
+    }
+    h1,
+    p {
+      margin: 0;
+    }
+    canvas {
+      display: block;
+    }
+    body {
+      padding: 4vw;
+      text-align: center;
+      font: bold 20px system-ui;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+    }
+    h1 {
+      font-size: clamp(42px, 7vw, 120px);
+      letter-spacing: -0.065em;
+      line-height: 1;
+      margin: 7vh 0;
+    }
+    main {
+      margin: auto;
+      width: min(820px, 92vw);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      background: #38864c;
+      padding: 3vw;
+      border-radius: 150px 36px;
+      box-shadow: 0 14px #205c40;
+      transform: rotate(-3deg);
+    }
+    i {
+      background: #afe061;
+      border-radius: 50%;
+      width: min(17vw, 135px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      font: 900 min(5vw, 34px) Arial;
+      box-shadow: inset 0 -9px #83be42;
+    }
+    button {
+      border-radius: 30%;
+      font-size: clamp(28px, 5vw, 64px);
+      background: white;
+      margin: 0 1vw;
+      padding: 0.3em 0.7em;
+      border: 3px solid;
+      box-shadow: 0 6px;
+    }
+    p {
+      margin: 7vh 0 3vh;
+    }
+  </style>
+  <header>● Pea School <span>Counting / 1–8</span></header>
+  <h1>How many peas?</h1>
+  <main></main>
+  <p aria-live="polite">Pick a number</p>
+  <footer></footer>
+  <script>
+    let n = 5,
+      timer;
+    function round() {
+      document.querySelector("main").innerHTML = "<i>•ᴗ•</i>".repeat(n);
+      const f = document.querySelector("footer");
+      f.replaceChildren();
+      const p = document.querySelector("p");
+      p.textContent = "Pick a number";
+      const start = Math.max(1, Math.min(6, n - Math.floor(Math.random() * 3)));
+      for (let i = start; i < start + 3; i++) {
+        const b = document.createElement("button");
+        b.textContent = i;
+        f.append(b);
+        b.onclick = () => {
+          if (i !== n) {
+            p.textContent = i > n ? "A little less!" : "A little more!";
+            return;
+          }
+          p.textContent = "Yes! " + n + (n === 1 ? " pea!" : " peas!");
+          f.querySelectorAll("button").forEach((x) => (x.disabled = true));
+          timer = setTimeout(() => {
+            n = (n % 8) + 1;
+            round();
+          }, 1100);
+        };
+      }
+    }
+    round();
+  </script>
+</html>

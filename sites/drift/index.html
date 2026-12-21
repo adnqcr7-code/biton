@@ -276,7 +276,7 @@ function buildFeed(){
     el.className = "clip";
     el.dataset.i = i;
     el.innerHTML =
-      '<video src="' + c.src + '" loop ' + (soundOn ? '' : 'muted') + ' playsinline preload="metadata"></video>' +
+      '<video poster="/sites/drift/assets/poster.jpg" src="' + c.src + '" loop ' + (soundOn ? '' : 'muted') + ' playsinline preload="metadata"></video>' +
       '<div class="big-heart">♥</div><div class="pause-badge">▶</div><div class="disc"><i></i></div>' +
       '<div class="actions">' +
         '<div class="act"><button type="button" class="like-btn ' + (liked[key] ? 'liked' : '') + '" aria-label="Like">' + (liked[key] ? '♥' : '♡') + '</button><span class="like-count">' + likeCount(i) + '</span></div>' +

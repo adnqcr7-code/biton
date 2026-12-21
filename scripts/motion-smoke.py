@@ -12,7 +12,8 @@ with sync_playwright() as pw:
         page.goto('http://localhost:8765/')
         page.wait_for_selector('.site-card')
         assert page.locator('.site-card').count() >= 32
-        links = page.locator('.site-card .preview').evaluate_all('(els)=>els.slice(0,3).map(e=>e.href)')
+        links = [page.locator(f'[data-slug="{slug}"] .preview').evaluate('e=>e.href')
+                 for slug in ('folia','orbitarium','syncopate')]
         for i,url in enumerate(links):
             page.goto(url)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

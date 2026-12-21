@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Relief — Museum</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #e9dfc8;
+      color: #2c2820;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      accent-color: currentColor;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid;
+      padding: 0.65em 1em;
+    }
+    button:hover {
+      opacity: 0.72;
+    }
+    button:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 3px;
+    }
+    h1,
+    p {
+      margin: 0;
+    }
+    canvas {
+      display: block;
+    }
+    body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      min-height: 100svh;
+      padding: 5vw;
+      gap: 5vw;
+    }
+    h1 {
+      font: normal clamp(60px, 9vw, 170px)/0.85 Georgia;
+      letter-spacing: -0.08em;
+      margin: 7vh 0;
+    }
+    p {
+      font: 20px/1.4 Georgia;
+      margin-bottom: 24px;
+      max-width: 32ch;
+    }
+    canvas {
+      width: 100%;
+      box-shadow: 10px 20px 48px #30200740;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    button {
+      margin: 4px;
+    }
+    @media (max-width: 730px) {
+      body {
+        display: block;
+      }
+      canvas {
+        margin: 24px auto;
+        max-width: 340px;
+      }
+      h1 {
+        margin: 24px 0;
+      }
+    }
+  </style>
+  <main>
+    FORM MUSEUM　 /　 ROOM II
+    <h1>Paper<br />in play</h1>
+    <p>
+      Where does a circle end when a plane cuts across it? Drag each piece to
+      explore the overlaps in this digital print.
+    </p>
+    <button>Reset</button><button>Save print ↓</button>
+  </main>
+  <canvas width="800" height="960"></canvas>
+  <script>
+    const c = document.querySelector("canvas"),
+      g = c.getContext("2d");
+    let shapes, active;
+    function paint() {
+      g.globalCompositeOperation = "source-over";
+      g.fillStyle = "#fff6df";
+      g.fillRect(0, 0, 800, 960);
+      g.globalCompositeOperation = "multiply";
+      for (let [x, y, r, color] of shapes) {
+        g.fillStyle = color;
+        g.beginPath();
+        if (r) g.arc(x, y, r, 0, 7);
+        else g.rect(x - 82, y - 315, 164, 630);
+        g.fill();
+      }
+    }
+    const [reset, save] = document.querySelectorAll("button");
+    reset.onclick = () => {
+      shapes = [
+        [340, 345, 293, "#e73717"],
+        [470, 610, 255, "#0c699a"],
+        [260, 535, 0, "#24211a"],
+        [602, 345, 128, "#ffbb08"],
+      ];
+      paint();
+    };
+    reset.click();
+    function pos(e) {
+      return [
+        (800 * e.offsetX) / c.clientWidth,
+        (960 * e.offsetY) / c.clientHeight,
+      ];
+    }
+    c.onpointerdown = (e) => {
+      const [x, y] = pos(e);
+      active = shapes.findLast(([a, b, r]) =>
+        r
+          ? Math.hypot(x - a, y - b) < r
+          : Math.abs(x - a) < 82 && Math.abs(y - b) < 315,
+      );
+      c.setPointerCapture(e.pointerId);
+    };
+    c.onpointermove = (e) => {
+      if (active) {
+        [active[0], active[1]] = pos(e);
+        paint();
+      }
+    };
+    c.onlostpointercapture = () => (active = null);
+    save.onclick = () => {
+      const a = document.createElement("a");
+      a.download = "print.png";
+      a.href = c.toDataURL();
+      a.click();
+    };
+  </script>
+</html>

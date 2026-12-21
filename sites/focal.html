@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Focal — Camera</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0c0c0c;
+      color: #efefed;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      accent-color: currentColor;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid;
+      padding: 0.65em 1em;
+    }
+    button:hover {
+      opacity: 0.72;
+    }
+    button:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 3px;
+    }
+    h1,
+    p {
+      margin: 0;
+    }
+    canvas {
+      display: block;
+    }
+    header,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2vw 5vw;
+      gap: 20px;
+    }
+    h1 {
+      font: normal 7vw/1 Arial;
+      letter-spacing: -0.07em;
+    }
+    main {
+      position: relative;
+      width: min(94vw, 100vh);
+      margin: auto;
+    }
+    img {
+      width: 100%;
+    }
+    button {
+      position: absolute;
+      border-radius: 50%;
+      background: #fe5827;
+      color: #111;
+      border: none;
+      font-weight: bold;
+      padding: 12px;
+      transform: translate(-50%, -50%);
+    }
+    button[aria-pressed="true"] {
+      outline: 2px solid white;
+      outline-offset: 4px;
+    }
+    footer {
+      border-top: 1px solid #555;
+      margin-top: 2vh;
+    }
+    b {
+      font-size: 24px;
+    }
+    p {
+      max-width: 40ch;
+      color: #ccc;
+    }
+    @media (max-width: 670px) {
+      main {
+        margin: 15vh auto;
+      }
+      footer {
+        display: block;
+        padding: 6vw;
+      }
+      p {
+        margin-top: 16px;
+      }
+    }
+  </style>
+  <header>
+    <h1>Focal / D1</h1>
+    DIGITAL RANGEFINDER
+  </header>
+  <main>
+    <img src="/art/camera.webp" alt="Black and titanium rangefinder" /><button
+      style="left: 56%; top: 58%"
+    >
+      01</button
+    ><button style="left: 24%; top: 12%">02</button
+    ><button style="left: 86%; top: 21%">03</button>
+  </main>
+  <footer aria-live="polite">
+    <b></b>
+    <p></p>
+  </footer>
+  <script>
+    const btns = document.querySelectorAll("button");
+    btns.forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          btns.forEach((t) => (t.ariaPressed = String(t === b)));
+          document.querySelector("b").textContent = [
+            "35 mm prime",
+            "Shutter dial",
+            "Optical finder",
+          ][i];
+          document.querySelector("p").textContent = [
+            "Turn the knurled ring to bring the two rangefinder images into alignment.",
+            "Set a short exposure to freeze movement or a long one to record light trails.",
+            "Frame lines show what the sensor captures while leaving the edges of the scene in view.",
+          ][i];
+        }),
+    );
+    btns[0].click();
+  </script>
+</html>

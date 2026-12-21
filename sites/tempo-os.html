@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Tempo OS — Dashboard</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0d1516;
+      color: #bdf6e1;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      accent-color: currentColor;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid;
+      padding: 0.65em 1em;
+    }
+    button:hover {
+      opacity: 0.72;
+    }
+    button:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 3px;
+    }
+    h1,
+    p {
+      margin: 0;
+    }
+    canvas {
+      display: block;
+    }
+    body {
+      font: 16px monospace;
+      padding: 3vw;
+    }
+    header,
+    footer {
+      border-block: 1px solid #34524f;
+      display: flex;
+      justify-content: space-between;
+      padding: 16px 0;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      margin: 5vh 0;
+      gap: 3vw;
+    }
+    section {
+      aspect-ratio: 1;
+      width: min(60vh, 100%);
+      margin: auto;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        #80fbd8 0 1deg,
+        transparent 1deg 4deg
+      );
+      padding: 3%;
+    }
+    article {
+      border-radius: 50%;
+      background: #0d1516;
+      height: 100%;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      gap: 3vh;
+    }
+    h1 {
+      font: normal min(10vw, 12vh) monospace;
+      letter-spacing: -0.1em;
+    }
+    textarea {
+      background: #152425;
+      border: none;
+      border-top: 2px solid;
+      padding: 20px;
+      width: 100%;
+      height: 85%;
+      margin-top: 18px;
+      resize: none;
+    }
+    button {
+      border-radius: 24px;
+      margin: 4px;
+    }
+    @media (max-width: 700px) {
+      main {
+        display: block;
+      }
+      aside {
+        margin-top: 30px;
+      }
+      textarea {
+        height: 22vh;
+      }
+      h1 {
+        font-size: 16vw;
+      }
+    }
+  </style>
+  <header>TEMPO / OS <time></time></header>
+  <main>
+    <section>
+      <article>
+        FOCUS
+        <h1>25:00</h1>
+        <div><button>Start</button><button>Reset</button></div>
+      </article>
+    </section>
+    <aside>
+      01　 scratch.txt<textarea
+        aria-label="Scratchpad"
+        placeholder="Write a note…"
+      ></textarea>
+    </aside>
+  </main>
+  <footer>
+    SESSION LENGTH
+    <div><button>15</button><button>25</button><button>45</button> min</div>
+  </footer>
+  <script>
+    const [play, reset, ...modes] = document.querySelectorAll("button"),
+      notes = document.querySelector("textarea");
+    let duration = 1500,
+      left = duration,
+      end = 0;
+    try {
+      notes.value = localStorage.tempoNotes || "";
+    } catch {}
+    notes.oninput = () => {
+      try {
+        localStorage.tempoNotes = notes.value;
+      } catch {}
+    };
+    function tick() {
+      document.querySelector("time").textContent =
+        new Date().toLocaleTimeString();
+      if (end) left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      if (!left) end = 0;
+      play.textContent = end ? "Pause" : "Start";
+      document.querySelector("h1").textContent = [
+        Math.floor(left / 60),
+        left % 60,
+      ]
+        .map((n) => ("0" + n).slice(-2))
+        .join(":");
+    }
+    play.onclick = () => {
+      end = end ? 0 : Date.now() + (left || duration) * 1000;
+      tick();
+    };
+    reset.onclick = () => {
+      left = duration;
+      end = 0;
+      tick();
+    };
+    modes.forEach(
+      (b) =>
+        (b.onclick = () => {
+          duration = 60 * Number(b.textContent);
+          reset.click();
+        }),
+    );
+    tick();
+    setInterval(tick, 250);
+  </script>
+</html>

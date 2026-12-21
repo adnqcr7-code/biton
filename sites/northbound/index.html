@@ -238,7 +238,7 @@
 
   <!-- HERO -->
   <section class="hero">
-    <figure><img src="assets/hero.jpg" alt="A red panoramic train curving through a green Alpine valley beneath snow-covered peaks" /></figure>
+    <figure><img src="/sites/northbound/assets/hero.jpg" alt="A red panoramic train curving through a green Alpine valley beneath snow-covered peaks" /></figure>
     <div class="veil"></div>
     <div class="hero-copy">
       <div class="wrap">
@@ -303,7 +303,7 @@
       </div>
 
       <article class="featured" data-region="alpine" data-id="glacier">
-        <figure><img src="assets/hero.jpg" alt="Panoramic train rounding a bend below glaciated Alpine peaks" /></figure>
+        <figure><img src="/sites/northbound/assets/hero.jpg" alt="Panoramic train rounding a bend below glaciated Alpine peaks" /></figure>
         <div class="body">
           <div class="tagrow"><span class="tag hot">Featured</span><span class="tag">Alpine</span><span class="tag">Full day</span></div>
           <h3>The Glacier Crossing</h3>
@@ -318,7 +318,7 @@
 
       <div class="grid3">
         <article class="jcard" data-region="alpine" data-id="bernina">
-          <figure><img src="assets/alpine.jpg" alt="A long red train crossing a high Alpine valley in autumn light" /></figure>
+          <figure><img src="/sites/northbound/assets/alpine.jpg" alt="A long red train crossing a high Alpine valley in autumn light" /></figure>
           <div class="body">
             <div class="tagrow"><span class="tag">Alpine</span><span class="tag">Half day</span></div>
             <h3>Bernina Line</h3>
@@ -329,7 +329,7 @@
         </article>
 
         <article class="jcard" data-region="coast" data-id="coastal">
-          <figure><img src="assets/coastal.jpg" alt="A coastal train running along cliffs above a turquoise sea" /></figure>
+          <figure><img src="/sites/northbound/assets/coastal.jpg" alt="A coastal train running along cliffs above a turquoise sea" /></figure>
           <div class="body">
             <div class="tagrow"><span class="tag">Coast</span><span class="tag">Full day</span></div>
             <h3>Coastal Pacific</h3>
@@ -340,7 +340,7 @@
         </article>
 
         <article class="jcard" data-region="forest night" data-id="forest">
-          <figure><img src="assets/forest.webp" alt="A train passing through dense green forest" /></figure>
+          <figure><img src="/sites/northbound/assets/forest.webp" alt="A train passing through dense green forest" /></figure>
           <div class="body">
             <div class="tagrow"><span class="tag">Forest</span><span class="tag">Night train</span></div>
             <h3>The Forest Night Train</h3>
@@ -376,7 +376,7 @@
   <!-- ON BOARD -->
   <section class="onboard block" id="onboard">
     <div class="wrap cols">
-      <figure><img src="assets/interior.jpg" alt="Inside a panoramic observation car with armchairs facing wide windows" /></figure>
+      <figure><img src="/sites/northbound/assets/interior.jpg" alt="Inside a panoramic observation car with armchairs facing wide windows" /></figure>
       <div>
         <h2>Built around the window, not the aisle.</h2>
         <p class="intro">Every Northbound train is specified for looking out of: raised seating, glass that wraps into the roofline, and a timetable that slows down where the view earns it.</p>
@@ -626,7 +626,7 @@
     copyText(JSON.stringify(entry, null, 2), 'BITON entry JSON copied');
   });
   document.getElementById('download-page').addEventListener('click', function(){
-    var html = '<!doctype html>\n' + document.documentElement.outerHTML;
+    var html = '<!doctype html>\n' + document.documentElement.outerHTML.replaceAll("/sites/northbound/assets/", "assets/");
     var blob = new Blob([html], { type:'text/html' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);

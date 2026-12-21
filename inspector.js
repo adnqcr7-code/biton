@@ -43,7 +43,8 @@
       </div>
       <div class="bi-stage"></div>
       <aside>
-        <label>Component<select disabled><option>Loading preview…</option></select></label>
+        <label>Select an element in the static preview<select disabled><option>Loading preview…</option></select></label>
+        <a target="_blank" rel="noopener" style="color:inherit">Open interactive page ↗</a>
         <div class="bi-colors"></div>
         <dl></dl>
         <label>Export tokens<select class="bi-format"><option>JSON</option><option>CSS</option><option>Tailwind v4</option></select></label>
@@ -58,8 +59,8 @@
     const components = get('aside select');
     const stage = get('.bi-stage');
     const frame = document.createElement('iframe');
-    frame.title = page.name + ' live preview';
-    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+    frame.title = page.name + ' static preview';
+    frame.setAttribute('sandbox', 'allow-same-origin');
     const mobile = page.category === 'Mobile apps';
     if (mobile || innerWidth < 761) size.value = '390';
     let elements = [];
@@ -81,6 +82,7 @@
         ['Weight','font-weight-reference','fontWeight'], ['Leading','leading-reference','lineHeight'],
         ['Text','color-ink','color'], ['Fill','color-surface','backgroundColor'],
         ['Padding','padding-reference','padding'], ['Radius','radius-reference','borderRadius'],
+        ["Margin","margin-reference","margin"],["Gap","gap-reference","gap"],["Width","width-reference","width"],["Height","height-reference","height"],["Tracking","tracking-reference","letterSpacing"],
         ['Animation','animation-name','animationName'], ['Transition','transition-time','transitionDuration']
       ]) {
         const dt = document.createElement('dt');
@@ -88,6 +90,14 @@
         dt.textContent = name;
         dd.textContent = tokens[key] = style[property];
         get('dl').append(dt, dd);
+      }
+      if(element.parentElement){
+        const rect=element.getBoundingClientRect(), parent=element.parentElement.getBoundingClientRect();
+        const dt=document.createElement('dt'), dd=document.createElement('dd');
+        dt.textContent='Parent inset';
+        dd.textContent=[rect.top-parent.top,parent.right-rect.right,parent.bottom-rect.bottom,rect.left-parent.left].map(n=>Math.round(n*10)/10+'px').join(' ');
+        dd.title='Top, right, bottom and left, measured between border boxes';
+        get('dl').append(dt,dd);
       }
       get('.bi-download').disabled = false;
       get('.bi-download').onclick = () => {
@@ -137,10 +147,21 @@
         const title = el.getAttribute('aria-label') || el.id || el.textContent.trim().replace(/\s+/g,' ').slice(0,42);
         return new Option(i ? el.localName + ' · ' + title : 'Page defaults', i);
       }));
+      doc.addEventListener('keydown', e=>{if(e.key==='Escape') dialog.close()});
+      doc.addEventListener('click', event => {
+        event.preventDefault();
+        const el=event.target;
+        if (!elements.includes(el)) {
+          components.add(new Option(el.localName+' · '+el.textContent.trim().slice(0,42),elements.length));
+          elements.push(el);
+        }
+        components.selectedIndex=elements.indexOf(el);
+        components.onchange();
+      },true);
       components.disabled = false;
       inspect();
     };
-    frame.src = referencePath(page);
+    get('aside a').href = frame.src = referencePath(page);
     stage.append(frame);
   };
 })();
