@@ -1,6 +1,69 @@
 {
- "version": "0.34.0",
+ "version": "0.35.0",
  "sites": [
+  {
+   "slug": "wing-notes",
+   "name": "Wing Notes",
+   "category": "Live websites",
+   "cat": "Nature",
+   "search": "Wing Notes nature birds illustrated field guide wildlife species birding Identify songbirds and keep a life list.",
+   "theme": "light",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/wing-notes.jpg",
+    "alt": "Wing Notes \u2014 Identify songbirds and keep a life list."
+   },
+   "job": "Identify songbirds and keep a life list.",
+   "headline": "Wing Notes",
+   "eyebrow": "NATURE",
+   "sub": "Identify songbirds and keep a life list.",
+   "palette": [
+    "#C8EAFA",
+    "#162E43"
+   ]
+  },
+  {
+   "slug": "pocket-beat",
+   "name": "Pocket Beat",
+   "category": "Live websites",
+   "cat": "Music",
+   "search": "Pocket Beat drum machine sound audio tempo polyrhythm sequencer instrument loops Sequence a beat with independent rhythm rings.",
+   "theme": "dark",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/pocket-beat.jpg",
+    "alt": "Pocket Beat \u2014 Sequence a beat with independent rhythm rings."
+   },
+   "job": "Sequence a beat with independent rhythm rings.",
+   "headline": "Pocket Beat",
+   "eyebrow": "MUSIC",
+   "sub": "Sequence a beat with independent rhythm rings.",
+   "palette": [
+    "#FF6346",
+    "#101116"
+   ]
+  },
+  {
+   "slug": "warp-loom",
+   "name": "Warp Loom",
+   "category": "Live websites",
+   "cat": "Design tools",
+   "search": "Warp Loom weaving textile fabric threads studio weave pattern designer Design and export a woven pattern.",
+   "theme": "light",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/warp-loom.jpg",
+    "alt": "Warp Loom \u2014 Design and export a woven pattern."
+   },
+   "job": "Design and export a woven pattern.",
+   "headline": "Warp Loom",
+   "eyebrow": "DESIGN TOOLS",
+   "sub": "Design and export a woven pattern.",
+   "palette": [
+    "#D33D19",
+    "#FFE4BA"
+   ]
+  },
   {
    "slug": "exploded-view",
    "name": "Exploded View",

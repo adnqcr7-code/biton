@@ -250,7 +250,7 @@ async function loadPages() {
 }
 
 loadPages().then(loaded => {
-  const featured = ['folia','orbitarium','syncopate'];
+  const featured = ['wing-notes','pocket-beat','warp-loom','folia','orbitarium','syncopate'];
   pages = [...featured.map(slug=>loaded.find(p=>p.slug===slug)).filter(Boolean),
            ...loaded.filter(p=>!featured.includes(p.slug))];
   pages.forEach(p=>{if(p.cat==='Game') p.cat='Games'});

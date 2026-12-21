@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Beat — Orbital rhythm machine</title>
+<meta name="description" content="Layer three loops of different lengths. Tap the glowing rings to compose a beat.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top left,#323544,#101116 78%);color:#f7f6f4;min-height:100svh;display:grid;place-items:center;font:14px Arial,sans-serif;padding:36px 0 52px}
+main{width:min(960px,94vw);padding:clamp(18px,3vw,38px);border-radius:34px;background:linear-gradient(125deg,#363942,#1b1c22 70%);box-shadow:inset 0 2px 2px #73747d,inset 0 -2px #0f1115,0 6px #14151a,0 9px #090a0c,0 22px 38px #0009}
+header,.brand,footer,.row,.setting,.stepper,label,.bank{display:flex;align-items:center}
+header,footer,.row,.setting,label{justify-content:space-between}
+header{border-bottom:1px solid #0a0b0f;box-shadow:0 1px #ffffff18;padding-bottom:22px}
+h1{font:bold italic clamp(25px,4vw,41px)/1 Arial,sans-serif;letter-spacing:-.075em;margin:0}
+.logo{display:flex;gap:4px;transform:skew(-15deg);margin:0 15px 0 4px}
+.logo i{width:9px;height:30px;border-radius:9px;background:var(--c);box-shadow:0 1px 3px #0009}
+.grille{width:15%;height:34px;background:radial-gradient(circle,#08090c 2px,transparent 2.5px) 0 0/8px 8px;filter:drop-shadow(0 1px #ffffff30)}
+.unit{font:11px monospace;letter-spacing:2px;margin-left:15px;color:#cccdd5}
+section{display:grid;grid-template-columns:56% 1fr;gap:4%;align-items:center;margin:25px 0}
+.deck{position:relative;background:#101116;border-radius:50%;box-shadow:inset 1px 3px 10px black,0 2px 2px #ffffff40,0 -1px 2px #000;aspect-ratio:1}
+svg{width:100%;display:block}
+path{cursor:pointer;fill:#30323b;stroke:#50525c;stroke-width:.8;stroke-linejoin:round}
+path[aria-pressed=true]{fill:var(--c);stroke:var(--c);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c) 45%,transparent))}
+path.hot,path:focus-visible,path:hover{stroke:white;stroke-width:3;outline:none}
+path.hot{fill:#fff}
+button,select,input{cursor:pointer;color:inherit;font:inherit}
+button,select{border:0;border-radius:8px;background:linear-gradient(#40424b,#303139);box-shadow:inset 0 1px #ffffff40,0 3px #101115,0 4px 5px #0008;padding:11px 15px;font-weight:bold}
+button:active{translate:0 2px}
+button:hover,select:hover{filter:brightness(1.2)}
+:focus-visible{outline:2px solid white;outline-offset:3px}
+#play{position:absolute;inset:36%;border-radius:50%;background:linear-gradient(145deg,#373940,#17181e);box-shadow:inset 1px 2px 2px #ffffff38,0 5px 5px black;display:grid;place-items:center}
+#play:before{content:'';width:38%;aspect-ratio:1;background:white;clip-path:polygon(22% 0,100% 50%,22% 100%);filter:drop-shadow(0 0 4px white)}
+#play[aria-pressed=true]:before{clip-path:polygon(15% 0,40% 0,40% 100%,60% 100%,60% 0,85% 0,85% 100%,15% 100%)}
+#play:active{translate:0 1px}
+label,.setting,footer{font:bold 11px monospace;letter-spacing:1.5px;text-transform:uppercase;color:#bcbdc6}
+label{background:#101116;padding:16px 18px;border-radius:12px;box-shadow:inset 0 2px 6px black,0 1px #ffffff38;gap:12px}
+input{min-width:0;width:100%;accent-color:#c9ff59}
+#tempo{font:26px monospace;color:#c9ff59;text-shadow:0 0 10px #c9ff5966}
+.setting{margin:30px 0 6px}
+.row{padding:15px 0;border-bottom:1px solid #ffffff15}
+.voice{display:flex;align-items:center;gap:10px;font-size:16px;width:43%;color:var(--c)}
+.voice:before{content:'';width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 7px currentColor}
+.voice[aria-pressed=false]{color:#92949c;background:#222329;box-shadow:inset 0 2px 5px #0008}
+.stepper button{font:18px monospace;padding:8px;width:38px}
+.stepper output{font:18px monospace;text-align:center;width:48px}
+.bank{gap:10px;margin-top:23px}
+select{flex:1;background:#13141a;color:#f8f8f8;font-family:monospace;box-shadow:inset 0 2px 4px #000,0 1px #ffffff30;min-width:0}
+footer{line-height:1.5;gap:14px;letter-spacing:1px}
+footer b{color:#ffffff;white-space:nowrap}
+@media(max-width:740px){
+body{padding:14px 0 28px}
+main{max-width:470px;border-radius:24px}
+section{display:block;margin:15px 0}
+.deck{max-width:340px;margin:0 auto 18px}
+header{padding-bottom:15px}
+.unit,footer b{display:none}
+.logo i{width:6px;height:23px}
+.row{padding:9px 0}
+.setting{margin-top:18px}
+.bank{margin-top:16px}
+label{padding:7px 12px}
+button,select{padding:10px}
+footer{font-size:10px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><span class="logo"><i style="--c:#ff6346"></i><i style="--c:#c9ff59"></i><i style="--c:#92a6ff"></i></span><h1>Pocket Beat</h1><span class="unit">PB–03</span></div>
+<div class="grille"></div>
+</header>
+<section aria-label="Rhythm machine">
+<div class="deck">
+<svg viewBox="-250 -250 500 500" aria-label="Pattern editor"></svg>
+<button id="play" aria-label="Play" aria-pressed="false"></button>
+</div>
+<div>
+<label><output id="tempo">108</output> BPM <input id="speed" type="range" min="50" max="190" value="108" aria-label="Tempo in beats per minute"></label>
+<div class="setting"><span>Voice / mute</span><span>Loop steps</span></div>
+<div id="voices"></div>
+<div class="bank">
+<select id="preset" aria-label="Pattern"><option>01 · Orbit</option><option>02 · Slip</option><option>03 · Drift</option><option disabled>Custom</option></select>
+<button id="mix">Shuffle</button><button id="clear">Clear</button>
+</div>
+</div>
+</section>
+<footer><span>Tap ring segments to edit · Press play to listen</span><b>3–CHANNEL POLYRHYTHM</b></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const names=['Kick','Snare','Hi-hat'], colors=['#ff6346','#c9ff59','#92a6ff'];
+const patterns=[
+ ['1000100010100100','00100010','101101010101'],
+ ['1001001010','000010010001','1010101'],
+ ['100000101000','001001000','11010010101']
+];
+let loops,ctx,tick=0,timer=null,next;
+const enabled=[true,true,true],svg=document.querySelector('svg');
+function point(radius,a){return [radius*Math.sin(a),-radius*Math.cos(a)].join(' ')}
+function draw(){
+ svg.replaceChildren();
+ loops.forEach((loop,i)=>{
+  $('n'+i).textContent=loop.length;
+  const radius=231-i*49;
+  loop.forEach((on,j)=>{
+   const a=2*Math.PI*j/loop.length+.018,b=2*Math.PI*(j+1)/loop.length-.018,r=radius-39;
+   const p=document.createElementNS(svg.namespaceURI,'path');
+   p.style.setProperty('--c',colors[i]);
+   p.setAttribute('d',`M${point(radius,a)} A${radius} ${radius} 0 0 1 ${point(radius,b)} L${point(r,b)} A${r} ${r} 0 0 0 ${point(r,a)} Z`);
+   p.id='pad'+i+'-'+j;
+   p.setAttribute('role','button');
+   p.setAttribute('tabindex','0');
+   p.setAttribute('aria-label',names[i]+' step '+(j+1));
+   p.setAttribute('aria-pressed',!!on);
+   p.onclick=()=>{
+    loop[j]=1-loop[j];
+    p.setAttribute('aria-pressed',!!loop[j]);
+    $('preset').selectedIndex=3;
+   };
+   p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p.onclick()}};
+   svg.append(p);
+  });
+ });
+}
+names.forEach((name,i)=>{
+ const row=document.createElement('div');
+ row.className='row';
+ row.style.setProperty('--c',colors[i]);
+ row.innerHTML=`<button class="voice" aria-pressed="true">${name}</button>
+ <div class="stepper"><button aria-label="Shorten ${name}">−</button><output id="n${i}"></output><button aria-label="Lengthen ${name}">+</button></div>`;
+ const [mute,minus,plus]=row.querySelectorAll('button');
+ mute.onclick=()=>mute.setAttribute('aria-pressed',enabled[i]=!enabled[i]);
+ function resize(diff){
+  const loop=loops[i];
+  if(loop.length+diff<3||loop.length+diff>16)return;
+  if(diff>0)loop.push(0);else loop.pop();
+  $('preset').selectedIndex=3;
+  draw();
+ }
+ minus.onclick=()=>resize(-1);
+ plus.onclick=()=>resize(1);
+ $('voices').append(row);
+});
+$('preset').onchange=()=>{
+ loops=patterns[$('preset').selectedIndex].map(s=>Array.from(s,Number));
+ tick=0;draw();
+};
+$('preset').onchange();
+$('speed').oninput=e=>$('tempo').textContent=e.target.value;
+function fill(random){
+ loops=loops.map((loop,i)=>loop.map(()=>Number(random&&Math.random()<[.35,.23,.6][i])));
+ $('preset').selectedIndex=3;draw();
+}
+$('mix').onclick=()=>fill(true);
+$('clear').onclick=()=>fill(false);
+function hit(i,t){
+ const gain=ctx.createGain(),duration=[.32,.16,.055][i];
+ gain.connect(ctx.destination);
+ gain.gain.setValueAtTime([.52,.3,.13][i],t);
+ gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ let src;
+ if(!i){
+  src=ctx.createOscillator();
+  src.frequency.setValueAtTime(148,t);
+  src.frequency.exponentialRampToValueAtTime(43,t+.085);
+  src.connect(gain);
+ }else{
+  src=ctx.createBufferSource();
+  const buffer=ctx.createBuffer(1,Math.ceil(duration*ctx.sampleRate),ctx.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let j=0;j<data.length;j++)data[j]=Math.random()*2-1;
+  src.buffer=buffer;
+  const filter=ctx.createBiquadFilter();
+  filter.type='highpass';filter.frequency.value=i===1?950:6800;
+  src.connect(filter).connect(gain);
+ }
+ src.start(t);src.stop(t+duration);
+}
+function schedule(){
+ if(next<ctx.currentTime)next=ctx.currentTime;
+ while(next<=ctx.currentTime+.025){
+  svg.querySelectorAll('.hot').forEach(p=>p.classList.remove('hot'));
+  loops.forEach((loop,i)=>{
+   const j=tick%loop.length;
+   $('pad'+i+'-'+j).classList.add('hot');
+   if(enabled[i]&&loop[j])hit(i,next);
+  });
+  tick++;next+=15/Number($('speed').value);
+ }
+}
+$('play').onclick=()=>{
+ if(timer){
+  clearInterval(timer);timer=null;
+  svg.querySelectorAll('.hot').forEach(p=>p.classList.remove('hot'));
+ }else{
+  ctx??=new AudioContext();ctx.resume();
+  tick=0;next=ctx.currentTime;
+  timer=setInterval(schedule,15);schedule();
+ }
+ $('play').setAttribute('aria-pressed',!!timer);
+ $('play').setAttribute('aria-label',timer?'Stop':'Play');
+};
+</script>
+</body>
+</html>

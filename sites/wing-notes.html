@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wing Notes — A songbird field guide</title>
+<meta name="description" content="Explore three North American songbirds through illustrated profiles, field marks and a personal sighting list.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#c8eafa;color:#162e43;font:16px/1.55 Arial,sans-serif;min-height:100vh;background-image:linear-gradient(#a4dbf3,#d2eff9 78%,#fff9e7)}
+header,main,footer{width:88%;max-width:1450px;margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:25px 0;border-bottom:1px solid #162e4350}
+strong{display:flex;align-items:center;gap:10px;font:bold 28px Georgia;letter-spacing:-1.5px}
+button{display:inline-flex;align-items:center;justify-content:center;color:inherit;font:600 15px Arial;padding:13px 21px;border:1px solid #162e4377;border-radius:40px;background:none;cursor:pointer;gap:10px}
+button:hover{background:#fff9e7}
+button:focus-visible{outline:3px solid #225ecc;outline-offset:4px}
+#total{background:#162e43;color:white;font-size:13px;border-radius:50%;width:21px;line-height:21px}
+main{position:relative;display:flex;align-items:center;min-height:clamp(min(46vw,710px),calc(100svh - 205px),min(57vw,880px));padding:4vw 0}
+article{width:43%;z-index:1}
+small{font:bold 12px monospace;text-transform:uppercase;letter-spacing:.14em}
+h1{font:normal min(7.95vw,130px)/.89 Georgia,serif;letter-spacing:-.064em;margin:28px 0 14px}
+em{font:italic 23px Georgia}
+p{max-width:360px;font-size:17px;margin:24px 0}
+#seen{background:#162e43;color:white;padding:17px 25px;border:none}
+#seen:hover{background:#295474}
+#seen[aria-pressed=true]{background:#216243}
+figure{width:clamp(59%,calc(113svh - 231px),69%);position:absolute;right:-6.8%;margin:0;overflow:hidden}
+figure svg{display:block;width:100%}
+footer{border-top:1px solid #162e4350;padding:22px 0 30px}
+footer button{padding:0;width:48px;height:48px;font:26px Georgia}
+footer .row{gap:20px}
+dialog{color:inherit;background:#fff9e7;width:min(435px,92vw);padding:26px;border:none;border-radius:20px}
+dialog::backdrop{background:#152c4280}
+dialog button{margin-top:10px;width:100%;justify-content:space-between}
+#close{width:40px;padding:10px;margin:0;justify-content:center}
+@media(max-width:800px){
+header{padding:16px 0}strong{font-size:22px;gap:4px}strong svg{width:31px}button{font-size:14px;padding:10px 14px}
+main{display:block;padding:26px 0}article{width:100%}h1{font-size:11vw;margin:14px 0 7px}em{font-size:19px}
+figure{position:relative;width:min(105%,490px);margin:-7px auto -20px;right:auto}p{margin:12px 0 20px;max-width:none;font-size:16px}
+footer .row{gap:10px}footer small{font-size:10px;max-width:112px}footer button{height:42px;width:42px}
+}
+</style></head>
+<body>
+<header>
+<strong><svg width="45" height="36" viewBox="0 0 45 36" aria-hidden="true"><path fill="currentColor" d="M0 6L21 15Q25-6 39 7L45 9L39 11Q36 35 14 28L3 34L9 24Z"/><path fill="#c8eafa" d="M8 14L29 20Q18 28 8 14"/><circle cx="33" cy="9" r="2" fill="white"/></svg>Wing Notes</strong>
+<button id="list">Life list <span id="total"></span></button>
+</header>
+<main>
+<article>
+<small>North America &nbsp; / &nbsp; Songbirds</small>
+<h1 aria-live="polite"></h1>
+<em></em>
+<div id="mobile"></div>
+<p></p>
+<button id="seen"></button>
+</article>
+<figure>
+<svg viewBox="0 0 700 620" role="img" aria-label="Adult male in breeding plumage">
+<defs>
+<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/></filter>
+<linearGradient id="coat" x2=".25" y2="1"><stop stop-color="var(--top)"/><stop offset=".78" stop-color="var(--breast)"/><stop offset="1" stop-color="var(--belly)"/></linearGradient>
+<linearGradient id="wing" x2=".2" y2=".95"><stop stop-color="var(--top)"/><stop offset=".6" stop-color="var(--side)"/><stop offset="1" stop-color="var(--tip)"/></linearGradient>
+<g id="sprig" fill="#386654">
+<path d="M0 0Q-31-39-52-43M-23-27L-63-27" stroke="#553928" stroke-width="3"/>
+<path d="M-44-39Q-82-39-103-88Q-49-80-44-39"/>
+<path fill="#709555" d="M-31-27Q-67 0-99-25Q-68-46-31-27M-22-24Q-8-57-37-83Q-49-52-22-24"/>
+<path stroke="#dfe594" fill="none" d="M-44-39L-89-77M-31-27L-85-25M-22-24L-34-68"/>
+</g>
+</defs>
+<circle cx="341" cy="276" r="253" fill="#fff9e7"/>
+<g id="plate">
+<path fill="var(--tip)" d="M405 339L652 506L608 520L597 513L583 528L377 352"/>
+<path fill="var(--side)" d="M408 334L648 506L607 500L387 349"/>
+<path stroke="var(--top)" fill="none" stroke-width="3" d="M413 357L606 513M454 374L625 497M433 376L581 516"/>
+<path stroke="#49342c" stroke-width="9" fill="none" d="M269 374L300 456L265 460M335 387L365 470L328 477"/>
+<path fill="url(#coat)" d="M136 192C118 110 211 68 275 120C305 144 317 187 381 218Q466 250 494 345C475 397 361 443 260 401Q134 348 136 192"/>
+
+<path fill="url(#wing)" d="M154 217C87 127 204 50 277 119C307 146 317 181 380 215C467 254 473 308 512 349L463 345C341 327 304 230 243 218Q215 199 154 217"/>
+<path d="M151 173Q195 197 234 170Q210 204 155 196" fill="var(--side)"/>
+<g id="mask"></g>
+<path fill="var(--bill)" d="M148 157L77 184L151 187L160 178Z"/>
+<path fill="#101f2c" opacity=".5" d="M77 184L159 174L150 187Z"/>
+<circle cx="187" cy="160" r="14" fill="#f5f2df"/>
+<circle cx="187" cy="160" r="12" fill="#121822"/>
+<circle cx="183" cy="156" r="3.6" fill="white"/>
+<path fill="url(#wing)" d="M251 248C254 179 336 191 402 245C453 281 479 336 550 388Q472 389 412 369C319 345 250 323 251 248"/>
+<g id="feathers"></g>
+<path d="M60 444Q106 477 207 461Q344 442 493 516Q577 545 706 550" fill="none" stroke="#483029" stroke-width="20"/>
+<path d="M98 459Q169 474 214 457Q329 443 494 513Q596 549 709 544" fill="none" stroke="#97603c" stroke-width="6"/>
+<path d="M82 451Q204 382 225 463M461 504Q539 469 585 484M604 549Q650 595 690 598" fill="none" stroke="#483029" stroke-width="6"/>
+<use href="#sprig" transform="translate(121 457) rotate(-20)"/>
+<use href="#sprig" transform="translate(185 431) rotate(22) scale(.77)"/>
+<use href="#sprig" transform="translate(579 485) scale(-.85 .85)"/>
+<use href="#sprig" transform="translate(514 523) rotate(166) scale(.8)"/>
+<g stroke="#322526" stroke-width="5" stroke-linecap="round" fill="none">
+<path d="M303 453Q253 439 259 469M304 454Q269 442 274 470M305 453Q317 452 317 471M365 470Q323 450 324 479M365 470Q339 452 339 481M366 471Q384 465 383 489"/>
+</g>
+</g>
+<rect width="700" height="620" filter="url(#paper)" opacity=".22" style="mix-blend-mode:multiply" mask="url(#grain)"/>
+<mask id="grain"><use href="#plate" style="filter:brightness(0) invert(1)"/></mask>
+</svg>
+</figure>
+</main>
+<footer><small>Illustrated field guide</small><div class="row"><button aria-label="Previous species" id="prev">←</button><small id="number"></small><button aria-label="Next species" id="next">→</button></div></footer>
+<dialog><div class="row"><strong>Life list</strong><button id="close" aria-label="Close">✕</button></div><p>Mark birds you’ve spotted in the wild. Your list stays on this device.</p><div id="entries"></div></dialog>
+<script>
+const birds=[
+ ['Eastern Bluebird','Sialia sialis','Look for a flash of royal blue above a rusty orange chest. Watch fence posts along open fields, where bluebirds perch before diving down for insects.','#418af1 #ed682b #fff9e7 #225ecc #132e62 #253440'],
+ ['American Goldfinch','Spinus tristis','In summer, males wear lemon yellow with a black cap and white wing bars. Look for them balancing on sunflower heads or rising and dipping in flight.','#ffe446 #ffc51a #fff9e7 #222532 #101927 #ec8940'],
+ ['Northern Cardinal','Cardinalis cardinalis','A pointed crest, black face and thick orange bill make the male easy to spot. Look low in dense shrubs and listen for clear, repeated whistles.','#fa4332 #de2c26 #b71f23 #a82129 #691622 #ff8028']
+];
+const $=id=>document.getElementById(id);
+let i=0, saved=new Set();
+try{saved=new Set(JSON.parse(localStorage.getItem('wing-notes-list')))}catch{}
+function render(){
+ const [name,latin,info,colors]=birds[i];
+ document.querySelector('h1').textContent=name;
+ document.querySelector('em').textContent=latin;
+ document.querySelector('article p').textContent=info;
+ $('number').textContent='0'+(i+1)+' / 03';
+ $('seen').textContent=saved.has(name)?'✓  Spotted':'＋  Mark as spotted';
+ $('seen').setAttribute('aria-pressed',saved.has(name));
+ $('total').textContent=saved.size;
+ colors.split(' ').forEach((value,j)=>document.documentElement.style.setProperty('--'+['top','breast','belly','side','tip','bill'][j],value));
+ $('mask').innerHTML=['','<path fill="#132035" d="M130 163Q135 114 192 99L168 143Z"/>','<path fill="#df2728" d="M177 111Q257 71 270 29L266 80L288 59L276 126Z"/><path fill="#151927" d="M136 142Q212 135 208 167Q175 200 190 255Q131 223 136 142"/>'][i];
+ let details='';
+ for(let j=0;j<7;j++) details+='<path d="M'+(315+j*9)+' '+(300-j*8)+' Q410 '+(379-j*11)+' '+(481+j*10)+' '+(379+j)+'" fill="none" stroke="var(--tip)" stroke-width="10" stroke-linecap="round"/>';
+ for(let row=0;row<4;row++)for(let j=0;j<5;j++)details+='<path transform="translate('+(266+row*18+j*19)+' '+(242-row*11+j*10)+') rotate(-17)" d="M0 0Q-8 30 21 47Q39 51 22 21" fill="var(--side)" stroke="'+(i===1&&row%2===0?'white':'var(--top)')+'" stroke-opacity=".6" stroke-width="'+(i===1?4:1.4)+'"/>';
+ $('feathers').innerHTML=details;
+}
+$('seen').onclick=()=>{
+ const name=birds[i][0];
+ if(saved.has(name)) saved.delete(name);else saved.add(name);
+ try{localStorage.setItem('wing-notes-list',JSON.stringify([...saved]))}catch{document.querySelector('dialog p').textContent='Storage is unavailable. Your list will reset when you reload.'}
+ render();
+};
+const dialog=document.querySelector('dialog');
+$('list').onclick=()=>{
+ $('entries').replaceChildren();
+ birds.forEach(([name],j)=>{
+ const button=document.createElement('button');
+ button.textContent=(saved.has(name)?'✓ ':'○ ')+name;
+ button.onclick=()=>{i=j;render();dialog.close()};
+ $('entries').append(button);
+ });
+ dialog.showModal();
+};
+$('close').onclick=()=>dialog.close();
+$('prev').onclick=()=>{i=(i+2)%3;render()};
+$('next').onclick=()=>{i=(i+1)%3;render()};
+const mobile=matchMedia('(max-width:800px)'),figure=document.querySelector('figure');
+function fit(){(mobile.matches?$('mobile'):document.querySelector('main')).append(figure)}
+mobile.onchange=fit;
+fit();render();
+</script></body></html>

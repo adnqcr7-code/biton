@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.35.0
+
+- Added Wing Notes, Pocket Beat and Warp Loom as featured interactive websites. The library now contains 45 websites and 6 mobile app references.
+
+## 0.34.0
+
+- Added Northern Sky Train, bringing the library to 48 references.
+
 ## 0.33.1
 
 - MCP `list_pages`/`search_designs` now return a compact page list (slug, name, url, job, palette, screenshot) instead of full records with prompts — the old ~60KB response was truncated by agent tool outputs. `&full=1` restores full records; `&limit=&offset=` pages through.

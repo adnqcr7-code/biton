@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warp Loom</title>
+<meta name="description" content="Design a woven textile with three geometric patterns, custom yarn colors and adjustable scale. Download the finished fabric as a PNG.">
+<style>
+*{box-sizing:border-box}
+body{background:#faf3e7;color:#191712;margin:0;font:16px Arial,sans-serif}
+header,.row,.yarns,button,.brand{display:flex;align-items:center}
+header,.row{justify-content:space-between}
+header{height:clamp(76px,9vh,100px);border-bottom:1px solid;padding:0 2.5vw}
+.brand,h1{font:normal 3.25vw/1 Georgia,serif;letter-spacing:-.055em;margin:0}
+.brand{gap:1.3vw;font-size:clamp(28px,3.25vw,65px)}
+.brand svg{width:.94em;color:#c83818}
+button,input{cursor:pointer;color:inherit}
+button,.row,p{font:600 clamp(11px,.96vw,16px)/1.3 Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+button{justify-content:center;gap:14px;border:1px solid;border-radius:5px;background:none;padding:15px}
+button svg{width:1.55em;height:1.55em;fill:none;stroke:currentColor;stroke-width:1.65}
+button:hover{background:#191712;color:#fff}
+#download{background:#191712;color:white;border:none;padding:12px 20px;font-size:clamp(11px,.88vw,16px)}
+#download:hover{background:#b63719}
+main{display:grid;grid-template-columns:2fr 1fr;padding-top:1.35vw;min-height:calc(100svh - clamp(76px,9vh,100px))}
+figure{margin:0;position:relative;background:#e6d5bd}
+#fabric{width:100%;height:100%;position:absolute;object-fit:cover}
+section{padding:2.3vw;display:flex;flex-direction:column;justify-content:space-between;gap:1.7vw}
+h1{font-size:5.1vw}
+p{margin:1.1vw 0 .6vw;font:normal clamp(11px,1vw,16px) Georgia,serif;letter-spacing:.31em}
+.group{border-top:1px solid #675e51;padding-top:1.6vw}
+.row{margin-bottom:1.25vw}
+output{font:normal 1.08em Georgia,serif;letter-spacing:.05em;text-transform:none}
+.patterns{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3vw;padding:4px}
+.patterns button{padding:0;border:0;border-radius:0}
+.patterns button:hover{outline:1px solid #191712;outline-offset:3px}
+.patterns button[aria-pressed=true]{outline:3px solid #191712;outline-offset:3px}
+.patterns canvas{width:100%;height:auto}
+.yarns{gap:1vw}
+.yarns label{height:clamp(43px,3.7vw,80px);aspect-ratio:1;border-radius:50%;border:1px solid #19171280;position:relative;overflow:hidden}
+.yarns label:focus-within,button:focus-visible{outline:3px solid #2556ba;outline-offset:5px}
+input[type=color]{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+input[type=range]{width:100%;margin:0;accent-color:#191712;min-height:24px}
+#shuffle{width:100%}
+@media(max-width:800px){
+header{height:67px;padding:0 5%}
+#download{padding:10px;letter-spacing:.1em;gap:6px}
+main{display:block;padding-top:0}
+figure{height:37svh;position:sticky;top:0;z-index:2}
+section{padding:24px 6%;gap:21px}
+h1{font-size:clamp(44px,10vw,65px)}
+p{margin:10px 0 0}
+.group{padding-top:17px}
+.row{margin-bottom:15px}
+.patterns,.yarns{gap:18px}
+.patterns canvas{max-height:86px;object-fit:cover}
+}
+@media(max-height:500px){figure{position:relative;height:65vh}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M9 5v30M20 0v40M31 5v30M5 9h30M0 20h40M5 31h30"/><path stroke="#faf3e7" stroke-width="2" d="M6 5v8m6-8v8M28 5v8m6-8v8M17 16v8m6-8v8M6 27v8m6-8v8m16-8v8m6-8v8"/></svg>Warp Loom</div>
+<button id="download">Download PNG<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg></button>
+</header>
+<main>
+<figure><canvas id="fabric" width="1920" height="1440" aria-label="Woven textile preview"></canvas></figure>
+<section>
+<div><h1>Weave studio</h1><p>Design a woven pattern</p></div>
+<div class="group">
+<div class="row">Pattern <output id="name"></output></div>
+<div class="patterns">
+<button aria-label="Medallion"><canvas width="320" height="240"></canvas></button>
+<button aria-label="Diagonal"><canvas width="320" height="240"></canvas></button>
+<button aria-label="Cross stitch"><canvas width="320" height="240"></canvas></button>
+</div>
+</div>
+<div class="group">
+<div class="row">Yarn colors</div>
+<div class="yarns">
+<label><input type="color" aria-label="First yarn" value="#d33d19"></label>
+<label><input type="color" aria-label="Second yarn" value="#ffe4ba"></label>
+<label><input type="color" aria-label="Third yarn" value="#19263d"></label>
+</div>
+</div>
+<div class="group">
+<label class="row" for="scale">Scale <output id="amount" for="scale"></output></label>
+<input id="scale" type="range" min="50" max="150" step="5" value="100">
+</div>
+<div class="group"><button id="shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 5h4q3 0 7 7t7 7h3m-4-4 4 4-4 4M1 19h4q2 0 5-4m4-6q3-4 5-4h3m-4-4 4 4-4 4"/></svg>Shuffle pattern</button></div>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const yarns = [...document.querySelectorAll('.yarns input')];
+const patterns = [...document.querySelectorAll('.patterns button')];
+const scale = $('#scale');
+let choice = 0;
+
+// Assign each stitch to one of the three threads.
+function thread(x,y,style){
+  if(style===1) return [0,1,2,1][Math.floor((x+2*y)/10)%4];
+  if(style===2){
+    const a=Math.abs(x%32-15.5), b=Math.abs(y%32-15.5);
+    const ink=(Math.floor(x/32)+Math.floor(y/32))%2?0:2;
+    if(Math.max(a,b)<12 && Math.min(a,b)<6) return Math.max(a,b)<7 && Math.min(a,b)<2?1:ink;
+    return a+b>26?2-ink:1;
+  }
+  const band=Math.floor(y/48)%2;
+  const ground=band?2:0;
+  const v=y%48;
+  if(v<8) return (v===0 || v===7 || Math.abs(x%10-4.5)<v-1)?1:ground;
+  const dy=Math.abs(v-27.5);
+  const teeth=Math.floor(dy/3)%2?3:-1;
+  const d=Math.abs((x+40*band)%80-39.5)+Math.floor(dy/2)*3.6+teeth;
+  return d<9?ground:d<20?2-ground:d<31?1:ground;
+}
+
+// Reuse a textured lighting map across edits so thread grain stays fixed.
+function grain(w,h,unit){
+  const map=new Float32Array(w*h);
+  for(let y=0;y<h;y++){
+    const row=Math.floor(y/unit), shade=Math.random()*.1-.05;
+    for(let x=0;x<w;x++){
+      const u=(x/unit+row*.5)%1-.5, v=y/unit%1-.5;
+      map[y*w+x]=.74+.45*Math.sqrt(Math.max(0,1-3.7*u*u-3.3*v*v))-.28*v+shade+(Math.random()-.5)*.23;
+    }
+  }
+  return map;
+}
+const full=grain(1920,1440,9), small=grain(320,240,4);
+function draw(canvas,style,colors,thumb){
+  const ctx=canvas.getContext('2d');
+  const {width:w,height:h}=canvas;
+  const image=ctx.createImageData(w,h), data=image.data;
+  const step=thumb? [5,6,4][style] : scale.value*.12;
+  const light=thumb?small:full;
+  const x0=thumb?40:360, y0=thumb?28:316;
+  for(let y=0;y<h;y++){
+    const line=Math.floor(y0+(y-h/2)/step);
+    let color, last=-1;
+    for(let x=0,i=y*w;x<w;x++,i++){
+      const col=Math.floor(x0+(x-w/2)/step);
+      if(last!==col){color=colors[thread(col,line,style)];last=col}
+      const f=light[i];
+      data[4*i]=color[0]*f;
+      data[4*i+1]=color[1]*f;
+      data[4*i+2]=color[2]*f;
+      data[4*i+3]=255;
+    }
+  }
+  ctx.putImageData(image,0,0);
+}
+function render(){
+  const colors=yarns.map(input=>{
+    input.parentElement.style.background=input.value;
+    return input.value.slice(1).match(/../g).map(c=>parseInt(c,16));
+  });
+  patterns.forEach((btn,i)=>{
+    btn.setAttribute('aria-pressed',choice===i);
+    draw(btn.firstElementChild,i,colors,true);
+  });
+  $('#name').value=patterns[choice].ariaLabel;
+  $('#amount').value=(scale.value/100).toFixed(2)+'×';
+  draw($('#fabric'),choice,colors,false);
+}
+patterns.forEach((btn,i)=>btn.onclick=()=>{choice=i;render()});
+let frame;
+document.oninput=()=>{cancelAnimationFrame(frame); frame=requestAnimationFrame(render)};
+const palettes=['d33d19 ffe4ba 19263d','276051 f9d465 e6ede1','62314d ffd4ac d96652','204a93 f8edda 6cb9c1','262121 fdf0d1 99836a'];
+$('#shuffle').onclick=()=>{
+  choice=(choice+1+Math.floor(Math.random()*2))%3;
+  const palette=palettes[Math.floor(Math.random()*palettes.length)].split(' ');
+  yarns.forEach((input,i)=>input.value='#'+palette[i]);
+  scale.value=60+Math.floor(Math.random()*17)*5;
+  render();
+};
+$('#download').onclick=()=>{
+  const link=document.createElement('a');
+  link.download='warp-loom-'+$('#name').value.toLowerCase().replace(' ','-')+'.png';
+  link.href=$('#fabric').toDataURL();
+  link.click();
+};
+render();
+</script>
+</body>
+</html>
