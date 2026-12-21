@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://biton.is-a.dev/sitemap.xml
