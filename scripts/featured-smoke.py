@@ -29,6 +29,13 @@ with sync_playwright() as pw:
                 page.click('#seen')
                 assert page.inner_text('#total') == '1'
             elif slug == 'pocket-beat':
+                pad = page.locator('#pad0-0')
+                pad.click()
+                assert pad.get_attribute('aria-pressed') == 'false'
+                page.click('#flat')
+                assert page.get_attribute('#flat', 'aria-pressed') == 'true'
+                page.click('#tilt')
+                assert page.get_attribute('#tilt', 'aria-pressed') == 'true'
                 page.click('#play')
                 assert page.get_attribute('#play', 'aria-pressed') == 'true'
                 page.click('#play')

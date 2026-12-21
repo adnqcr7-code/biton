@@ -27,20 +27,20 @@
    "name": "Pocket Beat",
    "category": "Live websites",
    "cat": "Music",
-   "search": "Pocket Beat drum machine sound audio tempo polyrhythm sequencer instrument loops Sequence a beat with independent rhythm rings.",
+   "search": "Pocket Beat 3D tilt drum machine sound audio tempo polyrhythm sequencer instrument loops Tilt a 3D drum machine and sequence three rhythm rings.",
    "theme": "dark",
    "preview": {
     "kind": "image",
     "src": "/previews/pocket-beat.jpg",
-    "alt": "Pocket Beat \u2014 Sequence a beat with independent rhythm rings."
+    "alt": "Pocket Beat \u2014 Tilt a 3D drum machine and sequence three rhythm rings."
    },
-   "job": "Sequence a beat with independent rhythm rings.",
+   "job": "Tilt a 3D drum machine and sequence three rhythm rings.",
    "headline": "Pocket Beat",
    "eyebrow": "MUSIC",
-   "sub": "Sequence a beat with independent rhythm rings.",
+   "sub": "Tilt a 3D drum machine and sequence three rhythm rings.",
    "palette": [
-    "#FF6346",
-    "#101116"
+    "#FF673B",
+    "#131416"
    ]
   },
   {

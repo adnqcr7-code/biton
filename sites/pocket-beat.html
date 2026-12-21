@@ -2,82 +2,110 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pocket Beat — Orbital rhythm machine</title>
-<meta name="description" content="Layer three loops of different lengths. Tap the glowing rings to compose a beat.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pocket Beat — Phase Instruments</title>
+<meta name="description" content="Build a polyrhythm on a three-dimensional drum machine. Tilt the deck, edit the rings and play your own beat.">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top left,#323544,#101116 78%);color:#f7f6f4;min-height:100svh;display:grid;place-items:center;font:14px Arial,sans-serif;padding:36px 0 52px}
-main{width:min(960px,94vw);padding:clamp(18px,3vw,38px);border-radius:34px;background:linear-gradient(125deg,#363942,#1b1c22 70%);box-shadow:inset 0 2px 2px #73747d,inset 0 -2px #0f1115,0 6px #14151a,0 9px #090a0c,0 22px 38px #0009}
-header,.brand,footer,.row,.setting,.stepper,label,.bank{display:flex;align-items:center}
-header,footer,.row,.setting,label{justify-content:space-between}
-header{border-bottom:1px solid #0a0b0f;box-shadow:0 1px #ffffff18;padding-bottom:22px}
-h1{font:bold italic clamp(25px,4vw,41px)/1 Arial,sans-serif;letter-spacing:-.075em;margin:0}
-.logo{display:flex;gap:4px;transform:skew(-15deg);margin:0 15px 0 4px}
-.logo i{width:9px;height:30px;border-radius:9px;background:var(--c);box-shadow:0 1px 3px #0009}
-.grille{width:15%;height:34px;background:radial-gradient(circle,#08090c 2px,transparent 2.5px) 0 0/8px 8px;filter:drop-shadow(0 1px #ffffff30)}
-.unit{font:11px monospace;letter-spacing:2px;margin-left:15px;color:#cccdd5}
-section{display:grid;grid-template-columns:56% 1fr;gap:4%;align-items:center;margin:25px 0}
-.deck{position:relative;background:#101116;border-radius:50%;box-shadow:inset 1px 3px 10px black,0 2px 2px #ffffff40,0 -1px 2px #000;aspect-ratio:1}
-svg{width:100%;display:block}
-path{cursor:pointer;fill:#30323b;stroke:#50525c;stroke-width:.8;stroke-linejoin:round}
-path[aria-pressed=true]{fill:var(--c);stroke:var(--c);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c) 45%,transparent))}
-path.hot,path:focus-visible,path:hover{stroke:white;stroke-width:3;outline:none}
-path.hot{fill:#fff}
-button,select,input{cursor:pointer;color:inherit;font:inherit}
-button,select{border:0;border-radius:8px;background:linear-gradient(#40424b,#303139);box-shadow:inset 0 1px #ffffff40,0 3px #101115,0 4px 5px #0008;padding:11px 15px;font-weight:bold}
-button:active{translate:0 2px}
-button:hover,select:hover{filter:brightness(1.2)}
+:root{color-scheme:dark;--orange:#ff673b;--line:#ffffff26}
+body{margin:0;background:radial-gradient(ellipse at 28% 35%,#34373c,transparent 62%),#131416;color:#fafafa;font:15px Arial,sans-serif;min-height:100svh}
+body:after{content:'';position:fixed;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.07' d='M0 0h150v150H0z'/%3E%3C/svg%3E")}
+main{width:min(91%,1360px);margin:auto;min-height:100svh;display:flex;flex-direction:column}
+header,footer,.row,.tools,.bank,.screen,.stepper,.setting,.brand,.view,label{display:flex;align-items:center;justify-content:space-between}
+header{height:88px;border-bottom:1px solid var(--line)}
+.brand{font-size:23px;font-weight:800;letter-spacing:-1.2px;gap:10px}
+.mark{display:flex;gap:3px;align-items:center;transform:skew(-18deg);height:30px}
+.mark i{background:var(--orange);width:6px;height:15px;border-radius:2px}
+.mark i:nth-child(2){height:29px}.mark i:nth-child(3){height:22px}
+button,select{cursor:pointer;font:600 14px Arial;color:inherit;background:transparent;border:1px solid var(--line);border-radius:9px;padding:11px 16px}
+button:hover,select:hover{background-color:#ffffff12}
+button:active{translate:0 1px}
 :focus-visible{outline:2px solid white;outline-offset:3px}
-#play{position:absolute;inset:36%;border-radius:50%;background:linear-gradient(145deg,#373940,#17181e);box-shadow:inset 1px 2px 2px #ffffff38,0 5px 5px black;display:grid;place-items:center}
-#play:before{content:'';width:38%;aspect-ratio:1;background:white;clip-path:polygon(22% 0,100% 50%,22% 100%);filter:drop-shadow(0 0 4px white)}
-#play[aria-pressed=true]:before{clip-path:polygon(15% 0,40% 0,40% 100%,60% 100%,60% 0,85% 0,85% 100%,15% 100%)}
-#play:active{translate:0 1px}
-label,.setting,footer{font:bold 11px monospace;letter-spacing:1.5px;text-transform:uppercase;color:#bcbdc6}
-label{background:#101116;padding:16px 18px;border-radius:12px;box-shadow:inset 0 2px 6px black,0 1px #ffffff38;gap:12px}
-input{min-width:0;width:100%;accent-color:#c9ff59}
-#tempo{font:26px monospace;color:#c9ff59;text-shadow:0 0 10px #c9ff5966}
-.setting{margin:30px 0 6px}
-.row{padding:15px 0;border-bottom:1px solid #ffffff15}
-.voice{display:flex;align-items:center;gap:10px;font-size:16px;width:43%;color:var(--c)}
-.voice:before{content:'';width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 7px currentColor}
-.voice[aria-pressed=false]{color:#92949c;background:#222329;box-shadow:inset 0 2px 5px #0008}
-.stepper button{font:18px monospace;padding:8px;width:38px}
-.stepper output{font:18px monospace;text-align:center;width:48px}
-.bank{gap:10px;margin-top:23px}
-select{flex:1;background:#13141a;color:#f8f8f8;font-family:monospace;box-shadow:inset 0 2px 4px #000,0 1px #ffffff30;min-width:0}
-footer{line-height:1.5;gap:14px;letter-spacing:1px}
-footer b{color:#ffffff;white-space:nowrap}
-@media(max-width:740px){
-body{padding:14px 0 28px}
-main{max-width:470px;border-radius:24px}
-section{display:block;margin:15px 0}
-.deck{max-width:340px;margin:0 auto 18px}
-header{padding-bottom:15px}
-.unit,footer b{display:none}
-.logo i{width:6px;height:23px}
-.row{padding:9px 0}
-.setting{margin-top:18px}
-.bank{margin-top:16px}
-label{padding:7px 12px}
-button,select{padding:10px}
-footer{font-size:10px}
+.tools{gap:16px}.view{border-radius:11px;padding:4px;background:#090a0c99;border:1px solid var(--line)}
+.view button{color:#aaaeb5;border:0;padding:8px 14px;font-size:13px;border-radius:7px}
+.view [aria-pressed=true]{background:#404247;color:white;box-shadow:inset 0 1px #ffffff30,0 1px 3px black}
+#help{border-radius:50%;padding:0;width:36px;height:36px;font-size:17px}
+section{flex:1;display:grid;grid-template-columns:58% 34%;gap:5%;align-items:center;padding:38px 0}
+.stage{perspective:1500px;display:grid;place-items:center;container-type:inline-size}
+.deck{width:min(91cqw,72vh);aspect-ratio:1;position:relative;transform:rotateX(var(--x,32deg)) rotateY(var(--y,-12deg));transform-style:preserve-3d;transition:transform .55s ease;cursor:grab;user-select:none}
+.deck.dragging{transition:none;cursor:grabbing}
+.deck>*{position:absolute;border-radius:50%;inset:0}
+.shadow{background:#000b;transform:translate3d(2%,6%,-52px);filter:blur(24px);pointer-events:none}
+.wall,.face{background:linear-gradient(100deg,#727177,#e3e3e2 9%,#98979b 20%,#636468 49%,#929399 74%,#454649 90%,#c4c5c8)}
+.wall{pointer-events:none}
+.face{touch-action:none;background:repeating-radial-gradient(circle,#ffffff0a 0 1px,transparent 1px 3px),conic-gradient(from 30deg,#a7a6a4,#dfdedb,#a3a3a3,#ececea,#b5b6b7,#f5f4f1,#a7a6a4);box-shadow:inset 0 2px 3px white,inset 0 -3px 3px #424348}
+.face:before,.face:after{content:'';position:absolute;border-radius:50%}
+.face:before{inset:3%;background:repeating-conic-gradient(#16191f 0 .45deg,transparent .45deg 15deg),repeating-conic-gradient(#343537 0 .19deg,transparent .19deg 3deg);mask:radial-gradient(closest-side,transparent 95%,black 95%)}
+.face:after{inset:6%;background:#090a0c;box-shadow:0 2px 2px white,0 -2px 3px #171819,inset 0 5px 6px #000}
+.bolt{position:absolute;width:2%;height:2%;border-radius:50%;background:linear-gradient(135deg,#fff,#78797c);box-shadow:0 1px 1px white,0 -1px 2px black;top:49%;left:49%;transform:rotate(var(--angle)) translateY(-2290%)}
+.bolt:after{content:'';position:absolute;inset:40% 14%;background:#4d4e51;transform:rotate(30deg)}
+.deck svg{width:90%;height:90%;inset:5%;overflow:visible;pointer-events:none}
+#pads{transform:translateZ(8px)}
+#pads path{pointer-events:all;cursor:pointer;fill:url(#off);stroke:#555860;stroke-width:.8}
+#pads [aria-pressed=true]{fill:var(--c);stroke:#ffffff99;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--c) 50%,transparent))}
+#pads path:hover,#pads path:focus-visible{stroke:#fff;stroke-width:2;outline:none;filter:brightness(1.28)}
+#pads path.hot{stroke:white;stroke-width:3;fill:#858991}
+#pads .hot[aria-pressed=true]{fill:white;filter:drop-shadow(0 0 9px var(--c))}
+#pads .muted{opacity:.38}
+#play{inset:35%;padding:0;transform:translateZ(20px);border:0;background:radial-gradient(circle,#242527 0 54%,#090909 55% 57%,transparent 58%),conic-gradient(#777,#fafafa,#787879,#fff,#65676a,#efefef,#777);box-shadow:inset 0 2px 2px white,0 2px #656569,0 4px #464649,0 7px #343436,0 10px #252526,0 12px #171719,0 16px 13px #000b;display:grid;place-items:center}
+#play:after{content:'';width:24%;aspect-ratio:1;background:var(--orange);clip-path:polygon(12% 0,100% 50%,12% 100%);margin-left:5%}
+#play[aria-pressed=true]:after{clip-path:none;margin:0;width:20%}
+#play:hover{filter:brightness(1.25)}
+.panel{max-width:435px}
+small,.setting,footer,.screen span{font:11px 'Courier New',monospace;letter-spacing:1.6px;text-transform:uppercase;color:#b5b6bb}
+small{color:var(--orange);font-weight:bold}
+h1{margin:10px 0 28px;font-size:clamp(42px,5vw,78px);letter-spacing:-.075em;line-height:1;font-weight:600}
+.display{background:#090b0c;padding:17px 20px 15px;border-radius:13px;box-shadow:0 1px 1px #ffffff45,inset 0 2px 6px black;border:1px solid #080808}
+.screen{gap:15px;color:var(--orange)}
+#tempo{font:42px/1 monospace;letter-spacing:-2px}
+.screen span{color:inherit}
+#scope{width:55%;height:42px;display:flex;align-items:center;gap:2px}
+#scope i{flex:1;background:var(--orange);box-shadow:0 0 7px #ff673b55;border-radius:1px;transition:height .09s}
+input{margin:16px 0 0;width:100%;accent-color:var(--orange);cursor:pointer;height:14px}
+.setting{margin:29px 0 10px}
+.row{padding:11px 0;border-top:1px solid var(--line)}
+.voice{display:flex;gap:14px;align-items:center;padding:8px 4px;border:0;font-size:17px;font-weight:500}
+.voice:before{content:'';width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 13px color-mix(in srgb,var(--c) 55%,transparent)}
+.voice[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.stepper button{padding:0;width:34px;height:34px;background:#303135;font-size:20px;font-weight:400;box-shadow:0 2px 2px #0006}
+.stepper button:hover{background:#44454a}
+.stepper output{width:48px;text-align:center;font:17px monospace}
+.bank{gap:8px;margin-top:20px}
+.bank>*{height:46px;padding:0 12px}
+select{flex:1;min-width:0;background:#242528}
+#mix{background:#f1f0eb;color:#111}
+footer{border-top:1px solid var(--line);min-height:68px;letter-spacing:1px;gap:12px}
+dialog{width:min(90%,430px);background:#202124;color:white;border:1px solid #444;border-radius:18px;padding:30px;line-height:1.55}
+dialog::backdrop{background:#000a}dialog h2{margin:0}
+@media(max-width:900px){
+section{grid-template-columns:52% 44%;gap:4%}.deck{width:94cqw}
 }
+@media(max-width:720px){
+header{height:66px}.brand{font-size:19px}.tools{gap:8px}.view button{padding:7px 10px}
+main{max-width:480px}section{display:flex;flex-direction:column;gap:0;padding:16px 0 28px}
+.stage,.panel{width:100%}.deck{width:88cqw}.stage{margin-bottom:28px}
+h1{font-size:42px;margin:6px 0 18px}.display{padding:12px 16px}#tempo{font-size:34px}
+.setting{margin-top:24px}.bank>*{padding:0 8px;font-size:13px}footer{font-size:10px;line-height:1.6}footer b{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<header>
-<div class="brand"><span class="logo"><i style="--c:#ff6346"></i><i style="--c:#c9ff59"></i><i style="--c:#92a6ff"></i></span><h1>Pocket Beat</h1><span class="unit">PB–03</span></div>
-<div class="grille"></div>
-</header>
+<header><div class="brand"><span class="mark"><i></i><i></i><i></i></span>Phase</div>
+<div class="tools"><div class="view"><button id="tilt" aria-pressed="true">3D view</button><button id="flat" aria-pressed="false">Top view</button></div><button id="help" aria-label="How to play">?</button></div></header>
 <section aria-label="Rhythm machine">
-<div class="deck">
-<svg viewBox="-250 -250 500 500" aria-label="Pattern editor"></svg>
+<div class="stage"><div class="deck">
+<div class="shadow"></div>
+<div class="face"></div>
+<svg id="pads" viewBox="-250 -250 500 500" aria-label="Pattern editor"></svg>
 <button id="play" aria-label="Play" aria-pressed="false"></button>
-</div>
-<div>
-<label><output id="tempo">108</output> BPM <input id="speed" type="range" min="50" max="190" value="108" aria-label="Tempo in beats per minute"></label>
+</div></div>
+<div class="panel">
+<small>PB–03 &nbsp; / &nbsp; Rhythm machine</small>
+<h1>Pocket Beat</h1>
+<div class="display"><div class="screen"><div><output id="tempo">108</output> <span>BPM</span></div><div id="scope" aria-hidden="true"></div></div>
+<input id="speed" type="range" min="50" max="190" value="108" aria-label="Tempo in beats per minute"></div>
 <div class="setting"><span>Voice / mute</span><span>Loop steps</span></div>
 <div id="voices"></div>
 <div class="bank">
@@ -86,8 +114,13 @@ footer{font-size:10px}
 </div>
 </div>
 </section>
-<footer><span>Tap ring segments to edit · Press play to listen</span><b>3–CHANNEL POLYRHYTHM</b></footer>
+<footer><span>Drag the rim to tilt &nbsp; / &nbsp; Tap pads to edit &nbsp; / &nbsp; Press play</span><b>Phase Instruments &nbsp; + &nbsp; 03</b></footer>
 </main>
+<dialog><h2>Make a beat</h2>
+<p>Tap a pad to switch a note on or off. Press the center button or the space bar to play and stop.</p>
+<p>The outer ring is the kick, the middle is the snare and the inner is the hi-hat. Click a voice to mute it. Use − and + to change its loop length. Try 16, 7 and 12 steps to hear the rhythms drift apart.</p>
+<p>Drag the silver rim to tilt the deck. Top view makes it easier to edit small pads.</p>
+<form method="dialog"><button>Got it</button></form></dialog>
 <script>
 const $=id=>document.getElementById(id);
 const names=['Kick','Snare','Hi-hat'], colors=['#ff6346','#c9ff59','#92a6ff'];
@@ -97,10 +130,80 @@ const patterns=[
  ['100000101000','001001000','11010010101']
 ];
 let loops,ctx,tick=0,timer=null,next;
-const enabled=[true,true,true],svg=document.querySelector('svg');
+const enabled=[true,true,true],svg=$('pads');
+const deck=document.querySelector('.deck'), face=deck.querySelector('.face');
+const guide=document.querySelector('dialog');
+$('help').onclick=()=>guide.showModal();
+document.addEventListener('keydown',e=>{
+ if(e.code==='Space'&&!e.repeat&&!guide.open&&e.target===document.body){e.preventDefault();$('play').click()}
+});
+// Stack the machined rim and pad bases in the same perspective space as the controls.
+for(let z=32;z>0;z--){
+ const layer=document.createElement('div');
+ layer.className='wall';
+ layer.style.transform='translateZ(-'+z+'px)';
+ face.before(layer);
+}
+for(let i=0;i<4;i++){
+ const bolt=document.createElement('div');
+ bolt.className='bolt';
+ bolt.style.setProperty('--angle',(45+90*i)+'deg');
+ face.append(bolt);
+}
+let pitch=32,yaw=-12,drag;
+function camera(x,y){
+ pitch=Math.max(-40,Math.min(48,x));
+ yaw=Math.max(-38,Math.min(38,y));
+ deck.style.setProperty('--x',pitch+'deg');
+ deck.style.setProperty('--y',yaw+'deg');
+ $('flat').setAttribute('aria-pressed',!pitch&&!yaw);
+ $('tilt').setAttribute('aria-pressed',!!(pitch||yaw));
+}
+$('flat').onclick=()=>camera(0,0);
+$('tilt').onclick=()=>camera(32,-12);
+deck.onpointerdown=e=>{
+ if(e.target.closest('button,path')||!e.isPrimary||e.button!==0)return;
+ deck.setPointerCapture(e.pointerId);
+ deck.classList.add('dragging');
+ drag={x:e.clientX,y:e.clientY,pitch,yaw};
+};
+deck.onpointermove=e=>{
+ if(drag&&e.isPrimary)camera(drag.pitch-(e.clientY-drag.y)*.35,drag.yaw+(e.clientX-drag.x)*.35);
+};
+deck.onlostpointercapture=()=>{drag=null;deck.classList.remove('dragging')};
+const bars=Array.from({length:42},()=>$('scope').appendChild(document.createElement('i')));
+function meter(step){
+ bars.forEach((bar,k)=>{
+  const level=loops.reduce((sum,loop,i)=>{
+   const pos=(step+Math.floor(k/3))%loop.length;
+   return sum+(enabled[i]&&loop[pos]?[.6,.33,.2][i]:0);
+  },0);
+  bar.style.height=(7+Math.min(93,level*[95,58,30][k%3]))+'%';
+ });
+}
+function padDepth(){
+ deck.querySelectorAll('.base').forEach(el=>el.remove());
+ const base=document.createElementNS(svg.namespaceURI,'svg');
+ base.setAttribute('viewBox',svg.getAttribute('viewBox'));
+ base.setAttribute('aria-hidden','true');
+ base.classList.add('base');
+ svg.querySelectorAll('path').forEach(p=>{
+  const edge=document.createElementNS(svg.namespaceURI,'path');
+  edge.setAttribute('d',p.getAttribute('d'));
+  edge.setAttribute('fill','#18191d');
+  base.append(edge);
+ });
+ for(let i=1;i<8;i++){
+  const layer=base.cloneNode(true);
+  layer.style.transform='translateZ('+i+'px)';
+  svg.before(layer);
+ }
+ meter(0);
+}
+
 function point(radius,a){return [radius*Math.sin(a),-radius*Math.cos(a)].join(' ')}
 function draw(){
- svg.replaceChildren();
+ svg.innerHTML='<defs><linearGradient id="off" x2="0" y2="1"><stop stop-color="#44464e"/><stop offset="1" stop-color="#222329"/></linearGradient></defs>';
  loops.forEach((loop,i)=>{
   $('n'+i).textContent=loop.length;
   const radius=231-i*49;
@@ -109,6 +212,7 @@ function draw(){
    const p=document.createElementNS(svg.namespaceURI,'path');
    p.style.setProperty('--c',colors[i]);
    p.setAttribute('d',`M${point(radius,a)} A${radius} ${radius} 0 0 1 ${point(radius,b)} L${point(r,b)} A${r} ${r} 0 0 0 ${point(r,a)} Z`);
+   p.classList.toggle('muted',!enabled[i]);
    p.id='pad'+i+'-'+j;
    p.setAttribute('role','button');
    p.setAttribute('tabindex','0');
@@ -118,11 +222,13 @@ function draw(){
     loop[j]=1-loop[j];
     p.setAttribute('aria-pressed',!!loop[j]);
     $('preset').selectedIndex=3;
+    meter(0);
    };
    p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p.onclick()}};
    svg.append(p);
   });
  });
+ padDepth();
 }
 names.forEach((name,i)=>{
  const row=document.createElement('div');
@@ -131,7 +237,7 @@ names.forEach((name,i)=>{
  row.innerHTML=`<button class="voice" aria-pressed="true">${name}</button>
  <div class="stepper"><button aria-label="Shorten ${name}">−</button><output id="n${i}"></output><button aria-label="Lengthen ${name}">+</button></div>`;
  const [mute,minus,plus]=row.querySelectorAll('button');
- mute.onclick=()=>mute.setAttribute('aria-pressed',enabled[i]=!enabled[i]);
+ mute.onclick=()=>{mute.setAttribute('aria-pressed',enabled[i]=!enabled[i]);draw()};
  function resize(diff){
   const loop=loops[i];
   if(loop.length+diff<3||loop.length+diff>16)return;
@@ -187,12 +293,13 @@ function schedule(){
    $('pad'+i+'-'+j).classList.add('hot');
    if(enabled[i]&&loop[j])hit(i,next);
   });
+  meter(tick);
   tick++;next+=15/Number($('speed').value);
  }
 }
 $('play').onclick=()=>{
  if(timer){
-  clearInterval(timer);timer=null;
+  clearInterval(timer);timer=null;meter(0);
   svg.querySelectorAll('.hot').forEach(p=>p.classList.remove('hot'));
  }else{
   ctx??=new AudioContext();ctx.resume();
