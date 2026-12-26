@@ -6,91 +6,296 @@
 <title>Field Notes — A writer’s journal</title>
 <meta name="description" content="Write, format, search and organize notes in this browser.">
 <style>
-:root{--paper:#faf6ea;--olive:#343c27;--stroke:#dcd6c3}
-*{box-sizing:border-box}
-body{margin:0;display:grid;grid-template-columns:300px minmax(0,1fr);background:var(--paper);color:var(--olive);font:15px system-ui}
+:root{--paper:#f2ead6;--paper2:#e9dfc6;--olive:#222a18;--olive2:#333d24;--ink:#2b2a20;--red:#e03a1c;--line:#c9bc98}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--olive);color:var(--paper);font:16px/1.6 system-ui,sans-serif;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit}
+.serif{font-family:Georgia,'Times New Roman',serif}
+.hand{font-family:Georgia,serif;font-style:italic}
+.lab{font:600 11px/1.5 system-ui;letter-spacing:.24em;text-transform:uppercase}
+.lab b{color:var(--red);font-weight:700}
+/* nav */
+nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(14px,4vw,56px);color:#f2ead6;pointer-events:none}
+nav>*{pointer-events:auto;background:#1c2313d9;backdrop-filter:blur(10px);border:1px solid #f2ead633;border-radius:99px;padding:10px 20px}
+nav .brand{font:italic 700 20px Georgia;letter-spacing:.01em;text-decoration:none}
+nav .brand i{color:var(--red);font-style:normal}
+nav .links{display:flex;gap:28px}
+nav a{text-decoration:none}
+nav .cta{border:1px solid #f2ead6;border-radius:99px;padding:6px 16px}
+@media(max-width:700px){nav .links a:not(.cta){display:none}}
+/* hero pinned */
+.hero{height:230vh;position:relative}
+.hero .pin{position:sticky;top:0;height:100svh;overflow:hidden}
+.hero .bg{position:absolute;inset:-6% 0;width:100%;height:112%;object-fit:cover;will-change:transform}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,#141a0d66,transparent 34%,transparent 52%,#141a0dc9)}
+.hero .inner{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 clamp(18px,5vw,72px) 7svh}
+.hero .spec{display:flex;gap:14px;align-items:center;margin-bottom:2.5svh}
+.hero .spec::after{content:'';height:1px;flex:0 0 72px;background:var(--red)}
+h1.mega{font:400 clamp(64px,13.5vw,216px)/.96 Georgia;letter-spacing:-.035em;text-transform:uppercase}
+h1.mega .row{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+h1.mega .row span{display:inline-block;transform:translateY(110%);animation:rise 1.15s cubic-bezier(.16,1,.3,1) forwards}
+h1.mega .row:nth-child(2) span{animation-delay:.14s;font-style:italic;text-transform:none;letter-spacing:-.02em}
+h1.mega em{color:var(--red);font-style:italic}
+@keyframes rise{to{transform:none}}
+.hero .sub{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-top:3svh;flex-wrap:wrap}
+.hero .sub p{font:italic 400 clamp(17px,1.6vw,22px)/1.45 Georgia;max-width:34ch}
+.hero .cue{display:flex;align-items:center;gap:12px}
+.hero .cue .thread{width:2px;height:54px;background:linear-gradient(var(--red),transparent);animation:drip 2.2s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.hero .coords{position:absolute;top:96px;right:clamp(18px,4vw,56px);text-align:right;opacity:.92}
+@media(max-width:700px){.hero .coords{display:none}h1.mega{font-size:19vw}.hero .spec{font-size:9.5px;letter-spacing:.17em}.hero .spec::after{flex-basis:34px}}
+/* chapters */
+.chapter{position:relative}
+.chapter .pin{position:sticky;top:0;height:100svh;overflow:hidden}
+#ch1{height:260vh;background:var(--paper);color:var(--ink)}
+#ch1 .grid{height:100%;display:grid;grid-template-columns:1.05fr 1fr}
+#ch1 .ph{position:relative;overflow:hidden}
+#ch1 .ph img{position:absolute;inset:-8% 0;width:100%;height:116%;object-fit:cover}
+#ch1 .ph figcaption{position:absolute;left:22px;bottom:20px;background:var(--paper);color:var(--ink);padding:10px 14px;border:1px solid var(--line)}
+#ch1 .txt{padding:12svh clamp(22px,5vw,84px);display:flex;flex-direction:column;justify-content:center;position:relative}
+#ch1 h2,#ch2 h2{font:400 clamp(40px,4.6vw,74px)/1.02 Georgia;letter-spacing:-.025em;margin:18px 0 22px}
+#ch1 h2 i,#ch2 h2 i{color:var(--red)}
+#ch1 .body{font:italic 400 clamp(17px,1.45vw,21px)/1.65 Georgia;max-width:42ch;color:#4a4632}
+.inkline{margin-top:34px;max-width:520px}
+.inkline .hand{font-size:clamp(21px,2vw,30px);color:var(--olive2);white-space:nowrap;overflow:hidden}
+.inkline svg{width:100%;height:14px;overflow:visible}
+.inkline path{fill:none;stroke:var(--red);stroke-width:2.5;stroke-linecap:round}
+@media(max-width:820px){#ch1{height:auto}#ch1 .pin{position:relative;height:auto}#ch1 .grid{grid-template-columns:1fr}#ch1 .ph{height:56svh}#ch1 .txt{padding:56px 22px 72px}}
+/* specimen */
+#ch2{height:240vh;background:var(--paper2);color:var(--ink)}
+#ch2 .wrap{height:100%;display:grid;grid-template-columns:1fr 1.1fr;align-items:center;padding:0 clamp(22px,5vw,84px);gap:4vw}
+#ch2 .fernbox{position:relative;height:82svh;background:var(--paper);border:1px solid var(--line);box-shadow:0 40px 80px #3a341f2e;overflow:hidden}
+#ch2 .fernbox img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;padding:4%}
+.tag{position:absolute;background:var(--paper);border:1px solid var(--ink);padding:7px 11px;font:600 10px/1.4 system-ui;letter-spacing:.18em;text-transform:uppercase;opacity:0;transform:translateY(10px);transition:.7s cubic-bezier(.16,1,.3,1)}
+.tag.on{opacity:1;transform:none}
+.tag::before{content:'';position:absolute;top:50%;width:44px;height:1px;background:var(--red)}
+.tag.l{left:6%}.tag.l::before{right:-44px}
+.tag.r{right:6%}.tag.r::before{left:-44px}
+#ch2 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-block:1px solid var(--line);margin-top:36px}
+#ch2 .stats div{padding:18px 14px 18px 0}
+#ch2 .stats b{font:400 clamp(30px,3vw,46px)/1 Georgia;display:block}
+#ch2 .stats span{font:600 10px system-ui;letter-spacing:.2em;text-transform:uppercase;color:#6d6547}
+@media(max-width:820px){#ch2{height:auto}#ch2 .pin{position:relative;height:auto}#ch2 .wrap{grid-template-columns:1fr;padding:64px 22px}#ch2 .fernbox{height:58svh;order:2}}
+/* ridge */
+.ridge{height:210vh;position:relative}
+.ridge .pin{position:sticky;top:0;height:100svh;overflow:hidden}
+.ridge img{position:absolute;inset:-7% 0;width:100%;height:114%;object-fit:cover}
+.ridge .shade{position:absolute;inset:0;background:linear-gradient(180deg,#10150acc,transparent 40%,transparent 62%,#10150ad9)}
+.ridge .inner{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 22px}
+.ridge blockquote{font:italic 400 clamp(34px,5.4vw,84px)/1.12 Georgia;letter-spacing:-.02em;max-width:16ch}
+.ridge blockquote i{color:var(--red)}
+.ridge .by{margin-top:26px}
+/* journal app */
+#journal{scroll-margin-top:70px;background:var(--paper);color:var(--ink);padding:clamp(56px,9vw,120px) clamp(14px,4vw,64px)}
+#journal .head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+#journal h2{font:400 clamp(44px,6vw,92px)/.95 Georgia;letter-spacing:-.03em}
+#journal h2 i{color:var(--red)}
+.book{display:grid;grid-template-columns:320px minmax(0,1fr);background:var(--paper);border:1px solid var(--line);box-shadow:0 50px 110px #3a341f38,0 4px 0 var(--paper2),0 8px 0 #ded2b2;min-height:78svh;position:relative}
+.book::before{content:'';position:absolute;top:0;bottom:0;left:320px;width:1px;background:linear-gradient(90deg,transparent,#00000022,transparent);z-index:2;pointer-events:none}
 button,input,select{font:inherit;color:inherit;border:0;background:transparent;min-height:42px;border-radius:7px;padding:8px 12px}
 button,select{cursor:pointer}
-button:hover,button[aria-pressed=true]{background:#91956933}
-aside{padding:36px 23px;background:var(--olive);color:var(--paper);min-height:100vh}
-h1{font:40px Georgia;letter-spacing:-2px;margin:0}
-small{font:11px system-ui;text-transform:uppercase;letter-spacing:.18em}
-#new,#search,#folders{width:100%;margin-top:12px}
-#new{background:var(--paper);color:var(--olive);font-weight:600;margin-top:32px}
-#search,#folders{border:1px solid #ffffff4a}
-#search::placeholder{color:#d2d4c5}
-option{background:var(--paper);color:var(--olive)}
-#count{display:block;border-top:1px solid #ffffff38;margin:24px 0 12px;padding-top:20px}
-#list{max-height:49vh;overflow:auto}
-#list button{width:100%;display:block;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-block:14px}
-main{min-width:0;position:relative;padding:30px clamp(24px,5vw,95px)}
-main:before{content:'';position:absolute;inset:0;background:url(/sites/field-notes/fern.webp) right -5vw bottom -45px / min(31%,420px) auto no-repeat;mix-blend-mode:multiply;filter:grayscale(1) contrast(1.12);opacity:.68;pointer-events:none}
+aside{padding:38px 26px;background:linear-gradient(180deg,var(--olive2),var(--olive));color:var(--paper);position:relative;overflow:hidden}
+aside::after{content:'';position:absolute;right:-70px;bottom:-40px;width:230px;height:340px;background:url(/sites/field-notes/assets/fern.webp) center/contain no-repeat;mix-blend-mode:screen;filter:invert(1) grayscale(1);opacity:.14;pointer-events:none}
+aside h3{font:italic 400 34px Georgia;letter-spacing:-.02em}
+aside small{font:600 10px system-ui;text-transform:uppercase;letter-spacing:.22em;opacity:.75}
+#new,#search,#folders{width:100%;margin-top:12px;position:relative;z-index:1}
+#new{background:var(--red);color:#fff;font-weight:700;margin-top:30px;border-radius:99px;transition:.25s}
+#new:hover{transform:translateY(-1px);box-shadow:0 10px 24px #e03a1c55}
+#search,#folders{border:1px solid #ffffff40;border-radius:99px}
+#search::placeholder{color:#cfd2bd}
+option{background:var(--paper);color:var(--ink)}
+#count{display:block;border-top:1px solid #ffffff30;margin:24px 0 10px;padding-top:18px}
+#list{max-height:46vh;overflow:auto;position:relative;z-index:1}
+#list button{width:100%;display:block;text-align:left;padding:13px 12px;border-bottom:1px solid #ffffff1c;border-radius:0}
+#list button .t{display:block;font:italic 400 17px Georgia;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list button .m{display:block;font:600 9px system-ui;letter-spacing:.18em;text-transform:uppercase;opacity:.6;margin-top:3px}
+#list button:hover,#list button[aria-pressed=true]{background:#f2ead614}
+#list button[aria-pressed=true]{box-shadow:inset 3px 0 var(--red)}
+main{min-width:0;position:relative;padding:34px clamp(22px,4.5vw,72px) 44px;background:repeating-linear-gradient(180deg,transparent 0 35px,#b9a97e2b 35px 36px),var(--paper)}
+main::before{content:'';position:absolute;top:0;bottom:0;left:clamp(14px,3vw,44px);width:1px;background:#e03a1c55}
+main>*{position:relative}
 header,#tools,.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 header{justify-content:space-between}
-#status{font-size:13px}
-#title{font:clamp(42px,5vw,78px)/1.2 Georgia;letter-spacing:-.05em;margin:7vh 0 10px;width:100%;padding:0}
-input::placeholder{color:#656650}
-#folder{border-bottom:1px solid var(--stroke);border-radius:0;max-width:160px}
-time{font:italic 16px Georgia;margin-right:14px}
-#tools{border-block:1px solid var(--stroke);margin:22px 0;padding:7px 0;gap:2px}
-#tools button{font:19px Georgia;min-width:42px}
-#editor{font:21px/1.8 Georgia;min-height:40vh;max-width:76%;white-space:pre-wrap;overflow-wrap:anywhere;padding-bottom:80px}
-#editor:empty:before{content:attr(data-placeholder);color:#827c68;pointer-events:none}
-#editor:focus{outline:none;box-shadow:-2px 0 var(--stroke);padding-left:10px}
+#status{font:600 10px system-ui;letter-spacing:.2em;text-transform:uppercase;color:#7a7050}
+#status::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:8px}
+header button{border:1px solid var(--line);border-radius:99px;background:var(--paper)}
+header button:hover{border-color:var(--ink)}
+#title{font:400 clamp(40px,4.6vw,72px)/1.12 Georgia;letter-spacing:-.03em;margin:6vh 0 8px;width:100%;padding:0;background:transparent}
+input::placeholder{color:#8a8062}
+#folder{border-bottom:1px solid var(--line);border-radius:0;max-width:170px;padding-inline:2px}
+time{font:italic 400 17px Georgia;margin-right:14px;color:#5c553c}
+.line label{font:600 10px system-ui;letter-spacing:.18em;text-transform:uppercase;color:#7a7050}
+.line input{font:italic 400 16px Georgia;text-transform:none;letter-spacing:0;color:var(--ink)}
+#tools{border-block:1px solid var(--line);margin:22px 0;padding:6px 0;gap:2px;background:var(--paper)}
+#tools button{font:19px Georgia;min-width:44px;border-radius:99px}
+#tools button:hover{background:var(--olive);color:var(--paper)}
+#editor{font:400 21px/1.72 Georgia;min-height:38vh;white-space:pre-wrap;overflow-wrap:anywhere;padding-bottom:70px;max-width:72ch}
+#editor:empty:before{content:attr(data-placeholder);color:#8a8062;pointer-events:none;font-style:italic}
+#editor:focus{outline:none}
+#words{font:600 10px system-ui;letter-spacing:.2em;text-transform:uppercase;color:#7a7050}
 #browse,#close{display:none}
-@media(max-width:780px){
- body{display:block}
- aside{display:none;position:fixed;inset:0 auto 0 0;z-index:3;min-height:0;width:min(350px,100vw);overflow:auto;box-shadow:0 0 0 100vw #0005}
+footer{background:var(--olive);padding:70px clamp(22px,5vw,72px) 44px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-end}
+footer .big{font:italic 400 clamp(34px,4.5vw,64px)/1.05 Georgia}
+footer .big i{color:var(--red)}
+.rv{opacity:0;transform:translateY(34px);transition:opacity .9s ease,transform .9s cubic-bezier(.16,1,.3,1)}
+.rv.on{opacity:1;transform:none}
+@media(max-width:820px){
+ .book{grid-template-columns:1fr}.book::before{display:none}
+ aside{display:none;position:fixed;inset:0 auto 0 0;z-index:60;width:min(350px,100vw);overflow:auto;box-shadow:0 0 0 100vw #0007}
  aside.open{display:block}
- #close{display:block;float:right;font-size:21px}
- #browse{display:block;background:var(--olive);color:white}
- main{padding:18px;min-height:100svh}
- #title{margin-top:42px}
- #editor{max-width:none;font-size:19px}
- main:before{opacity:.17;background-size:52%}
- #tools{gap:0}
- #status{width:100%}
+ #close{display:block;float:right;font-size:22px}
+ #browse{display:block;background:var(--olive);color:var(--paper);border:0}
+ main{padding:20px 18px 36px}
+ main::before{left:10px}
+ #title{margin-top:34px;font-size:42px}
+ #editor{font-size:19px}
+ #status{width:100%;order:3}
  #folder,input,select{font-size:16px}
 }
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}h1.mega .row span{transform:none}}
 </style>
 </head>
 <body>
-<aside id="library">
-<button id="close" aria-label="Close notebook">×</button>
-<h1>Field Notes</h1><small>A writer’s journal</small>
-<button id="new">＋ New note</button>
-<input id="search" type="search" placeholder="Search notes…" aria-label="Search notes">
-<select id="folders" aria-label="Filter notes"></select>
-<small id="count"></small>
-<div id="list"></div>
-</aside>
-<main>
-<header><button id="browse">☰ Notes</button><span id="status" role="status"></span>
-<div><button id="pin">☆ Pin</button><button id="delete">Delete</button></div></header>
-<input id="title" aria-label="Note title" placeholder="A new note" maxlength="120">
-<div class="line"><time></time><label>Folder <input id="folder" list="choices" maxlength="48" placeholder="Unfiled"></label><datalist id="choices"></datalist></div>
-<div id="tools" role="group" aria-label="Format text">
-<button data-cmd="bold" aria-label="Bold"><b>B</b></button>
-<button data-cmd="italic" aria-label="Italic"><i>I</i></button>
-<button data-cmd="underline" aria-label="Underline"><u>U</u></button>
-<button data-cmd="strikeThrough" aria-label="Strikethrough"><s>S</s></button>
-<button data-cmd="insertUnorderedList" aria-label="Bullets">• ≡</button>
-<button data-cmd="insertOrderedList" aria-label="Numbered list">1.</button>
-<button data-cmd="undo" aria-label="Undo">↶</button>
-<button data-cmd="redo" aria-label="Redo">↷</button>
-</div>
-<div id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note body" data-placeholder="Write a note…"></div>
-<small id="words"></small>
-</main>
+<nav>
+  <a class="brand" href="#top">Field <i>Notes</i></a>
+  <div class="links lab">
+    <a href="#ch1">Expedition</a><a href="#ch2">Specimens</a><a href="#journal" class="cta">Open journal</a>
+  </div>
+</nav>
+
+<section class="hero" id="top">
+  <div class="pin">
+    <img class="bg" id="heroBg" src="/sites/field-notes/assets/hero.webp" alt="Open field journal with a brass pen and pressed fern on moss in a misty forest">
+    <div class="shade"></div>
+    <div class="coords lab">N 45°12′ · W 122°41′<br>First light · Day 01</div>
+    <div class="inner">
+      <div class="spec lab"><b>●</b> Specimen Nº 001 — A writer’s journal</div>
+      <h1 class="mega"><span class="row"><span>Field</span></span><span class="row"><span>notes<em>.</em></span></span></h1>
+      <div class="sub">
+        <p>Write it where it happened. Ink, weather, and everything you noticed.</p>
+        <div class="cue lab"><span class="thread"></span> Scroll —<br>the expedition</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="ch1">
+  <div class="pin"><div class="grid">
+    <figure class="ph">
+      <img id="handImg" src="/sites/field-notes/assets/hand.webp" alt="Explorer’s hands writing in a pocket notebook with a fountain pen at golden hour">
+      <figcaption class="lab">Plate I — The hand, at work</figcaption>
+    </figure>
+    <div class="txt">
+      <div class="lab"><b>Chapter 01</b> &nbsp;·&nbsp; Observe</div>
+      <h2>Nothing is<br>too small<br>to <i>record.</i></h2>
+      <p class="body">A fern unfurling. Light through pine. The exact minute the mist lifted. Field Notes keeps the observation the moment it happens — then keeps it safe in this browser.</p>
+      <div class="inkline">
+        <div class="hand" id="handLine">the mist lifted at 6:14 — fern, still wet.</div>
+        <svg viewBox="0 0 520 14" preserveAspectRatio="none" aria-hidden="true"><path id="inkPath" d="M2 9 C 90 2, 180 13, 270 7 S 450 3, 518 8"/></svg>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="chapter" id="ch2">
+  <div class="pin"><div class="wrap">
+    <div>
+      <div class="lab"><b>Chapter 02</b> &nbsp;·&nbsp; Collect</div>
+      <h2>Press it<br>between<br>the <i>pages.</i></h2>
+      <p class="body serif" style="font-style:italic;font-size:19px;line-height:1.65;color:#4a4632;max-width:40ch">Pin the notes that matter, file them by expedition, search them in a breath. Your collection, labelled like specimens.</p>
+      <div class="stats">
+        <div><b id="statNotes">—</b><span>Notes kept</span></div>
+        <div><b id="statWords">—</b><span>Words inked</span></div>
+        <div><b>100%</b><span>Yours, offline</span></div>
+      </div>
+    </div>
+    <div class="fernbox">
+      <img src="/sites/field-notes/assets/fern.webp" alt="Botanical plate of a fern frond with unfurling fiddleheads">
+      <span class="tag l" style="top:16%">Polystichum — frond</span>
+      <span class="tag r" style="top:44%">Pinnae, paired</span>
+      <span class="tag l" style="bottom:18%">Fiddlehead, unfurling</span>
+      <span class="tag r" style="bottom:6%">Collected · Day 01</span>
+    </div>
+  </div></div>
+</section>
+
+<section class="ridge">
+  <div class="pin">
+    <img id="ridgeImg" src="/sites/field-notes/assets/ridge.webp" alt="Expedition tent glowing above a sea of clouds at dawn">
+    <div class="shade"></div>
+    <div class="inner">
+      <div class="lab" style="margin-bottom:24px"><b>Chapter 03</b> &nbsp;·&nbsp; Return</div>
+      <blockquote class="rv">“We write to remember<br>what the mountain <i>said.</i>”</blockquote>
+      <div class="by lab">— Entry, last night of the expedition</div>
+    </div>
+  </div>
+</section>
+
+<section id="journal">
+  <div class="head">
+    <div>
+      <div class="lab" style="color:#7a7050"><b>●</b> The journal itself</div>
+      <h2>Today’s <i>entry.</i></h2>
+    </div>
+    <p class="serif" style="font-style:italic;font-size:18px;color:#5c553c;max-width:32ch">Every word saves itself, in this browser only. No account. No signal required.</p>
+  </div>
+
+  <div class="book">
+    <aside id="library">
+      <button id="close" aria-label="Close notebook">×</button>
+      <h3>Field Notes</h3><small>Expedition archive</small>
+      <button id="new">＋ New entry</button>
+      <input id="search" type="search" placeholder="Search entries…" aria-label="Search notes">
+      <select id="folders" aria-label="Filter notes"></select>
+      <small id="count"></small>
+      <div id="list"></div>
+    </aside>
+    <main>
+      <header><button id="browse">☰ Entries</button><span id="status" role="status"></span>
+      <div><button id="pin">☆ Pin</button> <button id="delete">Delete</button></div></header>
+      <input id="title" aria-label="Note title" placeholder="A new entry" maxlength="120">
+      <div class="line"><time></time><label>Expedition <input id="folder" list="choices" maxlength="48" placeholder="Unfiled"></label><datalist id="choices"></datalist></div>
+      <div id="tools" role="group" aria-label="Format text">
+        <button data-cmd="bold" aria-label="Bold"><b>B</b></button>
+        <button data-cmd="italic" aria-label="Italic"><i>I</i></button>
+        <button data-cmd="underline" aria-label="Underline"><u>U</u></button>
+        <button data-cmd="strikeThrough" aria-label="Strikethrough"><s>S</s></button>
+        <button data-cmd="insertUnorderedList" aria-label="Bullets">• ≡</button>
+        <button data-cmd="insertOrderedList" aria-label="Numbered list">1.</button>
+        <button data-cmd="undo" aria-label="Undo">↶</button>
+        <button data-cmd="redo" aria-label="Redo">↷</button>
+      </div>
+      <div id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note body" data-placeholder="Write what you noticed…"></div>
+      <small id="words"></small>
+    </main>
+  </div>
+</section>
+
+<footer>
+  <div class="big">Close the book.<br>Keep the <i>mountain.</i></div>
+  <div class="lab">Field Notes · Kept in this browser<br><span style="opacity:.6">N 45°12′ · W 122°41′</span></div>
+</footer>
+
 <script>
 const $=id=>document.getElementById(id);
 const key='field-notes';
-let notes=[],current,locked=false,filter='all',snapshot;
+let notes=[],current,locked=false,filter='all',snapshot,seeded=false;
 try{
   snapshot=localStorage.getItem(key);
   const data=JSON.parse(snapshot??'[]');
   if(!Array.isArray(data)||data.some(n=>typeof n?.text!=='string'))throw Error();
   notes=data;
+  if(snapshot===null){
+    seeded=true;
+    const now=Date.now();
+    notes=[
+      {title:'The mist lifted at 6:14',folder:'Old-growth',pinned:true,created:now-864e5*2,updated:now-864e5*2,text:'Fern still wet from the night. Light came through the pines in columns, and for a minute the whole floor of the forest was gold.\n\nPressed one frond between these pages. It will keep the shape of this morning long after I forget the date.'},
+      {title:'Ridge camp, last night',folder:'High ridge',created:now-864e5,updated:now-864e5,text:'Tent above a sea of cloud. The lantern made a small warm country of the ledge.\n\nNothing to report. Everything to remember.'},
+      {title:'What the river said',folder:'Old-growth',created:now-36e5*5,updated:now-36e5*5,text:'It said: keep moving, keep cold, keep clear. Wrote it down before it changed its mind.'}
+    ];
+  }
 }catch{locked=true}
 function report(){
   $('status').textContent=locked?'Saving paused. Reload to check browser storage.':'Saved in this browser';
@@ -108,7 +313,7 @@ function safeHTML(raw){
 function render(){
   const folders=[...new Set(notes.map(n=>n.folder).filter(Boolean))].sort();
   $('choices').replaceChildren(...folders.map(f=>new Option(f,f)));
-  const options=[new Option('All notes','all'),new Option('Pinned','pin'),new Option('Unfiled','none'),...folders.map(f=>new Option(f,'folder:'+f))];
+  const options=[new Option('All entries','all'),new Option('Pinned','pin'),new Option('Unfiled','none'),...folders.map(f=>new Option(f,'folder:'+f))];
   if(!options.some(o=>o.value===filter))filter='all';
   $('folders').replaceChildren(...options);
   $('folders').value=filter;
@@ -117,12 +322,16 @@ function render(){
     const match=filter==='all'||filter==='pin'&&n.pinned||filter==='none'&&!n.folder||filter==='folder:'+n.folder;
     return match && [n.title,n.text,n.folder].join(' ').toLowerCase().includes(q);
   }).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||(b.updated||b.created)-(a.updated||a.created));
-  $('count').textContent=found.length+' '+(found.length===1?'note':'notes');
+  $('count').textContent=found.length+' '+(found.length===1?'entry':'entries')+' in the archive';
   $('list').replaceChildren();
-  if(!found.length)$('list').textContent=notes.length?'No matching notes.':'Start writing to save a note.';
+  if(!found.length)$('list').textContent=notes.length?'No matching entries.':'Start writing to save an entry.';
   found.forEach(n=>{
     const b=document.createElement('button');
-    b.textContent=(n.pinned?'★  ':'')+(n.title||n.text.trim().split('\n')[0]||'Untitled');
+    const t=document.createElement('span');t.className='t';
+    t.textContent=(n.pinned?'★  ':'')+(n.title||n.text.trim().split('\n')[0]||'Untitled');
+    const m=document.createElement('span');m.className='m';
+    m.textContent=[n.folder||'Unfiled',new Date(n.updated||n.created).toLocaleDateString(undefined,{month:'short',day:'numeric'})].join(' · ');
+    b.append(t,m);
     b.setAttribute('aria-pressed',n===current);
     b.onclick=()=>openNote(n);
     $('list').append(b);
@@ -130,6 +339,8 @@ function render(){
   $('pin').textContent=current.pinned?'★ Unpin':'☆ Pin';
   $('delete').disabled=!notes.includes(current);
   $('words').textContent=(current.text.match(/\S+/g)||[]).length+' words';
+  $('statNotes').textContent=notes.length;
+  $('statWords').textContent=notes.reduce((s,n)=>s+(n.text.match(/\S+/g)||[]).length,0);
 }
 function save(){
   if(!locked){
@@ -172,7 +383,7 @@ document.querySelectorAll('[data-cmd]').forEach(b=>{
 });
 $('pin').onclick=()=>{current.pinned=!current.pinned;edit()};
 $('delete').onclick=()=>{
-  if(!confirm('Delete this note from this browser?'))return;
+  if(!confirm('Delete this entry from this browser?'))return;
   notes=notes.filter(n=>n!==current);
   openNote(notes[0]);
   save();
@@ -184,6 +395,34 @@ $('browse').onclick=()=>{$('library').classList.add('open');$('search').focus()}
 $('close').onclick=()=>$('library').classList.remove('open');
 document.onkeydown=e=>{if(e.key==='Escape')$('close').click()};
 openNote([...notes].sort((a,b)=>(b.updated||b.created)-(a.updated||a.created))[0]);
+if(seeded&&!locked)save();
+
+/* ---- scroll storytelling ---- */
+const clamp01=v=>Math.max(0,Math.min(1,v));
+const prog=el=>{const r=el.getBoundingClientRect();const total=el.offsetHeight-innerHeight;return total>0?clamp01(-r.top/total):0};
+const ink=$('inkPath'),inkLen=ink.getTotalLength();
+ink.style.strokeDasharray=inkLen;ink.style.strokeDashoffset=inkLen;
+const hand=$('handLine');
+let ticking=false;
+function onScroll(){
+  const y=scrollY;
+  $('heroBg').style.transform=`translateY(${prog(document.querySelector('.hero'))*9}%) scale(${1+prog(document.querySelector('.hero'))*.07})`;
+  const p1=prog($('ch1'));
+  $('handImg').style.transform=`translateY(${(p1-.5)*-9}%)`;
+  const write=clamp01((p1-.08)/.62);
+  hand.style.clipPath=`inset(0 ${(1-write)*100}% 0 0)`;
+  ink.style.strokeDashoffset=inkLen*(1-write);
+  const p2=prog($('ch2'));
+  document.querySelectorAll('.tag').forEach((t,i)=>t.classList.toggle('on',p2>.14+i*.16||innerWidth<=820));
+  const pr=prog(document.querySelector('.ridge'));
+  $('ridgeImg').style.transform=`translateY(${(pr-.5)*-8}%) scale(${1.04-pr*.04})`;
+  ticking=false;
+}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+addEventListener('resize',onScroll);
+onScroll();
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('on')),{threshold:.35});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 </script>
 </body>
 </html>

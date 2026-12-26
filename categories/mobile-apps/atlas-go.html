@@ -1,258 +1,682 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="description" content="Atlas Go — find a stay worth the trip. Search, save, and book real-feeling homes with honest CAD pricing. A working travel reference on BITON.">
-<title>Atlas Go — Stays worth the trip</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Atlas Go — stays worth the trip. Journey through coast, peaks and quiet water, then book with honest CAD totals. A BITON reference.">
+<title>Atlas Go — Go farther. Sleep better.</title>
 <style>
-:root{--ink:#222;--muted:#6a6a6a;--line:#ddd;--brand:#ff385c;--brand2:#e31c5f}
+:root{
+  --ink:#0b0f14; --stone:#151b22; --stone2:#1d252f;
+  --paper:#f2ede4; --dim:#9aa5ae; --line:rgba(242,237,228,.16);
+  --loud:#ff5a2d;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#f7f7f7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink)}
-.phone{max-width:430px;margin:0 auto;min-height:100dvh;background:#fff;position:relative;box-shadow:0 0 40px rgba(0,0,0,.08)}
-header{position:sticky;top:0;z-index:30;background:#fff;padding:14px 20px 0}
-.searchpill{display:flex;align-items:center;gap:12px;background:#fff;border-radius:999px;box-shadow:0 3px 12px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.04);padding:9px 10px 9px 18px}
-.searchpill input{border:0;outline:0;font:inherit;font-size:15px;font-weight:600;width:100%;color:var(--ink);background:none}
-.searchpill input::placeholder{color:var(--ink)}
-.searchsub{font-size:12px;color:var(--muted);margin-top:1px}
-.filterbtn{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.cats{display:flex;gap:26px;overflow-x:auto;padding:16px 2px 10px;scrollbar-width:none;border-bottom:1px solid #eee}
-.cats::-webkit-scrollbar{display:none}
-.cat{flex:none;background:none;border:0;font:inherit;cursor:pointer;text-align:center;color:var(--muted);padding:0 0 8px;border-bottom:2px solid transparent}
-.cat svg{display:block;margin:0 auto 5px}
-.cat span{font-size:12px;font-weight:600}
-.cat.on{color:var(--ink);border-bottom-color:var(--ink)}
-main{padding:20px 20px 110px}
-.screen{display:none}.screen.on{display:block}
-.card{margin-bottom:34px;cursor:pointer}
-.photo{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1/0.95;background:#eee}
-.photo img{width:100%;height:100%;object-fit:cover;display:block}
-.heart{position:absolute;top:14px;right:14px;background:none;border:0;cursor:pointer;padding:4px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45));z-index:2}
-.heart svg path{fill:rgba(0,0,0,.45);stroke:#fff;stroke-width:1.6}
-.heart.saved svg path{fill:var(--brand)}
-.guestfav{position:absolute;top:14px;left:14px;background:#fff;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;box-shadow:0 1px 6px rgba(0,0,0,.18)}
-.dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:5px}
-.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55)}
-.dots i.on{background:#fff}
-.card .row1{display:flex;justify-content:space-between;gap:12px;margin-top:12px}
-.card h3{margin:0;font-size:16px;font-weight:700}
-.rating{display:flex;align-items:center;gap:4px;font-size:15px;flex:none}
-.card .sub{color:var(--muted);font-size:15px;margin-top:2px;line-height:1.45}
-.card .price{margin-top:7px;font-size:15px;color:var(--muted)}
-.card .price b{color:var(--ink)}
-.empty{text-align:center;color:var(--muted);padding:60px 20px;font-size:15px;line-height:1.6}
-.empty b{color:var(--ink);display:block;font-size:18px;margin-bottom:6px}
-h2.page{font-size:26px;margin:4px 0 18px}
-.note{color:#b0b0b0;font-size:12px;text-align:center;padding:8px 30px 0;line-height:1.5}
-.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;background:#fff;border-top:1px solid #ebebeb;display:grid;grid-template-columns:repeat(3,1fr);padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:40}
-.tabbar button{border:0;background:none;font:inherit;font-size:11px;font-weight:600;color:#9a9a9a;cursor:pointer;padding:4px 0;position:relative}
-.tabbar button.on{color:var(--brand)}
-.tabbar svg{display:block;margin:0 auto 3px}
-.badge{position:absolute;top:0;right:calc(50% - 22px);background:var(--brand);color:#fff;font-size:10px;font-weight:700;border-radius:999px;min-width:17px;height:17px;line-height:17px;padding:0 4px}
-.detail{position:fixed;inset:0;z-index:50;background:#fff;overflow-y:auto;display:none}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--sans);overflow-x:hidden}
+img{display:block;max-width:100%}
+button{font:inherit;cursor:pointer}
+::selection{background:var(--loud);color:#fff}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.32em;text-transform:uppercase;color:var(--loud)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0}
+.wrap{width:min(1440px,100% - 48px);margin:0 auto}
+@media(max-width:640px){.wrap{width:calc(100% - 36px)}}
+
+/* ---------- nav ---------- */
+nav{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:18px clamp(18px,4vw,56px);transition:background .35s,padding .35s,border-color .35s;border-bottom:1px solid transparent}
+nav.solid{background:rgba(11,15,20,.88);backdrop-filter:blur(14px);padding-top:12px;padding-bottom:12px;border-bottom-color:var(--line)}
+.logo{font-family:var(--serif);font-size:24px;letter-spacing:.14em;color:var(--paper);text-decoration:none;white-space:nowrap}
+.logo i{font-style:normal;color:var(--loud)}
+.navlinks{display:flex;gap:clamp(14px,3vw,38px);align-items:center}
+.navlinks a{color:var(--paper);text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
+.navlinks a:hover{opacity:1;color:var(--loud)}
+.navlinks .count{background:var(--loud);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:5px;letter-spacing:0}
+@media(max-width:640px){.navlinks a:nth-child(1){display:none}.logo{font-size:20px}.navlinks{gap:16px}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.hero-media{position:absolute;inset:-6% 0;z-index:0}
+.hero-media img{width:100%;height:100%;object-fit:cover;object-position:center 62%;will-change:transform}
+.hero-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(11,15,20,.55) 0%,rgba(11,15,20,0) 34%,rgba(11,15,20,0) 52%,rgba(11,15,20,.88) 100%)}
+.hero-inner{position:relative;z-index:2;padding:120px clamp(18px,4vw,56px) 0}
+.hero h1{font-size:clamp(64px,13.5vw,208px);line-height:.88;letter-spacing:-.01em;text-transform:uppercase}
+.hero h1 .thin{display:block;font-style:italic;text-transform:none;letter-spacing:0}
+.hero h1 .dot{color:var(--loud);margin-left:-.06em}
+.hero-sub{display:flex;flex-wrap:wrap;gap:10px 34px;align-items:baseline;margin:26px 0 34px;max-width:900px}
+.hero-sub p{margin:0;font-size:clamp(15px,1.6vw,19px);line-height:1.55;color:#e7e1d4;max-width:520px}
+.coords{font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--paper);opacity:.9;white-space:nowrap}
+.coords b{color:var(--loud)}
+/* search bar */
+.searchbar{position:relative;z-index:3;margin:0 clamp(18px,4vw,56px) clamp(22px,4vh,44px);
+  display:flex;align-items:stretch;gap:0;background:rgba(21,27,34,.82);backdrop-filter:blur(16px);
+  border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.searchbar .field{flex:1;min-width:0;padding:14px 20px;border-right:1px solid var(--line)}
+.searchbar label{display:block;font-size:10px;font-weight:800;letter-spacing:.26em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+.searchbar input,.searchbar select{width:100%;background:none;border:0;outline:0;color:var(--paper);font:inherit;font-size:16px;font-weight:600;padding:0}
+.searchbar input::placeholder{color:#c9c2b2}
+.searchbar select{appearance:none;cursor:pointer}
+.searchbar select option{color:#111}
+.searchbar .go{flex:none;background:var(--loud);color:#fff;border:0;padding:0 clamp(22px,3.4vw,46px);
+  font-size:13px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+.searchbar .go:hover{background:#ff6d42}
+@media(max-width:760px){
+  .searchbar{flex-wrap:wrap}
+  .searchbar .field{flex:1 1 50%;border-bottom:1px solid var(--line)}
+  .searchbar .field:nth-child(2){border-right:0}
+  .searchbar .go{flex:1 1 100%;padding:17px}
+}
+/* route line in hero */
+.route-svg{position:absolute;z-index:2;right:clamp(8px,5vw,90px);top:16%;width:min(340px,38vw);opacity:.95;pointer-events:none}
+.route-svg path{stroke:var(--paper);stroke-width:1.6;fill:none;stroke-dasharray:5 7;stroke-linecap:round}
+.route-svg circle{fill:var(--loud)}
+.route-svg text{fill:var(--paper);font:700 10px var(--sans);letter-spacing:.18em}
+@media(max-width:760px){.route-svg{display:none}}
+.scrollcue{position:absolute;z-index:3;right:clamp(18px,4vw,56px);bottom:calc(clamp(22px,4vh,44px) + 118px);
+  writing-mode:vertical-rl;font-size:10px;font-weight:800;letter-spacing:.34em;text-transform:uppercase;color:var(--paper);opacity:.85}
+@media(max-width:760px){.scrollcue{display:none}}
+
+/* ---------- marquee ---------- */
+.marquee{border-block:1px solid var(--line);padding:16px 0;overflow:hidden;white-space:nowrap;background:var(--ink)}
+.marquee-track{display:inline-block;animation:slide 34s linear infinite}
+.marquee span{font-family:var(--serif);font-size:clamp(20px,2.6vw,34px);font-style:italic;margin:0 26px;color:var(--paper)}
+.marquee b{color:var(--loud);font-family:var(--sans);font-style:normal;font-size:14px;vertical-align:middle}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ---------- journey chapters ---------- */
+.journey{position:relative}
+.journey-head{padding:clamp(70px,11vh,130px) 0 10px}
+.journey-head h2{font-size:clamp(42px,6.4vw,92px);line-height:1.02;margin-top:16px;max-width:12ch}
+.journey-head h2 em{color:var(--loud)}
+.journey-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(24px,5vw,84px);align-items:start}
+.stage{position:sticky;top:0;height:100svh;padding:84px 0 34px;display:flex;flex-direction:column}
+.stage-frame{position:relative;flex:1;border-radius:22px;overflow:hidden;background:var(--stone)}
+.stage-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .9s ease,transform 1.4s ease}
+.stage-frame img.on{opacity:1;transform:scale(1)}
+.stage-chip{position:absolute;left:18px;bottom:18px;z-index:3;display:flex;gap:10px;flex-wrap:wrap}
+.chip{background:rgba(11,15,20,.78);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;
+  padding:8px 15px;font-size:13px;font-weight:700}
+.chip b{color:var(--loud)}
+.stage-route{display:flex;align-items:center;gap:16px;margin-top:20px}
+.stage-route .track{flex:1;height:2px;background:var(--line);position:relative;border-radius:2px}
+.stage-route .fill{position:absolute;inset:0 auto 0 0;width:12%;background:var(--loud);border-radius:2px;transition:width .7s ease}
+.stage-route .km{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
+.stage-route .km b{color:var(--loud)}
+.chapters{display:flex;flex-direction:column}
+.chapter{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:90px 0;opacity:.28;transition:opacity .6s}
+.chapter.on{opacity:1}
+.chapter .no{font-family:var(--serif);font-style:italic;font-size:20px;color:var(--loud)}
+.chapter h3{font-size:clamp(40px,4.6vw,68px);line-height:1.02;margin:14px 0 16px}
+.chapter p{margin:0 0 26px;font-size:17px;line-height:1.65;color:#cfd6dc;max-width:42ch}
+.chapter .meta{display:flex;flex-wrap:wrap;gap:8px 26px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:30px}
+.chapter .meta b{color:var(--paper)}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--loud);color:#fff;border:0;border-radius:999px;
+  padding:15px 28px;font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;align-self:flex-start}
+.btn:hover{background:#ff6d42}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--paper)}
+.btn.ghost:hover{border-color:var(--loud);color:var(--loud)}
+@media(max-width:900px){
+  .journey-grid{grid-template-columns:1fr;gap:0}
+  .stage{top:0;height:48svh;padding:66px 0 8px;z-index:2;background:var(--ink)}
+  .chapter{min-height:0;padding:44px 0 64px;opacity:1}
+  .chapters{padding-bottom:20px}
+}
+
+/* ---------- price story ---------- */
+.price-story{background:var(--stone);border-block:1px solid var(--line);padding:clamp(70px,11vh,130px) 0}
+.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,100px);align-items:center}
+.price-story h2{font-size:clamp(42px,6vw,84px);line-height:1.02;margin-top:16px}
+.price-story h2 em{color:var(--loud)}
+.price-story .lede{color:#cfd6dc;font-size:17px;line-height:1.65;max-width:44ch;margin:22px 0 0}
+.receipt{background:var(--ink);border:1px solid var(--line);border-radius:22px;padding:clamp(24px,3vw,40px)}
+.receipt .r-head{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding-bottom:18px;border-bottom:1px dashed var(--line)}
+.receipt .r-head b{font-family:var(--serif);font-size:24px;font-weight:400}
+.receipt .r-head span{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.r-line{display:flex;justify-content:space-between;gap:16px;padding:15px 0;border-bottom:1px solid rgba(242,237,228,.07);font-size:16px}
+.r-line span:first-child{color:#cfd6dc}
+.r-line.total{border-bottom:0;padding-top:20px;font-size:20px;font-weight:800}
+.r-line.total span:last-child{color:var(--loud)}
+.receipt .fine{color:var(--dim);font-size:13px;line-height:1.6;margin:14px 0 0}
+@media(max-width:900px){.price-grid{grid-template-columns:1fr}}
+
+/* ---------- stays ---------- */
+.stays{padding:clamp(70px,11vh,130px) 0 30px}
+.stays-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:22px}
+.stays-head h2{font-size:clamp(42px,6vw,84px);line-height:1.02;margin-top:16px}
+.stays-head h2 em{color:var(--loud)}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:36px 0 8px}
+.controls .searchbox{flex:1 1 280px;display:flex;align-items:center;gap:11px;background:var(--stone);
+  border:1px solid var(--line);border-radius:999px;padding:13px 20px}
+.controls .searchbox input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--paper);font:inherit;font-size:15px;font-weight:600}
+.controls .searchbox input::placeholder{color:var(--dim)}
+.controls select{background:var(--stone);border:1px solid var(--line);color:var(--paper);border-radius:999px;
+  padding:13px 18px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;outline:0}
+.cats{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 34px}
+.cat{background:none;border:1px solid var(--line);color:var(--paper);border-radius:999px;padding:10px 19px;
+  font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.cat:hover{border-color:var(--paper)}
+.cat.on{background:var(--loud);border-color:var(--loud);color:#fff}
+.result-count{font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-bottom:18px}
+.result-count b{color:var(--loud)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,2.6vw,36px)}
+.card{cursor:pointer;background:none;border:0;text-align:left;color:inherit;padding:0}
+.card .photo{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/3.1;background:var(--stone)}
+.card:first-child{grid-column:span 2}
+.card:first-child .photo{aspect-ratio:16/8.6}
+.card .photo img{width:100%;height:100%;object-fit:cover;transition:transform .8s ease}
+.card:hover .photo img{transform:scale(1.05)}
+.card .shade{position:absolute;inset:auto 0 0 0;height:46%;background:linear-gradient(180deg,transparent,rgba(11,15,20,.72))}
+.card .where{position:absolute;left:18px;bottom:14px;right:70px;z-index:2}
+.card .where .place{font-family:var(--serif);font-size:clamp(21px,2vw,28px);line-height:1.1}
+.card .where .name{font-size:13px;color:#e7e1d4;margin-top:3px}
+.heart{position:absolute;top:14px;right:14px;z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
+  background:rgba(11,15,20,.55);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:0}
+.heart svg path{fill:none;stroke:#fff;stroke-width:1.8}
+.heart.saved svg path{fill:var(--loud);stroke:var(--loud)}
+.favtag{position:absolute;top:16px;left:16px;z-index:3;background:var(--paper);color:var(--ink);border-radius:999px;
+  padding:6px 13px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.card .under{display:flex;justify-content:space-between;gap:14px;align-items:baseline;padding:15px 4px 0}
+.card .under .meta{color:var(--dim);font-size:14px;line-height:1.5}
+.card .under .meta .star{color:var(--loud);font-weight:800}
+.card .price{font-size:15px;color:var(--dim);white-space:nowrap}
+.card .price b{color:var(--paper);font-size:19px}
+.empty{grid-column:1/-1;text-align:center;padding:80px 20px;border:1px dashed var(--line);border-radius:22px}
+.empty h3{font-size:34px;margin-bottom:10px}
+.empty p{color:var(--dim);margin:0 0 24px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}.card:first-child{grid-column:span 2}}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.card:first-child{grid-column:span 1}.card:first-child .photo{aspect-ratio:4/3.1}}
+
+/* ---------- your atlas ---------- */
+.yours{padding:clamp(60px,9vh,110px) 0}
+.yours h2{font-size:clamp(38px,5vw,68px);margin-top:14px}
+.yours-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,44px);margin-top:40px}
+.panel{background:var(--stone);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,2.6vw,34px)}
+.panel h3{font-size:26px;margin-bottom:18px}
+.panel .none{color:var(--dim);font-size:15px;line-height:1.6;margin:0}
+.mini{display:flex;gap:15px;align-items:center;padding:12px 0;border-top:1px solid rgba(242,237,228,.08);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;color:inherit}
+.mini:first-of-type{border-top:0}
+.mini img{width:68px;height:68px;border-radius:14px;object-fit:cover;flex:none}
+.mini b{font-size:16px;display:block}
+.mini span{color:var(--dim);font-size:13.5px;line-height:1.55;display:block;margin-top:2px}
+.mini .tag{margin-left:auto;flex:none;background:rgba(255,90,45,.16);color:var(--loud);font-size:11px;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:6px 11px}
+@media(max-width:900px){.yours-grid{grid-template-columns:1fr}}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);padding:56px 0 44px;background:var(--stone)}
+footer .big{font-family:var(--serif);font-size:clamp(44px,8vw,118px);line-height:.95;text-transform:uppercase}
+footer .big i{font-style:normal;color:var(--loud)}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;margin-top:30px;color:var(--dim);font-size:13.5px;line-height:1.7}
+footer .row p{margin:0;max-width:56ch}
+
+/* ---------- detail overlay ---------- */
+.detail{position:fixed;inset:0;z-index:80;background:var(--ink);overflow-y:auto;display:none}
 .detail.on{display:block}
-.detail .wrap{max-width:430px;margin:0 auto;padding-bottom:120px}
-.gallery{position:relative;aspect-ratio:1/0.82;background:#eee}
-.gallery img{width:100%;height:100%;object-fit:cover;display:block}
-.gbtn{position:absolute;top:16px;width:34px;height:34px;border-radius:50%;border:0;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.2);z-index:2}
-.dbody{padding:22px 20px}
-.dbody h1{font-size:25px;margin:0 0 8px;line-height:1.2}
-.dmeta{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600}
-.dmeta .muted{color:var(--muted);font-weight:400}
-.dsub{color:var(--muted);font-size:15px;margin-top:4px}
-.hr{border:0;border-top:1px solid #ebebeb;margin:22px 0}
-.host{display:flex;align-items:center;gap:14px}
-.host .ava{width:48px;height:48px;border-radius:50%;background:#222;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
-.host b{font-size:16px}.host div div{color:var(--muted);font-size:14px;margin-top:2px}
-.perk{display:flex;gap:16px;padding:11px 0}
-.perk b{display:block;font-size:15px}
-.perk span{color:var(--muted);font-size:14px}
-.amen{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
-.amen div{display:flex;align-items:center;gap:12px;font-size:15px}
-.dbody h2{font-size:20px;margin:0 0 16px}
-.bookbox{border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.bookgrid{display:grid;grid-template-columns:1fr 1fr}
-.bookgrid label{padding:10px 12px;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
-.bookgrid label:first-child{border-right:1px solid var(--line)}
-.bookgrid input{border:0;outline:0;font:inherit;font-size:14px;width:100%;margin-top:2px;color:var(--ink)}
-.guests{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:12px}
-.guests b{font-size:14px;display:block}.guests span{color:var(--muted);font-size:13px}
-.stepper{display:flex;align-items:center;gap:12px}
-.stepper button{width:32px;height:32px;border-radius:50%;border:1px solid #b0b0b0;background:#fff;font-size:17px;cursor:pointer;color:var(--muted)}
-.stepper button:disabled{opacity:.3}
-.lines{margin-top:18px;font-size:15px}
-.lines div{display:flex;justify-content:space-between;padding:6px 0;color:#333}
-.lines .u{text-decoration:underline}
-.lines .total{border-top:1px solid #ebebeb;margin-top:10px;padding-top:14px;font-weight:700;color:var(--ink)}
-.reservebar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;background:#fff;border-top:1px solid #ebebeb;padding:14px 20px calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;z-index:55}
-.reservebar .p{font-size:16px}.reservebar .d{color:var(--muted);font-size:13px;text-decoration:underline;margin-top:2px}
-.reserve{background:linear-gradient(90deg,var(--brand2),var(--brand));color:#fff;border:0;border-radius:10px;padding:14px 30px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
-.confirm{text-align:center;padding:70px 30px}
-.confirm .ring{width:76px;height:76px;border-radius:50%;background:#e8f7ee;display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
-.confirm h1{font-size:26px;margin:0 0 10px}
-.confirm p{color:var(--muted);font-size:15px;line-height:1.6}
-.code{display:inline-block;background:#f7f7f7;border:1px dashed #ccc;border-radius:10px;padding:10px 18px;font-family:ui-monospace,monospace;font-weight:700;letter-spacing:.1em;margin:14px 0 24px}
-.trip{display:flex;gap:14px;border:1px solid #ebebeb;border-radius:14px;padding:12px;margin-bottom:14px;align-items:center}
-.trip img{width:76px;height:76px;border-radius:10px;object-fit:cover}
-.trip b{font-size:15px}.trip div div{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.5}
-.confirmed{margin-left:auto;flex:none;background:#e8f7ee;color:#137333;font-size:12px;font-weight:700;border-radius:999px;padding:5px 10px}
+.d-top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:14px;
+  padding:16px clamp(18px,4vw,56px);background:rgba(11,15,20,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.d-back{white-space:nowrap;display:inline-flex;gap:9px;align-items:center;background:none;border:1px solid var(--line);color:var(--paper);
+  border-radius:999px;padding:10px 18px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.d-back:hover{border-color:var(--loud);color:var(--loud)}
+.d-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:clamp(26px,4.5vw,72px);padding:34px 0 90px;align-items:start}
+.gallery{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:16/10.5;background:var(--stone)}
+.gallery img{width:100%;height:100%;object-fit:cover}
+.g-nav{position:absolute;bottom:16px;right:16px;display:flex;gap:9px;z-index:3}
+.g-nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(11,15,20,.65);
+  color:#fff;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.g-dots{position:absolute;bottom:22px;left:20px;display:flex;gap:6px;z-index:3}
+.g-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45)}
+.g-dots i.on{background:var(--loud);width:22px;border-radius:99px}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.thumbs button{border:2px solid transparent;border-radius:14px;overflow:hidden;padding:0;background:none;aspect-ratio:16/9}
+.thumbs button.on{border-color:var(--loud)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.d-info h2{font-size:clamp(38px,4.6vw,64px);line-height:1.04;margin:14px 0 14px}
+.d-meta{display:flex;flex-wrap:wrap;gap:8px 24px;color:var(--dim);font-size:14.5px;font-weight:600}
+.d-meta b{color:var(--paper)}
+.d-meta .star{color:var(--loud)}
+.hostrow{display:flex;align-items:center;gap:15px;margin:28px 0;padding:22px 0;border-block:1px solid var(--line)}
+.ava{width:52px;height:52px;border-radius:50%;background:var(--loud);color:#fff;display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:23px;flex:none}
+.hostrow b{font-size:16.5px;display:block}
+.hostrow span{color:var(--dim);font-size:14px}
+.amen{display:grid;grid-template-columns:1fr 1fr;gap:15px 22px;margin:8px 0 6px}
+.amen div{display:flex;gap:12px;align-items:center;font-size:15px;color:#e7e1d4}
+.amen svg{flex:none}
+.d-info h3.sec{font-size:27px;margin:34px 0 18px}
+.book{position:sticky;top:96px;background:var(--stone);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,2.4vw,32px)}
+.book .b-price{font-size:16px;color:var(--dim);margin-bottom:20px}
+.book .b-price b{font-family:var(--serif);font-size:38px;color:var(--paper);font-weight:400}
+.book .dates{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.book .dates label{padding:12px 15px;font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+.book .dates label:first-child{border-right:1px solid var(--line)}
+.book .dates input{display:block;width:100%;background:none;border:0;outline:0;color:var(--paper);font:inherit;
+  font-size:14.5px;font-weight:700;margin-top:4px;color-scheme:dark}
+.guests{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 2px;border-bottom:1px solid var(--line)}
+.guests b{display:block;font-size:15px}
+.guests span{color:var(--dim);font-size:13.5px}
+.stepper{display:flex;align-items:center;gap:13px}
+.stepper button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--paper);font-size:18px;line-height:1}
+.stepper button:disabled{opacity:.3;cursor:default}
+.stepper output{font-weight:800;min-width:16px;text-align:center}
+.lines{margin-top:8px}
+.lines div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;font-size:15px;color:#cfd6dc}
+.lines .total{border-top:1px dashed var(--line);margin-top:10px;padding-top:17px;font-weight:800;color:var(--paper);font-size:17px}
+.lines .total span:last-child{color:var(--loud)}
+.reserve{width:100%;margin-top:20px;background:var(--loud);color:#fff;border:0;border-radius:999px;padding:18px;
+  font-size:13px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+.reserve:hover{background:#ff6d42}
+.book .fine{color:var(--dim);font-size:12.5px;text-align:center;line-height:1.6;margin:14px 0 0}
+.confirm{max-width:720px;margin:0 auto;padding:clamp(50px,10vh,110px) 24px 90px;text-align:center}
+.confirm .ring{width:84px;height:84px;border-radius:50%;border:2px solid var(--loud);display:flex;align-items:center;justify-content:center;margin:0 auto 28px}
+.confirm h2{font-size:clamp(40px,6vw,68px);line-height:1.05}
+.confirm h2 em{color:var(--loud)}
+.confirm p{color:#cfd6dc;font-size:17px;line-height:1.7;margin:20px auto 6px;max-width:46ch}
+.confirm .code{display:inline-block;border:1px dashed var(--loud);color:var(--loud);border-radius:12px;
+  padding:12px 22px;font-family:ui-monospace,Menlo,monospace;font-weight:700;letter-spacing:.16em;margin:22px 0 34px}
+.confirm .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+@media(max-width:640px){.d-top .eyebrow{letter-spacing:.14em;text-align:right}}
+@media(max-width:980px){
+  .d-grid{grid-template-columns:1fr}
+  .book{position:static}
+  .gallery{aspect-ratio:4/3}
+}
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .9s ease,transform .9s ease}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
 </style>
 </head>
 <body>
-<div class="phone">
-  <header id="hdr">
-    <div class="searchpill">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-      <div style="flex:1;min-width:0">
-        <input id="q" type="search" placeholder="Where to?" autocomplete="off">
-        <div class="searchsub">Any week · Add guests</div>
-      </div>
-      <button class="filterbtn" aria-label="Sort by price" onclick="cycleSort()">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
-      </button>
+
+<nav id="nav">
+  <a class="logo" href="#top">ATLAS<i>°</i>GO</a>
+  <div class="navlinks">
+    <a href="#journey">Journey</a>
+    <a href="#stays">Stays</a>
+    <a href="#yours">Saved<span class="count" id="savedCount" hidden>0</span></a>
+    <a href="#yours">Trips<span class="count" id="tripCount" hidden>0</span></a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-media"><img id="heroImg" src="/sites/atlas-go/assets/extra1.jpg" alt="Glass house above the surf in Malibu"></div>
+  <div class="hero-shade"></div>
+  <svg class="route-svg" viewBox="0 0 320 240" aria-hidden="true">
+    <path id="routePath" d="M14 214 C 90 150, 70 96, 150 92 S 262 60, 300 22"/>
+    <circle cx="14" cy="214" r="5"/><circle cx="150" cy="92" r="4"/><circle cx="300" cy="22" r="6"/>
+    <text x="24" y="232">HOME</text><text x="238" y="16">MALIBU</text>
+  </svg>
+  <div class="hero-inner">
+    <div class="eyebrow">Stays worth the trip</div>
+    <h1>Go<span class="thin">farther<span class="dot">.</span></span></h1>
+    <div class="hero-sub">
+      <p>Sleep on the sand, under the peaks, beside still water. Eight homes, one honest total — no surprises at checkout.</p>
+      <div class="coords">34.03° N · 118.78° W<br><b>Malibu</b> — from $612 CAD / night</div>
     </div>
-    <nav class="cats" id="cats"></nav>
-  </header>
-  <main>
-    <section class="screen on" id="scr-explore"><div id="list"></div>
-      <p class="note">Atlas Go is a design reference on BITON. Listings, prices and ratings are sample data — no real booking happens here.</p>
-    </section>
-    <section class="screen" id="scr-saved"><h2 class="page">Wishlists</h2><div id="savedList"></div></section>
-    <section class="screen" id="scr-trips"><h2 class="page">Trips</h2><div id="tripList"></div></section>
-  </main>
-  <nav class="tabbar" id="tabbar"></nav>
-</div>
-<div class="detail" id="detail"></div>
+  </div>
+  <form class="searchbar" id="heroSearch">
+    <div class="field"><label for="hq">Where to</label>
+      <input id="hq" type="search" placeholder="Banff, Bali, Marrakech…" autocomplete="off"></div>
+    <div class="field"><label for="hcat">Landscape</label>
+      <select id="hcat"><option>All</option><option>Beach</option><option>Mountains</option><option>City</option><option>Desert</option><option>Lake</option></select></div>
+    <div class="field"><label for="hguests">Guests</label>
+      <select id="hguests"><option value="1">1 guest</option><option value="2" selected>2 guests</option><option value="4">4 guests</option><option value="6">6+ guests</option></select></div>
+    <button class="go" type="submit">Search</button>
+  </form>
+  <div class="scrollcue">Scroll the journey</div>
+</header>
+
+<div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+
+<section class="journey" id="journey">
+  <div class="wrap">
+    <div class="journey-head reveal">
+      <div class="eyebrow">Chapter by chapter</div>
+      <h2>The route is the <em>point.</em></h2>
+    </div>
+    <div class="journey-grid">
+      <div class="stage">
+        <div class="stage-frame" id="stageFrame"></div>
+        <div class="stage-route">
+          <span class="km">Route</span>
+          <div class="track"><div class="fill" id="routeFill"></div></div>
+          <span class="km"><b id="routeKm">4,182</b> km from home</span>
+        </div>
+      </div>
+      <div class="chapters" id="chapters"></div>
+    </div>
+  </div>
+</section>
+
+<section class="price-story">
+  <div class="wrap price-grid">
+    <div class="reveal">
+      <div class="eyebrow">No fine-print games</div>
+      <h2>The total you see is the total <em>you pay.</em></h2>
+      <p class="lede">Every stay shows its full price before you reserve — nights, cleaning, service and tax, in Canadian dollars. The number never grows at the last step.</p>
+    </div>
+    <div class="receipt reveal" aria-label="Example price breakdown">
+      <div class="r-head"><b>Timber cabin, Banff</b><span>5 nights</span></div>
+      <div class="r-line"><span>$248 CAD × 5 nights</span><span>$1,240 CAD</span></div>
+      <div class="r-line"><span>Cleaning fee</span><span>$65 CAD</span></div>
+      <div class="r-line"><span>Atlas Go service fee</span><span>$149 CAD</span></div>
+      <div class="r-line"><span>Taxes</span><span>$189 CAD</span></div>
+      <div class="r-line total"><span>Total (CAD)</span><span>$1,643 CAD</span></div>
+      <p class="fine">Free cancellation for 48 hours on every stay. Sample listing — this is a design reference, no real booking happens here.</p>
+    </div>
+  </div>
+</section>
+
+<section class="stays" id="stays">
+  <div class="wrap">
+    <div class="stays-head reveal">
+      <div>
+        <div class="eyebrow">All eight stays</div>
+        <h2>Pick a <em>horizon.</em></h2>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="searchbox">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff5a2d" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="q" type="search" placeholder="Search a place, a stay, a landscape…" autocomplete="off" aria-label="Search stays">
+      </div>
+      <select id="sort" aria-label="Sort stays">
+        <option value="0">Sort · Featured</option>
+        <option value="1">Price · Low to high</option>
+        <option value="2">Price · High to low</option>
+        <option value="3">Rating · Highest first</option>
+      </select>
+    </div>
+    <div class="cats" id="cats"></div>
+    <div class="result-count" id="resultCount"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="yours" id="yours">
+  <div class="wrap">
+    <div class="eyebrow reveal">Your atlas</div>
+    <h2 class="reveal">Saved places, booked roads.</h2>
+    <div class="yours-grid">
+      <div class="panel"><h3>Saved</h3><div id="savedList"></div></div>
+      <div class="panel"><h3>Trips</h3><div id="tripList"></div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="big">Atlas<i>°</i>Go</div>
+    <div class="row">
+      <p>Atlas Go is a design reference on BITON. Listings, prices and ratings are sample data in CAD — no real booking, payment or travel happens here.</p>
+      <p>Coast · Peaks · Desert · Still water · Old cities</p>
+    </div>
+  </div>
+</footer>
+
+<div class="detail" id="detail" role="dialog" aria-modal="true"></div>
+
 <script>
-const A='/categories/mobile-apps/assets/atlas/';
+const A='/sites/atlas-go/assets/';
 const STAYS=[
- {id:1,img:A+'stay1.jpg',gal:[A+'stay1.jpg',A+'extra1.jpg',A+'stay8.jpg'],title:'Malibu, California',name:'Glass house on the sand',cat:'Beach',host:'Maya',km:'4,182 kilometres away',dates:'Dec 20 – 25',price:612,rating:'4.97',fav:true,beds:'3 bedrooms · 4 beds · 2 baths',max:6,amen:['Beach access','Ocean view','Fast wifi','Kitchen','Free parking','Hot tub']},
- {id:2,img:A+'stay2.jpg',gal:[A+'stay2.jpg',A+'extra2.jpg',A+'stay7.jpg'],title:'Banff, Alberta',name:'Timber cabin under the peaks',cat:'Mountains',host:'Jonas',km:'2,914 kilometres away',dates:'Jan 9 – 14',price:248,rating:'4.92',fav:true,beds:'2 bedrooms · 3 beds · 1 bath',max:5,amen:['Mountain view','Wood stove','Fast wifi','Kitchen','Free parking','Ski-in access']},
- {id:3,img:A+'stay3.jpg',gal:[A+'stay3.jpg',A+'extra3.jpg',A+'stay1.jpg'],title:'Toronto, Ontario',name:'Skyline corner suite, 38th floor',cat:'City',host:'Priya',km:'182 kilometres away',dates:'Dec 18 – 21',price:189,rating:'4.88',fav:false,beds:'1 bedroom · 2 beds · 1 bath',max:4,amen:['City skyline view','Fast wifi','Workspace','Gym','Kitchen','Washer']},
- {id:4,img:A+'stay4.jpg',gal:[A+'stay4.jpg',A+'extra4.jpg',A+'stay6.jpg'],title:'Scottsdale, Arizona',name:'Desert villa, infinity edge pool',cat:'Desert',host:'Sofia',km:'3,204 kilometres away',dates:'Feb 2 – 7',price:431,rating:'4.95',fav:true,beds:'4 bedrooms · 5 beds · 3 baths',max:8,amen:['Private pool','Desert view','Fast wifi','Kitchen','Free parking','Fire pit']},
- {id:5,img:A+'stay5.jpg',gal:[A+'stay5.jpg',A+'stay2.jpg',A+'extra2.jpg'],title:'Muskoka, Ontario',name:'Quiet dock on glassy water',cat:'Lake',host:'Erik',km:'312 kilometres away',dates:'Dec 27 – Jan 1',price:276,rating:'4.94',fav:false,beds:'3 bedrooms · 4 beds · 2 baths',max:7,amen:['Lake access','Canoe included','Fast wifi','Kitchen','Free parking','Fire pit']},
- {id:6,img:A+'stay6.jpg',gal:[A+'stay6.jpg',A+'extra5.jpg',A+'stay4.jpg'],title:'Marrakech, Morocco',name:'Riad courtyard with plunge pool',cat:'City',host:'Yasmine',km:'6,540 kilometres away',dates:'Mar 6 – 11',price:164,rating:'4.91',fav:true,beds:'5 bedrooms · 6 beds · 4 baths',max:10,amen:['Courtyard pool','Breakfast included','Fast wifi','Kitchen','Air conditioning','Rooftop terrace']},
- {id:7,img:A+'stay7.jpg',gal:[A+'stay7.jpg',A+'stay2.jpg',A+'extra2.jpg'],title:'Zermatt, Switzerland',name:'Snowed-in chalet, Matterhorn side',cat:'Mountains',host:'Lukas',km:'6,118 kilometres away',dates:'Jan 16 – 21',price:538,rating:'4.98',fav:true,beds:'4 bedrooms · 6 beds · 3 baths',max:9,amen:['Mountain view','Fireplace','Fast wifi','Kitchen','Ski storage','Sauna']},
- {id:8,img:A+'stay8.jpg',gal:[A+'stay8.jpg',A+'extra6.jpg',A+'extra1.jpg'],title:'Ubud, Bali',name:'Jungle villa, 20-metre lap pool',cat:'Beach',host:'Ayu',km:'14,902 kilometres away',dates:'Apr 3 – 10',price:142,rating:'4.93',fav:false,beds:'3 bedrooms · 3 beds · 3 baths',max:6,amen:['Private pool','Garden view','Fast wifi','Kitchen','Air conditioning','Daily cleaning']}
+ {id:1,img:A+'stay1.jpg',gal:[A+'stay1.jpg',A+'extra1.jpg',A+'stay8.jpg'],title:'Malibu, California',name:'Glass house on the sand',cat:'Beach',host:'Maya',km:4182,dates:'Dec 20 – 25',price:612,rating:'4.97',fav:true,beds:'3 bedrooms · 4 beds · 2 baths',max:6,amen:['Beach access','Ocean view','Fast wifi','Kitchen','Free parking','Hot tub']},
+ {id:2,img:A+'stay2.jpg',gal:[A+'stay2.jpg',A+'extra2.jpg',A+'stay7.jpg'],title:'Banff, Alberta',name:'Timber cabin under the peaks',cat:'Mountains',host:'Jonas',km:2914,dates:'Jan 9 – 14',price:248,rating:'4.92',fav:true,beds:'2 bedrooms · 3 beds · 1 bath',max:5,amen:['Mountain view','Wood stove','Fast wifi','Kitchen','Free parking','Ski-in access']},
+ {id:3,img:A+'stay3.jpg',gal:[A+'stay3.jpg',A+'extra3.jpg',A+'stay1.jpg'],title:'Toronto, Ontario',name:'Skyline corner suite, 38th floor',cat:'City',host:'Priya',km:182,dates:'Dec 18 – 21',price:189,rating:'4.88',fav:false,beds:'1 bedroom · 2 beds · 1 bath',max:4,amen:['City skyline view','Fast wifi','Workspace','Gym','Kitchen','Washer']},
+ {id:4,img:A+'stay4.jpg',gal:[A+'stay4.jpg',A+'extra4.jpg',A+'stay6.jpg'],title:'Scottsdale, Arizona',name:'Desert villa, infinity edge pool',cat:'Desert',host:'Sofia',km:3204,dates:'Feb 2 – 7',price:431,rating:'4.95',fav:true,beds:'4 bedrooms · 5 beds · 3 baths',max:8,amen:['Private pool','Desert view','Fast wifi','Kitchen','Free parking','Fire pit']},
+ {id:5,img:A+'stay5.jpg',gal:[A+'stay5.jpg',A+'stay2.jpg',A+'extra2.jpg'],title:'Muskoka, Ontario',name:'Quiet dock on glassy water',cat:'Lake',host:'Erik',km:312,dates:'Dec 27 – Jan 1',price:276,rating:'4.94',fav:false,beds:'3 bedrooms · 4 beds · 2 baths',max:7,amen:['Lake access','Canoe included','Fast wifi','Kitchen','Free parking','Fire pit']},
+ {id:6,img:A+'stay6.jpg',gal:[A+'stay6.jpg',A+'extra5.jpg',A+'stay4.jpg'],title:'Marrakech, Morocco',name:'Riad courtyard with plunge pool',cat:'City',host:'Yasmine',km:6540,dates:'Mar 6 – 11',price:164,rating:'4.91',fav:true,beds:'5 bedrooms · 6 beds · 4 baths',max:10,amen:['Courtyard pool','Breakfast included','Fast wifi','Kitchen','Air conditioning','Rooftop terrace']},
+ {id:7,img:A+'stay7.jpg',gal:[A+'stay7.jpg',A+'stay2.jpg',A+'extra2.jpg'],title:'Zermatt, Switzerland',name:'Snowed-in chalet, Matterhorn side',cat:'Mountains',host:'Lukas',km:6118,dates:'Jan 16 – 21',price:538,rating:'4.98',fav:true,beds:'4 bedrooms · 6 beds · 3 baths',max:9,amen:['Mountain view','Fireplace','Fast wifi','Kitchen','Ski storage','Sauna']},
+ {id:8,img:A+'stay8.jpg',gal:[A+'stay8.jpg',A+'extra6.jpg',A+'extra1.jpg'],title:'Ubud, Bali',name:'Jungle villa, 20-metre lap pool',cat:'Beach',host:'Ayu',km:14902,dates:'Apr 3 – 10',price:142,rating:'4.93',fav:false,beds:'3 bedrooms · 3 beds · 3 baths',max:6,amen:['Private pool','Garden view','Fast wifi','Kitchen','Air conditioning','Daily cleaning']}
 ];
-const CATS=[['All','M4 12a8 8 0 1 0 16 0 8 8 0 0 0-16 0Zm0 0h16M12 4c2.5 2.3 3.8 5 3.8 8S14.5 17.7 12 20c-2.5-2.3-3.8-5-3.8-8S9.5 6.3 12 4Z'],
-['Beach','M3 18c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0M3 21c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0M12 15V6m0 0C10 4 7.5 3.4 5 4c1.8.8 3 2 3.6 3.6C9.4 6 10.6 5.4 12 6Zm0 0c2-2 4.5-2.6 7-2-1.8.8-3 2-3.6 3.6C14.6 6 13.4 5.4 12 6Z'],
-['Mountains','m3 19 6-11 4 6 3-4 5 9H3Z'],
-['City','M5 21V8h6v13M11 21V4h8v17M3 21h18M8 12h.01M8 16h.01M15 8h.01M15 12h.01M15 16h.01'],
-['Desert','M12 21v-8m0 0c-2.5 0-4-1.8-4-4V6m4 7c2.5 0 4-1.8 4-4V6'],
-['Lake','M3 16c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0M3 20c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0M6 13l6-8 6 8H6Z']];
-const AMEN_ICON={'Beach access':'M3 18c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0M12 15V6','Ocean view':'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z','Fast wifi':'M2.5 9a15 15 0 0 1 19 0M5.5 12.5a10 10 0 0 1 13 0M8.6 16a5.5 5.5 0 0 1 6.8 0M12 19.5h.01','Kitchen':'M6 3v7a2 2 0 0 0 2 2v9M10 3v4a2 2 0 0 1-2 2M17 3c-1.7 1-2.5 3-2.5 5.5S15.8 13 17 13v8','Free parking':'M5 21V4h7a5 5 0 0 1 0 10H5','Hot tub':'M4 12h16v2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-2Z','Mountain view':'m3 19 6-11 4 6 3-4 5 9H3Z','Wood stove':'M7 21V10h10v11M12 17.5c1.8-1.4 1.8-3.4 0-5-1.8 1.6-1.8 3.6 0 5Z','Ski-in access':'M4 20 20 6M7 17l-1.5 2.5M14 10l-1.5 2.5','City skyline view':'M5 21V8h6v13M11 21V4h8v17M3 21h18','Workspace':'M4 5h16v11H4zM2 20h20','Gym':'M7 8v8M17 8v8M4 10v4M20 10v4M7 12h10','Washer':'M5 3h14v18H5zM12 17a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Z','Private pool':'M3 18c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0M8 15V6a2 2 0 0 1 4 0M14 15V6a2 2 0 0 1 4 0','Desert view':'M12 21v-8m0 0c-2.5 0-4-1.8-4-4V6m4 7c2.5 0 4-1.8 4-4V6','Fire pit':'M12 3c2 3.5 5 5.5 5 9a5 5 0 0 1-10 0c0-3.5 3-5.5 5-9Z','Lake access':'M3 16c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0M6 13l6-8 6 8H6Z','Canoe included':'M3 15h18l-2.5 4h-13L3 15Zm9-9v9','Courtyard pool':'M3 18c2.5-1.6 5-1.6 7.5 0s5 1.6 7.5 0M6 15V5m12 10V5M6 5h12','Breakfast included':'M4 17h16M5 17a7 7 0 0 1 14 0M12 8V6','Air conditioning':'M12 3v18M5 7l14 10M19 7L5 17','Rooftop terrace':'M4 21V10l8-6 8 6v11M9 21v-6h6v6','Fireplace':'M5 21V5h14v16M12 17.5c1.8-1.4 1.8-3.4 0-5-1.8 1.6-1.8 3.6 0 5Z','Ski storage':'M6 21 18 4M9 21 21 4','Sauna':'M5 21V8a7 7 0 0 1 14 0v13M9 21v-6a3 3 0 0 1 6 0v6','Garden view':'M12 21v-8m0 0c0-4-3-6-7-6 0 4 3 6 7 6Zm0 0c0-4 3-6 7-6 0 4-3 6-7 6Z','Daily cleaning':'m5 19 9-9m3-5 2 2-2.5 2.5-2-2L17 5Z'};
+const CHAPTERS=[
+ {stay:1,no:'Chapter 01 — Coast',head:'Wake to the surf.',body:'Glass walls, wet sand, coffee with the tide coming in. The Pacific does the talking here — you just listen.',img:A+'extra1.jpg'},
+ {stay:2,no:'Chapter 02 — Peaks',head:'Timber, smoke, silence.',body:'A cabin at the foot of the Rockies, wood stove lit, peaks holding the last of the light. Cold air, warm rooms.',img:A+'extra2.jpg'},
+ {stay:5,no:'Chapter 03 — Still water',head:'The dock at first light.',body:'Mist on glassy water, a canoe waiting, nobody else awake. Muskoka mornings are a whole itinerary by themselves.',img:A+'stay5.jpg'},
+ {stay:6,no:'Chapter 04 — Old city',head:'A courtyard of shade.',body:'Behind a plain door in the medina: tile, water, orange trees. Marrakech outside, quiet inside.',img:A+'extra5.jpg'}
+];
+const CATS=['All','Beach','Mountains','City','Desert','Lake'];
 const $=s=>document.querySelector(s);
 const money=n=>'$'+n.toLocaleString('en-CA');
-let cat='All',sortMode=0,saved=new Set(JSON.parse(localStorage.getItem('atlas-saved')||'[]')),
-    trips=JSON.parse(localStorage.getItem('atlas-trips')||'[]'),tab='explore',cur=null,guests=2,galIdx=0;
-const heartSvg='<svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8Z"/></svg>';
-const starSvg='<svg width="14" height="14" viewBox="0 0 24 24" fill="#222"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z"/></svg>';
-function card(s){return `<article class="card" onclick="openStay(${s.id})">
- <div class="photo"><img src="${s.img}" alt="${s.name}" loading="lazy">
- ${s.fav?'<div class="guestfav">Guest favourite</div>':''}
- <button class="heart ${saved.has(s.id)?'saved':''}" aria-label="Save" onclick="event.stopPropagation();toggleSave(${s.id})">${heartSvg}</button>
- <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
- <div class="row1"><h3>${s.title}</h3><div class="rating">${starSvg}${s.rating}</div></div>
- <div class="sub">${s.km}<br>${s.dates}</div>
- <div class="price"><b>${money(s.price)} CAD</b> night</div></article>`}
-function renderCats(){$('#cats').innerHTML=CATS.map(([n,p])=>`<button class="cat ${cat===n?'on':''}" onclick="setCat('${n}')">
- <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg><span>${n}</span></button>`).join('')}
-function setCat(c){cat=c;renderCats();renderList()}
-function cycleSort(){sortMode=(sortMode+1)%3;renderList()}
-function visible(){const q=$('#q').value.trim().toLowerCase();
- let v=STAYS.filter(s=>(cat==='All'||s.cat===cat)&&(!q||(s.title+' '+s.name+' '+s.cat).toLowerCase().includes(q)));
- if(sortMode===1)v=[...v].sort((a,b)=>a.price-b.price);
- if(sortMode===2)v=[...v].sort((a,b)=>b.price-a.price);
- return v}
-function renderList(){const v=visible();
- $('#list').innerHTML=v.length?v.map(card).join(''):'<div class="empty"><b>No stays match</b>Try another place or category.</div>'}
-function renderSaved(){const v=STAYS.filter(s=>saved.has(s.id));
- $('#savedList').innerHTML=v.length?v.map(card).join(''):'<div class="empty"><b>Nothing saved yet</b>Tap the heart on a stay and it lands here.</div>'}
-function renderTrips(){$('#tripList').innerHTML=trips.length?trips.map(t=>{const s=STAYS.find(x=>x.id===t.id);
- return `<div class="trip"><img src="${s.img}" alt=""><div><b>${s.title}</b><div>${t.dates} · ${t.guests} guest${t.guests>1?'s':''}<br>${money(t.total)} CAD · ${t.code}</div></div><span class="confirmed">Confirmed</span></div>`}).join('')
- :'<div class="empty"><b>No trips booked</b>When you reserve a stay, it shows up here.</div>'}
-const TABS=[['explore','Explore','M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12Zm4.5 10.5L20 20'],
-['saved','Wishlists','M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8Z'],
-['trips','Trips','M4 7h16v13H4zM9 7V5a3 3 0 0 1 6 0v2M4 12h16']];
-function renderTabs(){$('#tabbar').innerHTML=TABS.map(([id,label,p])=>{
- const badge=id==='saved'&&saved.size?`<span class="badge">${saved.size}</span>`:id==='trips'&&trips.length?`<span class="badge">${trips.length}</span>`:'';
- return `<button class="${tab===id?'on':''}" onclick="setTab('${id}')">${badge}
- <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>${label}</button>`}).join('')}
-function setTab(t){tab=t;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
- $('#scr-'+t).classList.add('on');$('#hdr').style.display=t==='explore'?'':'none';
- renderTabs();window.scrollTo(0,0)}
-function toggleSave(id){saved.has(id)?saved.delete(id):saved.add(id);
- localStorage.setItem('atlas-saved',JSON.stringify([...saved]));renderList();renderSaved();renderTabs();
- const b=document.querySelector('#detail .heart');if(b&&cur&&cur.id===id)b.classList.toggle('saved',saved.has(id))}
-const fmt=d=>d.toLocaleDateString('en-CA',{month:'short',day:'numeric'});
-function openStay(id){cur=STAYS.find(s=>s.id===id);guests=2;galIdx=0;
- const ci=new Date(Date.now()+7*864e5),co=new Date(Date.now()+12*864e5),iso=d=>d.toISOString().slice(0,10);
- $('#detail').innerHTML=`<div class="wrap">
-  <div class="gallery"><img id="galImg" src="${cur.gal[0]}" alt="${cur.name}">
-   <button class="gbtn" style="left:16px" aria-label="Back" onclick="closeDetail()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button>
-   <button class="heart ${saved.has(cur.id)?'saved':''}" style="top:16px;right:16px" aria-label="Save" onclick="toggleSave(${cur.id})">${heartSvg}</button>
-   <div class="dots" id="galDots">${cur.gal.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div>
-   <button class="gbtn" style="right:16px;top:auto;bottom:16px" aria-label="Next photo" onclick="nextPhoto()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.4"><path d="m9 5 7 7-7 7"/></svg></button>
-  </div>
-  <div class="dbody">
-   <h1>${cur.name}</h1>
-   <div class="dmeta">${starSvg} ${cur.rating} <span class="muted">· ${cur.fav?'Guest favourite · ':''}${cur.title}</span></div>
-   <div class="dsub">${cur.beds}</div>
-   <hr class="hr">
-   <div class="host"><div class="ava">${cur.host[0]}</div><div><b>Hosted by ${cur.host}</b><div>Superhost · 6 years hosting</div></div></div>
-   <hr class="hr">
-   <div class="perk"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.7"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/></svg><div><b>Free cancellation for 48 hours</b><span>Get a full refund if you change your mind.</span></div></div>
-   <div class="perk"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.7"><path d="M5 12.5a10 10 0 0 1 14 0M8.6 16a5.5 5.5 0 0 1 6.8 0M12 19.5h.01"/></svg><div><b>Fast wifi</b><span>At 480 Mbps, you can take video calls and stream.</span></div></div>
-   <div class="perk"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.7"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg><div><b>Entire place</b><span>You'll have the whole home to yourself.</span></div></div>
-   <hr class="hr">
-   <h2>What this place offers</h2>
-   <div class="amen">${cur.amen.map(a=>`<div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${AMEN_ICON[a]||AMEN_ICON['Fast wifi']}"/></svg>${a}</div>`).join('')}</div>
-   <hr class="hr">
-   <h2>Your trip</h2>
-   <div class="bookbox"><div class="bookgrid">
-     <label>Check-in<input type="date" id="ci" value="${iso(ci)}" onchange="calc()"></label>
-     <label>Checkout<input type="date" id="co" value="${iso(co)}" onchange="calc()"></label>
+const heartSvg='<svg width="19" height="19" viewBox="0 0 24 24"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8Z"/></svg>';
+const checkSvg='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ff5a2d" stroke-width="2.6" stroke-linecap="round"><path d="m4.5 12.5 5 5 10-11"/></svg>';
+let cat='All',minGuests=1,
+    saved=new Set(JSON.parse(localStorage.getItem('atlas-saved')||'[]')),
+    trips=JSON.parse(localStorage.getItem('atlas-trips')||'[]'),
+    cur=null,guests=2,galIdx=0;
+
+/* marquee */
+const places=STAYS.map(s=>s.title.split(',')[0]);
+$('#marquee').innerHTML=(places.map(p=>`<span>${p}</span><b>◆</b>`).join('')).repeat(2);
+
+/* nav solid + hero parallax */
+const nav=$('#nav'),heroImg=$('#heroImg');
+let ticking=false;
+addEventListener('scroll',()=>{
+  nav.classList.toggle('solid',scrollY>40);
+  if(!ticking){ticking=true;requestAnimationFrame(()=>{
+    if(scrollY<innerHeight)heroImg.style.transform=`translateY(${scrollY*.22}px) scale(1.04)`;
+    ticking=false;});}
+},{passive:true});
+
+/* reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* journey chapters */
+$('#stageFrame').innerHTML=CHAPTERS.map((c,i)=>{
+  const s=STAYS.find(x=>x.id===c.stay);
+  return `<img src="${c.img}" alt="${s.name}" data-ch="${i}" class="${i===0?'on':''}">`;
+}).join('')+`<div class="stage-chip"><span class="chip" id="stagePlace"></span><span class="chip" id="stagePrice"></span></div>`;
+$('#chapters').innerHTML=CHAPTERS.map((c,i)=>{
+  const s=STAYS.find(x=>x.id===c.stay);
+  return `<article class="chapter ${i===0?'on':''}" data-ch="${i}">
+    <div class="no">${c.no}</div><h3>${c.head}</h3><p>${c.body}</p>
+    <div class="meta"><span><b>${s.title}</b></span><span>${s.km.toLocaleString('en-CA')} km away</span><span>★ ${s.rating}</span><span><b>${money(s.price)} CAD</b> / night</span></div>
+    <button class="btn" onclick="openStay(${s.id})">View this stay
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12h15m-6-7 7 7-7 7"/></svg></button>
+  </article>`;
+}).join('');
+function setChapter(i){
+  document.querySelectorAll('#stageFrame img').forEach(im=>im.classList.toggle('on',+im.dataset.ch===i));
+  document.querySelectorAll('.chapter').forEach(ch=>ch.classList.toggle('on',+ch.dataset.ch===i));
+  const s=STAYS.find(x=>x.id===CHAPTERS[i].stay);
+  $('#stagePlace').textContent=s.title;
+  $('#stagePrice').innerHTML=`<b>${money(s.price)} CAD</b> / night`;
+  $('#routeKm').textContent=s.km.toLocaleString('en-CA');
+  $('#routeFill').style.width=((i+1)/CHAPTERS.length*100)+'%';
+}
+setChapter(0);
+const chIo=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting)setChapter(+e.target.dataset.ch);
+}),{rootMargin:'-42% 0px -42% 0px'});
+document.querySelectorAll('.chapter').forEach(el=>chIo.observe(el));
+
+/* stays grid */
+function renderCats(){
+  $('#cats').innerHTML=CATS.map(c=>`<button class="cat ${cat===c?'on':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+}
+function setCat(c){cat=c;$('#hcat').value=c;renderCats();renderGrid();}
+function visible(){
+  const q=$('#q').value.trim().toLowerCase(),sort=+$('#sort').value;
+  let v=STAYS.filter(s=>(cat==='All'||s.cat===cat)&&s.max>=minGuests&&
+    (!q||(s.title+' '+s.name+' '+s.cat).toLowerCase().includes(q)));
+  if(sort===1)v=[...v].sort((a,b)=>a.price-b.price);
+  if(sort===2)v=[...v].sort((a,b)=>b.price-a.price);
+  if(sort===3)v=[...v].sort((a,b)=>b.rating-a.rating);
+  return v;
+}
+function card(s){
+  return `<article class="card" onclick="openStay(${s.id})" tabindex="0" role="button" aria-label="${s.name}, ${s.title}"
+    onkeydown="if(event.key==='Enter')openStay(${s.id})">
+    <div class="photo"><img src="${s.img}" alt="${s.name}" loading="lazy"><div class="shade"></div>
+      ${s.fav?'<div class="favtag">Guest favourite</div>':''}
+      <button class="heart ${saved.has(s.id)?'saved':''}" aria-label="Save ${s.title}"
+        onclick="event.stopPropagation();toggleSave(${s.id})">${heartSvg}</button>
+      <div class="where"><div class="place">${s.title}</div><div class="name">${s.name}</div></div>
     </div>
-    <div class="guests"><div><b>Guests</b><span id="gLabel">2 guests</span></div>
-     <div class="stepper"><button id="gMinus" onclick="stepGuests(-1)">−</button><span id="gNum">2</span><button id="gPlus" onclick="stepGuests(1)">+</button></div>
-    </div></div>
-   <div class="lines" id="lines"></div>
-   <p class="note" style="padding:18px 0 0">Sample listing for design reference — prices in CAD, no real booking.</p>
+    <div class="under">
+      <div class="meta"><span class="star">★ ${s.rating}</span> · ${s.km.toLocaleString('en-CA')} km away<br>${s.dates} · sleeps ${s.max}</div>
+      <div class="price"><b>${money(s.price)}</b> CAD / night</div>
+    </div></article>`;
+}
+function renderGrid(){
+  const v=visible();
+  $('#resultCount').innerHTML=`<b>${v.length}</b> stay${v.length===1?'':'s'}${cat!=='All'?' · '+cat:''}${minGuests>1?' · sleeps '+minGuests+'+':''}`;
+  $('#grid').innerHTML=v.length?v.map(card).join(''):
+    `<div class="empty"><h3>Nowhere matches — yet.</h3><p>Try another place, landscape or fewer guests.</p>
+     <button class="btn ghost" onclick="resetFilters()">Reset filters</button></div>`;
+}
+function resetFilters(){
+  cat='All';minGuests=1;$('#q').value='';$('#hq').value='';$('#sort').value='0';
+  $('#hcat').value='All';$('#hguests').value='2';renderCats();renderGrid();
+}
+$('#q').addEventListener('input',renderGrid);
+$('#sort').addEventListener('change',renderGrid);
+$('#heroSearch').addEventListener('submit',e=>{
+  e.preventDefault();
+  $('#q').value=$('#hq').value;cat=$('#hcat').value;minGuests=+$('#hguests').value;
+  renderCats();renderGrid();
+  document.getElementById('stays').scrollIntoView({behavior:'smooth'});
+});
+
+/* saved + trips */
+function renderYours(){
+  const sv=STAYS.filter(s=>saved.has(s.id));
+  $('#savedList').innerHTML=sv.length?sv.map(s=>`
+    <button class="mini" onclick="openStay(${s.id})"><img src="${s.img}" alt="">
+      <span><b>${s.title}</b><span>${s.name} · ${money(s.price)} CAD / night</span></span>
+      <span class="tag">Saved</span></button>`).join('')
+    :'<p class="none">Nothing saved yet. Tap the heart on any stay and it lands here, ready for later.</p>';
+  $('#tripList').innerHTML=trips.length?trips.map(t=>{
+      const s=STAYS.find(x=>x.id===t.id);if(!s)return'';
+      return `<button class="mini" onclick="openStay(${s.id})"><img src="${s.img}" alt="">
+        <span><b>${s.title}</b><span>${t.dates} · ${t.guests} guest${t.guests>1?'s':''} · ${money(t.total)} CAD · ${t.code}</span></span>
+        <span class="tag">Confirmed</span></button>`;}).join('')
+    :'<p class="none">No trips booked. Reserve a stay and your road shows up here with its confirmation code.</p>';
+  const sc=$('#savedCount'),tc=$('#tripCount');
+  sc.hidden=!saved.size;sc.textContent=saved.size;
+  tc.hidden=!trips.length;tc.textContent=trips.length;
+}
+function toggleSave(id){
+  saved.has(id)?saved.delete(id):saved.add(id);
+  localStorage.setItem('atlas-saved',JSON.stringify([...saved]));
+  renderGrid();renderYours();
+  const b=document.querySelector('#detail .heart');
+  if(b&&cur&&cur.id===id)b.classList.toggle('saved',saved.has(id));
+}
+
+/* detail + booking */
+const fmt=d=>d.toLocaleDateString('en-CA',{month:'short',day:'numeric'});
+function openStay(id){
+  cur=STAYS.find(s=>s.id===id);guests=Math.min(2,cur.max);galIdx=0;
+  const ci=new Date(Date.now()+7*864e5),co=new Date(Date.now()+12*864e5),iso=d=>d.toISOString().slice(0,10);
+  $('#detail').innerHTML=`
+  <div class="d-top">
+    <button class="d-back" onclick="closeDetail()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12H5m6-7-7 7 7 7"/></svg>
+      All stays</button>
+    <span class="eyebrow">${cur.cat} · ${cur.km.toLocaleString('en-CA')} km away</span>
   </div>
-  <div class="reservebar"><div><div class="p" id="barPrice"></div><div class="d" id="barDates"></div></div>
-   <button class="reserve" onclick="reserve()">Reserve</button></div>
- </div>`;
- $('#detail').classList.add('on');$('#detail').scrollTop=0;calc()}
-function nextPhoto(){galIdx=(galIdx+1)%cur.gal.length;$('#galImg').src=cur.gal[galIdx];
- document.querySelectorAll('#galDots i').forEach((d,i)=>d.classList.toggle('on',i===galIdx))}
+  <div class="wrap d-grid">
+    <div>
+      <div class="gallery">
+        <img id="galImg" src="${cur.gal[0]}" alt="${cur.name}">
+        ${cur.fav?'<div class="favtag">Guest favourite</div>':''}
+        <button class="heart ${saved.has(cur.id)?'saved':''}" aria-label="Save" onclick="toggleSave(${cur.id})">${heartSvg}</button>
+        <div class="g-dots" id="galDots">${cur.gal.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div>
+        <div class="g-nav">
+          <button aria-label="Previous photo" onclick="stepPhoto(-1)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button aria-label="Next photo" onclick="stepPhoto(1)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <div class="thumbs" id="thumbs">${cur.gal.map((g,i)=>
+        `<button class="${i===0?'on':''}" onclick="setPhoto(${i})" aria-label="Photo ${i+1}"><img src="${g}" alt=""></button>`).join('')}</div>
+      <div class="d-info">
+        <div class="eyebrow" style="margin-top:34px">${cur.title}</div>
+        <h2>${cur.name}</h2>
+        <div class="d-meta"><span><span class="star">★</span> <b>${cur.rating}</b></span><span>${cur.beds}</span><span>Sleeps ${cur.max}</span></div>
+        <div class="hostrow"><div class="ava">${cur.host[0]}</div>
+          <div><b>Hosted by ${cur.host}</b><span>Superhost · 6 years hosting · free cancellation for 48 hours</span></div></div>
+        <h3 class="sec">What this place offers</h3>
+        <div class="amen">${cur.amen.map(a=>`<div>${checkSvg}${a}</div>`).join('')}</div>
+      </div>
+    </div>
+    <aside class="book">
+      <div class="b-price"><b>${money(cur.price)}</b> CAD / night</div>
+      <div class="dates">
+        <label>Check-in<input type="date" id="ci" value="${iso(ci)}" onchange="calc()"></label>
+        <label>Checkout<input type="date" id="co" value="${iso(co)}" onchange="calc()"></label>
+      </div>
+      <div class="guests"><div><b>Guests</b><span id="gLabel"></span></div>
+        <div class="stepper"><button id="gMinus" onclick="stepGuests(-1)" aria-label="Fewer guests">−</button>
+        <output id="gNum"></output>
+        <button id="gPlus" onclick="stepGuests(1)" aria-label="More guests">+</button></div></div>
+      <div class="lines" id="lines"></div>
+      <button class="reserve" onclick="reserve()">Reserve</button>
+      <p class="fine">You won't be charged yet. Sample listing for design reference — prices in CAD, no real booking.</p>
+    </aside>
+  </div>`;
+  $('#detail').classList.add('on');$('#detail').scrollTop=0;
+  document.body.style.overflow='hidden';calc();
+}
+function setPhoto(i){
+  galIdx=(i+cur.gal.length)%cur.gal.length;
+  $('#galImg').src=cur.gal[galIdx];
+  document.querySelectorAll('#galDots i').forEach((d,j)=>d.classList.toggle('on',j===galIdx));
+  document.querySelectorAll('#thumbs button').forEach((d,j)=>d.classList.toggle('on',j===galIdx));
+}
+function stepPhoto(d){setPhoto(galIdx+d)}
 function stepGuests(d){guests=Math.min(cur.max,Math.max(1,guests+d));calc()}
-function calc(){const ci=new Date($('#ci').value),co=new Date($('#co').value);
- let nights=Math.round((co-ci)/864e5);if(!(nights>0))nights=1;
- const base=cur.price*nights,clean=65,service=Math.round(base*.12),tax=Math.round((base+clean+service)*.13),total=base+clean+service+tax;
- $('#gNum').textContent=guests;$('#gLabel').textContent=guests+(guests>1?' guests':' guest');
- $('#gMinus').disabled=guests<=1;$('#gPlus').disabled=guests>=cur.max;
- $('#lines').innerHTML=`<div><span class="u">${money(cur.price)} CAD × ${nights} night${nights>1?'s':''}</span><span>${money(base)} CAD</span></div>
-  <div><span class="u">Cleaning fee</span><span>${money(clean)} CAD</span></div>
-  <div><span class="u">Atlas Go service fee</span><span>${money(service)} CAD</span></div>
-  <div><span class="u">Taxes</span><span>${money(tax)} CAD</span></div>
-  <div class="total"><span>Total (CAD)</span><span>${money(total)} CAD</span></div>`;
- $('#barPrice').innerHTML=`<b>${money(cur.price)} CAD</b> night`;
- $('#barDates').textContent=fmt(ci)+' – '+fmt(co);
- cur._total=total;cur._dates=fmt(ci)+' – '+fmt(co)}
-function reserve(){const code='AG-'+Math.random().toString(36).slice(2,6).toUpperCase();
- trips.unshift({id:cur.id,guests,total:cur._total,dates:cur._dates,code});
- localStorage.setItem('atlas-trips',JSON.stringify(trips));renderTrips();renderTabs();
- $('#detail').innerHTML=`<div class="wrap"><div class="confirm">
-  <div class="ring"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#137333" stroke-width="2.6" stroke-linecap="round"><path d="m4.5 12.5 5 5 10-11"/></svg></div>
-  <h1>You're going to ${cur.title.split(',')[0]}</h1>
-  <p>${cur.name}<br>${cur._dates} · ${guests} guest${guests>1?'s':''} · ${money(cur._total)} CAD total<br>${cur.host} will message you check-in details.</p>
-  <div class="code">${code}</div><br>
-  <button class="reserve" onclick="closeDetail();setTab('trips')">See your trip</button>
- </div></div>`;$('#detail').scrollTop=0}
-function closeDetail(){$('#detail').classList.remove('on')}
-$('#q').addEventListener('input',renderList);
-renderCats();renderList();renderSaved();renderTrips();renderTabs();
+function calc(){
+  const ci=new Date($('#ci').value+'T12:00'),co=new Date($('#co').value+'T12:00');
+  let nights=Math.round((co-ci)/864e5);
+  if(!(nights>0)){nights=1;const fix=new Date(ci.getTime()+864e5);$('#co').value=fix.toISOString().slice(0,10);}
+  const base=cur.price*nights,clean=65,service=Math.round(base*.12),
+        tax=Math.round((base+clean+service)*.13),total=base+clean+service+tax;
+  $('#gNum').textContent=guests;
+  $('#gLabel').textContent=guests+(guests>1?' guests':' guest')+' · max '+cur.max;
+  $('#gMinus').disabled=guests<=1;$('#gPlus').disabled=guests>=cur.max;
+  $('#lines').innerHTML=
+    `<div><span>${money(cur.price)} CAD × ${nights} night${nights>1?'s':''}</span><span>${money(base)} CAD</span></div>
+     <div><span>Cleaning fee</span><span>${money(clean)} CAD</span></div>
+     <div><span>Atlas Go service fee</span><span>${money(service)} CAD</span></div>
+     <div><span>Taxes</span><span>${money(tax)} CAD</span></div>
+     <div class="total"><span>Total (CAD)</span><span id="totalVal">${money(total)} CAD</span></div>`;
+  cur._total=total;cur._nights=nights;
+  cur._dates=fmt(ci)+' – '+fmt(new Date($('#co').value+'T12:00'));
+}
+function reserve(){
+  const code='AG-'+Math.random().toString(36).slice(2,6).toUpperCase();
+  trips.unshift({id:cur.id,guests,total:cur._total,dates:cur._dates,code});
+  localStorage.setItem('atlas-trips',JSON.stringify(trips));
+  renderYours();
+  $('#detail').innerHTML=`
+  <div class="d-top"><button class="d-back" onclick="closeDetail()">All stays</button>
+    <span class="eyebrow">Confirmed</span></div>
+  <div class="confirm">
+    <div class="ring"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#ff5a2d" stroke-width="2.6" stroke-linecap="round"><path d="m4.5 12.5 5 5 10-11"/></svg></div>
+    <h2>You're going to <em>${cur.title.split(',')[0]}.</em></h2>
+    <p>${cur.name}<br>${cur._dates} · ${cur._nights} night${cur._nights>1?'s':''} · ${guests} guest${guests>1?'s':''} · ${money(cur._total)} CAD total<br>
+    ${cur.host} will message you check-in details.</p>
+    <div class="code">${code}</div>
+    <div class="actions">
+      <button class="btn" onclick="closeDetail();document.getElementById('yours').scrollIntoView({behavior:'smooth'})">See your trip</button>
+      <button class="btn ghost" onclick="closeDetail()">Keep exploring</button>
+    </div>
+  </div>`;
+  $('#detail').scrollTop=0;
+}
+function closeDetail(){
+  $('#detail').classList.remove('on');
+  document.body.style.overflow='';
+}
+addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
+
+renderCats();renderGrid();renderYours();
 </script>
 </body>
 </html>

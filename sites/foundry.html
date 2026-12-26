@@ -1,174 +1,459 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><title>Foundry — Linux</title
-  ><style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      background: #302d35;
-      color: #efedf1;
-      font:
-        16px Arial,
-        sans-serif;
-    }
-    button,
-    input,
-    select,
-    textarea {
-      font: inherit;
-      color: inherit;
-      accent-color: currentColor;
-    }
-    button,
-    select {
-      cursor: pointer;
-      background: transparent;
-      border: 1px solid;
-      padding: 0.65em 1em;
-    }
-    button:hover {
-      opacity: 0.72;
-    }
-    button:focus-visible {
-      outline: 3px solid currentColor;
-      outline-offset: 3px;
-    }
-    h1,
-    p {
-      margin: 0;
-    }
-    canvas {
-      display: block;
-    }
-    body {
-      min-height: 100svh;
-      display: grid;
-      place-items: center;
-      background: repeating-linear-gradient(
-        125deg,
-        #2a242c 0 120px,
-        #342f38 120px 240px
-      );
-    }
-    main {
-      background: #29282c;
-      border-radius: 15px;
-      width: min(960px, 96vw);
-      box-shadow: 0 24px 70px #0008;
-      overflow: hidden;
-    }
-    header {
-      padding: 15px;
-      background: #424045;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    button {
-      border: 0;
-      background: #57565a;
-      border-radius: 8px;
-    }
-    article {
-      padding: 4vw;
-    }
-    h1 {
-      font: 500 clamp(42px, 6vw, 96px) Arial;
-      margin: 16px 0;
-    }
-    section {
-      display: flex;
-      gap: 4px;
-      height: 48px;
-      margin-bottom: 28px;
-    }
-    p {
-      padding: 14px 0;
-      border-bottom: 1px solid #555;
-      display: flex;
-      justify-content: space-between;
-    }
-    i {
-      display: inline-block;
-      width: 13px;
-      height: 13px;
-      border-radius: 4px;
-      margin-right: 12px;
-    }
-  </style>
-  <main>
-    <header>
-      <button>Open files</button><b>Foundry</b><button>Sample</button>
-    </header>
-    <article>
-      <input hidden type="file" multiple /><small></small>
-      <h1></h1>
-      <section></section>
-      <div></div>
-    </article>
-  </main>
-  <script>
-    const [openFiles, sample] = document.querySelectorAll("button"),
-      input = document.querySelector("input");
-    function show(data, label) {
-      document.querySelector("small").textContent = label;
-      const sum = [...data.values()].reduce((a, b) => a + b, 0);
-      const format = (n) =>
-        n < 1024
-          ? n + " B"
-          : n < 1048576
-            ? (n / 1024).toFixed(1) + " KiB"
-            : (n / 1048576).toFixed(2) + " MiB";
-      document.querySelector("h1").textContent = format(sum);
-      const bar = document.querySelector("section"),
-        rows = document.querySelector("div");
-      bar.replaceChildren();
-      rows.replaceChildren();
-      [...data]
-        .sort((a, b) => b[1] - a[1])
-        .forEach(([key, size], i) => {
-          const part = document.createElement("span"),
-            row = document.createElement("p"),
-            dot = document.createElement("i"),
-            name = document.createElement("span");
-          part.style.background = dot.style.background =
-            "hsl(" + ((210 + i * 91) % 360) + " 72% 68%)";
-          part.style.flex = String(size);
-          part.title = key;
-          name.append(dot, key);
-          row.append(name, format(size));
-          bar.append(part);
-          rows.append(row);
-        });
-    }
-    openFiles.onclick = () => input.click();
-    input.onchange = () => {
-      const map = new Map();
-      for (let f of input.files) {
-        let ext = f.name.includes(".")
-          ? f.name.split(".").pop().toLowerCase()
-          : "Other";
-        map.set(ext, (map.get(ext) || 0) + f.size);
-      }
-      show(map, input.files.length + " local files · metadata only");
-    };
-    sample.onclick = () =>
-      show(
-        new Map([
-          ["webm", 412300000],
-          ["png", 247300000],
-          ["flac", 198420000],
-          ["svg", 45000000],
-          ["txt", 14133000],
-        ]),
-        "Sample folder / Studio",
-      );
-    sample.click();
-  </script>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foundry — Melt a folder down</title>
+<meta name="description" content="Foundry analyses local file sizes by extension. Metadata only — nothing leaves your machine.">
+<style>
+@font-face{font-family:Bodoni;src:url(/sites/foundry/assets/bodoni.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Manrope;src:url(/sites/foundry/assets/manrope.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;margin:0}
+:root{
+  --bg:#09090b; --panel:#141418; --panel2:#1b1b20; --ink:#f2efe9; --mut:#9a968e;
+  --line:#2a2a30; --loud:#ff5a1f;
+  --serif:Bodoni,Georgia,serif; --sans:Manrope,system-ui,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:hidden}
+::selection{background:var(--loud);color:#140800}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--loud);outline-offset:3px}
+
+/* grain + heat */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.5;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* header */
+header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:18px clamp(18px,4vw,56px);mix-blend-mode:difference}
+.wordmark{font-family:var(--mono);font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:#fff}
+.wordmark b{color:var(--loud);font-weight:400}
+nav{display:flex;gap:10px}
+.btn{background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:999px;padding:9px 18px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;transition:.25s}
+.btn:hover{background:#fff;color:#000;border-color:#fff}
+.btn.solid{background:var(--loud);border-color:var(--loud);color:#180900}
+.btn.solid:hover{background:#fff;border-color:#fff;color:#000}
+
+/* hero */
+.hero{min-height:100svh;position:relative;display:flex;flex-direction:column;justify-content:flex-end;
+  padding:110px clamp(18px,4vw,56px) 0;overflow:hidden}
+.hero::after{content:"";position:absolute;left:50%;bottom:-46vw;width:110vw;height:70vw;transform:translateX(-50%);
+  background:radial-gradient(closest-side,#ff5a1f33,transparent 70%);pointer-events:none}
+.hero-ghost{position:absolute;top:64px;left:0;right:0;text-align:center;font-family:var(--serif);
+  font-size:19vw;line-height:1;color:transparent;-webkit-text-stroke:1px #ffffff10;pointer-events:none;user-select:none;white-space:nowrap}
+.hero-spec{position:absolute;top:118px;right:clamp(18px,4vw,56px);text-align:right;font-family:var(--mono);
+  font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--mut);line-height:2.1;z-index:2}
+.hero-spec b{color:var(--loud);font-weight:400}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--mut);
+  display:flex;align-items:center;gap:14px}
+.eyebrow::before{content:"";width:34px;height:1px;background:var(--loud)}
+.hero h1{font-family:var(--serif);font-weight:400;line-height:.86;letter-spacing:-.01em;
+  font-size:clamp(74px,15.5vw,252px);margin:18px 0 6px;white-space:nowrap}
+.hero h1 .unit{font-style:italic;color:var(--loud);font-size:.42em;letter-spacing:0}
+.hero-sub{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;flex-wrap:wrap;padding-bottom:34px;position:relative;z-index:2}
+.hero-sub p{font-size:clamp(17px,2vw,23px);line-height:1.45;max-width:520px;color:#d8d4cb}
+.hero-sub p em{font-family:var(--serif);font-style:italic;color:var(--loud);font-size:1.12em}
+.scroll-cue{padding-right:6px;font-family:var(--mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--mut);
+  display:flex;align-items:center;gap:12px}
+.scroll-cue i{order:-1;display:block;width:1px;height:52px;background:linear-gradient(var(--loud),transparent);
+  animation:drip 1.9s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}55%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+/* segmented melt bar */
+.meltbar{display:flex;height:14px;gap:2px;position:relative;z-index:2}
+.meltbar span{display:block;height:100%;transition:flex 1s cubic-bezier(.7,0,.2,1)}
+.meltbar-labels{display:flex;justify-content:space-between;padding:12px 0 26px;font-family:var(--mono);
+  font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--mut);position:relative;z-index:2}
+
+/* pinned stage */
+.pin{height:430vh;position:relative}
+.pin-sticky{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:minmax(300px,36%) 1fr;
+  gap:clamp(24px,4vw,72px);align-items:center;padding:96px clamp(18px,4vw,56px) 48px}
+.pin-copy .phase-no{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--loud);text-transform:uppercase}
+.pin-copy h2{font-family:var(--serif);font-weight:400;font-size:clamp(44px,5.4vw,84px);line-height:.98;margin:16px 0 18px;min-height:2em}
+.pin-copy h2 em{font-style:italic;color:var(--loud)}
+.pin-copy p{color:var(--mut);font-size:17px;line-height:1.55;max-width:400px;min-height:3.2em}
+.phase-dots{display:flex;gap:8px;margin-top:34px}
+.phase-dots i{width:34px;height:3px;background:var(--line);transition:.4s}
+.phase-dots i.on{background:var(--loud)}
+.stage{position:relative;height:min(72svh,680px);background:
+  linear-gradient(var(--panel),var(--panel)) padding-box,
+  repeating-linear-gradient(0deg,transparent 0 47px,#ffffff08 47px 48px),
+  repeating-linear-gradient(90deg,transparent 0 47px,#ffffff08 47px 48px);
+  background-color:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.stage::before,.stage::after{content:"+";position:absolute;font-family:var(--mono);color:#ffffff44;font-size:14px;z-index:5}
+.stage::before{top:8px;left:12px}.stage::after{bottom:8px;right:12px}
+.stage-tag{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:5;font-family:var(--mono);
+  font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#ffffff88;white-space:nowrap}
+.tile{position:absolute;left:0;top:0;border-radius:5px;padding:14px 16px;overflow:hidden;will-change:transform,width,height;
+  display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 18px 44px #000a}
+.tile .ext{font-family:var(--sans);font-weight:800;letter-spacing:-.03em;font-size:clamp(24px,3.2vw,46px);line-height:1}
+.tile .meta{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;
+  display:flex;justify-content:space-between;gap:10px;white-space:nowrap}
+.tile.small{padding:9px 11px}
+.tile.small .ext{font-size:19px}
+.tile.small .meta{font-size:9px}
+.tile.tiny .meta{display:none}
+.tile.tiny .ext{font-size:15px}
+
+/* chapters */
+.chapters{border-top:1px solid var(--line)}
+.chapter{min-height:96svh;display:flex;flex-direction:column;justify-content:center;
+  padding:90px clamp(18px,4vw,56px);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.chapter .ghost{position:absolute;right:-2vw;top:50%;transform:translateY(-50%);font-family:var(--serif);
+  font-size:44vw;line-height:1;color:transparent;-webkit-text-stroke:1px #ffffff14;pointer-events:none;user-select:none}
+.chapter .idx{font-family:var(--mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--mut)}
+.chapter h3{font-family:var(--sans);font-weight:800;letter-spacing:-.045em;font-size:clamp(84px,16vw,258px);line-height:.9;margin:10px 0 8px}
+.chapter h3 .dot{color:var(--loud)}
+.chapter .line{font-size:clamp(18px,2.2vw,26px);color:#d8d4cb;max-width:560px;line-height:1.45}
+.chapter .line em{font-family:var(--serif);font-style:italic;color:var(--loud)}
+.chapter .stats{display:flex;gap:clamp(28px,6vw,90px);margin-top:44px;flex-wrap:wrap;position:relative;z-index:2}
+.stat b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(34px,4.4vw,62px);line-height:1}
+.stat span{font-family:var(--mono);font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--mut)}
+.chapter .bar{height:10px;background:var(--panel2);margin-top:38px;max-width:920px;position:relative;z-index:2}
+.chapter .bar i{display:block;height:100%;width:0;transition:width 1.3s cubic-bezier(.7,0,.2,1)}
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* finale */
+.finale{padding:130px clamp(18px,4vw,56px) 60px;position:relative;overflow:hidden}
+.finale::after{content:"";position:absolute;left:50%;top:-30vw;width:100vw;height:60vw;transform:translateX(-50%);
+  background:radial-gradient(closest-side,#ff5a1f2b,transparent 70%);pointer-events:none}
+.finale h2{font-family:var(--sans);font-weight:800;letter-spacing:-.04em;font-size:clamp(52px,9vw,140px);line-height:.95;max-width:1000px;position:relative;z-index:2}
+.finale h2 em{font-family:var(--serif);font-weight:400;letter-spacing:0;font-style:italic;color:var(--loud)}
+.finale p{color:var(--mut);font-size:17px;line-height:1.6;max-width:520px;margin:26px 0 36px;position:relative;z-index:2}
+.finale .cta{display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:2}
+.finale .btn{color:var(--ink);border-color:#ffffff44;padding:15px 30px;font-size:12px}
+.finale .btn:hover{background:#fff;color:#000}
+.drop-hint{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--mut);margin-top:22px;position:relative;z-index:2}
+body.dragging .finale{outline:2px dashed var(--loud);outline-offset:-18px}
+.ledger{margin-top:100px;border-top:1px solid var(--line);position:relative;z-index:2}
+.ledger .row{display:flex;align-items:center;gap:18px;padding:18px 2px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:13px}
+.ledger .sw{width:13px;height:13px;border-radius:3px;flex:none}
+.ledger .nm{letter-spacing:.14em;text-transform:uppercase}
+.ledger .sz{margin-left:auto;color:var(--mut)}
+.ledger .pc{width:74px;text-align:right}
+footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:34px clamp(18px,4vw,56px);
+  border-top:1px solid var(--line);font-family:var(--mono);font-size:10px;letter-spacing:.24em;
+  text-transform:uppercase;color:var(--mut)}
+
+@media (max-width:760px){
+  header{padding:14px 16px}
+  .wordmark{letter-spacing:.22em}
+  .btn{padding:8px 13px}
+  .hero{padding:96px 18px 0}
+  .hero-spec{display:none}
+  .hero-ghost{top:110px;font-size:26vw}
+  .hero h1{font-size:19.5vw;white-space:normal}
+  .pin-sticky{grid-template-columns:1fr;align-content:center;gap:22px;padding:84px 18px 30px}
+  .pin-copy h2{font-size:42px;min-height:0;margin:10px 0 8px}
+  .pin-copy p{font-size:15px;min-height:0}
+  .phase-dots{margin-top:16px}
+  .stage{height:52svh}
+  .chapter{min-height:88svh;padding:70px 18px}
+  .chapter .ghost{font-size:70vw}
+  .finale{padding:90px 18px 50px}
+  .ledger .pc{width:58px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal{transition:none;opacity:1;transform:none}
+  .scroll-cue i{animation:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wordmark">Foundry<b>.</b></div>
+  <nav>
+    <button class="btn" data-open>Open files</button>
+    <button class="btn solid" data-sample>Sample</button>
+  </nav>
+</header>
+
+<input hidden type="file" multiple id="fileInput" aria-label="Choose local files to analyse">
+
+<section class="hero">
+  <div class="hero-ghost" aria-hidden="true">Foundry</div>
+  <div class="hero-spec">Extension / weight / share<br>Read locally <b>·</b> nothing uploaded<br>Est. one folder at a time</div>
+  <div class="eyebrow" id="heroLabel">Sample folder / Studio</div>
+  <h1><span id="heroTotal">—</span> <span class="unit" id="heroUnit"></span></h1>
+  <div class="hero-sub">
+    <p id="heroLine">Five kinds of file. One folder. <em>Melted down</em> to see what it is really made of.</p>
+    <div class="scroll-cue">Scroll to sort <i></i></div>
+  </div>
+  <div class="meltbar" id="meltBar" aria-hidden="true"></div>
+  <div class="meltbar-labels"><span id="meltLeft">Heaviest</span><span>Area = bytes</span><span>Lightest</span></div>
+</section>
+
+<section class="pin" id="pin">
+  <div class="pin-sticky">
+    <div class="pin-copy">
+      <div class="phase-no" id="phaseNo">01 / The pile</div>
+      <h2 id="phaseTitle">A drive, <em>unsorted.</em></h2>
+      <p id="phaseText">Everything lands in one heap. Names tell you nothing about weight.</p>
+      <div class="phase-dots" id="phaseDots"><i class="on"></i><i></i><i></i></div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="stage-tag" id="stageTag">Drive / Studio</div>
+    </div>
+  </div>
+</section>
+
+<main class="chapters" id="chapters"></main>
+
+<section class="finale" id="finale">
+  <h2>Melt your own <em>folder.</em></h2>
+  <p>Pick files and Foundry weighs them by extension, right here. Metadata only — names and sizes are read locally, nothing is uploaded, nothing leaves this page.</p>
+  <div class="cta">
+    <button class="btn solid" data-open>Open files</button>
+    <button class="btn" data-sample>Back to sample</button>
+  </div>
+  <div class="drop-hint">…or drop files anywhere on this page</div>
+  <div class="ledger" id="ledger" aria-label="Totals by extension"></div>
+</section>
+
+<footer>
+  <span>Foundry — local file analysis</span>
+  <span id="footTotal"></span>
+  <span>Metadata only · No upload</span>
+</footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const input=$("#fileInput"), stage=$("#stage");
+
+/* heat scale: white-hot → molten → ember → ash (2 darks + 1 loud) */
+const HEAT=["#ffd9c2","#ff5a1f","#c74314","#6e2c17","#33333a","#26262c","#1d1d22","#17171c"];
+const heatText=i=> i===0 ? "#2a0e00" : (i<4 ? "#fff4ec" : "#c9c5bc");
+
+const LINES={
+  webm:"Motion is heavy. Nearly half the folder <em>moves.</em>",
+  mp4:"Motion is heavy. The folder <em>moves.</em>",
+  mov:"Motion is heavy. The folder <em>moves.</em>",
+  png:"Stills, stacked. The second <em>weight.</em>",
+  jpg:"Photographs, kept at full size. <em>Heavy.</em>",
+  jpeg:"Photographs, kept at full size. <em>Heavy.</em>",
+  flac:"Lossless sound. Nothing <em>thrown away.</em>",
+  wav:"Raw sound, uncompressed. <em>Honest weight.</em>",
+  mp3:"Sound, squeezed small.",
+  svg:"Vector lines. Light, <em>by design.</em>",
+  txt:"Plain words. Almost <em>nothing.</em>",
+  md:"Plain words. Almost <em>nothing.</em>",
+  pdf:"Paper, digitised.",
+  zip:"Already compressed. Still here.",
+  other:"Everything else, <em>gathered.</em>"
+};
+const lineFor=ext=>LINES[ext.toLowerCase()]||"Every byte, <em>accounted for.</em>";
+
+const format=n=> n<1024 ? n+" B"
+  : n<1048576 ? (n/1024).toFixed(1)+" KiB"
+  : (n/1048576).toFixed(2)+" MiB";
+const pct=(n,sum)=> sum? (n/sum*100) : 0;
+const pctTxt=(n,sum)=>{const p=pct(n,sum);return (p>=10?p.toFixed(1):p.toFixed(2))+"%";};
+
+let items=[], total=0, tiles=[];
+
+function treemap(list){ /* slice-and-dice, rects in % */
+  const out=new Array(list.length);
+  (function split(idxs,x,y,w,h){
+    if(idxs.length===1){out[idxs[0]]={x,y,w,h};return;}
+    const sum=idxs.reduce((a,i)=>a+list[i].size,0);
+    let acc=0,cut=1;
+    for(let k=0;k<idxs.length-1;k++){acc+=list[idxs[k]].size;cut=k+1;if(acc>=sum/2)break;}
+    const a=idxs.slice(0,cut),b=idxs.slice(cut);
+    const frac=a.reduce((s,i)=>s+list[i].size,0)/sum;
+    if(w>=h){split(a,x,y,w*frac,h);split(b,x+w*frac,y,w*(1-frac),h);}
+    else{split(a,x,y,w,h*frac);split(b,x,y+h*frac,w,h*(1-frac));}
+  })(list.map((_,i)=>i),0,0,100,100);
+  return out;
+}
+
+function layouts(){
+  const n=items.length, max=items[0]?.size||1;
+  const scatter=items.map((it,i)=>{
+    const seed=(i*47+13)%100/100, seed2=(i*31+7)%100/100;
+    const w=34+ (it.size/max)*30, h=20+(it.size/max)*22;
+    return {x:4+seed*(92-w), y:8+seed2*(84-h), w, h, r:(seed-.5)*16};
+  });
+  const rowH=100/n;
+  const bars=items.map((it,i)=>({
+    x:0, y:i*rowH+1.2, w:Math.max(20,it.size/max*100), h:rowH-2.4, r:0
+  }));
+  const tree=treemap(items).map(r=>({x:r.x+.45,y:r.y+.7,w:Math.max(r.w-.9,4),h:Math.max(r.h-1.4,5),r:0}));
+  return {scatter,bars,tree};
+}
+
+function render(data,label){
+  let sorted=[...data].sort((a,b)=>b[1]-a[1]).filter(([,s])=>s>0);
+  if(sorted.length>7){
+    const rest=sorted.slice(7).reduce((a,[,s])=>a+s,0);
+    sorted=sorted.slice(0,7); if(rest>0)sorted.push(["Other",rest]);
+  }
+  items=sorted.map(([ext,size])=>({ext,size}));
+  total=items.reduce((a,i)=>a+i.size,0);
+
+  /* hero */
+  $("#heroLabel").textContent=label;
+  $("#stageTag").textContent="Drive / "+label.replace(/^Sample folder \/ /,"").replace(/ · metadata only$/,"");
+  const [num,unit]=format(total).split(" ");
+  animateNumber(parseFloat(num),num.includes(".")?2:0);
+  $("#heroUnit").textContent=unit||"";
+  $("#heroLine").innerHTML = items.length===1
+    ? "One kind of file. <em>Melted down</em> to see what it is really made of."
+    : `${["Zero","One","Two","Three","Four","Five","Six","Seven","Eight"][items.length]||items.length} kinds of file. One folder. <em>Melted down</em> to see what it is really made of.`;
+  $("#footTotal").textContent="Total "+format(total);
+
+  /* melt bar */
+  const bar=$("#meltBar"); bar.replaceChildren();
+  items.forEach((it,i)=>{
+    const s=document.createElement("span");
+    s.style.background=HEAT[i]; s.style.flex=String(it.size); s.title="."+it.ext+" — "+format(it.size);
+    bar.append(s);
+  });
+  $("#meltLeft").textContent="."+items[0].ext+" heaviest";
+
+  /* tiles */
+  stage.querySelectorAll(".tile").forEach(t=>t.remove());
+  tiles=items.map((it,i)=>{
+    const t=document.createElement("div"); t.className="tile";
+    t.style.background=HEAT[i]; t.style.color=heatText(i); t.style.zIndex=String(20-i);
+    t.innerHTML=`<div class="ext">.${it.ext}</div><div class="meta"><span>${format(it.size)}</span><span>${pctTxt(it.size,total)}</span></div>`;
+    stage.append(t); return t;
+  });
+
+  /* chapters */
+  const ch=$("#chapters"); ch.replaceChildren();
+  items.forEach((it,i)=>{
+    const sec=document.createElement("section"); sec.className="chapter";
+    sec.innerHTML=`
+      <div class="ghost" aria-hidden="true">${it.ext[0].toUpperCase()}</div>
+      <div class="reveal">
+        <div class="idx">Chapter ${String(i+1).padStart(2,"0")} / ${String(items.length).padStart(2,"0")} — by weight</div>
+        <h3><span class="dot">.</span>${it.ext}</h3>
+        <p class="line">${lineFor(it.ext)}</p>
+        <div class="stats">
+          <div class="stat"><b>${format(it.size)}</b><span>On disk</span></div>
+          <div class="stat"><b>${pctTxt(it.size,total)}</b><span>Of the folder</span></div>
+          <div class="stat"><b>${String(i+1).padStart(2,"0")}</b><span>Heaviest rank</span></div>
+        </div>
+        <div class="bar"><i data-w="${pct(it.size,total)}" style="background:${HEAT[i]}"></i></div>
+      </div>`;
+    ch.append(sec);
+  });
+  observeReveals();
+
+  /* ledger */
+  const led=$("#ledger"); led.replaceChildren();
+  items.forEach((it,i)=>{
+    const r=document.createElement("div"); r.className="row";
+    r.innerHTML=`<span class="sw" style="background:${HEAT[i]}"></span><span class="nm">.${it.ext}</span>
+      <span class="sz">${format(it.size)}</span><span class="pc">${pctTxt(it.size,total)}</span>`;
+    led.append(r);
+  });
+  const tr=document.createElement("div"); tr.className="row";
+  tr.innerHTML=`<span class="sw" style="background:transparent"></span><span class="nm">Total</span>
+    <span class="sz">${format(total)}</span><span class="pc">100%</span>`;
+  led.append(tr);
+
+  layoutCache=layouts();
+  updateStage();
+}
+
+let numAnim;
+function animateNumber(target,dec){
+  cancelAnimationFrame(numAnim);
+  const el=$("#heroTotal"), t0=performance.now(), dur=1100;
+  const step=t=>{
+    const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3);
+    el.textContent=(target*e).toFixed(dec);
+    if(p<1)numAnim=requestAnimationFrame(step); else el.textContent=target.toFixed(dec);
+  };
+  numAnim=requestAnimationFrame(step);
+}
+
+/* pinned stage scroll choreography */
+const PHASES=[
+  {no:"01 / The pile",   title:"A drive, <em>unsorted.</em>",       text:"Everything lands in one heap. Names tell you nothing about weight."},
+  {no:"02 / Sorted",     title:"Heaviest <em>first.</em>",          text:"Foundry lines the folder up by extension, ranked by the bytes each kind actually holds."},
+  {no:"03 / The melt",   title:"Area is <em>bytes.</em>",           text:"Poured into one block, each kind takes exactly the space it owns. No more, no less."}
+];
+let layoutCache=null, curPhase=-1;
+const clamp01=v=>Math.max(0,Math.min(1,v));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const lerpRect=(a,b,t)=>({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),w:lerp(a.w,b.w,t),h:lerp(a.h,b.h,t),r:lerp(a.r,b.r,t)});
+
+function updateStage(){
+  if(!layoutCache||!tiles.length)return;
+  const pin=$("#pin"), rect=pin.getBoundingClientRect();
+  const p=clamp01(-rect.top/(rect.height-innerHeight));
+  const t1=ease(clamp01(p/0.42));            /* pile → sorted */
+  const t2=ease(clamp01((p-0.56)/0.40));     /* sorted → melt */
+  tiles.forEach((tile,i)=>{
+    let r=lerpRect(layoutCache.scatter[i],layoutCache.bars[i],t1);
+    r=lerpRect(r,layoutCache.tree[i],t2);
+    tile.style.left=r.x+"%"; tile.style.top=r.y+"%";
+    tile.style.width=r.w+"%"; tile.style.height=r.h+"%";
+    tile.style.transform=`rotate(${r.r}deg)`;
+    tile.classList.toggle("small",r.w<26||r.h<17);
+    tile.classList.toggle("tiny",r.w<15||r.h<11);
+  });
+  const phase=p<0.34?0:p<0.72?1:2;
+  if(phase!==curPhase){
+    curPhase=phase;
+    $("#phaseNo").textContent=PHASES[phase].no;
+    $("#phaseTitle").innerHTML=PHASES[phase].title;
+    $("#phaseText").textContent=PHASES[phase].text;
+    $$("#phaseDots i").forEach((d,i)=>d.classList.toggle("on",i===phase));
+  }
+}
+let ticking=false;
+addEventListener("scroll",()=>{
+  if(!ticking){ticking=true;requestAnimationFrame(()=>{updateStage();ticking=false;});}
+},{passive:true});
+addEventListener("resize",updateStage);
+
+/* reveals */
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){
+    e.target.classList.add("in");
+    e.target.querySelectorAll(".bar i").forEach(b=>b.style.width=b.dataset.w+"%");
+    io.unobserve(e.target);
+  }
+}),{threshold:.32});
+function observeReveals(){$$(".reveal").forEach(el=>io.observe(el));}
+
+/* function: sample + open files (preserved from original) */
+function sample(){
+  render(new Map([
+    ["webm",412300000],["png",247300000],["flac",198420000],
+    ["svg",45000000],["txt",14133000]
+  ]),"Sample folder / Studio");
+}
+function analyseFiles(files){
+  if(!files.length)return;
+  const map=new Map();
+  for(const f of files){
+    const ext=f.name.includes(".")?f.name.split(".").pop().toLowerCase():"Other";
+    map.set(ext,(map.get(ext)||0)+f.size);
+  }
+  render(map,files.length+" local files · metadata only");
+  scrollTo({top:0,behavior:"smooth"});
+}
+$$("[data-open]").forEach(b=>b.onclick=()=>input.click());
+$$("[data-sample]").forEach(b=>b.onclick=()=>{sample();scrollTo({top:0,behavior:"smooth"});});
+input.onchange=()=>analyseFiles([...input.files]);
+addEventListener("dragover",e=>{e.preventDefault();document.body.classList.add("dragging");});
+addEventListener("dragleave",e=>{if(!e.relatedTarget)document.body.classList.remove("dragging");});
+addEventListener("drop",e=>{
+  e.preventDefault();document.body.classList.remove("dragging");
+  analyseFiles([...e.dataTransfer.files]);
+});
+
+sample();
+</script>
+</body>
 </html>

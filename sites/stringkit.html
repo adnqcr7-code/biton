@@ -1,186 +1,496 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><title>Stringkit — Documentation</title
-  ><style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      background: #fafafa;
-      color: #202326;
-      font:
-        16px Arial,
-        sans-serif;
-    }
-    button,
-    input,
-    select,
-    textarea {
-      font: inherit;
-      color: inherit;
-      accent-color: currentColor;
-    }
-    button,
-    select {
-      cursor: pointer;
-      background: transparent;
-      border: 1px solid;
-      padding: 0.65em 1em;
-    }
-    button:hover {
-      opacity: 0.72;
-    }
-    button:focus-visible {
-      outline: 3px solid currentColor;
-      outline-offset: 3px;
-    }
-    h1,
-    p {
-      margin: 0;
-    }
-    canvas {
-      display: block;
-    }
-    body {
-      display: grid;
-      grid-template-columns: 260px 1fr;
-      min-height: 100svh;
-    }
-    nav {
-      background: #eff0ed;
-      padding: 32px;
-    }
-    b {
-      font: bold 24px monospace;
-    }
-    button {
-      display: block;
-      text-align: left;
-      width: 100%;
-      border: 0;
-      margin: 8px 0;
-      font: 17px monospace;
-    }
-    button[aria-current="true"] {
-      background: #ffdc49;
-    }
-    main {
-      padding: 7vw;
-      max-width: 980px;
-      min-width: 0;
-    }
-    h1 {
-      font: 600 clamp(36px, 6vw, 110px) monospace;
-      letter-spacing: -0.09em;
-    }
-    pre {
-      background: #1f2425;
-      color: #b2f4bd;
-      padding: 32px;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      font-size: 17px;
-      line-height: 1.6;
-    }
-    input,
-    output {
-      display: block;
-      width: 100%;
-      padding: 18px;
-      font: 18px monospace;
-      overflow-wrap: anywhere;
-    }
-    output {
-      background: #fff3bc;
-    }
-    nav p {
-      margin: 48px 0 16px;
-    }
-    @media (max-width: 700px) {
-      body {
-        display: block;
-      }
-      nav {
-        padding: 14px;
-      }
-      nav button {
-        width: auto;
-        display: inline-block;
-        padding: 8px;
-      }
-      nav p {
-        margin: 12px 0;
-      }
-    }
-  </style>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>stringkit — three tiny text functions</title>
+<meta name="description" content="slugify, initials, reverse. Three tiny JavaScript text utilities, zero dependencies." />
+<style>
+  @font-face{font-family:Manrope;src:url(/sites/stringkit/assets/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+  @font-face{font-family:"JetBrains Mono";src:url(/sites/stringkit/assets/JetBrainsMono.ttf) format("truetype");font-weight:100 800;font-display:swap}
+  :root{
+    --ink:#0a0a0b; --coal:#141416; --line:#26262a;
+    --paper:#f2f2ee; --muted:#8b8b90; --loud:#ffdc49;
+    --sans:Manrope,system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{background:var(--ink);color:var(--paper);font-family:var(--sans);overflow-x:clip}
+  ::selection{background:var(--loud);color:var(--ink)}
+  button{font:inherit;cursor:pointer;background:none;border:0;color:inherit}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--loud);outline-offset:3px}
+  .mono{font-family:var(--mono)}
+
+  /* ---------- header ---------- */
+  header{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+    padding:18px clamp(20px,4vw,56px);transition:color .35s}
+  header .logo{font-family:var(--mono);font-weight:700;font-size:17px;letter-spacing:-.02em;text-decoration:none;color:inherit}
+  header .logo b{color:var(--loud);transition:color .35s}
+  header nav{display:flex;gap:clamp(14px,3vw,36px);font-family:var(--mono);font-size:13px}
+  header nav a{color:inherit;text-decoration:none;opacity:.75}
+  header nav a:hover{opacity:1}
+  header.on-light{color:var(--ink)}
+  header.on-light .logo b{color:var(--ink)}
+  #progress{position:fixed;top:0;left:0;height:3px;background:var(--loud);width:0;z-index:60}
+  @media(max-width:640px){header nav a:not(:last-child){display:none}}
+
+  /* ---------- pinned scenes ---------- */
+  .track{position:relative}
+  .scene{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;
+    padding:96px clamp(20px,6vw,96px) 64px;overflow:hidden}
+  .scene-tag{position:absolute;top:84px;left:clamp(20px,6vw,96px);display:flex;align-items:baseline;gap:14px;
+    font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .scene-tag .num{color:var(--loud);font-weight:700}
+  .scene-tag .fn{color:var(--paper);text-transform:none;letter-spacing:0;font-size:15px}
+  .call{font-family:var(--mono);font-size:clamp(14px,1.6vw,19px);color:var(--muted);margin-bottom:clamp(18px,3.5vh,36px)}
+  .call .s{color:var(--paper)}
+  .result-line{font-family:var(--mono);font-size:clamp(14px,1.7vw,20px);margin-top:clamp(22px,4vh,44px);color:var(--muted)}
+  .result-line .slug{color:var(--loud)}
+  .scroll-cue{position:absolute;bottom:34px;left:clamp(20px,6vw,96px);font-family:var(--mono);font-size:12px;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:12px}
+  .scroll-cue::after{content:"";width:56px;height:1px;background:var(--muted);transform-origin:left;animation:cue 1.8s ease-in-out infinite}
+  @keyframes cue{0%,100%{transform:scaleX(.35)}50%{transform:scaleX(1)}}
+
+  /* hero / slugify */
+  #track-slug{height:260svh}
+  #scene-slug{background:
+    repeating-linear-gradient(90deg,transparent 0 calc(100%/6 - 1px),#17171a calc(100%/6 - 1px) calc(100%/6)),
+    var(--ink)}
+  .hero-kicker{font-family:var(--mono);font-size:clamp(12px,1.4vw,15px);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:clamp(14px,3vh,30px)}
+  .hero-kicker b{color:var(--loud);font-weight:700}
+  #slug-headline{font-size:clamp(40px,10.6vw,128px);font-weight:800;letter-spacing:-.03em;line-height:1.04;white-space:nowrap;display:flex;align-items:baseline}
+  #slug-headline .ch{display:inline-block;text-align:center;will-change:transform;transition:color .25s}
+  #slug-headline .ch.done{font-family:var(--mono);font-weight:700;letter-spacing:-.04em;color:var(--loud)}
+  #slug-headline .ch.hyphen{color:var(--loud)}
+  .hero-sub{margin-top:clamp(20px,4vh,40px);font-size:clamp(16px,2vw,22px);line-height:1.45;color:var(--muted);max-width:34ch;font-weight:500}
+  .hero-sub b{color:var(--paper);font-weight:700}
+
+  .hero-index{position:absolute;right:clamp(20px,6vw,96px);bottom:64px;width:min(340px,30vw);
+    font-family:var(--mono);font-size:13.5px}
+  .hero-index a{display:flex;justify-content:space-between;gap:16px;padding:13px 2px;color:var(--muted);
+    text-decoration:none;border-top:1px solid var(--line);transition:color .2s}
+  .hero-index a:last-child{border-bottom:1px solid var(--line)}
+  .hero-index a:hover{color:var(--loud)}
+  .hero-index a b{color:var(--paper);font-weight:700}
+  .hero-index a:hover b{color:var(--loud)}
+  @media(max-width:760px){
+    #scene-slug{justify-content:flex-start;padding-top:168px}
+    #reverse-stage{font-size:14.5vw}
+    .scene-tag{top:78px}
+    .hero-index{position:static;width:100%;margin-top:auto}
+    #slug-headline{font-size:12vw}
+    .hero-kicker{letter-spacing:.12em;font-size:11.5px;line-height:1.9}
+    .scroll-cue{display:none}
+  }
+
+  /* marquee */
+  .marquee-wrap{overflow:hidden;padding:22px 0;background:var(--ink)}
+  .marquee{background:var(--loud);color:var(--ink);overflow:hidden;padding:14px 0;transform:rotate(-1.2deg) scale(1.02)}
+  .marquee-track{display:flex;width:max-content;animation:slide 26s linear infinite;font-family:var(--mono);font-weight:700;font-size:17px;white-space:nowrap}
+  .marquee-track span{padding-right:14px}
+  @keyframes slide{to{transform:translateX(-50%)}}
+
+  /* initials */
+  #track-initials{height:260svh}
+  #scene-initials{background:var(--coal)}
+  #initials-words{font-size:clamp(46px,9.5vw,112px);font-weight:800;letter-spacing:-.03em;line-height:1.02;
+    transform:scale(calc(1 + var(--p,0)*.18));transform-origin:left center;width:max-content;max-width:100%}
+  #initials-words .word{display:flex;align-items:baseline;white-space:nowrap}
+  #initials-words .first{color:color-mix(in srgb,var(--loud) calc(var(--p,0)*100%),var(--paper))}
+  #initials-words .rest{display:inline-block;overflow:hidden;max-width:calc((1 - var(--p,0))*8.5ch);
+    opacity:calc(1 - var(--p,0)*1.5);transform:translateX(calc(var(--p,0)*-0.06em))}
+  #initials-ghost{position:absolute;right:2vw;top:50%;transform:translateY(-52%);
+    font-size:29vw;font-weight:800;letter-spacing:-.05em;line-height:1;color:transparent;
+    -webkit-text-stroke:1.5px #2e2e33;opacity:calc(var(--p,0)*.9);pointer-events:none;user-select:none}
+  #scene-initials .result-line{opacity:calc((var(--p,0) - .68)*3.2)}
+  #scene-initials .result-line .slug{font-size:1.25em;font-weight:700}
+
+  /* reverse */
+  #track-reverse{height:260svh}
+  #scene-reverse{background:var(--loud);color:var(--ink)}
+  #scene-reverse .scene-tag{color:rgba(10,10,11,.55)}
+  #scene-reverse .scene-tag .num{color:var(--ink)}
+  #scene-reverse .scene-tag .fn{color:var(--ink);font-weight:700}
+  #scene-reverse .call{color:rgba(10,10,11,.6)}
+  #scene-reverse .call .s{color:var(--ink);font-weight:700}
+  #scene-reverse{align-items:center;text-align:center}
+  #reverse-stage{position:relative;width:max-content;max-width:100%;font-size:clamp(42px,9.5vw,116px)}
+  #reverse-slots{position:absolute;inset:0;display:flex;pointer-events:none}
+  #reverse-slots i{flex:1;border:1px solid rgba(10,10,11,.20);height:1.04em}
+  #reverse-word{display:flex;position:relative;font-family:var(--mono);font-weight:800;font-size:1em;letter-spacing:-.02em;line-height:1}
+  #reverse-word .rch{display:inline-block;width:1ch;text-align:center;will-change:transform}
+  #reverse-word .rch i{display:block;font-style:normal;font-size:13px;font-weight:500;color:rgba(10,10,11,.45);margin-top:16px}
+  #scene-reverse .result-line{color:rgba(10,10,11,.6)}
+  #scene-reverse .result-line .slug{color:var(--ink);font-weight:800;font-size:1.25em}
+
+  /* ---------- playground ---------- */
+  #playground{padding:clamp(90px,14vh,150px) clamp(20px,6vw,96px) clamp(70px,10vh,110px);background:var(--ink)}
+  .pg-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:clamp(34px,6vh,60px)}
+  .pg-head h2{font-size:clamp(40px,6.5vw,84px);font-weight:800;letter-spacing:-.035em;line-height:.98}
+  .pg-head h2 em{font-style:normal;color:var(--loud)}
+  .pg-head p{font-family:var(--mono);font-size:14px;color:var(--muted);max-width:30ch;line-height:1.6}
+  .tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+  .tab{font-family:var(--mono);font-size:clamp(15px,1.8vw,19px);font-weight:700;padding:14px 22px;border:1px solid var(--line);
+    border-radius:999px;color:var(--muted);transition:all .25s}
+  .tab small{font-size:11px;font-weight:500;margin-right:10px;opacity:.7}
+  .tab:hover{color:var(--paper);border-color:var(--muted)}
+  .tab[aria-current="true"]{background:var(--loud);border-color:var(--loud);color:var(--ink)}
+  .fn-desc{font-size:clamp(17px,2.2vw,24px);font-weight:600;letter-spacing:-.01em;margin:26px 0 34px;max-width:44ch;line-height:1.35}
+  .pg-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,2.5vw,32px);align-items:stretch}
+  @media(max-width:860px){.pg-grid{grid-template-columns:1fr}}
+  .panel{border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,34px);background:var(--coal);display:flex;flex-direction:column}
+  .panel-label{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+    display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  #try-input{width:100%;background:var(--ink);border:1px solid var(--line);border-radius:12px;color:var(--paper);
+    font-family:var(--mono);font-size:clamp(17px,2vw,21px);padding:18px;outline:none;transition:border-color .2s}
+  #try-input:focus{border-color:var(--loud)}
+  .arrow-row{display:flex;align-items:center;gap:14px;margin:22px 0;color:var(--muted);font-family:var(--mono);font-size:13px}
+  .arrow-row::before,.arrow-row::after{content:"";flex:1;height:1px;background:var(--line)}
+  #try-output{font-family:var(--mono);font-weight:800;font-size:clamp(30px,4.6vw,54px);line-height:1.12;color:var(--loud);
+    overflow-wrap:anywhere;min-height:1.15em;letter-spacing:-.02em}
+  #try-output .empty{color:var(--muted);font-weight:500;font-size:.55em}
+  .panel-foot{margin-top:auto;padding-top:26px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .meta{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+  .copy-btn{font-family:var(--mono);font-size:13.5px;font-weight:700;padding:11px 18px;border-radius:999px;
+    border:1px solid var(--line);color:var(--paper);transition:all .2s}
+  .copy-btn:hover{border-color:var(--loud);color:var(--loud)}
+  .copy-btn.copied{background:var(--loud);border-color:var(--loud);color:var(--ink)}
+  pre#code{font-family:var(--mono);font-size:clamp(13.5px,1.55vw,16.5px);line-height:1.75;color:#c9c9cf;
+    white-space:pre-wrap;overflow-wrap:anywhere}
+  pre#code .k{color:var(--loud);font-weight:700}
+  pre#code .str{color:var(--paper)}
+  .examples{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;align-items:center}
+  .examples .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+  .chip{font-family:var(--mono);font-size:13.5px;padding:9px 15px;border:1px dashed #3a3a40;border-radius:999px;color:var(--muted);transition:all .2s}
+  .chip:hover{color:var(--ink);background:var(--loud);border-color:var(--loud);border-style:solid}
+
+  /* signature strip + footer */
+  .sigs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+  @media(max-width:700px){.sigs{grid-template-columns:1fr}}
+  .sig{padding:clamp(26px,4vw,48px) clamp(20px,4vw,48px);border-right:1px solid var(--line)}
+  .sig:last-child{border-right:0}
+  @media(max-width:700px){.sig{border-right:0;border-bottom:1px solid var(--line)}}
+  .sig .name{font-family:var(--mono);font-weight:800;font-size:clamp(20px,2.4vw,28px)}
+  .sig .name b{color:var(--loud)}
+  .sig p{color:var(--muted);font-size:15px;line-height:1.55;margin-top:10px;max-width:30ch}
+  .sig .ex{font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:18px;overflow-wrap:anywhere}
+  .sig .ex b{color:var(--paper);font-weight:500}
+  footer{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;
+    padding:30px clamp(20px,6vw,96px) 44px;font-family:var(--mono);font-size:13px;color:var(--muted)}
+  footer a{color:var(--paper);text-decoration:none}
+  footer a:hover{color:var(--loud)}
+
+  .reveal{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){
+    .marquee-track,.scroll-cue::after{animation:none}
+    .reveal{opacity:1;transform:none;transition:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<header id="site-header">
+  <a class="logo" href="#top"><b>❯_</b> stringkit</a>
   <nav>
-    <b>❯_ stringkit</b>
-    <p>REFERENCE</p>
-    <button>slugify</button><button>initials</button><button>reverse</button>
+    <a href="#track-slug">slugify</a>
+    <a href="#track-initials">initials</a>
+    <a href="#track-reverse">reverse</a>
+    <a href="#playground">playground ↓</a>
   </nav>
-  <main>
-    API　 /　 TEXT
-    <h1></h1>
-    <p></p>
-    <pre></pre>
-    <button id="copy">Copy function ↗</button
-    ><label>Try a string<input value="The Open Web" /></label><output></output>
-  </main>
-  <script>
-    function slugify(s) {
-      return s
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
+</header>
+
+<!-- 01 · slugify : the headline becomes a URL -->
+<section class="track" id="track-slug">
+  <div class="scene" id="scene-slug">
+    <div class="scene-tag"><span class="num">01</span><span class="fn">slugify()</span><span>title → path</span></div>
+    <p class="hero-kicker">JavaScript text utilities · <b>03 functions</b> · zero dependencies</p>
+    <h1 id="slug-headline" aria-label="The Open Web, slugified to the-open-web"></h1>
+    <p class="hero-sub" id="hero-sub">Three tiny functions that reshape strings. <b>Keep scrolling</b> — this headline is about to become a URL.</p>
+    <p class="result-line" id="slug-result">biton.dev/blog/<span class="slug">the-open-web</span></p>
+    <nav class="hero-index" aria-label="Functions">
+      <a href="#track-slug"><span><b>01</b>&nbsp;&nbsp;slugify()</span><span>title → path</span></a>
+      <a href="#track-initials"><span><b>02</b>&nbsp;&nbsp;initials()</span><span>name → monogram</span></a>
+      <a href="#track-reverse"><span><b>03</b>&nbsp;&nbsp;reverse()</span><span>backwards, exactly</span></a>
+    </nav>
+    <p class="scroll-cue" id="scroll-cue">Scroll</p>
+  </div>
+</section>
+
+<div class="marquee-wrap"><div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee-track"></div></div></div>
+
+<!-- 02 · initials : names collapse to a monogram -->
+<section class="track" id="track-initials">
+  <div class="scene" id="scene-initials">
+    <div class="scene-tag"><span class="num">02</span><span class="fn">initials()</span><span>name → monogram</span></div>
+    <p class="call">initials(<span class="s">"Ada Byron Lovelace"</span>)</p>
+    <div id="initials-ghost" aria-hidden="true">ABL</div>
+    <div id="initials-words" aria-label="Ada Byron Lovelace, initials A B L"></div>
+    <p class="result-line">→ <span class="slug">"ABL"</span></p>
+  </div>
+</section>
+
+<!-- 03 · reverse : letters trade places -->
+<section class="track" id="track-reverse">
+  <div class="scene" id="scene-reverse">
+    <div class="scene-tag"><span class="num">03</span><span class="fn">reverse()</span><span>backwards, exactly</span></div>
+    <p class="call">reverse(<span class="s">"stressed"</span>)</p>
+    <div id="reverse-stage"><div id="reverse-slots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="reverse-word" aria-label="stressed reversed is desserts"></div></div>
+    <p class="result-line">→ <span class="slug">"desserts"</span>&nbsp;&nbsp;·&nbsp;&nbsp;Unicode code points, so emoji survive the trip.</p>
+  </div>
+</section>
+
+<!-- playground : the preserved reference -->
+<main id="playground">
+  <div class="pg-head reveal">
+    <h2>Now type<br>something<em>.</em></h2>
+    <p>Every function, live on your own string. Copy the source, paste it anywhere — no install, no imports.</p>
+  </div>
+
+  <div class="tabs reveal" role="tablist" aria-label="Functions">
+    <button class="tab" data-fn="slugify"><small>01</small>slugify()</button>
+    <button class="tab" data-fn="initials"><small>02</small>initials()</button>
+    <button class="tab" data-fn="reverse"><small>03</small>reverse()</button>
+  </div>
+
+  <p class="fn-desc reveal" id="fn-desc"></p>
+
+  <div class="pg-grid reveal">
+    <section class="panel" aria-label="Try it">
+      <div class="panel-label"><span>Try a string</span><span id="fn-call"></span></div>
+      <input id="try-input" value="The Open Web" autocomplete="off" spellcheck="false" aria-label="Input string" />
+      <div class="arrow-row">↓ returns</div>
+      <output id="try-output" aria-live="polite"></output>
+      <div class="panel-foot">
+        <span class="meta" id="out-meta"></span>
+        <button class="copy-btn" id="copy-result">Copy result</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Source">
+      <div class="panel-label"><span>Source</span><span>plain JavaScript</span></div>
+      <pre id="code"></pre>
+      <div class="panel-foot">
+        <span class="meta" id="code-meta"></span>
+        <button class="copy-btn" id="copy-fn">Copy function ↗</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="examples reveal" id="examples"><span class="lbl">Try</span></div>
+</main>
+
+<section class="sigs" aria-label="All three functions">
+  <div class="sig reveal"><p class="name">slugify<b>()</b></p>
+    <p>Turn English text into a lowercase ASCII path segment.</p>
+    <p class="ex">"Hello, World! 2026" → <b>"hello-world-2026"</b></p></div>
+  <div class="sig reveal"><p class="name">initials<b>()</b></p>
+    <p>Take the first letter of each word and capitalize it.</p>
+    <p class="ex">"Jean Luc Picard" → <b>"JLP"</b></p></div>
+  <div class="sig reveal"><p class="name">reverse<b>()</b></p>
+    <p>Reverse Unicode code points. Combining marks move separately.</p>
+    <p class="ex">"live" → <b>"evil"</b></p></div>
+</section>
+
+<footer>
+  <span><b style="color:var(--loud)">❯_</b> stringkit — three functions, no dependencies.</span>
+  <a href="#top">back to top ↑</a>
+</footer>
+
+<script>
+/* ---------- the library (unchanged from the original) ---------- */
+function slugify(s) {
+  return s
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+function initials(s) {
+  return s
+    .trim()
+    .split(/\s+/)
+    .map((w) => Array.from(w)[0])
+    .join("")
+    .toUpperCase();
+}
+function reverse(s) {
+  return Array.from(s).reverse().join("");
+}
+
+/* ---------- helpers ---------- */
+const $ = (s, el=document) => el.querySelector(s);
+const clamp01 = v => Math.min(1, Math.max(0, v));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- scene 1 · headline slugifies ---------- */
+const HEADLINE = "The Open Web!";
+const SLUG = slugify(HEADLINE);              // "the-open-web"
+const headlineEl = $("#slug-headline");
+const slugChars = [...HEADLINE].map((ch, i) => {
+  const span = document.createElement("span");
+  span.className = "ch";
+  span.textContent = ch === " " ? "\u00a0" : ch;
+  headlineEl.appendChild(span);
+  return { span, from: ch, to: ch === " " ? "-" : ch.toLowerCase(), i };
+});
+function renderSlug(p) {
+  slugChars.forEach(({ span, from, to, i }) => {
+    const local = clamp01(p * 1.35 - i * 0.032);          // wave, left → right
+    if (from === "!") {                                    // punctuation drops out
+      span.style.transform = `translateY(${local * 90}px) rotate(${local * 38}deg)`;
+      span.style.opacity = 1 - local;
+      span.style.width = `${(1 - local) * 0.34}em`;
+      return;
     }
-    function initials(s) {
-      return s
-        .trim()
-        .split(/\s+/)
-        .map((w) => Array.from(w)[0])
-        .join("")
-        .toUpperCase();
-    }
-    function reverse(s) {
-      return Array.from(s).reverse().join("");
-    }
-    const input = document.querySelector("input"),
-      buttons = document.querySelectorAll("nav button"),
-      copy = document.querySelector("#copy");
-    buttons.forEach(
-      (b, i) =>
-        (b.onclick = () => {
-          buttons.forEach((t) =>
-            t.setAttribute("aria-current", String(t === b)),
-          );
-          const fn = [slugify, initials, reverse][i];
-          document.querySelector("h1").textContent = fn.name + "()";
-          document.querySelector("p").textContent = [
-            "Turn English text into a lowercase ASCII path segment.",
-            "Take the first letter of each word and capitalize it.",
-            "Reverse Unicode code points. Combining marks move separately.",
-          ][i];
-          const code = fn.toString();
-          document.querySelector("pre").textContent = code;
-          input.oninput = () =>
-            (document.querySelector("output").value = fn(input.value));
-          input.oninput();
-          copy.textContent = "Copy function ↗";
-          copy.onclick = async () => {
-            try {
-              await navigator.clipboard.writeText(code);
-              copy.textContent = "Copied";
-            } catch {
-              prompt("Source", code);
-            }
-          };
-        }),
-    );
-    buttons[0].click();
-  </script>
+    const flap = 1 - Math.exp(-Math.pow((local - 0.5) / 0.085, 2)) * 0.97;  // brief flap at midpoint
+    span.style.transform = `scaleY(${Math.max(flap, 0.02)})`;
+    const done = local >= 0.5;
+    span.textContent = done ? to : (from === " " ? "\u00a0" : from);
+    span.classList.toggle("done", done);
+    span.classList.toggle("hyphen", done && from === " ");
+    span.style.width = from === " " ? `${0.3 + local * 0.3}em` : "";
+  });
+  $("#slug-result").style.opacity = clamp01((p - 0.72) * 3.6);
+  $("#hero-sub").style.opacity = 1 - clamp01(p * 2.2);
+  $("#scroll-cue").style.opacity = 1 - clamp01(p * 3);
+}
+
+/* ---------- scene 2 · initials collapse ---------- */
+const wordsEl = $("#initials-words");
+["Ada", "Byron", "Lovelace"].forEach(w => {
+  const row = document.createElement("div");
+  row.className = "word";
+  row.innerHTML = `<span class="first">${w[0]}</span><span class="rest">${w.slice(1)}</span>`;
+  wordsEl.appendChild(row);
+});
+const initialsScene = $("#scene-initials");
+
+/* ---------- scene 3 · letters trade places ---------- */
+const REV = "stressed";
+const revEl = $("#reverse-word");
+const revChars = [...REV].map((ch, i) => {
+  const span = document.createElement("span");
+  span.className = "rch";
+  span.innerHTML = `${ch}<i>${i}</i>`;
+  revEl.appendChild(span);
+  return { span, i };
+});
+function renderReverse(p) {
+  const w = revChars[0].span.offsetWidth || 1;
+  revChars.forEach(({ span, i }) => {
+    const pair = Math.min(i, REV.length - 1 - i);            // pairs trade places, outside-in
+    const local = clamp01((p - pair * 0.17) / 0.49);
+    const e = local * local * (3 - 2 * local);               // smoothstep
+    const dist = REV.length - 1 - 2 * i;
+    const arc = Math.sin(e * Math.PI);
+    const dx = dist * w * e;
+    const dy = arc * (i < REV.length / 2 ? -1 : 1) * (0.55 + Math.abs(dist) * 0.13) * w;
+    const rot = arc * (i < REV.length / 2 ? -8 : 8);
+    span.style.transform = `translate(${dx}px, ${dy}px) rotate(${rot}deg)`;
+  });
+  $("#scene-reverse .result-line").style.opacity = clamp01((p - 0.7) * 3.4);
+}
+
+/* ---------- marquee ---------- */
+const strip = "the-open-web · ABL · desserts · slugify() · initials() · reverse() · ";
+$("#marquee-track").innerHTML = `<span>${strip.repeat(3)}</span><span>${strip.repeat(3)}</span>`;
+
+/* ---------- scroll engine ---------- */
+const tracks = [
+  { el: $("#track-slug"),     render: renderSlug },
+  { el: $("#track-initials"), render: p => initialsScene.style.setProperty("--p", p) },
+  { el: $("#track-reverse"),  render: renderReverse },
+];
+const header = $("#site-header"), progress = $("#progress");
+let ticking = false;
+function update() {
+  ticking = false;
+  const vh = innerHeight;
+  tracks.forEach(({ el, render }) => {
+    const r = el.getBoundingClientRect();
+    const p = reduced ? 1 : clamp01(-r.top / (r.height - vh));
+    render(p);
+  });
+  const max = document.documentElement.scrollHeight - vh;
+  progress.style.width = (max > 0 ? (scrollY / max) * 100 : 0) + "%";
+  const rev = $("#scene-reverse").getBoundingClientRect();
+  header.classList.toggle("on-light", rev.top <= 60 && rev.bottom >= 60);
+}
+addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+addEventListener("resize", update);
+update();
+
+/* ---------- reveal on enter ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+}), { threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+/* ---------- playground (preserved behaviour) ---------- */
+const FNS = {
+  slugify:  { fn: slugify,  desc: "Turn English text into a lowercase ASCII path segment.",
+              examples: ["The Open Web", "Hello, World! 2026", "  Café & Code  "] },
+  initials: { fn: initials, desc: "Take the first letter of each word and capitalize it.",
+              examples: ["Ada Byron Lovelace", "the open web", "Jean Luc Picard"] },
+  reverse:  { fn: reverse,  desc: "Reverse Unicode code points. Combining marks move separately.",
+              examples: ["stressed", "live", "a🚀b"] },
+};
+const input = $("#try-input"), output = $("#try-output");
+let current = "slugify";
+
+function highlight(code) {
+  return code
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/"[^"]*"|\b(function|return)\b/g, m =>
+      m[0] === '"' ? `<span class="str">${m}</span>` : `<span class="k">${m}</span>`);
+}
+function run() {
+  const { fn } = FNS[current];
+  const out = fn(input.value);
+  output.innerHTML = out === "" ? '<span class="empty">(empty string)</span>' : "";
+  if (out !== "") output.textContent = out;
+  $("#out-meta").textContent = `${Array.from(out).length} char${Array.from(out).length === 1 ? "" : "s"} out · ${Array.from(input.value).length} in`;
+  $("#fn-call").textContent = `${current}(…)`;
+}
+function select(name) {
+  current = name;
+  const { fn, desc, examples } = FNS[name];
+  document.querySelectorAll(".tab").forEach(t =>
+    t.setAttribute("aria-current", String(t.dataset.fn === name)));
+  $("#fn-desc").textContent = desc;
+  const code = fn.toString();
+  $("#code").innerHTML = highlight(code);
+  $("#code-meta").textContent = `${code.split("\n").length} lines · ${code.length} bytes · 0 imports`;
+  const ex = $("#examples");
+  ex.querySelectorAll(".chip").forEach(c => c.remove());
+  examples.forEach(s => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = JSON.stringify(s);
+    b.onclick = () => { input.value = s; run(); input.focus(); };
+    ex.appendChild(b);
+  });
+  resetCopy($("#copy-fn"), "Copy function ↗");
+  resetCopy($("#copy-result"), "Copy result");
+  run();
+}
+function resetCopy(btn, label) { btn.textContent = label; btn.classList.remove("copied"); }
+async function copyText(text, btn, label) {
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = "Copied ✓";
+    btn.classList.add("copied");
+    setTimeout(() => resetCopy(btn, label), 1800);
+  } catch { prompt("Copy this:", text); }
+}
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => select(t.dataset.fn));
+input.addEventListener("input", run);
+$("#copy-fn").onclick = e => copyText(FNS[current].fn.toString(), e.currentTarget, "Copy function ↗");
+$("#copy-result").onclick = e => copyText(FNS[current].fn(input.value), e.currentTarget, "Copy result");
+select("slugify");
+</script>
+</body>
 </html>

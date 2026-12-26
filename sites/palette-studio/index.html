@@ -3,52 +3,116 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Palette Studio — Build a color palette, copy the hex</title>
+<title>Palette Studio — One colour in. A whole palette out.</title>
 <meta name="description" content="Palette Studio builds color palettes from one color: tints, shades, and a matching accent. Copy any hex, save palettes in your browser. No sign-up." />
 <link rel="stylesheet" href="/sites/palette-studio/styles.css" />
 </head>
 <body>
-<main class="wrap">
-  <header>
-    <div class="logo">Palette Studio<span>.</span></div>
-    <p class="tag">One color in. A whole palette out.</p>
-  </header>
 
-  <section class="panel">
-    <div class="controls">
-      <label class="picker">Base color
-        <input type="color" id="baseColor" value="#FF5938" />
-        <span id="baseHex">#FF5938</span>
-      </label>
-      <label class="field">Or type a hex
-        <input id="hexInput" maxlength="7" value="#FF5938" spellcheck="false" />
-      </label>
-      <button type="button" class="btn primary" id="randomBtn">🎲 Random</button>
+<!-- HERO : the base colour floods the screen -->
+<header class="hero" id="top">
+  <div class="topbar">
+    <span class="logo">PALETTE&nbsp;STUDIO<sup>®</sup></span>
+    <span class="topbar-note">A BITON TOOL — FREE, NO SIGN-UP</span>
+  </div>
+
+  <div class="hero-type" aria-hidden="true">
+    <span class="line solid">ONE</span>
+    <span class="line outline">COLOUR.</span>
+  </div>
+
+  <p class="hero-sub">Pick a colour. Scroll — watch it split<br/>into a whole palette.</p>
+
+  <div class="dock">
+    <label class="picker" title="Pick your base colour">
+      <input type="color" id="baseColor" value="#FF5938" aria-label="Base colour" />
+      <span class="picker-ring" aria-hidden="true"></span>
+    </label>
+    <div class="dock-hex">
+      <span id="baseHex">#FF5938</span>
+      <input id="hexInput" maxlength="7" value="#FF5938" spellcheck="false" aria-label="Type a hex colour" />
     </div>
-    <div class="palette" id="palette"></div>
-    <p class="hint">Tap any swatch to copy its hex. Dark and light text on each swatch is picked for contrast.</p>
-    <div class="actions">
-      <button type="button" class="btn dark" id="saveBtn">Save this palette</button>
-      <button type="button" class="btn ghost" id="cssBtn">Copy as CSS</button>
+    <button type="button" class="btn-random" id="randomBtn">Random
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+    </button>
+    <span class="scroll-cue">SCROLL
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="m6 14 6 6 6-6"/></svg>
+    </span>
+  </div>
+
+  <div class="hero-strip" id="heroStrip" aria-hidden="true"></div>
+</header>
+
+<!-- 01 TINTS : pinned, scroll scrubs base -> white -->
+<section class="chapter" id="chTint">
+  <div class="stage" id="tintStage">
+    <div class="stage-head"><span>01</span><span>TOWARD WHITE</span></div>
+    <h2 class="giant" id="tintWord">LIGHT</h2>
+    <div class="stage-foot">
+      <span class="readout" id="tintReadout">#FF5938</span>
+      <span class="mixbar"><i id="tintBar"></i></span>
+      <span class="mixpct" id="tintPct">+ 0% WHITE</span>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="panel">
-    <h2>Your saved palettes</h2>
-    <div id="savedList" class="saved"></div>
-    <p class="empty" id="savedEmpty">Nothing saved yet — build a palette you like and hit Save. Saved palettes live in this browser only.</p>
-  </section>
+<!-- 02 SHADES : pinned, scroll scrubs base -> black -->
+<section class="chapter" id="chShade">
+  <div class="stage" id="shadeStage">
+    <div class="stage-head"><span>02</span><span>TOWARD BLACK</span></div>
+    <h2 class="giant" id="shadeWord">DARK</h2>
+    <div class="stage-foot">
+      <span class="readout" id="shadeReadout">#FF5938</span>
+      <span class="mixbar"><i id="shadeBar"></i></span>
+      <span class="mixpct" id="shadePct">+ 0% BLACK</span>
+    </div>
+  </div>
+</section>
 
-  <section class="panel">
-    <h2>How a palette is built</h2>
-    <ol class="steps">
-      <li><b>Tints</b> — your base color mixed toward white, in steps.</li>
-      <li><b>Shades</b> — your base color mixed toward black, in steps.</li>
-      <li><b>Accent</b> — the color opposite yours on the wheel, for the one thing that should stand out.</li>
-    </ol>
-  </section>
-  <footer><a href="/">← Back to BITON</a> · Palette Studio is part of BITON — free, no sign-up, nothing leaves your browser.</footer>
-</main>
+<!-- 03 ACCENT : pinned, the opposite colour wipes in -->
+<section class="chapter" id="chAccent">
+  <div class="stage accent-stage" id="accentStage">
+    <div class="accent-panel" id="accentPanel"></div>
+    <div class="stage-head blend"><span>03</span><span>180° OPPOSITE</span></div>
+    <h2 class="giant blend">CLASH</h2>
+    <div class="stage-foot blend">
+      <span class="readout" id="accentBase">#FF5938 · 9°</span>
+      <span class="mixpct" id="accentReadout">#38D6FF · 189°</span>
+    </div>
+  </div>
+</section>
+
+<!-- 04 THE PALETTE : six columns of colour, tap to copy -->
+<section class="finale" id="paletteSection">
+  <div class="finale-head">
+    <span class="finale-kicker">04 — THE PALETTE</span>
+    <h2 class="finale-title">SIX COLOURS.<br/><em>YOURS.</em></h2>
+    <p class="finale-hint">Tap any column to copy its hex.</p>
+  </div>
+
+  <div class="palette" id="palette"></div>
+
+  <div class="actions">
+    <button type="button" class="btn solid" id="saveBtn">Save this palette</button>
+    <button type="button" class="btn ghost" id="cssBtn">Copy as CSS</button>
+    <a class="btn ghost" href="#top">Change colour ↑</a>
+  </div>
+</section>
+
+<!-- SAVED -->
+<section class="saved-section">
+  <div class="saved-head">
+    <h2>Saved</h2>
+    <span>IN THIS BROWSER ONLY</span>
+  </div>
+  <div id="savedList" class="saved"></div>
+  <p class="empty" id="savedEmpty">Nothing saved yet — build a palette you like and hit Save.</p>
+  <footer>
+    <a href="/">← Back to BITON</a>
+    <span>Palette Studio — free, no sign-up, nothing leaves your browser.</span>
+  </footer>
+</section>
+
 <script src="/sites/palette-studio/app.js"></script>
 </body>
 </html>

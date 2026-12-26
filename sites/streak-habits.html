@@ -3,124 +3,328 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Streak — One day at a time</title>
+<title>Streak — Don't break the chain</title>
 <meta name="description" content="Streak is a habit tracker that works. Add a habit, tap it done today, and watch your real streak grow from real dates." />
 <style>
-@font-face{font-family:Manrope;src:url(/fonts/manrope.woff2);font-weight:200 800}
-*{box-sizing:border-box}
-:root{--ink:#123f32;--green:#07533d;--yellow:#ffdd55;--line:#dadace}
-body{margin:0;background:#faf8ee;color:var(--ink);font:600 15px Manrope,sans-serif}
-main{width:min(94%,1000px);margin:0 auto 50px}
-header,.row,.habit,.logo,button,.dates,form{display:flex;align-items:center}
-header,.row,.dates{justify-content:space-between}
-header{padding:21px 0}
-.logo{font-size:32px;letter-spacing:-2px;font-weight:800;gap:8px}
-.logo svg{width:40px}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer;border:none;background:none;justify-content:center;gap:7px;padding:0;min-height:44px;font-weight:800}
-button:active{transform:scale(.96)}
-.primary{background:var(--green);color:white;border-radius:40px;padding:0 22px}
-.primary:hover{background:#137354}
-.banner{background:var(--green);color:#fffbee;position:relative;padding:36px 5%;border-radius:26px;overflow:hidden;isolation:isolate}
-.banner p{margin:0}
-#date{color:#ccedbd;font-size:14px;font-weight:800;letter-spacing:.05em}
-h1{font-size:clamp(56px,7vw,87px);line-height:1.05;letter-spacing:-.08em;margin:7px 0 21px}
-h1 span{color:var(--yellow)}
-#hero{height:100%;width:52%;position:absolute;right:0;top:0;z-index:-1}
-.dates{margin:20px 0 30px;gap:8px}
-.dates button{flex:1;flex-direction:column;border-radius:16px;min-height:86px;gap:3px;font-size:12px;font-weight:700}
-.dates button:hover,.del:hover{background:#e6ecdc}
-.dates b{font-size:21px;letter-spacing:-1px}
-.dates button[aria-pressed=true]{background:var(--yellow);color:#173c30}
-.dates i{width:32px;height:4px;background:linear-gradient(to right,var(--green) var(--pct),#0c423020 var(--pct));border-radius:8px}
-h2{font-size:28px;letter-spacing:-1.4px;margin:0}
-.row{margin-bottom:12px}
-#count{font-size:14px}
-.habit{border-top:1px solid var(--line);padding:16px 0;gap:16px}
-.icon{display:grid;place-items:center;width:50px;height:50px;border-radius:16px;flex-shrink:0}
-.icon svg,.del svg{width:25px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
-.name{margin-right:auto;overflow-wrap:anywhere;min-width:0}
-h3{margin:0;font-size:18px;letter-spacing:-.55px}
-small{display:block;color:#537266;margin-top:3px}
-.done,.suggest{border:1px solid #bdc7ba;border-radius:30px;padding:0 17px;white-space:nowrap;font-size:14px}
-.done.on,.done:hover,.suggest:hover{background:#ccefad;border-color:transparent}
-.del{width:44px;border-radius:50%;flex-shrink:0}
-.del svg{width:18px}
-dialog{border:none;border-radius:23px;color:inherit;background:#faf8ee;width:min(420px,92vw);padding:25px}
-dialog::backdrop{background:#062a21aa}
-form{gap:10px;margin-top:14px}
-input{width:100%;min-width:0;padding:13px;border:1px solid var(--line);border-radius:12px;font-size:16px}
-#cancel{font-size:24px;width:44px}
-#confirm{overflow-wrap:anywhere}
-@media(max-width:640px){
- main{width:92%}header{padding:14px 0}.logo{font-size:27px}.logo svg{width:34px}
- .primary{padding:0 16px;font-size:14px}
- .banner{padding:26px 16px;border-radius:19px;font-size:12px}
- #date{font-size:11px}h1{font-size:13vw;margin:10px 0 20px}
- #hero{width:55%;right:-4%;top:4%}
- .dates{gap:1px;margin:15px 0 21px}.dates button{min-height:72px;font-size:11px;border-radius:13px}
- .dates b{font-size:18px}.dates i{width:22px}
- h2{font-size:22px}.habit{gap:9px;padding:14px 0}
- .icon{width:38px;height:41px;border-radius:12px}.icon svg{width:21px}
- h3{font-size:15px}small{font-size:11px}.done,.suggest{font-size:12px;padding:0 12px;min-height:40px}.del{width:33px}
+@font-face{font-family:Manrope;src:url(/sites/streak-habits/assets/manrope.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:Bodoni;src:url(/sites/streak-habits/assets/bodoni.woff2);font-weight:400 900;font-display:swap}
+*{box-sizing:border-box;margin:0}
+:root{
+  --bg:#080809;--panel:#121214;--panel2:#17171a;--line:rgba(255,255,255,.09);
+  --ink:#f2efe9;--muted:#9c988f;--ember:#ff6a00;--amber:#ffb03a;
+  --grad:linear-gradient(100deg,#ff4d00,#ff8a00 55%,#ffc24d);
 }
-@media(prefers-reduced-motion:no-preference){
- #runner{transform-origin:60% 50%;animation:stride 3s ease-in-out infinite}
- @keyframes stride{50%{transform:translateY(-8px) rotate(3deg)}}
- .on{animation:check .3s}@keyframes check{50%{transform:scale(1.06)}}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:600 16px/1.55 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--ember);color:#fff}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+a{color:inherit;text-decoration:none}
+.serif{font-family:Bodoni,serif;font-style:italic;font-weight:500}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.32em;text-transform:uppercase;color:var(--muted)}
+.eyebrow b{color:var(--ember);font-weight:800}
+
+/* ---------- top bar ---------- */
+.topbar{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:18px clamp(20px,4vw,56px);transition:background .35s,border-color .35s,padding .35s;border-bottom:1px solid transparent}
+.topbar.scrolled{background:rgba(8,8,9,.82);backdrop-filter:blur(14px);border-color:var(--line);padding-top:12px;padding-bottom:12px}
+.logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.04em}
+.logo svg{width:26px;height:26px}
+.top-date{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:13px 24px;font-weight:800;font-size:14px;
+  transition:transform .2s,background .25s,color .25s,border-color .25s;min-height:48px}
+.btn:active{transform:scale(.97)}
+.btn-ember{background:var(--grad);color:#1a0d00;box-shadow:0 8px 32px rgba(255,106,0,.35)}
+.btn-ember:hover{box-shadow:0 10px 40px rgba(255,106,0,.55);transform:translateY(-1px)}
+.btn-ghost{border:1px solid rgba(255,255,255,.22);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--ember);color:var(--amber)}
+.btn-sm{padding:10px 18px;min-height:42px;font-size:13px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+  padding:120px clamp(20px,6vw,96px) 56px;isolation:isolate;overflow:hidden}
+.hero-flame{position:absolute;right:-4%;top:0;height:115%;width:min(58vw,760px);object-fit:cover;object-position:50% 70%;
+  z-index:-1;opacity:.95;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 38%),linear-gradient(0deg,transparent,#000 22%);
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 38%),linear-gradient(0deg,transparent,#000 22%);mask-composite:intersect}
+.hero-glow{position:absolute;right:6%;bottom:-18%;width:56vw;height:56vw;max-width:760px;max-height:760px;border-radius:50%;z-index:-2;
+  background:radial-gradient(circle,rgba(255,106,0,.20),rgba(255,77,0,.06) 45%,transparent 68%);filter:blur(10px)}
+.hero h1{font-size:clamp(58px,9.5vw,148px);line-height:.98;letter-spacing:-.045em;font-weight:800;max-width:9ch;margin:26px 0 28px}
+.hero h1 .serif{letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+.hero-sub{font-size:clamp(16px,1.6vw,20px);color:var(--muted);max-width:34ch;font-weight:600}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:38px}
+.hero-chain{margin-top:auto;padding-top:64px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.chain-label{font-size:11px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+.chain-dots{display:flex;align-items:center;gap:0}
+.chain-dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(255,255,255,.28);flex:none;position:relative;transition:all .4s}
+.chain-dots i+ i{margin-left:26px}
+.chain-dots i+ i::before{content:"";position:absolute;right:100%;top:50%;width:26px;height:1.5px;background:rgba(255,255,255,.16)}
+.chain-dots i.lit{background:var(--grad);border-color:transparent;box-shadow:0 0 14px rgba(255,122,0,.75)}
+.chain-dots i.today{border-color:var(--amber)}
+.chain-note{font-size:13px;color:var(--muted);font-weight:700}
+.scroll-cue{position:absolute;right:clamp(20px,4vw,56px);bottom:56px;display:flex;flex-direction:column;align-items:center;gap:10px;
+  font-size:10px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);writing-mode:vertical-rl}
+.scroll-cue::after{content:"";width:1px;height:52px;background:linear-gradient(var(--ember),transparent);animation:drip 2.2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(.3);transform-origin:top}55%{transform:scaleY(1)}100%{transform:scaleY(.3);transform-origin:bottom}}
+
+/* ---------- build chapter (sticky scroll story) ---------- */
+.build{position:relative;height:340vh}
+.build-sticky{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:1fr 1fr;align-items:center;
+  gap:clamp(24px,5vw,80px);padding:90px clamp(20px,6vw,96px) 48px;overflow:hidden}
+.build-copy{position:relative;z-index:2}
+.day-count{display:flex;align-items:baseline;gap:14px;margin:22px 0 8px}
+.day-count .num{font-size:clamp(84px,11vw,168px);line-height:.9;font-weight:800;letter-spacing:-.05em;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.day-count .of{font-size:15px;font-weight:800;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
+.captions{position:relative;min-height:118px;margin-top:14px}
+.captions p{position:absolute;inset:0 auto auto 0;font-size:clamp(26px,3.2vw,44px);line-height:1.12;letter-spacing:-.03em;font-weight:800;
+  opacity:0;transform:translateY(16px);transition:opacity .45s,transform .45s;pointer-events:none;max-width:14ch}
+.captions p.on{opacity:1;transform:none}
+.captions .serif{color:var(--amber)}
+.build-bar{height:3px;background:rgba(255,255,255,.1);border-radius:99px;margin-top:34px;max-width:420px;overflow:hidden}
+.build-bar i{display:block;height:100%;width:0;background:var(--grad);border-radius:99px}
+.cal-wrap{position:relative;z-index:1}
+.cal-glow{position:absolute;inset:-22%;border-radius:50%;z-index:-1;opacity:0;
+  background:radial-gradient(circle,rgba(255,106,0,.30),rgba(255,77,0,.08) 48%,transparent 70%);filter:blur(14px)}
+.cal{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.tile{aspect-ratio:1;border:1px solid var(--line);border-radius:16px;background:var(--panel);
+  display:flex;flex-direction:column;justify-content:space-between;padding:12px 13px;
+  color:#55524c;transition:background .35s,color .35s,border-color .35s,transform .35s,box-shadow .35s}
+.tile b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.tile svg{width:17px;height:17px;opacity:0;transform:scale(.5);transition:opacity .3s,transform .3s}
+.tile.lit{background:linear-gradient(150deg,#ff7a00,#ff4d00);border-color:transparent;color:#fff7ec;
+  box-shadow:0 10px 28px rgba(255,90,0,.35);transform:translateY(-3px)}
+.tile.lit svg{opacity:1;transform:none}
+.cal-caption{margin-top:18px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-align:right}
+
+/* ---------- app chapter ---------- */
+.app{padding:clamp(72px,11vh,130px) clamp(20px,6vw,96px);max-width:1280px;margin:0 auto}
+.app-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:36px}
+.app-head h2{font-size:clamp(48px,6.5vw,88px);line-height:1;letter-spacing:-.04em;font-weight:800;margin-top:18px}
+.app-head h2 .serif{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#progress{color:var(--muted);font-size:16px;font-weight:700;padding-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px 24px}
+.stat b{display:flex;align-items:center;gap:9px;font-size:clamp(30px,3.4vw,44px);letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.stat b svg{width:26px;height:26px;flex:none}
+.stat>span{display:block;margin-top:8px;font-size:11px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:clamp(18px,3vw,34px)}
+.dates{display:flex;gap:8px;margin-bottom:8px}
+.dates button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:16px;min-height:84px;
+  padding:12px 2px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  border:1px solid transparent;transition:all .25s}
+.dates button b{font-size:21px;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+.dates button:hover{background:var(--panel2)}
+.dates button[aria-pressed=true]{background:var(--grad);color:#2a1400;box-shadow:0 10px 26px rgba(255,106,0,.35)}
+.dates button[aria-pressed=true] b{color:#1a0d00}
+.dates i{width:30px;height:4px;border-radius:8px;background:linear-gradient(to right,currentColor var(--pct),rgba(128,128,128,.25) var(--pct))}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:26px 2px 6px}
+.row h3{font-size:24px;letter-spacing:-.03em;font-weight:800}
+#count{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.habit{display:flex;align-items:center;gap:16px;border-top:1px solid var(--line);padding:18px 2px}
+.icon{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;flex:none;background:var(--panel2);border:1px solid var(--line);color:var(--amber)}
+.icon svg,.del svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.name{margin-right:auto;min-width:0}
+.name h4{font-size:18px;letter-spacing:-.02em;font-weight:800;overflow-wrap:anywhere}
+.name small{display:flex;align-items:center;gap:6px;color:var(--muted);margin-top:3px;font-size:13px;font-weight:700}
+.name small svg{width:13px;height:13px;flex:none}
+.name small .hot{color:var(--amber)}
+.done,.suggest{border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:0 20px;min-height:46px;white-space:nowrap;
+  font-size:14px;font-weight:800;display:inline-flex;align-items:center;gap:7px;transition:all .25s}
+.done:hover,.suggest:hover{border-color:var(--ember);color:var(--amber)}
+.done.on{background:var(--grad);border-color:transparent;color:#1a0d00;box-shadow:0 8px 24px rgba(255,106,0,.4)}
+.done.on:hover{color:#1a0d00}
+.del{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--muted);transition:all .2s}
+.del:hover{background:var(--panel2);color:var(--ink)}
+.del svg{width:18px;height:18px}
+.empty-note{color:var(--muted);font-size:14px;font-weight:600;margin:2px 2px 4px}
+
+/* ---------- closing ---------- */
+.closing{position:relative;padding:clamp(110px,18vh,190px) clamp(20px,6vw,96px) 64px;text-align:center;overflow:hidden;isolation:isolate}
+.closing-flame{position:absolute;left:50%;bottom:-46%;transform:translateX(-50%);height:130%;width:min(720px,110vw);
+  object-fit:cover;object-position:50% 82%;z-index:-1;opacity:.8;
+  -webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 62%,#000 30%,transparent 72%);
+  mask-image:radial-gradient(ellipse 62% 58% at 50% 62%,#000 30%,transparent 72%)}
+.closing h2{font-size:clamp(46px,7.5vw,104px);line-height:1.02;letter-spacing:-.04em;font-weight:800}
+.closing h2 .serif{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.closing p{color:var(--muted);margin:24px auto 36px;max-width:38ch;font-weight:600}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:26px clamp(20px,6vw,96px);
+  border-top:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- dialog ---------- */
+dialog{border:1px solid var(--line);border-radius:24px;color:var(--ink);background:var(--panel2);
+  width:min(430px,92vw);padding:28px;margin:auto;box-shadow:0 40px 90px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(4,4,5,.72);backdrop-filter:blur(6px)}
+dialog h3{font-size:26px;letter-spacing:-.03em;font-weight:800}
+.dialog-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#cancel{font-size:26px;width:44px;height:44px;border-radius:50%;color:var(--muted)}
+#cancel:hover{background:var(--panel);color:var(--ink)}
+#confirm{color:var(--muted);margin-top:10px;font-weight:600;overflow-wrap:anywhere}
+dialog form{display:flex;gap:10px;margin-top:20px}
+dialog input{flex:1;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);
+  font-size:16px;font-weight:600;outline:none}
+dialog input:focus{border-color:var(--ember)}
+
+/* ---------- reveal ---------- */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}
+  .scroll-cue::after{animation:none}
+}
+
+/* ---------- phone ---------- */
+@media(max-width:760px){
+  .top-date{display:none}
+  .hero{padding:104px 20px 44px;justify-content:flex-start}
+  .hero-flame{right:-38%;width:118vw;height:104%;opacity:.75;object-position:50% 92%;transform:translateY(11%)}
+  .hero h1{font-size:clamp(54px,16.5vw,72px);margin:20px 0 22px}
+  .hero-sub{max-width:26ch}
+  .scroll-cue{display:none}
+  .hero-chain{padding-top:52px;gap:14px}
+  .chain-dots i+ i{margin-left:18px}
+  .chain-dots i+ i::before{width:18px}
+  .build{height:300vh}
+  .build-sticky{grid-template-columns:1fr;align-content:center;gap:26px;padding:84px 20px 36px}
+  .day-count .num{font-size:76px}
+  .captions{min-height:76px}
+  .captions p{font-size:27px;max-width:16ch}
+  .build-bar{margin-top:20px}
+  .cal{gap:7px}
+  .tile{border-radius:12px;padding:9px 10px}
+  .tile b{font-size:12px}.tile svg{width:13px;height:13px}
+  .cal-caption{display:none}
+  .app{padding:64px 16px}
+  .stats{gap:8px}
+  .stat{padding:16px 14px;border-radius:16px}
+  .stat b{font-size:27px}.stat b svg{width:20px;height:20px}
+  .stat>span{font-size:9px;letter-spacing:.16em}
+  .panel{border-radius:22px;padding:16px 14px}
+  .dates{gap:3px}
+  .dates button{min-height:72px;border-radius:13px;font-size:10px}
+  .dates button b{font-size:17px}
+  .dates i{width:20px}
+  .habit{gap:11px;padding:15px 0}
+  .icon{width:42px;height:42px;border-radius:13px}
+  .icon svg{width:21px;height:21px}
+  .name h4{font-size:15px}
+  .name small{font-size:11.5px}
+  .done,.suggest{font-size:12.5px;padding:0 14px;min-height:42px}
+  .del{width:34px;height:44px}
+  .closing{padding:96px 20px 56px}
+  footer{justify-content:center;text-align:center}
 }
 </style></head>
 <body>
-<main>
-<header><div class="logo"><svg viewBox="0 0 40 40" fill="currentColor"><path d="M0 32 10 14h8L8 32zm11 0L25 6h8L19 32zm11 0 10-18h8L30 32z"/></svg>Streak</div>
-<button class="primary" id="new">＋ New habit</button></header>
-<section class="banner">
-<p id="date"></p><h1>Today<span>.</span></h1><p id="progress" aria-live="polite"></p>
-<svg id="hero" viewBox="0 0 500 260" aria-hidden="true">
-<g fill="none" stroke="#92c196" opacity=".35">
-<path d="M-10 240Q260 202 520 42M-10 257Q260 219 520 68M0 276Q260 236 520 94M0 295Q260 253 520 120M0 314Q260 270 520 146"/>
-</g>
-<g fill="#fff6d9"><path id="spark" d="M112 54q0 20 17 21-17 0-17 20 0-20-17-20 17-1 17-21"/>
-<use href="#spark" x="302" y="-33"/><use href="#spark" x="268" y="118"/>
-</g>
-<ellipse cx="263" cy="239" rx="112" ry="6" fill="#073b2b"/>
-<g id="runner" stroke="#112e27" stroke-linejoin="round" stroke-linecap="round" stroke-width="4">
-<path d="M90 128h68m-92 16h55m-12 15h46" stroke="#ffdf56" stroke-width="3"/>
-<path d="M251 147Q216 231 157 174M283 151Q294 103 355 182M299 109Q346 130 365 75M221 117Q176 94 156 131" fill="none" stroke-width="16"/>
-<g fill="#fff9e7">
-<path d="M143 131c-13-9-20 5-13 14-9 15 6 31 21 25 13-5 23-24 14-33-3-7-14-10-22-6Z"/>
-<path d="M346 79q-15-13 0-23-2-15 12-14 11-12 19 0 18 0 9 24-4 20-25 21Z"/>
-<path d="M353 176q14-37 28-38 17-2 32 19l-53 54-25-23Z"/>
-<path d="M164 165q-22-7-36 12l-2 51q29 5 34-27l17-14Z"/>
-</g>
-<path d="m341 196 15 10 52-53m-274 22 1 53m222-60 10 5m-6-13 9 5m-213 25 10 5" fill="none"/>
-<path fill="#ffdb45" d="M245 72 277 22Q288 6 294 27L307 79 355 89Q371 92 356 104L310 132 310 185Q309 201 296 190L255 157 205 176Q184 182 194 161L217 117 183 78Q171 62 194 65Z"/>
-<g fill="#102f25" stroke="none" transform="rotate(11 275 100)">
-<ellipse cx="265" cy="94" rx="5" ry="13"/><ellipse cx="289" cy="91" rx="5" ry="13"/>
-<path d="M245 108q30 20 55-5-20 52-55 5"/>
-</g>
-<path d="M239 116l9-10m-93 35q-14 1-10 15m215-92q-12-11-20 0" fill="none"/>
-</g></svg>
-</section>
-<nav class="dates" aria-label="Last seven days"></nav>
-<div class="row"><h2 id="heading"></h2><span id="count"></span></div>
-<div id="list"></div>
+
+<header class="topbar" id="topbar">
+  <a class="logo" href="#top" aria-label="Streak home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff4d00"/><stop offset="1" stop-color="#ffc24d"/></linearGradient></defs><path fill="url(#lg)" d="M12 1.5c.8 4.6-4.9 6.9-4.9 11.4a5.4 5.4 0 0 0 10.8 0c0-2-1-3.7-2.2-5.2-.5 1.3-1.4 2.2-2.6 2.7.7-3.1-.1-6.4-1.1-8.9Z"/></svg>
+    Streak</a>
+  <span class="top-date" id="topDate"></span>
+  <button class="btn btn-ember btn-sm" data-new>+ New habit</button>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <img class="hero-flame" src="/sites/streak-habits/assets/flame.webp" alt="" aria-hidden="true">
+    <p class="eyebrow rv"><b>01</b>&ensp;·&ensp;Habit tracker</p>
+    <h1 class="rv">Don&rsquo;t break the <span class="serif">chain.</span></h1>
+    <p class="hero-sub rv">One check-in a day. Real dates, real streaks — nothing fills in until you do.</p>
+    <div class="hero-cta rv">
+      <a class="btn btn-ember" href="#today">Check in today</a>
+      <a class="btn btn-ghost" href="#build">See how it builds</a>
+    </div>
+    <div class="hero-chain rv">
+      <span class="chain-label">Your last 7 days</span>
+      <div class="chain-dots" id="chainDots" aria-hidden="true"></div>
+      <span class="chain-note" id="chainNote"></span>
+    </div>
+    <span class="scroll-cue" aria-hidden="true">Scroll</span>
+  </section>
+
+  <!-- BUILD STORY -->
+  <section class="build" id="build" aria-label="How a streak builds over thirty days">
+    <div class="build-sticky">
+      <div class="build-copy">
+        <p class="eyebrow"><b>02</b>&ensp;·&ensp;Thirty days</p>
+        <div class="day-count"><span class="num" id="dayNum">0</span><span class="of">/ 30<br>days</span></div>
+        <div class="captions" id="captions">
+          <p class="on">Day one is <span class="serif">easy.</span></p>
+          <p>Day seven, it&rsquo;s a <span class="serif">habit.</span></p>
+          <p>Day thirty, it&rsquo;s <span class="serif">who you are.</span></p>
+        </div>
+        <div class="build-bar"><i id="buildBar"></i></div>
+      </div>
+      <div class="cal-wrap">
+        <div class="cal-glow" id="calGlow"></div>
+        <div class="cal" id="cal" aria-hidden="true"></div>
+        <p class="cal-caption">Every tile is a day you showed up</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <section class="app" id="today">
+    <div class="app-head rv">
+      <div>
+        <p class="eyebrow"><b>03</b>&ensp;·&ensp;<span id="date"></span></p>
+        <h2>Today<span class="serif">.</span></h2>
+      </div>
+      <p id="progress" aria-live="polite"></p>
+    </div>
+
+    <div class="stats rv">
+      <div class="stat"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff7a00" d="M12 1.5c.8 4.6-4.9 6.9-4.9 11.4a5.4 5.4 0 0 0 10.8 0c0-2-1-3.7-2.2-5.2-.5 1.3-1.4 2.2-2.6 2.7.7-3.1-.1-6.4-1.1-8.9Z"/></svg><span id="statStreak">0</span></b><span>Best streak · days</span></div>
+      <div class="stat"><b id="statToday">0 / 0</b><span>Checked in today</span></div>
+      <div class="stat"><b id="statTotal">0</b><span>Total check-ins</span></div>
+    </div>
+
+    <div class="panel rv">
+      <nav class="dates" aria-label="Last seven days"></nav>
+      <div class="row"><h3 id="heading"></h3><span id="count"></span></div>
+      <p class="empty-note" id="emptyNote" hidden>Pick one to start — it only counts when you check in.</p>
+      <div id="list"></div>
+    </div>
+  </section>
+
+  <!-- CLOSING -->
+  <section class="closing">
+    <img class="closing-flame" src="/sites/streak-habits/assets/flame.webp" alt="" aria-hidden="true">
+    <p class="eyebrow rv"><b>04</b>&ensp;·&ensp;Tomorrow</p>
+    <h2 class="rv" style="margin-top:22px">Tomorrow is<br>day <span class="serif">one more.</span></h2>
+    <p class="rv">The flame only asks for today. Come back tomorrow and ask again.</p>
+    <div class="rv" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+      <a class="btn btn-ember" href="#today">Check in today</a>
+      <button class="btn btn-ghost" data-new>+ New habit</button>
+    </div>
+  </section>
 </main>
+
+<footer>
+  <span>Streak — one day at a time</span>
+  <span>Saved on this device · real dates only</span>
+</footer>
+
 <dialog>
- <div class="row"><h2 id="title">New habit</h2><button id="cancel" aria-label="Cancel">×</button></div>
- <p id="confirm"></p>
- <form><input id="name" placeholder="New habit" aria-label="New habit" maxlength="70" required><button class="primary" id="add">Add</button></form>
+  <div class="dialog-row"><h3 id="title">New habit</h3><button id="cancel" aria-label="Cancel">&times;</button></div>
+  <p id="confirm"></p>
+  <form><input id="name" placeholder="e.g. Read 10 pages" aria-label="New habit" maxlength="70" required><button class="btn btn-ember" id="add">Add</button></form>
 </dialog>
+
 <script>
 const $=s=>document.querySelector(s);
 const habits=JSON.parse(localStorage.getItem('streak-habits')||'[]');
 const suggestions=['Read 10 pages','Morning walk','Drink water'];
 const icons=[
- ['#fbc8e1','M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14'],
- ['#ffdc63','M3 14a9 9 0 0 1 18 0M12 9V3m-4 8L4 7m12 4 4-4M2 15h20M5 19h14M9 22h6'],
- ['#b6ddff','M12 2Q5 11 5 15a7 7 0 0 0 14 0q0-4-7-13M9 15q0 2 2 3'],
- ['#cfebac','M4 12l5 5L20 6']
+ 'M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14',
+ 'M3 14a9 9 0 0 1 18 0M12 9V3m-4 8L4 7m12 4 4-4M2 15h20M5 19h14M9 22h6',
+ 'M12 2Q5 11 5 15a7 7 0 0 0 14 0q0-4-7-13M9 15q0 2 2 3',
+ 'M4 12l5 5L20 6'
 ];
+const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff7a00" d="M12 1.5c.8 4.6-4.9 6.9-4.9 11.4a5.4 5.4 0 0 0 10.8 0c0-2-1-3.7-2.2-5.2-.5 1.3-1.4 2.2-2.6 2.7.7-3.1-.1-6.4-1.1-8.9Z"/></svg>';
 const dialog=$('dialog'),input=$('#name');
 let offset=0,removing=null;
 function date(n=0){const d=new Date();d.setDate(d.getDate()+n);return d}
@@ -138,14 +342,14 @@ function add(name){habits.push({name,days:{}});offset=0;save()}
 function openForm(h){
  removing=h;
  $('#title').textContent=h?'Delete habit?':'New habit';
- $('#confirm').textContent=h?'Remove “'+h.name+'” and all its history?':'';
+ $('#confirm').textContent=h?'Remove \u201C'+h.name+'\u201D and all its history?':'Name it small. Small is how chains start.';
  input.disabled=input.hidden=!!h;
  input.value='';
  $('#add').textContent=h?'Delete':'Add';
  dialog.showModal();
  if(!h)input.focus();
 }
-$('#new').onclick=()=>openForm(null);
+document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>openForm(null));
 $('#cancel').onclick=()=>dialog.close();
 $('form').onsubmit=e=>{
  e.preventDefault();
@@ -161,7 +365,26 @@ function render(){
  const total=habits.length;
  const done=n=>habits.filter(h=>h.days[key(n)]).length;
  $('#date').textContent=date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
- $('#progress').textContent=!total?'Start with one small habit.':done(0)===total?'All habits complete!':done(0)+' of '+total+' habits complete';
+ $('#topDate').textContent=date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+ $('#progress').textContent=!total?'Start with one small habit.':done(0)===total?'All habits complete. The chain holds.':done(0)+' of '+total+' habits complete';
+ /* stats — all derived from real check-ins */
+ $('#statStreak').textContent=total?Math.max(...habits.map(streak)):0;
+ $('#statToday').textContent=done(0)+' / '+total;
+ $('#statTotal').textContent=habits.reduce((s,h)=>s+Object.keys(h.days).length,0);
+ /* hero chain — a day lights only if something was really checked that day */
+ const dots=$('#chainDots');dots.replaceChildren();
+ let litDays=0;
+ for(let n=-6;n<=0;n++){
+   const i=document.createElement('i');
+   if(done(n)>0){i.className='lit';litDays++}
+   if(n===0)i.classList.add('today');
+   i.title=date(n).toDateString();
+   dots.append(i);
+ }
+ $('#chainNote').textContent=!total?'No habits yet — today can be day one.':
+   litDays===0?'Nothing checked this week yet.':
+   litDays+(litDays===1?' day':' days')+' lit this week.';
+ /* week nav */
  $('.dates').replaceChildren();
  for(let n=-6;n<=0;n++){
    const d=date(n),btn=document.createElement('button');
@@ -174,18 +397,20 @@ function render(){
  }
  $('#heading').textContent=total?(offset?date(offset).toLocaleDateString('en-US',{month:'long',day:'numeric'}):'My habits'):'Try a habit';
  $('#count').textContent=total?done(offset)+' / '+total+' done':'';
+ $('#emptyNote').hidden=!!total;
  $('#list').replaceChildren();
  (total?habits:suggestions.map(name=>({name}))).forEach((h,i)=>{
    const row=document.createElement('div'),checked=total&&h.days[key(offset)];
-   const [color,path]=icons[/read|study|book/i.test(h.name)?0:/walk|run|morning/i.test(h.name)?1:/water|drink/i.test(h.name)?2:i%4];
+   const path=icons[/read|study|book/i.test(h.name)?0:/walk|run|morning/i.test(h.name)?1:/water|drink/i.test(h.name)?2:i%4];
    row.className='habit';
-   row.innerHTML='<div class="icon" style="background:'+color+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg></div><div class="name"><h3></h3><small></small></div><button></button>';
-   row.querySelector('h3').textContent=h.name;
+   row.innerHTML='<div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg></div><div class="name"><h4></h4><small></small></div><button></button>';
+   row.querySelector('h4').textContent=h.name;
    const action=row.querySelector('button');
    if(total){
-     row.querySelector('small').textContent=streak(h)+'-day streak · '+Object.keys(h.days).length+' total';
+     const s=streak(h);
+     row.querySelector('small').innerHTML=FLAME+'<span class="'+(s?'hot':'')+'">'+s+'-day streak</span><span>· '+Object.keys(h.days).length+' total</span>';
      action.className=checked?'done on':'done';
-     action.textContent=checked?'✓ Done':'Check in';
+     action.textContent=checked?'\u2713 Done':'Check in';
      action.setAttribute('aria-label','Check in for '+h.name);
      action.setAttribute('aria-pressed',!!checked);
      action.onclick=()=>{
@@ -198,7 +423,8 @@ function render(){
      del.onclick=()=>openForm(h);
      row.append(del);
    }else{
-     action.className='suggest';action.textContent='＋ Add';
+     row.querySelector('small').textContent='Starts at day zero — check in to light it.';
+     action.className='suggest';action.textContent='+ Add';
      action.setAttribute('aria-label','Add '+h.name);
      action.onclick=()=>add(h.name);
    }
@@ -208,4 +434,37 @@ function render(){
 render();
 let lastDay=key();
 setInterval(()=>{if(key()!==lastDay){lastDay=key();render()}},10000);
+
+/* ---------- scroll story: 30 tiles light day by day ---------- */
+const cal=$('#cal'),tiles=[];
+for(let d=1;d<=30;d++){
+  const t=document.createElement('div');t.className='tile';
+  t.innerHTML='<b>'+d+'</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+  cal.append(t);tiles.push(t);
+}
+const buildSec=$('#build'),dayNum=$('#dayNum'),buildBar=$('#buildBar'),calGlow=$('#calGlow');
+const caps=[...document.querySelectorAll('#captions p')];
+let ticking=false;
+function onScroll(){
+  $('#topbar').classList.toggle('scrolled',scrollY>40);
+  const r=buildSec.getBoundingClientRect();
+  const total=buildSec.offsetHeight-innerHeight;
+  const p=Math.min(1,Math.max(0,-r.top/total/0.92));
+  const lit=Math.round(p*30);
+  tiles.forEach((t,i)=>t.classList.toggle('lit',i<lit));
+  dayNum.textContent=lit;
+  buildBar.style.width=(p*100)+'%';
+  calGlow.style.opacity=(p*.95).toFixed(3);
+  calGlow.style.transform='scale('+(0.72+p*0.45)+')';
+  const ci=p<0.3?0:p<0.72?1:2;
+  caps.forEach((c,i)=>c.classList.toggle('on',i===ci));
+  ticking=false;
+}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+addEventListener('resize',onScroll);
+onScroll();
+
+/* ---------- reveals ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.14});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 </script></body></html>

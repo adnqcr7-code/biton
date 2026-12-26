@@ -1,132 +1,323 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Tap sets done. Watch it fill. Progress from your real taps. A real, working fitness reference on BITON — open it and click through.">
-<title>Apex Fitness — Workout App</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0b'/%3E%3Cpath d='M9 23L16 9l7 14h-4.4L16 17.6 13.4 23z' fill='%23ff6a00'/%3E%3C/svg%3E">
+<title>Apex Fitness — Train. Log. Rise.</title>
 <style>
-:root{--dark:#111827;--orange:#F97316;--cream:#FFF7ED;--ink:#111827;--muted:#6B7280;--line:#FED7AA;--card:#FFFFFF;--green:#16A34A}
-*{box-sizing:border-box}
-body{margin:0;background:#E5E7EB;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink)}
-.phone{max-width:390px;margin:0 auto;min-height:100dvh;background:var(--cream);display:flex;flex-direction:column}
-header{background:var(--dark);color:#fff;padding:28px 20px 18px}
-header h1{margin:0;font-size:15px;font-weight:600;opacity:.85}
-header .big{font-size:30px;font-weight:800;margin:6px 0 2px}
-header .sub{font-size:13px;opacity:.8}
-main{flex:1;padding:18px 16px 96px;overflow-y:auto}
+:root{
+  --bg:#0a0a0b; --panel:#161618; --panel2:#1c1c1f; --line:#26262a;
+  --ink:#f4f2ee; --muted:#9a978f; --loud:#ff6a00;
+  --disp:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--disp);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button{font:inherit;cursor:pointer}
+::selection{background:var(--loud);color:#000}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;height:100svh;min-height:600px;overflow:hidden}
+.hero-bg{position:absolute;inset:-12% 0;background:url(/sites/apex-fitness/assets/hero.webp) center 38%/cover no-repeat;will-change:transform}
+.hero-bg::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,rgba(10,10,11,.92) 0%,rgba(10,10,11,.55) 42%,rgba(10,10,11,0) 68%),
+  linear-gradient(0deg,var(--bg) 2%,rgba(10,10,11,0) 34%),
+  linear-gradient(180deg,rgba(10,10,11,.55),rgba(10,10,11,0) 26%)}
+.nav{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:26px clamp(20px,4.5vw,64px)}
+.logo{font-weight:900;letter-spacing:.34em;font-size:15px}
+.logo i{color:var(--loud);font-style:normal}
+.nav .tag{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+.hero-copy{position:absolute;z-index:2;left:clamp(20px,4.5vw,64px);bottom:11svh;will-change:transform,opacity}
+.kicker{font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--loud);font-weight:700;margin-bottom:18px}
+h1{font-size:clamp(64px,10.5vw,168px);line-height:.9;font-weight:900;letter-spacing:-.025em;text-transform:uppercase}
+h1 .outline{color:transparent;-webkit-text-stroke:2px var(--ink)}
+h1 .dot{color:var(--loud);-webkit-text-stroke:0}
+.hero-sub{margin-top:24px;font-size:clamp(15px,1.4vw,19px);color:#d8d5cd;max-width:420px;line-height:1.5}
+.hero-meta{position:absolute;z-index:2;left:clamp(20px,4.5vw,64px);right:clamp(20px,4.5vw,64px);bottom:34px;display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted)}
+.cue{display:flex;align-items:center;gap:12px;color:var(--ink)}
+.cue .wire{width:52px;height:1px;background:var(--line);position:relative;overflow:hidden}
+.cue .wire::after{content:"";position:absolute;inset:0;background:var(--loud);transform-origin:left;animation:wire 2.2s ease-in-out infinite}
+@keyframes wire{0%{transform:scaleX(0)}55%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
+
+/* ---------- STAGE ---------- */
+.stage-wrap{position:relative;height:340vh}
+.stage{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:clamp(24px,4vw,72px);padding:0 clamp(20px,4.5vw,64px);overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(720px 520px at 76% 52%,rgba(255,106,0,.13),transparent 62%),radial-gradient(600px 600px at 8% 90%,rgba(255,106,0,.05),transparent 60%)}
+.rail{position:absolute;left:clamp(20px,4.5vw,64px);top:50%;transform:translateY(-50%);display:none}
+.chapters{position:relative;height:min(72svh,640px);z-index:2}
+.chapter{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0;pointer-events:none;will-change:transform,opacity}
+.chapter .idx{font-size:12px;letter-spacing:.34em;color:var(--loud);font-weight:700;text-transform:uppercase}
+.chapter h2{font-size:clamp(72px,9vw,148px);line-height:.92;font-weight:900;letter-spacing:-.025em;text-transform:uppercase;margin:14px 0 18px}
+.chapter p{font-size:clamp(15px,1.35vw,18px);color:#cfccc4;line-height:1.55;max-width:440px}
+.ch-stat{margin-top:38px;display:flex;align-items:center;gap:26px}
+.big-num{font-size:clamp(52px,5.4vw,84px);font-weight:900;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.big-num small{font-size:.32em;letter-spacing:.22em;color:var(--muted);font-weight:700;text-transform:uppercase;margin-left:10px}
+.stat-cap{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);line-height:1.9}
+.stat-cap b{color:var(--ink)}
+.ring-wrap{position:relative;width:132px;height:132px;flex:none}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:#232327;stroke-width:10}
+.ring-fg{fill:none;stroke:var(--loud);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .7s cubic-bezier(.22,1,.36,1)}
+.ring-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}
+.weekbars{display:flex;align-items:flex-end;gap:10px;height:104px}
+.weekbars .wb{width:34px;border-radius:8px 8px 3px 3px;background:#232327;position:relative;transition:height .8s cubic-bezier(.22,1,.36,1),background .4s}
+.weekbars .wb.done{background:var(--loud)}
+.weekbars .wb.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.weekbars .wb span{position:absolute;left:0;right:0;bottom:-26px;text-align:center;font-size:10px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.ticks{position:absolute;z-index:3;left:50%;bottom:30px;transform:translateX(-50%);display:flex;gap:8px}
+.ticks i{width:34px;height:3px;border-radius:2px;background:#2a2a2e;overflow:hidden;position:relative}
+.ticks i::after{content:"";position:absolute;inset:0;background:var(--loud);transform:scaleX(0);transform-origin:left}
+.ticks i.on::after{transform:scaleX(1);transition:transform .5s}
+
+/* ---------- PHONE ---------- */
+.phone-zone{position:relative;z-index:2;display:flex;justify-content:center}
+.phone{position:relative;width:min(384px,92vw);height:min(792px,90svh);background:#0e0e10;border:1px solid #333338;border-radius:52px;padding:11px;box-shadow:0 50px 110px rgba(0,0,0,.75),0 0 0 6px #050506,0 24px 70px rgba(255,106,0,.10)}
+.screen-shell{position:relative;height:100%;border-radius:42px;overflow:hidden;background:#101012;display:flex;flex-direction:column}
+.notch{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:104px;height:27px;background:#050506;border-radius:16px;z-index:20}
+.app-head{position:relative;flex:none;padding:52px 22px 20px;background:url(/sites/apex-fitness/assets/hands.webp) center 54%/cover no-repeat}
+.app-head::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,11,.45),rgba(16,16,18,.88) 78%,#101012)}
+.app-head>*{position:relative;z-index:1}
+.app-brand{font-size:10px;font-weight:900;letter-spacing:.4em;color:#ffb27a}
+.app-head .wname{font-size:27px;font-weight:900;letter-spacing:-.01em;margin-top:8px;line-height:1.08}
+.app-head .wmeta{font-size:12.5px;color:#cfccc4;margin-top:6px;letter-spacing:.04em}
+.app-main{flex:1;overflow-y:auto;padding:16px 16px 108px;scrollbar-width:none}
+.app-main::-webkit-scrollbar{display:none}
 .screen{display:none}
-.screen.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
-.card h2{margin:0 0 10px;font-size:15px}
-.bar{height:10px;background:#FDEAD7;border-radius:999px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--orange);width:0}
-.bar-label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:8px}
-.ex{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-top:1px solid #FDEAD7}
-.ex:first-of-type{border-top:0}
-.num{width:40px;height:40px;border-radius:12px;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
-.ex .name{font-weight:700}
-.ex .sets{font-size:13px;color:var(--muted);margin-top:2px}
-.sets-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.set{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.set.done{background:var(--orange);border-color:var(--orange);color:#fff}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center}
-.day{border:1px solid var(--line);border-radius:12px;padding:10px 0;background:#fff}
-.day .d{font-size:12px;color:var(--muted)}
-.day .n{font-weight:800;font-size:18px}
-.day.done{background:var(--orange);border-color:var(--orange);color:#fff}
-.day.done .d{color:#fff}
-.stat{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #FDEAD7;font-size:14px}
-.stat:first-of-type{border-top:0}
-.stat b{font-size:16px}
-.cta{width:100%;background:var(--orange);color:#fff;border:0;border-radius:999px;padding:14px;font:inherit;font-weight:700;cursor:pointer;margin-top:8px}
-.note{font-size:13px;color:var(--muted)}
-.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:390px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
-.tabbar button{border:0;background:none;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;padding:6px 0}
-.tabbar button.on{color:var(--orange);font-weight:700}
-.tabbar .ic{display:block;font-size:20px;margin-bottom:2px}
-.plan{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid #FDEAD7}
-.plan:first-of-type{border-top:0}
-.plan .p-name{font-weight:700}
-.plan .p-sub{font-size:12px;color:var(--muted)}
-.plan button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
-.plan button.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.screen.on{display:block;animation:screenIn .45s cubic-bezier(.22,1,.36,1)}
+@keyframes screenIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+.card h3{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.prog-row{display:flex;align-items:baseline;justify-content:space-between}
+.prog-pct{font-size:44px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.prog-txt{font-size:13px;color:var(--muted)}
+.bar{height:9px;background:#232327;border-radius:99px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8a2a,var(--loud));border-radius:99px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.ex{display:flex;gap:13px;padding:15px 0;border-top:1px solid var(--line)}
+.ex:first-of-type{border-top:0;padding-top:2px}
+.num{width:38px;height:38px;flex:none;border-radius:12px;background:#232327;color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;transition:background .3s,color .3s}
+.ex.complete .num{background:var(--loud);color:#140a00}
+.ex .name{font-weight:800;font-size:16px}
+.ex .sets{font-size:12px;color:var(--muted);margin-top:2px;letter-spacing:.06em;text-transform:uppercase}
+.sets-row{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.set{border:1.5px solid #333338;background:transparent;color:var(--ink);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700;transition:all .25s}
+.set:active{transform:scale(.94)}
+.set.done{background:var(--loud);border-color:var(--loud);color:#140a00}
+.cta{width:100%;background:var(--loud);color:#140a00;border:0;border-radius:999px;padding:16px;font-weight:900;font-size:15px;letter-spacing:.02em;margin-top:6px;transition:transform .2s}
+.cta:active{transform:scale(.98)}
+.note{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:12px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;text-align:center}
+.day{border:1px solid var(--line);border-radius:14px;padding:11px 0;background:#131315}
+.day .d{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.day .n{font-weight:900;font-size:17px;margin-top:3px}
+.day.done{background:var(--loud);border-color:var(--loud);color:#140a00}
+.day.done .d{color:#5c2c00}
+.day.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.stat{display:flex;justify-content:space-between;align-items:baseline;padding:13px 0;border-top:1px solid var(--line);font-size:14px;color:#d8d5cd}
+.stat:first-of-type{border-top:0;padding-top:2px}
+.stat b{font-size:21px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+.plan{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;border-top:1px solid var(--line)}
+.plan:first-of-type{border-top:0;padding-top:2px}
+.plan .p-name{font-weight:800;font-size:16px}
+.plan .p-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.plan button{flex:none;border:1.5px solid #333338;background:transparent;color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:800;font-size:13px;transition:all .25s}
+.plan button.on{background:var(--loud);border-color:var(--loud);color:#140a00}
+.photo-card{position:relative;border-radius:22px;overflow:hidden;height:196px;margin-bottom:14px;border:1px solid var(--line)}
+.photo-card img{width:100%;height:100%;object-fit:cover}
+.photo-card figcaption{position:absolute;left:18px;bottom:14px;right:18px;font-weight:900;font-size:19px;line-height:1.15;text-shadow:0 2px 18px rgba(0,0,0,.8)}
+.photo-card::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,10,11,.72),transparent 55%)}
+.photo-card figcaption{z-index:1}
+.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(3,1fr);padding:10px 18px calc(14px + env(safe-area-inset-bottom));background:rgba(14,14,16,.86);backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.tabbar button{border:0;background:none;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.08em;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0;transition:color .25s}
+.tabbar button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:var(--loud)}
+
+/* ---------- CLOSING ---------- */
+.closing{position:relative;min-height:96svh;display:flex;align-items:flex-end;overflow:hidden}
+.closing-bg{position:absolute;inset:-12% 0;background:url(/sites/apex-fitness/assets/ropes.webp) center 42%/cover no-repeat;will-change:transform}
+.closing-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,10,11,.9),rgba(10,10,11,.25) 58%,rgba(10,10,11,0) 80%),linear-gradient(0deg,rgba(10,10,11,.92),rgba(10,10,11,0) 46%),linear-gradient(180deg,var(--bg),rgba(10,10,11,0) 24%)}
+.closing-copy{position:relative;z-index:2;padding:0 clamp(20px,4.5vw,64px) 12svh}
+.closing h2{font-size:clamp(48px,7.6vw,118px);line-height:.94;font-weight:900;letter-spacing:-.025em;text-transform:uppercase}
+.closing h2 .loud{color:var(--loud)}
+.go-btn{margin-top:34px;display:inline-flex;align-items:center;gap:12px;background:var(--loud);color:#140a00;border:0;border-radius:999px;padding:17px 30px;font-weight:900;font-size:15px;transition:transform .2s}
+.go-btn:hover{transform:translateY(-2px)}
+footer{padding:30px clamp(20px,4.5vw,64px);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line)}
+
+@media (max-width:820px){
+  .hero-bg{background-position:68% 38%}
+  .hero-bg::after{background:linear-gradient(0deg,var(--bg) 4%,rgba(10,10,11,.28) 46%,rgba(10,10,11,.35)),linear-gradient(90deg,rgba(10,10,11,.72),rgba(10,10,11,0) 75%)}
+  .nav .tag{display:none}
+  .hero-copy{bottom:13svh}
+  .hero-meta .hm-r{display:none}
+  .stage{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:6px;padding:18px 16px 44px;align-items:start}
+  .chapters{height:170px}
+  .chapter{justify-content:flex-start}
+  .chapter h2{font-size:50px;margin:6px 0 6px}
+  .chapter p{font-size:14px;max-width:340px}
+  .ch-stat{display:none}
+  .phone{width:min(372px,94vw);height:100%;max-height:100%}
+  .phone-zone{height:100%;min-height:0}
+  .ticks{bottom:16px}
+  .closing-bg{background-position:64% 42%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
 </style>
 </head>
 <body>
-<div class="phone">
-  <header>
-    <h1>Today's workout</h1>
-    <div class="big" id="workoutName">Full Body Strength</div>
-    <div class="sub" id="workoutMeta">45 min · 5 exercises · Intermediate</div>
-  </header>
-  <main>
-    <!-- TODAY -->
-    <section class="screen on" id="screen-today">
-      <div class="card">
-        <h2>Your progress today</h2>
-        <div class="bar"><i id="progressBar"></i></div>
-        <div class="bar-label"><span id="progressText">0 of 0 sets done</span><span id="progressPct">0%</span></div>
-      </div>
-      <div class="card">
-        <h2>Exercises</h2>
-        <div id="exerciseList"></div>
-        <button class="cta" id="finishBtn" type="button">Finish workout</button>
-        <p class="note" id="finishNote">Tap each set as you complete it. Nothing is counted until you tap it.</p>
-      </div>
-    </section>
 
-    <!-- PROGRESS -->
-    <section class="screen" id="screen-progress">
-      <div class="card">
-        <h2>This week</h2>
-        <div class="week" id="weekGrid"></div>
-        <p class="note">A day lights up only when you finish a workout on that day. Tap "Finish workout" on the Today tab to mark today done.</p>
-      </div>
-      <div class="card">
-        <h2>Your totals</h2>
-        <div class="stat"><span>Workouts finished</span><b id="statWorkouts">0</b></div>
-        <div class="stat"><span>Sets completed</span><b id="statSets">0</b></div>
-        <div class="stat"><span>Exercises done</span><b id="statExercises">0</b></div>
-        <div class="stat"><span>Current streak</span><b id="statStreak">0 days</b></div>
-      </div>
-    </section>
+<header class="hero" id="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <nav class="nav"><div class="logo">APEX<i>.</i></div><div class="tag">Workout logging</div></nav>
+  <div class="hero-copy" id="heroCopy">
+    <div class="kicker">Apex Fitness</div>
+    <h1>Train<span class="dot">.</span><br>Log<span class="dot">.</span><br><span class="outline">Rise</span><span class="dot">.</span></h1>
+    <p class="hero-sub">Tap sets done. Watch it fill. Progress from your real taps — nothing counted until you earn it.</p>
+  </div>
+  <div class="hero-meta">
+    <div class="cue"><span>Scroll</span><span class="wire"></span></div>
+    <div class="hm-r">3 plans &middot; 13 exercises &middot; your taps only</div>
+  </div>
+</header>
 
-    <!-- PLANS -->
-    <section class="screen" id="screen-plans">
-      <div class="card">
-        <h2>Choose a plan</h2>
-        <div id="planList"></div>
+<section class="stage-wrap" id="stageWrap">
+  <div class="stage">
+    <div class="chapters" id="chapters">
+      <article class="chapter" data-ch="0">
+        <div class="idx">01 — Pick the work</div>
+        <h2>Train</h2>
+        <p>Three plans. Full body, push, legs &amp; core. Choose one on the phone — it becomes today&rsquo;s workout.</p>
+        <div class="ch-stat">
+          <div class="big-num"><span id="chPlanMin">45</span><small>min</small></div>
+          <div class="stat-cap">Selected plan<br><b id="chPlanName">Full Body Strength</b></div>
+        </div>
+      </article>
+      <article class="chapter" data-ch="1">
+        <div class="idx">02 — Tap every set</div>
+        <h2>Log</h2>
+        <p>Every set is a tap, and today fills up as you go. Go on — tap a few on the phone.</p>
+        <div class="ch-stat">
+          <div class="ring-wrap">
+            <svg width="132" height="132" viewBox="0 0 132 132">
+              <circle class="ring-bg" cx="66" cy="66" r="56"></circle>
+              <circle class="ring-fg" id="chRing" cx="66" cy="66" r="56"></circle>
+            </svg>
+            <div class="ring-pct" id="chRingPct">0%</div>
+          </div>
+          <div class="stat-cap">Today<br><b id="chSets">0 of 14 sets done</b></div>
+        </div>
+      </article>
+      <article class="chapter" data-ch="2">
+        <div class="idx">03 — Watch it stack</div>
+        <h2>Progress</h2>
+        <p>Finish a workout and today lights up. Streaks and totals built only from work you actually did.</p>
+        <div class="ch-stat">
+          <div class="weekbars" id="chWeek"></div>
+          <div class="stat-cap" style="margin-left:6px">Streak<br><b id="chStreak">0 days</b><br>Workouts<br><b id="chWorkouts">0</b></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="phone-zone">
+      <div class="phone">
+        <div class="screen-shell">
+          <div class="notch"></div>
+          <div class="app-head">
+            <div class="app-brand">APEX</div>
+            <div class="wname" id="workoutName">Full Body Strength</div>
+            <div class="wmeta" id="workoutMeta">45 min &middot; 5 exercises &middot; Intermediate</div>
+          </div>
+          <main class="app-main" id="appMain">
+            <section class="screen on" id="screen-today">
+              <div class="card">
+                <h3>Your progress today</h3>
+                <div class="prog-row"><div class="prog-pct" id="progressPct">0%</div><div class="prog-txt" id="progressText">0 of 0 sets done</div></div>
+                <div class="bar"><i id="progressBar"></i></div>
+              </div>
+              <div class="card">
+                <h3>Exercises</h3>
+                <div id="exerciseList"></div>
+                <button class="cta" id="finishBtn" type="button">Finish workout</button>
+                <p class="note" id="finishNote">Tap each set as you complete it. Nothing is counted until you tap it.</p>
+              </div>
+            </section>
+
+            <section class="screen" id="screen-progress">
+              <div class="card">
+                <h3>This week</h3>
+                <div class="week" id="weekGrid"></div>
+                <p class="note">A day lights up only when you finish a workout on that day.</p>
+              </div>
+              <div class="card">
+                <h3>Your totals</h3>
+                <div class="stat"><span>Workouts finished</span><b id="statWorkouts">0</b></div>
+                <div class="stat"><span>Sets completed</span><b id="statSets">0</b></div>
+                <div class="stat"><span>Exercises done</span><b id="statExercises">0</b></div>
+                <div class="stat"><span>Current streak</span><b id="statStreak">0 days</b></div>
+              </div>
+              <figure class="photo-card"><img src="/sites/apex-fitness/assets/hero.webp" alt="Athlete deadlifting in a dark gym" style="object-position:72% 40%"><figcaption>Earned,<br>never estimated.</figcaption></figure>
+            </section>
+
+            <section class="screen" id="screen-plans">
+              <div class="card">
+                <h3>Choose a plan</h3>
+                <div id="planList"></div>
+              </div>
+              <div class="card">
+                <h3>About this plan</h3>
+                <p class="note" id="planAbout" style="margin-top:0">Full Body Strength — 45 minutes, 5 exercises, built for 3 days a week.</p>
+              </div>
+              <figure class="photo-card"><img src="/sites/apex-fitness/assets/ropes.webp" alt="Athlete training with battle ropes in a dark gym"><figcaption>Show up.<br>The plan does the rest.</figcaption></figure>
+            </section>
+          </main>
+          <nav class="tabbar" aria-label="Main navigation">
+            <button type="button" class="on" data-screen="today">
+              <svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>Today</button>
+            <button type="button" data-screen="progress">
+              <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>Progress</button>
+            <button type="button" data-screen="plans">
+              <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Plans</button>
+          </nav>
+        </div>
       </div>
-      <div class="card">
-        <h2>About this plan</h2>
-        <p class="note" id="planAbout">Full Body Strength — 45 minutes, 5 exercises, built for 3 days a week.</p>
-      </div>
-    </section>
-  </main>
-  <nav class="tabbar" aria-label="Main navigation">
-    <button type="button" class="on" data-screen="today"><span class="ic">T</span>Today</button>
-    <button type="button" data-screen="progress"><span class="ic">P</span>Progress</button>
-    <button type="button" data-screen="plans"><span class="ic">P</span>Plans</button>
-  </nav>
-</div>
+    </div>
+    <div class="ticks" id="ticks"><i class="on"></i><i></i><i></i></div>
+  </div>
+</section>
+
+<section class="closing" id="closing">
+  <div class="closing-bg" id="closingBg"></div>
+  <div class="closing-copy">
+    <div class="kicker">No shortcuts</div>
+    <h2>Your next set<br>is <span class="loud">waiting.</span></h2>
+    <button class="go-btn" id="goLog" type="button">Log today&rsquo;s workout
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+</section>
+
+<footer><span>Apex Fitness</span><span>Train &middot; Log &middot; Rise</span><span>A BITON reference</span></footer>
 
 <script>
 var plans = [
-  {name:"Full Body Strength", meta:"45 min · 5 exercises · Intermediate", about:"Full Body Strength — 45 minutes, 5 exercises, built for 3 days a week.", exercises:[
+  {name:"Full Body Strength", mins:45, meta:"45 min · 5 exercises · Intermediate", about:"Full Body Strength — 45 minutes, 5 exercises, built for 3 days a week.", exercises:[
     {name:"Goblet Squat", sets:["10 reps","10 reps","10 reps"]},
     {name:"Push-Up", sets:["12 reps","12 reps","12 reps"]},
     {name:"Dumbbell Row", sets:["10 reps each side","10 reps each side","10 reps each side"]},
     {name:"Glute Bridge", sets:["15 reps","15 reps"]},
     {name:"Plank", sets:["30 sec","30 sec","30 sec"]}
   ]},
-  {name:"Upper Body Push", meta:"35 min · 4 exercises · Beginner", about:"Upper Body Push — 35 minutes, 4 exercises, a gentle start for new lifters.", exercises:[
+  {name:"Upper Body Push", mins:35, meta:"35 min · 4 exercises · Beginner", about:"Upper Body Push — 35 minutes, 4 exercises, a gentle start for new lifters.", exercises:[
     {name:"Incline Push-Up", sets:["10 reps","10 reps","10 reps"]},
     {name:"Overhead Press", sets:["8 reps","8 reps"]},
     {name:"Tricep Dip", sets:["10 reps","10 reps"]},
     {name:"Plank Shoulder Tap", sets:["20 taps","20 taps"]}
   ]},
-  {name:"Legs & Core", meta:"40 min · 4 exercises · Advanced", about:"Legs & Core — 40 minutes, 4 exercises, for when you want a hard leg day.", exercises:[
+  {name:"Legs & Core", mins:40, meta:"40 min · 4 exercises · Advanced", about:"Legs & Core — 40 minutes, 4 exercises, for when you want a hard leg day.", exercises:[
     {name:"Split Squat", sets:["8 reps each leg","8 reps each leg","8 reps each leg"]},
     {name:"Romanian Deadlift", sets:["10 reps","10 reps","10 reps"]},
     {name:"Wall Sit", sets:["45 sec","45 sec"]},
@@ -141,11 +332,17 @@ function totalSets(){
   plans[currentPlan].exercises.forEach(function(e){ n += e.sets.length; });
   return n;
 }
+var RING_C = 2 * Math.PI * 56;
+document.getElementById("chRing").style.strokeDasharray = RING_C;
+document.getElementById("chRing").style.strokeDashoffset = RING_C;
+
 function renderExercises(){
   var p = plans[currentPlan];
   document.getElementById("workoutName").textContent = p.name;
   document.getElementById("workoutMeta").textContent = p.meta;
-  var done = 0, total = 0, exDone = 0;
+  document.getElementById("chPlanName").textContent = p.name;
+  document.getElementById("chPlanMin").textContent = p.mins;
+  var done = 0, total = 0;
   var html = "";
   p.exercises.forEach(function(e, ei){
     var allDone = true;
@@ -156,14 +353,16 @@ function renderExercises(){
       total++;
       return '<button type="button" class="set' + (isDone ? " done" : "") + '" data-key="' + key + '">' + s + (isDone ? " ✓" : "") + '</button>';
     }).join("");
-    if (allDone) exDone++;
-    html += '<div class="ex"><div class="num">' + (ei+1) + '</div><div style="flex:1"><div class="name">' + e.name + '</div><div class="sets">' + e.sets.length + ' sets</div><div class="sets-row">' + setsHtml + '</div></div></div>';
+    html += '<div class="ex' + (allDone ? " complete" : "") + '"><div class="num">' + (ei+1) + '</div><div style="flex:1;min-width:0"><div class="name">' + e.name + '</div><div class="sets">' + e.sets.length + ' sets</div><div class="sets-row">' + setsHtml + '</div></div></div>';
   });
   document.getElementById("exerciseList").innerHTML = html;
   var pct = total ? Math.round(done / total * 100) : 0;
   document.getElementById("progressBar").style.width = pct + "%";
   document.getElementById("progressText").textContent = done + " of " + total + " sets done";
   document.getElementById("progressPct").textContent = pct + "%";
+  document.getElementById("chRingPct").textContent = pct + "%";
+  document.getElementById("chRing").style.strokeDashoffset = RING_C * (1 - pct / 100);
+  document.getElementById("chSets").textContent = done + " of " + total + " sets done";
   document.querySelectorAll(".set").forEach(function(b){
     b.addEventListener("click", function(){
       var k = b.dataset.key;
@@ -179,14 +378,17 @@ function renderWeek(){
   var days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
   var today = new Date();
   var monday = new Date(today); monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
-  var html = "";
+  var html = "", bars = "";
   for (var i = 0; i < 7; i++){
     var d = new Date(monday); d.setDate(monday.getDate() + i);
     var key = d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
     var done = !!state.doneDays[key];
-    html += '<div class="day' + (done ? " done" : "") + '"><div class="d">' + days[i] + '</div><div class="n">' + d.getDate() + '</div></div>';
+    var isToday = key === todayKey();
+    html += '<div class="day' + (done ? " done" : "") + (isToday ? " today" : "") + '"><div class="d">' + days[i] + '</div><div class="n">' + d.getDate() + '</div></div>';
+    bars += '<div class="wb' + (done ? " done" : "") + (isToday ? " today" : "") + '" style="height:' + (done ? 104 : 30 + i * 6) + 'px"><span>' + days[i].slice(0,2) + '</span></div>';
   }
   document.getElementById("weekGrid").innerHTML = html;
+  document.getElementById("chWeek").innerHTML = bars;
   var exDone = 0;
   if (state.sets) {
     var seen = {};
@@ -198,7 +400,10 @@ function renderWeek(){
   var streak = 0, d2 = new Date();
   if (!state.doneDays[todayKey()]) d2.setDate(d2.getDate()-1);
   while (state.doneDays[d2.getFullYear() + "-" + (d2.getMonth()+1) + "-" + d2.getDate()]) { streak++; d2.setDate(d2.getDate()-1); }
-  document.getElementById("statStreak").textContent = streak + (streak === 1 ? " day" : " days");
+  var streakTxt = streak + (streak === 1 ? " day" : " days");
+  document.getElementById("statStreak").textContent = streakTxt;
+  document.getElementById("chStreak").textContent = streakTxt;
+  document.getElementById("chWorkouts").textContent = state.totalWorkouts;
 }
 function renderPlans(){
   document.getElementById("planList").innerHTML = plans.map(function(p, i){
@@ -217,7 +422,7 @@ function show(id){
   document.querySelectorAll(".screen").forEach(function(s){ s.classList.remove("on"); });
   document.getElementById("screen-" + id).classList.add("on");
   document.querySelectorAll(".tabbar button").forEach(function(b){ b.classList.toggle("on", b.dataset.screen === id); });
-  window.scrollTo(0,0);
+  document.getElementById("appMain").scrollTop = 0;
 }
 document.querySelectorAll(".tabbar button").forEach(function(b){
   b.addEventListener("click", function(){ show(b.dataset.screen); });
@@ -236,6 +441,55 @@ document.getElementById("finishBtn").addEventListener("click", function(){
   renderAll();
 });
 renderAll();
+
+/* ---------- Scroll storytelling ---------- */
+var wrap = document.getElementById("stageWrap");
+var chapters = Array.prototype.slice.call(document.querySelectorAll(".chapter"));
+var ticks = Array.prototype.slice.call(document.querySelectorAll("#ticks i"));
+var chapterScreens = ["plans", "today", "progress"];
+var activeChapter = -1;
+var heroBg = document.getElementById("heroBg"), heroCopy = document.getElementById("heroCopy");
+var closing = document.getElementById("closing"), closingBg = document.getElementById("closingBg");
+var ticking = false;
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function onScroll(){
+  var vh = window.innerHeight, y = window.scrollY;
+  /* hero parallax + fade */
+  var hp = clamp(y / vh, 0, 1);
+  heroBg.style.transform = "translateY(" + (hp * 90) + "px) scale(" + (1 + hp * .06) + ")";
+  heroCopy.style.transform = "translateY(" + (hp * -70) + "px)";
+  heroCopy.style.opacity = 1 - hp * 1.15;
+  /* stage chapters */
+  var top = wrap.offsetTop, span = wrap.offsetHeight - vh;
+  var p = clamp((y - top) / span, 0, 1);
+  var x = p * 2; /* 0..2 chapter centers */
+  chapters.forEach(function(ch, i){
+    var d = x - i;
+    ch.style.opacity = clamp(1 - Math.abs(d) * 1.55, 0, 1);
+    ch.style.transform = "translateY(" + (d * -64) + "px)";
+  });
+  var idx = clamp(Math.round(x), 0, 2);
+  if (y > top - vh * .4 && idx !== activeChapter){
+    activeChapter = idx;
+    ticks.forEach(function(t, i){ t.classList.toggle("on", i <= idx); });
+    show(chapterScreens[idx]);
+  }
+  /* closing parallax */
+  var cr = closing.getBoundingClientRect();
+  var cp = clamp(1 - cr.top / vh, 0, 1);
+  closingBg.style.transform = "translateY(" + ((cp - .5) * 90) + "px)";
+  ticking = false;
+}
+window.addEventListener("scroll", function(){
+  if (!ticking){ ticking = true; requestAnimationFrame(onScroll); }
+}, {passive:true});
+window.addEventListener("resize", onScroll);
+onScroll();
+
+document.getElementById("goLog").addEventListener("click", function(){
+  var top = wrap.offsetTop, span = wrap.offsetHeight - window.innerHeight;
+  window.scrollTo({top: top + span * .5, behavior:"smooth"});
+});
 </script>
 </body>
 </html>

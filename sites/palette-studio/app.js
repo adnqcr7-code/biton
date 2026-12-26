@@ -37,31 +37,55 @@ function hslToHex(h, s, l){
 }
 function loadSaved(){ try { return JSON.parse(localStorage.getItem("palette-saved") || "[]"); } catch(e){ return []; } }
 function saveSaved(v){ try { localStorage.setItem("palette-saved", JSON.stringify(v)); } catch(e){} }
+function copyText(t){ if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(function(){}); }
 
 var baseInput = document.getElementById("baseColor");
 var hexInput = document.getElementById("hexInput");
 var baseHexEl = document.getElementById("baseHex");
 var paletteEl = document.getElementById("palette");
+var heroStrip = document.getElementById("heroStrip");
 var current = [];
+var currentBase = "#FF5938";
 
 function render(){
   var base = baseInput.value.toUpperCase();
+  currentBase = base;
   baseHexEl.textContent = base;
-  hexInput.value = base;
+  if (document.activeElement !== hexInput) hexInput.value = base;
   current = buildPalette(base);
+
+  /* the whole page re-floods in the new palette */
+  var root = document.documentElement.style;
+  root.setProperty("--tint3", current[0].hex);
+  root.setProperty("--tint1", current[1].hex);
+  root.setProperty("--base", current[2].hex);
+  root.setProperty("--shade1", current[3].hex);
+  root.setProperty("--shade3", current[4].hex);
+  root.setProperty("--accent", current[5].hex);
+  root.setProperty("--on-base", textColor(base));
+
+  var hue = Math.round(rgbToHsl(hexToRgb(base))[0]);
+  document.getElementById("accentBase").textContent = base + " · " + hue + "°";
+  document.getElementById("accentReadout").textContent = current[5].hex + " · " + ((hue + 180) % 360) + "°";
+
+  heroStrip.innerHTML = current.map(function(s){ return '<i style="background:' + s.hex + '"></i>'; }).join("");
+
   paletteEl.innerHTML = "";
   current.forEach(function(s){
     var b = document.createElement("button");
     b.type = "button"; b.className = "sw";
     b.style.background = s.hex; b.style.color = textColor(s.hex);
-    b.innerHTML = "<span>" + s.hex + "</span><small>" + s.name + "</small>";
+    b.setAttribute("aria-label", "Copy " + s.name + " " + s.hex);
+    b.innerHTML = '<span class="sw-name">' + s.name + '</span><span class="sw-hex">' + s.hex + "</span>";
     b.addEventListener("click", function(){
-      if (navigator.clipboard) navigator.clipboard.writeText(s.hex);
-      b.querySelector("span").textContent = "Copied";
-      setTimeout(function(){ b.querySelector("span").textContent = s.hex; }, 900);
+      copyText(s.hex);
+      var el = b.querySelector(".sw-hex");
+      el.textContent = "Copied";
+      setTimeout(function(){ el.textContent = s.hex; }, 900);
     });
     paletteEl.appendChild(b);
   });
+  scrub();
 }
 function renderSaved(){
   var saved = loadSaved();
@@ -72,7 +96,7 @@ function renderSaved(){
     var d = document.createElement("div");
     d.className = "saved-card";
     d.innerHTML = '<div class="strip">' + p.colors.map(function(c){ return '<i style="background:' + c + '"></i>'; }).join("") + '</div><div class="meta"><span>' + p.base + ' · ' + p.colors.length + ' colors</span><button type="button">Load</button><button type="button" data-del="' + i + '">Delete</button></div>';
-    d.querySelectorAll("button")[0].addEventListener("click", function(){ baseInput.value = p.base; render(); });
+    d.querySelectorAll("button")[0].addEventListener("click", function(){ baseInput.value = p.base; render(); window.scrollTo({top: 0, behavior: "smooth"}); });
     d.querySelectorAll("button")[1].addEventListener("click", function(){ var s = loadSaved(); s.splice(i, 1); saveSaved(s); renderSaved(); });
     list.appendChild(d);
   });
@@ -80,7 +104,7 @@ function renderSaved(){
 baseInput.addEventListener("input", render);
 hexInput.addEventListener("change", function(){
   var v = hexInput.value.trim();
-  if (/^#[0-9a-fA-F]{6}$/.test(v)){ baseInput.value = v; render(); }
+  if (/^#?[0-9a-fA-F]{6}$/.test(v)){ baseInput.value = v.charAt(0) === "#" ? v : "#" + v; render(); }
   else hexInput.value = baseInput.value;
 });
 document.getElementById("randomBtn").addEventListener("click", function(){
@@ -92,13 +116,53 @@ document.getElementById("saveBtn").addEventListener("click", function(){
   saved.unshift({base: baseInput.value.toUpperCase(), colors: current.map(function(s){ return s.hex; })});
   saveSaved(saved.slice(0, 12));
   renderSaved();
+  var btn = document.getElementById("saveBtn");
+  btn.textContent = "Saved ✓";
+  setTimeout(function(){ btn.textContent = "Save this palette"; }, 1200);
 });
 document.getElementById("cssBtn").addEventListener("click", function(){
   var css = ":root {\n" + current.map(function(s, i){ return "  --color-" + (i + 1) + ": " + s.hex + "; /* " + s.name + " */"; }).join("\n") + "\n}";
-  if (navigator.clipboard) navigator.clipboard.writeText(css);
+  copyText(css);
   var btn = document.getElementById("cssBtn");
   btn.textContent = "Copied as CSS";
   setTimeout(function(){ btn.textContent = "Copy as CSS"; }, 1200);
 });
+
+/* ---------- scroll scrub : colour itself is the story ---------- */
+function chapterProgress(id){
+  var el = document.getElementById(id);
+  var r = el.getBoundingClientRect();
+  var total = el.offsetHeight - window.innerHeight;
+  if (total <= 0) return 0;
+  return Math.max(0, Math.min(1, -r.top / total));
+}
+var tintStage = document.getElementById("tintStage");
+var shadeStage = document.getElementById("shadeStage");
+var accentPanel = document.getElementById("accentPanel");
+function scrub(){
+  var pT = chapterProgress("chTint");
+  var tintHex = mix(currentBase, "#FFFFFF", pT * 0.75);
+  tintStage.style.background = tintHex;
+  document.getElementById("tintReadout").textContent = tintHex;
+  document.getElementById("tintPct").textContent = "+ " + Math.round(pT * 75) + "% WHITE";
+  document.getElementById("tintBar").style.left = (pT * 100) + "%";
+
+  var pS = chapterProgress("chShade");
+  var shadeHex = mix(currentBase, "#000000", pS * 0.7);
+  shadeStage.style.background = shadeHex;
+  document.getElementById("shadeReadout").textContent = shadeHex;
+  document.getElementById("shadePct").textContent = "+ " + Math.round(pS * 70) + "% BLACK";
+  document.getElementById("shadeBar").style.left = (pS * 100) + "%";
+
+  var pA = chapterProgress("chAccent");
+  var eased = pA * pA * (3 - 2 * pA);
+  accentPanel.style.width = (eased * 50) + "%";
+}
+var ticking = false;
+window.addEventListener("scroll", function(){
+  if (!ticking){ ticking = true; requestAnimationFrame(function(){ scrub(); ticking = false; }); }
+}, {passive: true});
+window.addEventListener("resize", scrub);
+
 render();
 renderSaved();

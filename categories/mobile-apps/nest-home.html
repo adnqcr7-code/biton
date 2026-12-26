@@ -1,162 +1,296 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="description" content="Nest — control your whole home from one calm screen. Rooms, scenes, lights, locks and energy. A real, working smart-home reference on BITON.">
-<title>Nest — Smart Home</title>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Nest — the house wakes before you do. Rooms, scenes, lights and temperature from one calm screen.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2242%22 fill=%22%23FF9F0A%22/></svg>">
+<title>Nest — The house wakes before you do</title>
 <style>
-:root{
-  --bg:#F2F2F7; --card:#FFFFFF; --ink:#1C1C1E; --muted:#8E8E93; --muted2:#6E6E73;
-  --amber:#FF9F0A; --amber-bg:#FFF3E0; --blue:#0A84FF; --blue-bg:#E5F1FF;
-  --green:#30D158; --green-bg:#E4F8EA; --red:#FF453A;
-  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);
-  --radius:20px;
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#E3E3E8;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink)}
-.phone{max-width:390px;margin:0 auto;min-height:100dvh;background:var(--bg);position:relative;display:flex;flex-direction:column}
-main{flex:1;padding:0 16px 110px;overflow-y:auto}
-.screen{display:none}.screen.on{display:block;animation:fade .25s ease}
-@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.statusbar{display:flex;justify-content:space-between;align-items:center;padding:14px 22px 4px;font-size:15px;font-weight:600}
-.statusbar .icons{display:flex;gap:6px;align-items:center;color:var(--ink)}
-header{padding:8px 4px 4px;display:flex;justify-content:space-between;align-items:flex-end}
-header h1{margin:0;font-size:34px;font-weight:800;letter-spacing:-.02em}
-header .sub{color:var(--muted2);font-size:14px;margin-top:2px}
-.avatar{width:38px;height:38px;border-radius:50%;background:#1C1C1E;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
-.pills{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
-.pills::-webkit-scrollbar{display:none}
-.pill{flex:none;display:flex;align-items:center;gap:7px;background:var(--card);border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow)}
-.pill svg{width:16px;height:16px}
-.pill .dim{color:var(--muted);font-weight:500}
-.sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 10px}
-.sec h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
-.sec span{color:var(--muted);font-size:13px;font-weight:500}
-.scenes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.scene{background:var(--card);border:0;border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;text-align:left;font:inherit;cursor:pointer;display:flex;align-items:center;gap:11px;transition:transform .12s}
-.scene:active{transform:scale(.97)}
-.scene .ic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;color:#fff}
-.scene .ic svg{width:20px;height:20px}
-.scene b{display:block;font-size:15px}
-.scene small{color:var(--muted);font-size:12.5px}
-.scene.active{outline:2px solid var(--ink);outline-offset:-2px}
-.room-photo{position:relative;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);height:168px}
-.room-photo img{width:100%;height:100%;object-fit:cover;display:block}
-.room-photo .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.55))}
-.room-photo .rname{position:absolute;left:16px;bottom:13px;color:#fff}
-.room-photo .rname b{font-size:21px;font-weight:700;letter-spacing:-.01em;display:block}
-.room-photo .rname small{font-size:13px;opacity:.9}
-.room-photo .chip{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.tile{background:var(--card);border:0;border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;text-align:left;font:inherit;cursor:pointer;transition:transform .12s,background .2s;min-height:104px;display:flex;flex-direction:column}
+:root{--bg:#0B0A09;--panel:#171412;--panel2:#211D1A;--ink:#F4EFE8;--mut:#A89E93;--amber:#FF9F0A;--amber2:#FFC35C;--line:rgba(244,239,232,.14);--serif:Georgia,'Times New Roman',serif;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}body{background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:hidden}
+img{display:block;max-width:100%}button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
+::selection{background:var(--amber);color:#160E02}
+/* dawn progress */
+#dawnbar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#7A4A12,var(--amber),#FFE3AE);z-index:60;box-shadow:0 0 18px rgba(255,159,10,.8)}
+body>nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:20px clamp(20px,4vw,56px);mix-blend-mode:difference;color:#fff}
+.logo{font-weight:800;letter-spacing:.34em;font-size:15px}.logo i{color:var(--amber);font-style:normal}
+.navmeta{display:flex;gap:26px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.9}
+.navmeta a{color:#fff;text-decoration:none}
+@media(max-width:640px){.navmeta a{display:none}}
+/* HERO */
+.hero{position:relative;min-height:100svh;overflow:hidden;display:flex;align-items:flex-end}
+.hero .ph{position:absolute;inset:-6% 0;background:url(/sites/nest-home/assets/dawn-living.jpg) center/cover;filter:brightness(.42) saturate(.85);transform:scale(1.06);will-change:filter,transform}
+.hero .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,10,9,.55),transparent 34%,transparent 52%,rgba(11,10,9,.88) 92%)}
+.hero .sun{position:absolute;left:16%;top:38%;width:46vmax;height:46vmax;border-radius:50%;background:radial-gradient(circle,rgba(255,176,66,.5),rgba(255,140,20,.16) 42%,transparent 68%);opacity:.25;transform:translate(-50%,-50%);pointer-events:none;mix-blend-mode:screen}
+.hero-in{position:relative;z-index:2;width:100%;padding:0 clamp(20px,4vw,56px) clamp(34px,6vh,64px);display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:end}
+.kick{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--amber2);display:flex;align-items:center;gap:14px}
+.kick:before{content:"";width:44px;height:1px;background:var(--amber)}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(52px,7.4vw,118px);line-height:.98;letter-spacing:-.015em;margin:20px 0 18px;max-width:9.5ch}
+h1 em{font-style:italic;color:var(--amber2)}
+.lede{color:#D8CFC2;font-size:clamp(16px,1.4vw,19px);line-height:1.55;max-width:44ch}
+.scrollcue{margin-top:34px;display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--mut)}
+.scrollcue .track{width:1px;height:44px;background:linear-gradient(var(--amber),transparent);animation:drip 2.2s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%,100%{transform:scaleY(.35);opacity:.4}50%{transform:scaleY(1);opacity:1}}
+/* glass control card */
+.glass{background:rgba(18,15,13,.58);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.16);border-radius:28px;padding:22px;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.glass .row{display:flex;justify-content:space-between;align-items:center}
+.glass .lbl{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mut)}
+.glass .time{font-family:var(--serif);font-size:34px}
+.glass .temp{font-family:var(--serif);font-size:64px;line-height:1;margin:14px 0 2px}
+.glass .temp sup{font-size:26px;color:var(--amber2)}
+.stepper{display:flex;gap:8px}.stepper button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);font-size:20px;background:rgba(255,255,255,.06);transition:.2s}
+.stepper button:hover{background:var(--amber);color:#160E02;border-color:var(--amber)}
+.glass .sub{color:var(--mut);font-size:13px;margin-bottom:18px}
+.chips{display:flex;gap:7px}
+.chip{flex:1;padding:9px 4px;text-align:center;white-space:nowrap;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600;background:rgba(255,255,255,.05);transition:.2s}
+.chip:hover{border-color:var(--amber)}
+.chip.on{background:var(--amber);color:#160E02;border-color:var(--amber)}
+@media(max-width:900px){.hero-in{grid-template-columns:1fr;gap:26px}.glass{max-width:420px}h1{font-size:clamp(46px,13vw,72px)}}
+/* CHAPTERS */
+.chapter{position:relative;min-height:108svh;display:flex;align-items:flex-end;overflow:hidden}
+.chapter .ph{position:absolute;inset:-8% 0;background-size:cover;background-position:center;filter:brightness(.38) saturate(.8);will-change:filter,transform}
+.chapter .veil{position:absolute;inset:0;background:linear-gradient(180deg,var(--bg) 0,transparent 22%,transparent 55%,rgba(11,10,9,.9) 96%)}
+.ch-in{position:relative;z-index:2;width:100%;padding:0 clamp(20px,4vw,56px) clamp(40px,7vh,72px);display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:44px;align-items:end}
+.ch-num{font-family:var(--serif);font-style:italic;color:var(--amber2);font-size:20px}
+.ch-clock{font-family:var(--serif);font-size:clamp(64px,8vw,124px);line-height:1;letter-spacing:-.02em;margin:6px 0 10px}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(34px,4.2vw,58px);line-height:1.05;max-width:14ch}
+h2 em{font-style:italic;color:var(--amber2)}
+.ch-copy{color:#D8CFC2;line-height:1.6;margin-top:14px;max-width:42ch;font-size:16px}
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.d2{transition-delay:.12s}.d3{transition-delay:.24s}
+/* demo controls inside story */
+.demo{background:rgba(18,15,13,.6);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.16);border-radius:26px;padding:20px;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.demo .lbl{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mut);margin-bottom:14px;display:flex;justify-content:space-between}
+.demo .lbl b{color:var(--amber2);letter-spacing:0;font-size:13px}
+.ctl{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
+.ctl:first-of-type{border-top:0}
+.ctl .ic{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);color:#8d8478;transition:.25s}
+.ctl .ic svg{width:20px;height:20px}
+.ctl.on .ic{background:rgba(255,159,10,.18);color:var(--amber);box-shadow:0 0 24px rgba(255,159,10,.35)}
+.ctl .tx{flex:1;min-width:0}.ctl .tx b{display:block;font-size:15px}.ctl .tx small{color:var(--mut);font-size:12.5px}
+.switch{width:52px;height:31px;flex:none;border-radius:999px;background:#3A342E;position:relative;transition:.25s}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#CFC6B8;transition:.25s}
+.switch.on{background:var(--amber)}.switch.on:after{left:24px;background:#fff}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--amber) var(--fill,50%),#3A342E var(--fill,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.5);border:0}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:#3A342E}
+input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:var(--amber)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0}
+.scene-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.scene-btn{padding:16px 14px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.05);text-align:left;transition:.2s}
+.scene-btn b{display:block;font-size:15px;margin-top:8px}.scene-btn small{color:var(--mut);font-size:12px}
+.scene-btn svg{width:21px;height:21px;color:var(--amber2)}
+.scene-btn.on{background:var(--amber);color:#160E02;border-color:var(--amber)}
+.scene-btn.on small{color:#5C3D08}.scene-btn.on svg{color:#160E02}
+@media(max-width:900px){.ch-in{grid-template-columns:1fr;gap:26px}.demo{max-width:440px}}
+/* APP SECTION */
+.appsec{position:relative;padding:clamp(80px,12vh,140px) clamp(20px,4vw,56px);background:radial-gradient(60% 45% at 78% 30%,rgba(255,159,10,.13),transparent 70%),var(--bg);overflow:hidden}
+.app-grid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(28px,4vw,70px);align-items:center;max-width:1500px;margin:0 auto}
+.app-copy h2{font-size:clamp(40px,4.6vw,68px)}
+.stats{display:grid;gap:0;margin-top:38px;border-top:1px solid var(--line)}
+.stat{display:flex;justify-content:space-between;align-items:baseline;padding:16px 2px;border-bottom:1px solid var(--line)}
+.stat b{font-family:var(--serif);font-weight:400;font-size:30px}.stat b i{color:var(--amber);font-style:normal}
+.stat>span{color:var(--mut);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.app-side{color:var(--mut);line-height:1.65;font-size:15.5px;max-width:34ch}
+.app-side b{color:var(--ink)}
+.app-side .try{margin-top:22px;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:var(--panel);font-size:14px}
+.app-side .try b{color:var(--amber2)}
+/* phone */
+.phone{width:384px;max-width:100%;height:800px;max-height:88svh;border-radius:54px;background:#000;padding:11px;box-shadow:0 60px 120px rgba(0,0,0,.65),0 0 0 1px #33302c,0 0 90px rgba(255,159,10,.14);margin:0 auto;position:relative}
+.screen{height:100%;border-radius:44px;overflow:hidden;background:#12100E;display:flex;flex-direction:column;position:relative}
+.notch{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:104px;height:28px;background:#000;border-radius:99px;z-index:5}
+.app-scroll{flex:1;overflow-y:auto;padding:54px 18px 24px;scrollbar-width:none}
+.app-scroll::-webkit-scrollbar{display:none}
+.app-head{display:flex;justify-content:space-between;align-items:flex-end}
+.app-head .hello{color:var(--mut);font-size:13px}
+.app-head h3{font-family:var(--serif);font-weight:400;font-size:32px;margin-top:2px}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--amber);color:#160E02;display:grid;place-items:center;font-weight:800;font-size:13px}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:18px 0 2px;scrollbar-width:none}.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;display:flex;gap:7px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600}
+.pill svg{width:15px;height:15px;color:var(--amber)}
+.pill span{color:var(--mut);font-weight:500}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:24px 2px 11px}
+.sec h4{font-size:17px}.sec span{color:var(--mut);font-size:12.5px}
+.roomtabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.roomtabs::-webkit-scrollbar{display:none}
+.rtab{flex:none;padding:9px 16px;border-radius:999px;border:1px solid var(--line);font-size:13.5px;font-weight:600;color:var(--mut);transition:.2s}
+.rtab.on{background:var(--ink);color:#14110E;border-color:var(--ink)}
+.room-photo{position:relative;border-radius:26px;overflow:hidden;height:196px;margin-top:14px}
+.room-photo img{width:100%;height:100%;object-fit:cover;transition:filter .7s ease}
+.room-photo .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.72))}
+.room-photo .rname{position:absolute;left:17px;bottom:14px}
+.room-photo .rname b{font-family:var(--serif);font-weight:400;font-size:25px;display:block}
+.room-photo .rname small{color:#E4DACB;font-size:12.5px}
+.room-photo .chip{position:absolute;top:13px;right:13px;background:rgba(10,8,7,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:22px;padding:15px;text-align:left;min-height:108px;display:flex;flex-direction:column;transition:.25s;width:100%}
 .tile:active{transform:scale(.97)}
-.tile .ic{width:38px;height:38px;border-radius:50%;background:#F2F2F7;color:#AEAEB2;display:flex;align-items:center;justify-content:center;transition:all .2s}
-.tile .ic svg{width:20px;height:20px}
-.tile b{font-size:14.5px;margin-top:10px;display:block;line-height:1.25}
-.tile small{color:var(--muted);font-size:12.5px;margin-top:2px}
-.tile.on .ic{background:var(--amber-bg);color:var(--amber)}
-.tile.on small{color:var(--muted2)}
-.tile.warm{background:linear-gradient(160deg,#FFF8EC,#FFFFFF 70%)}
-.tile[data-kind="lock"].on .ic{background:var(--green-bg);color:#1E9E4A}
-.tile[data-kind="lock"]:not(.on) .ic{background:#FFE9E8;color:var(--red)}
-.tile[data-kind="tv"].on .ic,.tile[data-kind="speaker"].on .ic{background:var(--blue-bg);color:var(--blue)}
-.tile[data-kind="fan"].on .ic{background:#E6F7FF;color:#0090D9}
-.tile[data-kind="fan"].on .ic svg{animation:spin 1.6s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.tile input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--amber);height:22px}
-.tile .slider-row{display:none}
-.tile.on .slider-row{display:block}
-.thermo{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;min-height:0;cursor:default}
-.thermo:active{transform:none}
-.thermo .ic{background:var(--blue-bg);color:var(--blue);width:44px;height:44px}
-.thermo .tinfo{flex:1}
-.thermo .tinfo b{margin-top:0;font-size:15px}
-.thermo .temp{font-size:26px;font-weight:800;letter-spacing:-.02em}
-.stepper{display:flex;gap:8px}
-.stepper button{width:40px;height:40px;border-radius:50%;border:0;background:#F2F2F7;font-size:20px;font-weight:600;cursor:pointer;color:var(--ink)}
-.stepper button:active{background:#E5E5EA}
-.energy-hero{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:18px;margin-top:14px}
-.energy-hero .lbl{color:var(--muted);font-size:13px;font-weight:600}
-.energy-hero .big{font-size:36px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px}
-.energy-hero .big small{font-size:16px;color:var(--muted);font-weight:600}
-.energy-hero .delta{font-size:13.5px;color:#1E9E4A;font-weight:600}
-.chart{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:18px}
-.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
-.bar{width:100%;max-width:30px;border-radius:7px;background:#D8F3DF;transition:height .5s ease}
-.bar.today{background:var(--green)}
-.bar-wrap span{font-size:11.5px;color:var(--muted);font-weight:600}
-.bar-wrap span.today{color:var(--ink)}
-.rows{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:6px 16px;margin-top:12px}
-.row{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #F2F2F7}
-.row:first-child{border-top:0}
-.row .ic{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
-.row .ic svg{width:18px;height:18px}
-.row b{font-size:15px;display:block}
-.row small{color:var(--muted);font-size:12.5px}
-.row .val{margin-left:auto;font-weight:700;font-size:15px}
-.row .val small{display:block;text-align:right;font-weight:500}
-.auto{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:6px 16px}
-.switch{margin-left:auto;width:51px;height:31px;border-radius:999px;background:#E5E5EA;border:0;position:relative;cursor:pointer;flex:none;transition:background .2s}
-.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:left .2s}
-.switch.on{background:var(--green)}
-.switch.on::after{left:22px}
-.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:390px;background:rgba(249,249,251,.88);backdrop-filter:blur(18px);border-top:1px solid rgba(0,0,0,.08);display:grid;grid-template-columns:repeat(3,1fr);padding:8px 0 calc(10px + env(safe-area-inset-bottom));z-index:20}
-.tabbar button{border:0;background:none;font:inherit;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;padding:4px 0 2px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.tabbar button svg{width:25px;height:25px}
+.tile .ic{width:39px;height:39px;border-radius:50%;background:rgba(255,255,255,.06);color:#8d8478;display:grid;place-items:center;transition:.25s}
+.tile .ic svg{width:19px;height:19px}
+.tile b{font-size:14.5px;margin-top:11px;line-height:1.25}
+.tile small{color:var(--mut);font-size:12.5px;margin-top:2px}
+.tile.on{border-color:rgba(255,159,10,.45);background:linear-gradient(160deg,rgba(255,159,10,.14),var(--panel2) 65%)}
+.tile.on .ic{background:rgba(255,159,10,.2);color:var(--amber);box-shadow:0 0 20px rgba(255,159,10,.3)}
+.tile .slider-row{display:none;margin-top:2px}.tile.on .slider-row{display:block}
+.tile input[type=range]{height:28px}
+.thermo{grid-column:1/-1;flex-direction:row;align-items:center;gap:13px;min-height:0;cursor:default}
+.thermo:active{transform:none}.thermo b{display:block;margin:0}.thermo small{display:block;color:var(--mut);font-size:12.5px}
+.thermo .temp{font-family:var(--serif);font-size:30px;margin-left:auto}
+.thermo .stepper button{width:38px;height:38px;font-size:18px}
+.scenes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tabbar{display:flex;border-top:1px solid var(--line);background:rgba(18,16,14,.92);backdrop-filter:blur(16px);padding:10px 18px calc(14px + env(safe-area-inset-bottom))}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:#7E7568}
+.tabbar button svg{width:23px;height:23px}
 .tabbar button.on{color:var(--amber)}
-.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);background:rgba(28,28,30,.92);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .3s;z-index:30;white-space:nowrap}
+.tabview{display:none}.tabview.on{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bars{display:flex;align-items:flex-end;gap:9px;height:130px;margin-top:8px}
+.bar-w{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.bar{width:100%;border-radius:8px 8px 3px 3px;background:#38312A;transition:height .8s cubic-bezier(.2,.8,.2,1)}
+.bar.today{background:linear-gradient(180deg,var(--amber2),var(--amber));box-shadow:0 0 22px rgba(255,159,10,.35)}
+.bar-w span{font-size:11px;color:var(--mut)}.bar-w span.today{color:var(--amber2);font-weight:700}
+.rowline{display:flex;align-items:center;gap:13px;padding:15px 2px;border-bottom:1px solid var(--line)}
+.rowline .ic{width:41px;height:41px;flex:none;border-radius:50%;background:rgba(255,159,10,.14);color:var(--amber);display:grid;place-items:center}
+.rowline .ic svg{width:19px;height:19px}
+.rowline .tx{flex:1;min-width:0}.rowline b{display:block;font-size:14.5px}.rowline small{color:var(--mut);font-size:12.5px}
+.rowline .val{text-align:right;font-weight:700;font-size:14px}.rowline .val small{display:block;color:var(--mut);font-weight:500}
+.big-kwh{font-family:var(--serif);font-size:56px;line-height:1}.big-kwh small{font-size:18px;color:var(--mut)}
+.toast{position:absolute;left:50%;bottom:96px;transform:translate(-50%,16px);background:var(--ink);color:#14110E;padding:11px 19px;border-radius:999px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:.35s;z-index:9;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.footnote{color:var(--muted);font-size:12px;text-align:center;margin:26px 20px 0;line-height:1.5}
-</style>
-</head>
+@media(max-width:1100px){.app-grid{grid-template-columns:minmax(0,1fr);justify-items:center}.app-grid>*{min-width:0}.app-copy,.app-side{max-width:560px;width:100%}}
+@media(max-width:480px){.phone{width:100%;height:760px;border-radius:44px;padding:8px}.screen{border-radius:37px}.appsec{padding-left:16px;padding-right:16px}}
+footer{padding:70px clamp(20px,4vw,56px) 46px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-end}
+footer .big{font-family:var(--serif);font-size:clamp(34px,4.5vw,60px);line-height:1.05}
+footer .big em{font-style:italic;color:var(--amber2)}
+footer small{color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style></head>
 <body>
-<div class="phone">
-  <div class="statusbar">
-    <span id="clock">9:41</span>
-    <span class="icons">
-      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
-      <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4z" fill="currentColor" opacity=".4"/></svg>
-    </span>
+<div id="dawnbar"></div>
+<nav><div class="logo">NEST<i>.</i></div><div class="navmeta"><a href="#bedroom">Morning</a><a href="#kitchen">Kitchen</a><a href="#living">Evening</a><a href="#app">The app</a><span id="navClock">06:42</span></div></nav>
+
+<!-- HERO -->
+<header class="hero" id="hero">
+ <div class="ph" id="heroPh"></div><div class="sun" id="heroSun"></div><div class="veil"></div>
+ <div class="hero-in">
+  <div>
+   <p class="kick">Nest · Smart home</p>
+   <h1>The house wakes <em>before you do.</em></h1>
+   <p class="lede">Blinds breathe open. Coffee starts itself. Light arrives room by room — so by the time your feet touch the floor, home is already awake.</p>
+   <div class="scrollcue"><span class="track"></span> Scroll — dawn breaks</div>
+  </div>
+  <div class="glass" aria-label="Home control">
+   <div class="row"><span class="lbl">Good morning</span><span class="time" id="glassClock">06:42</span></div>
+   <div class="row"><div><div class="temp"><span id="glassTemp">21.5</span><sup>°C</sup></div><div class="sub" id="glassSub">Heating gently · all doors locked</div></div>
+   <div class="stepper"><button id="gDown" aria-label="Cooler">−</button><button id="gUp" aria-label="Warmer">+</button></div></div>
+   <div class="chips" id="glassScenes"></div>
+  </div>
+ </div>
+</header>
+
+<!-- CH 1 BEDROOM -->
+<section class="chapter" id="bedroom">
+ <div class="ph" data-photo style="background-image:url(/sites/nest-home/assets/dawn-bedroom.jpg)"></div><div class="veil"></div>
+ <div class="ch-in">
+  <div class="reveal"><div class="ch-num">Chapter one — Bedroom</div><div class="ch-clock">06:42</div>
+   <h2>Light, <em>not an alarm.</em></h2>
+   <p class="ch-copy">The bedside lamp fades up over twenty minutes. Curtains follow. You wake the way people were meant to — slowly, warmly, already calm.</p></div>
+  <div class="demo reveal d2">
+   <div class="lbl"><span>Try it — bedroom</span><b id="bdVal">Lamp 40%</b></div>
+   <div class="ctl on" id="bdLampCtl"><span class="ic" data-ic="lamp"></span><span class="tx"><b>Bedside Lamp</b><small id="bdLampSub">On · 40%</small></span><button class="switch on" id="bdLampSw" aria-label="Toggle bedside lamp"></button></div>
+   <input type="range" id="bdSlider" min="5" max="100" value="40" aria-label="Bedside lamp brightness">
+   <div class="ctl on" id="bdBlindCtl"><span class="ic" data-ic="blinds"></span><span class="tx"><b>Sheer Curtains</b><small id="bdBlindSub">Opening · 65%</small></span><button class="switch on" id="bdBlindSw" aria-label="Toggle curtains"></button></div>
+  </div>
+ </div>
+</section>
+
+<!-- CH 2 KITCHEN -->
+<section class="chapter" id="kitchen">
+ <div class="ph" data-photo style="background-image:url(/sites/nest-home/assets/dawn-kitchen.jpg)"></div><div class="veil"></div>
+ <div class="ch-in">
+  <div class="reveal"><div class="ch-num">Chapter two — Kitchen</div><div class="ch-clock">07:05</div>
+   <h2>Coffee's already <em>waiting.</em></h2>
+   <p class="ch-copy">Pendants warm the stone. The machine brews on schedule, the floor is heated, and yesterday's chaos is nowhere to be found.</p></div>
+  <div class="demo reveal d2">
+   <div class="lbl"><span>Try it — kitchen</span><b id="ktVal">Pendants 90%</b></div>
+   <div class="ctl on" id="ktPendCtl"><span class="ic" data-ic="bulb"></span><span class="tx"><b>Island Pendants</b><small id="ktPendSub">On · 90%</small></span><button class="switch on" id="ktPendSw" aria-label="Toggle pendants"></button></div>
+   <input type="range" id="ktSlider" min="5" max="100" value="90" aria-label="Pendant brightness">
+   <div class="ctl" id="ktCoffeeCtl"><span class="ic" data-ic="coffee"></span><span class="tx"><b>Coffee Maker</b><small id="ktCoffeeSub">Off · brews 6:45 weekdays</small></span><button class="switch" id="ktCoffeeSw" aria-label="Toggle coffee maker"></button></div>
+  </div>
+ </div>
+</section>
+
+<!-- CH 3 LIVING / SCENES -->
+<section class="chapter" id="living">
+ <div class="ph" data-photo id="livingPh" style="background-image:url(/sites/nest-home/assets/dawn-living.jpg)"></div><div class="veil"></div>
+ <div class="ch-in">
+  <div class="reveal"><div class="ch-num">Chapter three — Living</div><div class="ch-clock">19:30</div>
+   <h2>One tap. <em>Whole mood.</em></h2>
+   <p class="ch-copy">Scenes set every light, blind, lock and degree at once. Watch this room — and the app below — change together.</p></div>
+  <div class="demo reveal d2">
+   <div class="lbl"><span>Try it — scenes</span><b id="sceneVal">Morning</b></div>
+   <div class="scene-grid" id="storyScenes"></div>
+  </div>
+ </div>
+</section>
+
+<!-- APP -->
+<section class="appsec" id="app">
+ <div class="app-grid">
+  <div class="app-copy reveal">
+   <p class="kick">The app</p>
+   <h2 style="margin-top:18px">Every room.<br><em>One calm screen.</em></h2>
+   <div class="stats">
+    <div class="stat"><b><span id="statLights">6</span><i> lights</i></b><span>On right now</span></div>
+    <div class="stat"><b>4<i> rooms</i></b><span>18 accessories</span></div>
+    <div class="stat"><b><span id="statTemp">21.5</span><i>°</i></b><span>Inside</span></div>
+   </div>
   </div>
 
-  <main>
-    <section class="screen on" id="scr-home">
-      <header>
-        <div><h1>My Home</h1><div class="sub">Nest · Alvarez Home</div></div>
-        <div class="avatar">MA</div>
-      </header>
+  <div class="phone reveal d2" aria-label="Nest app">
+   <div class="notch"></div>
+   <div class="screen">
+    <div class="app-scroll" id="appScroll">
+     <div class="tabview on" id="view-home">
+      <div class="app-head"><div><div class="hello" id="helloLine">Good morning</div><h3>Home</h3></div><div class="avatar">MA</div></div>
       <div class="pills" id="pills"></div>
-      <div class="sec"><h2>Scenes</h2><span>One tap, whole home</span></div>
-      <div class="scenes" id="scenes"></div>
-      <div id="rooms"></div>
-      <p class="footnote">Sample home for design reference — every tile, scene and slider really works.</p>
-    </section>
+      <div class="sec"><h4>Scenes</h4><span id="sceneHint">Tap to run</span></div>
+      <div class="scenes" id="appScenes"></div>
+      <div class="sec"><h4>Rooms</h4><span id="roomHint"></span></div>
+      <div class="roomtabs" id="roomTabs"></div>
+      <div id="roomBody"></div>
+     </div>
+     <div class="tabview" id="view-energy">
+      <div class="app-head"><div><div class="hello">This week</div><h3>Energy</h3></div><div class="avatar">MA</div></div>
+      <div style="margin-top:22px"><div class="big-kwh">12.4 <small>kWh today</small></div>
+      <p style="color:var(--mut);font-size:13.5px;margin-top:6px">18% less than last Tuesday. Dawn scenes do the saving for you.</p></div>
+      <div class="bars" id="chart"></div>
+      <div class="sec"><h4>Where it goes</h4></div>
+      <div id="energyRows"></div>
+     </div>
+     <div class="tabview" id="view-auto">
+      <div class="app-head"><div><div class="hello" id="autoSub"></div><h3>Automations</h3></div><div class="avatar">MA</div></div>
+      <div style="height:10px"></div><div id="autoList"></div>
+      <p style="color:var(--mut);font-size:13px;line-height:1.55;margin-top:18px">Automations run on your home hub — even when your phone is away, asleep, or dead.</p>
+     </div>
+    </div>
+    <div class="tabbar" id="tabbar"></div>
+    <div class="toast" id="toast"></div>
+   </div>
+  </div>
 
-    <section class="screen" id="scr-energy">
-      <header><div><h1>Energy</h1><div class="sub">This week at home</div></div><div class="avatar">MA</div></header>
-      <div class="energy-hero">
-        <div class="lbl">TOTAL THIS WEEK</div>
-        <div class="big">103.1 <small>kWh</small></div>
-        <div class="delta">↓ 12% vs last week · about $18.40</div>
-        <div class="chart" id="chart"></div>
-      </div>
-      <div class="sec"><h2>Where it goes</h2></div>
-      <div class="rows" id="energyRows"></div>
-      <p class="footnote">Sample meter data for design reference.</p>
-    </section>
+  <div class="app-side reveal d3">
+   <p><b>This phone is live.</b> Toggle a lamp and its room photo dims. Drag a slider and the light follows. Run Movie and watch chapter three go dark.</p>
+   <div class="try"><b>Try:</b> tap <b>Night</b>, then check the bedroom. Or cool the house from the hero card — everything stays in sync.</div>
+  </div>
+ </div>
+</section>
 
-    <section class="screen" id="scr-auto">
-      <header><div><h1>Automations</h1><div class="sub" id="autoSub"></div></div><div class="avatar">MA</div></header>
-      <div style="height:14px"></div>
-      <div class="auto" id="autoList"></div>
-      <p class="footnote">Automations run on your home hub, even when your phone is away.</p>
-    </section>
-  </main>
-
-  <nav class="tabbar" id="tabbar"></nav>
-  <div class="toast" id="toast"></div>
-</div>
+<footer>
+ <div class="big">Come home to<br><em>a house that's awake.</em></div>
+ <small>NEST — a BITON reference build · Preview only</small>
+</footer>
 
 <script>
 const ICONS={
@@ -175,183 +309,202 @@ const ICONS={
  door:'<path d="M5 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17M3 21h18"/><circle cx="13" cy="12" r="1.1" fill="currentColor" stroke="none"/>',
  home:'<path d="M4 11l8-7 8 7M6 9.5V20a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9.5M10 21v-6h4v6"/>',
  zap:'<path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/>',
- wand:'<path d="M6 21L18 9M15 4l.9 2.1L18 7l-2.1.9L15 10l-.9-2.1L12 7l2.1-.9L15 4zM20 11l.6 1.4L22 13l-1.4.6L20 15l-.6-1.4L18 13l1.4-.6L20 11zM5 3l.6 1.4L7 5l-1.4.6L5 7l-.6-1.4L3 5l1.4-.6L5 3z"/>',
+ wand:'<path d="M6 21L18 9M15 4l.9 2.1L18 7l-2.1.9L15 10l-.9-2.1L12 7l2.1-.9L15 4zM20 11l.6 1.4L22 13l-1.4.6L20 15l-.6-1.4L18 13l1.4-.6L20 11z"/>',
  shield:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/>',
  coffee:'<path d="M5 9h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9zM16 10h2a2.5 2.5 0 0 1 0 5h-2M8 3v2M12 3v2"/>',
- sunrise:'<path d="M6 18a6 6 0 0 1 12 0M12 6V3M5.6 8.6L4.2 7.2M18.4 8.6l1.4-1.4M3 21h18M3 18h2M19 18h2"/>'
-};
+ sunrise:'<path d="M6 18a6 6 0 0 1 12 0M12 6V3M5.6 8.6L4.2 7.2M18.4 8.6l1.4-1.4M3 21h18"/>'};
 const icon=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
+document.querySelectorAll('[data-ic]').forEach(el=>el.innerHTML=icon(el.dataset.ic,20));
 
-const state={
- temp:21.5, scene:null,
+const state={temp:21.5,scene:'morning',room:'living',
  rooms:[
-  {id:'living',name:'Living Room',img:'/categories/mobile-apps/assets/nest/living.jpg',temp:'21.5°',devices:[
-    {id:'lv-sofa',kind:'lamp',name:'Sofa Lamp',on:true,bright:80},
-    {id:'lv-ceil',kind:'bulb',name:'Ceiling Lights',on:true,bright:100},
-    {id:'lv-tv',kind:'tv',name:'Apple TV',on:false},
-    {id:'lv-blinds',kind:'blinds',name:'Blinds',on:true,bright:65},
-    {id:'lv-lock',kind:'lock',name:'Front Door',on:true},
-    {id:'lv-spk',kind:'speaker',name:'HomePod',on:false}
-  ]},
-  {id:'bedroom',name:'Bedroom',img:'/categories/mobile-apps/assets/nest/bedroom.jpg',temp:'19.0°',devices:[
-    {id:'bd-lamp',kind:'lamp',name:'Bedside Lamp',on:false,bright:40},
-    {id:'bd-ceil',kind:'bulb',name:'Ceiling Light',on:true,bright:70},
-    {id:'bd-fan',kind:'fan',name:'Ceiling Fan',on:true,speed:2},
-    {id:'bd-blinds',kind:'blinds',name:'Blackout Blinds',on:false,bright:0}
-  ]},
-  {id:'kitchen',name:'Kitchen',img:'/categories/mobile-apps/assets/nest/kitchen.jpg',temp:'20.5°',devices:[
-    {id:'kt-pend',kind:'bulb',name:'Island Pendants',on:true,bright:90},
-    {id:'kt-coffee',kind:'plug',name:'Coffee Maker',on:false},
-    {id:'kt-under',kind:'bulb',name:'Under-Cabinet',on:true,bright:60},
-    {id:'kt-lock',kind:'lock',name:'Back Door',on:true}
-  ]},
-  {id:'office',name:'Office',img:'/categories/mobile-apps/assets/nest/office.jpg',temp:'20.0°',devices:[
-    {id:'of-desk',kind:'lamp',name:'Desk Lamp',on:true,bright:85},
-    {id:'of-spk',kind:'speaker',name:'Desk Speaker',on:false},
-    {id:'of-plug',kind:'plug',name:'Monitor Plug',on:true},
-    {id:'of-blinds',kind:'blinds',name:'Blinds',on:true,bright:80}
-  ]}
- ],
+  {id:'living',name:'Living Room',img:'/sites/nest-home/assets/dawn-living.jpg',temp:'21.5°',devices:[
+   {id:'lv-sofa',kind:'lamp',name:'Sofa Lamp',on:true,bright:80},
+   {id:'lv-ceil',kind:'bulb',name:'Ceiling Lights',on:true,bright:100},
+   {id:'lv-tv',kind:'tv',name:'Apple TV',on:false},
+   {id:'lv-blinds',kind:'blinds',name:'Blinds',on:true,bright:65},
+   {id:'lv-lock',kind:'lock',name:'Front Door',on:true},
+   {id:'lv-spk',kind:'speaker',name:'HomePod',on:false}]},
+  {id:'bedroom',name:'Bedroom',img:'/sites/nest-home/assets/dawn-bedroom.jpg',temp:'19.0°',devices:[
+   {id:'bd-lamp',kind:'lamp',name:'Bedside Lamp',on:true,bright:40},
+   {id:'bd-ceil',kind:'bulb',name:'Ceiling Light',on:true,bright:70},
+   {id:'bd-fan',kind:'fan',name:'Ceiling Fan',on:true,speed:2},
+   {id:'bd-blinds',kind:'blinds',name:'Sheer Curtains',on:true,bright:65}]},
+  {id:'kitchen',name:'Kitchen',img:'/sites/nest-home/assets/dawn-kitchen.jpg',temp:'20.5°',devices:[
+   {id:'kt-pend',kind:'bulb',name:'Island Pendants',on:true,bright:90},
+   {id:'kt-coffee',kind:'coffee',name:'Coffee Maker',on:false},
+   {id:'kt-under',kind:'bulb',name:'Under-Cabinet',on:true,bright:60},
+   {id:'kt-lock',kind:'lock',name:'Back Door',on:true}]},
+  {id:'office',name:'Office',img:'/sites/nest-home/assets/office.jpg',temp:'20.0°',devices:[
+   {id:'of-desk',kind:'lamp',name:'Desk Lamp',on:true,bright:85},
+   {id:'of-spk',kind:'speaker',name:'Desk Speaker',on:false},
+   {id:'of-plug',kind:'plug',name:'Monitor Plug',on:true},
+   {id:'of-blinds',kind:'blinds',name:'Blinds',on:true,bright:80}]}],
  autos:[
-  {icon:'sunrise',color:'#FF9F0A',bg:'#FFF3E0',name:'Good Morning',sub:'Weekdays · 7:00 AM · lights fade up, blinds open',on:true},
-  {icon:'door',color:'#0A84FF',bg:'#E5F1FF',name:'Last One Out',sub:'When everyone leaves · lock up, lights off',on:true},
-  {icon:'moon',color:'#BF5AF2',bg:'#F7E8FE',name:'Wind Down',sub:'Every night · 10:30 PM · dim to 20%, doors check',on:true},
-  {icon:'coffee',color:'#AC8E68',bg:'#F5EFE6',name:'Coffee Ready',sub:'Weekdays · 6:45 AM · coffee maker on',on:false},
-  {icon:'shield',color:'#30D158',bg:'#E4F8EA',name:'Vacation Mode',sub:'Random lights while you are away',on:false}
- ]
-};
-const $=s=>document.querySelector(s);
-const allDevices=()=>state.rooms.flatMap(r=>r.devices);
-const find=id=>allDevices().find(d=>d.id===id);
-let toastT;
-function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
-function statusText(d){
-  if(d.kind==='lock')return d.on?'Locked':'Unlocked';
-  if(d.kind==='blinds')return d.on?`Open · ${d.bright}%`:'Closed';
-  if(d.kind==='fan')return d.on?`On · Speed ${d.speed}`:'Off';
-  if(d.kind==='lamp'||d.kind==='bulb')return d.on?`On · ${d.bright}%`:'Off';
-  return d.on?'On':'Off';
-}
-function renderPills(){
-  const lights=allDevices().filter(d=>(d.kind==='lamp'||d.kind==='bulb')&&d.on).length;
-  const locked=allDevices().filter(d=>d.kind==='lock').every(d=>d.on);
-  $('#pills').innerHTML=`
-   <div class="pill" style="color:var(--blue)">${icon('thermo',16)}<span style="color:var(--ink)">${state.temp.toFixed(1)}°</span><span class="dim">Inside</span></div>
-   <div class="pill" style="color:${locked?'#1E9E4A':'var(--red)'}">${icon('lock',16)}<span style="color:var(--ink)">${locked?'All locked':'Door unlocked'}</span></div>
-   <div class="pill" style="color:var(--amber)">${icon('bulb',16)}<span style="color:var(--ink)">${lights} light${lights===1?'':'s'} on</span></div>
-   <div class="pill" style="color:#1E9E4A">${icon('shield',16)}<span style="color:var(--ink)">Home secure</span></div>`;
-}
+  {icon:'sunrise',name:'Good Morning',sub:'Weekdays · 7:00 · lights fade up, blinds open',on:true},
+  {icon:'door',name:'Last One Out',sub:'When everyone leaves · lock up, lights off',on:true},
+  {icon:'moon',name:'Wind Down',sub:'Every night · 22:30 · dim to 20%, doors check',on:true},
+  {icon:'coffee',name:'Coffee Ready',sub:'Weekdays · 6:45 · coffee maker on',on:false},
+  {icon:'shield',name:'Vacation Mode',sub:'Random lights while you are away',on:false}]};
 const SCENES=[
- {id:'morning',name:'Morning',sub:'Bright + warm',icon:'sun',color:'#FF9F0A'},
- {id:'movie',name:'Movie',sub:'Dim + cosy',icon:'film',color:'#BF5AF2'},
- {id:'away',name:'Away',sub:'All off, locked',icon:'door',color:'#0A84FF'},
- {id:'night',name:'Night',sub:'Low + quiet',icon:'moon',color:'#5E5CE6'}
-];
+ {id:'morning',name:'Morning',sub:'Bright + warm',icon:'sun'},
+ {id:'movie',name:'Movie',sub:'Dim + cosy',icon:'film'},
+ {id:'away',name:'Away',sub:'All off, locked',icon:'door'},
+ {id:'night',name:'Night',sub:'Low + quiet',icon:'moon'}];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const all=()=>state.rooms.flatMap(r=>r.devices);
+const find=id=>all().find(d=>d.id===id);
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}
+function statusText(d){
+ if(d.kind==='lock')return d.on?'Locked':'Unlocked';
+ if(d.kind==='blinds')return d.on?`Open · ${d.bright}%`:'Closed';
+ if(d.kind==='fan')return d.on?`On · Speed ${d.speed}`:'Off';
+ if(d.bright!=null)return d.on?`On · ${d.bright}%`:'Off';
+ return d.on?'On':'Off';}
+/* room photo brightness from its lights */
+function roomGlow(room){
+ const lights=room.devices.filter(d=>d.bright!=null&&d.kind!=='blinds');
+ const blinds=room.devices.find(d=>d.kind==='blinds');
+ let v=lights.length?lights.reduce((a,d)=>a+(d.on?d.bright:0),0)/(lights.length*100):0;
+ if(blinds&&blinds.on)v=Math.max(v,blinds.bright/160);
+ return .32+v*.78;}
+function applyScene(id,announce=true){
+ state.scene=id;
+ const set=(dev,on,bright)=>{const d=find(dev);if(!d)return;d.on=on;if(bright!=null)d.bright=bright};
+ if(id==='morning'){state.temp=21.5;all().forEach(d=>{if(d.kind==='lamp'||d.kind==='bulb'){d.on=true;d.bright=Math.max(d.bright||0,80)}if(d.kind==='blinds'){d.on=true;d.bright=90}});set('kt-coffee',true);set('bd-lamp',true,40)}
+ if(id==='movie'){all().forEach(d=>{if(d.kind==='lamp'||d.kind==='bulb'){d.on=true;d.bright=15}if(d.kind==='blinds'){d.on=false;d.bright=0}});set('lv-tv',true);set('lv-spk',true);set('kt-coffee',false)}
+ if(id==='away'){all().forEach(d=>{d.on=d.kind==='lock'});state.temp=17}
+ if(id==='night'){all().forEach(d=>{if(d.kind==='lock')d.on=true;else if(d.id==='bd-lamp'){d.on=true;d.bright=20}else d.on=false});state.temp=19}
+ renderAll();
+ if(announce)toast(SCENES.find(s=>s.id===id).name+' scene is on');}
+function setTemp(v){state.temp=Math.min(28,Math.max(10,+v.toFixed(1)));renderAll()}
+/* ---------- renders ---------- */
 function renderScenes(){
-  $('#scenes').innerHTML=SCENES.map(s=>`
-   <button class="scene ${state.scene===s.id?'active':''}" data-scene="${s.id}">
-     <span class="ic" style="background:${s.color}">${icon(s.icon,20)}</span>
-     <span><b>${s.name}</b><small>${s.sub}</small></span>
-   </button>`).join('');
-  document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>applyScene(b.dataset.scene));
-}
-function applyScene(id){
-  state.scene=id;
-  const set=(dev,on,bright)=>{const d=find(dev);if(!d)return;d.on=on;if(bright!=null)d.bright=bright;};
-  if(id==='morning'){state.temp=21.5;allDevices().forEach(d=>{if(d.kind==='lamp'||d.kind==='bulb'){d.on=true;d.bright=100}if(d.kind==='blinds'){d.on=true;d.bright=100}});set('kt-coffee',true);}
-  if(id==='movie'){allDevices().forEach(d=>{if(d.kind==='lamp'||d.kind==='bulb'){d.on=true;d.bright=15}if(d.kind==='blinds'){d.on=false;d.bright=0}});set('lv-tv',true);set('lv-spk',true);set('kt-coffee',false);}
-  if(id==='away'){allDevices().forEach(d=>{d.on=d.kind==='lock';});state.temp=17;}
-  if(id==='night'){allDevices().forEach(d=>{if(d.kind==='lock')d.on=true;else if(d.id==='bd-lamp'){d.on=true;d.bright=20}else d.on=false;});state.temp=19;}
-  renderAll();
-  toast(SCENES.find(s=>s.id===id).name+' scene is on');
-}
+ const btn=s=>`<button class="scene-btn ${state.scene===s.id?'on':''}" data-scene="${s.id}">${icon(s.icon,21)}<b>${s.name}</b><small>${s.sub}</small></button>`;
+ $('#appScenes').innerHTML=SCENES.map(btn).join('');
+ $('#storyScenes').innerHTML=SCENES.map(btn).join('');
+ $('#glassScenes').innerHTML=SCENES.map(s=>`<button class="chip ${state.scene===s.id?'on':''}" data-scene="${s.id}">${s.name}</button>`).join('');
+ $$('[data-scene]').forEach(b=>b.onclick=()=>applyScene(b.dataset.scene));
+ const cur=SCENES.find(s=>s.id===state.scene);
+ $('#sceneVal').textContent=cur?cur.name:'Custom';
+ $('#sceneHint').textContent=cur?cur.name+' running':'Custom mix';}
+function renderPills(){
+ const lights=all().filter(d=>(d.kind==='lamp'||d.kind==='bulb')&&d.on).length;
+ const locked=all().filter(d=>d.kind==='lock').every(d=>d.on);
+ $('#pills').innerHTML=`
+  <div class="pill">${icon('thermo',15)}${state.temp.toFixed(1)}° <span>Inside</span></div>
+  <div class="pill">${icon('lock',15)}${locked?'All locked':'Door unlocked'}</div>
+  <div class="pill">${icon('bulb',15)}${lights} light${lights===1?'':'s'} on</div>
+  <div class="pill">${icon('shield',15)}Home secure</div>`;
+ $('#statLights').textContent=lights;
+ $('#statTemp').textContent=state.temp.toFixed(1);
+ $('#glassTemp').textContent=state.temp.toFixed(1);
+ $('#glassSub').textContent=(state.temp>=20?'Heating gently':state.temp>=18?'Holding steady':'Eco setback')+' · '+(locked?'all doors locked':'a door is unlocked');}
 function tileHTML(d){
-  const slider=(d.kind==='lamp'||d.kind==='bulb'||d.kind==='blinds')
-    ?`<span class="slider-row"><input type="range" min="5" max="100" value="${d.bright||50}" data-slider="${d.id}" aria-label="${d.name} brightness"></span>`:'';
-  return `<button class="tile ${d.on?'on':''} ${d.on&&(d.kind==='lamp'||d.kind==='bulb')?'warm':''}" data-kind="${d.kind}" data-dev="${d.id}">
-    <span class="ic">${icon(d.kind,20)}</span>
-    <b>${d.name}</b><small>${statusText(d)}</small>${slider}</button>`;
-}
-function renderRooms(){
-  $('#rooms').innerHTML=state.rooms.map((r,i)=>{
-    const on=r.devices.filter(d=>d.on).length;
-    const thermo=i===0?`<div class="tile thermo">
-        <span class="ic">${icon('thermo',22)}</span>
-        <span class="tinfo"><b>Thermostat</b><small style="color:var(--muted);font-size:12.5px">Heating to</small></span>
-        <span class="temp">${state.temp.toFixed(1)}°</span>
-        <span class="stepper"><button id="tDown" aria-label="Cooler">−</button><button id="tUp" aria-label="Warmer">+</button></span>
-      </div>`:'';
-    return `<div class="sec"><h2>${r.name}</h2><span>${r.temp}</span></div>
-    <div class="room-photo"><img src="${r.img}" alt="${r.name}">
-      <div class="shade"></div>
-      <div class="chip">${on} on</div>
-      <div class="rname"><b>${r.name}</b><small>${on} of ${r.devices.length} accessories on</small></div>
-    </div>
-    <div class="tiles">${thermo}${r.devices.map(tileHTML).join('')}</div>`;
-  }).join('');
-  document.querySelectorAll('[data-dev]').forEach(t=>{
-    t.addEventListener('click',e=>{
-      if(e.target.matches('input[type=range]'))return;
-      const d=find(t.dataset.dev); d.on=!d.on;
-      if(d.on&&(d.kind==='lamp'||d.kind==='bulb'||d.kind==='blinds')&&!d.bright)d.bright=70;
-      state.scene=null; renderAll();
-      toast(`${d.name} ${statusText(d).toLowerCase()}`);
-    });
-  });
-  document.querySelectorAll('[data-slider]').forEach(s=>{
-    s.addEventListener('click',e=>e.stopPropagation());
-    s.addEventListener('input',()=>{
-      const d=find(s.dataset.slider); d.bright=+s.value; d.on=true;
-      s.closest('.tile').querySelector('small').textContent=statusText(d);
-    });
-  });
-  const up=$('#tUp'),down=$('#tDown');
-  if(up)up.onclick=()=>{state.temp=Math.min(28,+(state.temp+.5).toFixed(1));renderAll();};
-  if(down)down.onclick=()=>{state.temp=Math.max(10,+(state.temp-.5).toFixed(1));renderAll();};
-}
+ const slider=d.bright!=null?`<span class="slider-row"><input type="range" min="5" max="100" value="${d.bright}" data-slider="${d.id}" aria-label="${d.name} brightness"></span>`:'';
+ return `<button class="tile ${d.on?'on':''}" data-dev="${d.id}"><span class="ic">${icon(d.kind,19)}</span><b>${d.name}</b><small>${statusText(d)}</small>${slider}</button>`;}
+function renderRoom(){
+ $('#roomTabs').innerHTML=state.rooms.map(r=>`<button class="rtab ${state.room===r.id?'on':''}" data-room="${r.id}">${r.name.replace(' Room','')}</button>`).join('');
+ $$('[data-room]').forEach(b=>b.onclick=()=>{state.room=b.dataset.room;renderRoom()});
+ const r=state.rooms.find(x=>x.id===state.room);
+ const on=r.devices.filter(d=>d.on).length;
+ $('#roomHint').textContent=`${on} of ${r.devices.length} on`;
+ $('#roomBody').innerHTML=`
+  <div class="room-photo"><img src="${r.img}" alt="${r.name}" style="filter:brightness(${roomGlow(r).toFixed(2)}) saturate(${(.75+roomGlow(r)*.3).toFixed(2)})">
+   <div class="shade"></div><div class="chip">${r.temp}</div>
+   <div class="rname"><b>${r.name}</b><small>${on} of ${r.devices.length} accessories on</small></div></div>
+  <div class="tiles">
+   <div class="tile thermo on"><span class="ic">${icon('thermo',20)}</span><span><b style="margin:0">Thermostat</b><small>Heating to</small></span>
+    <span class="temp">${state.temp.toFixed(1)}°</span>
+    <span class="stepper"><button id="tDown" aria-label="Cooler">−</button><button id="tUp" aria-label="Warmer">+</button></span></div>
+   ${r.devices.map(tileHTML).join('')}
+  </div>`;
+ $$('[data-dev]').forEach(t=>t.addEventListener('click',e=>{
+  if(e.target.matches('input[type=range]'))return;
+  const d=find(t.dataset.dev);d.on=!d.on;
+  if(d.on&&d.bright!=null&&!d.bright)d.bright=70;
+  state.scene=null;renderAll();toast(`${d.name} ${statusText(d).toLowerCase()}`);}));
+ $$('[data-slider]').forEach(s=>{paintRange(s);
+  s.addEventListener('click',e=>e.stopPropagation());
+  s.addEventListener('input',()=>{const d=find(s.dataset.slider);d.bright=+s.value;d.on=true;state.scene=null;paintRange(s);
+   s.closest('.tile').querySelector('small').textContent=statusText(d);syncStory();renderScenes();renderPills();
+   const img=$('#roomBody .room-photo img');if(img)img.style.filter=`brightness(${roomGlow(r).toFixed(2)})`;});});
+ $('#tUp').onclick=()=>setTemp(state.temp+.5);
+ $('#tDown').onclick=()=>setTemp(state.temp-.5);}
+function paintRange(s){s.style.setProperty('--fill',((s.value-s.min)/(s.max-s.min)*100)+'%')}
+/* story demo sync */
+function syncStory(){
+ const bd=find('bd-lamp'),bl=find('bd-blinds'),kt=find('kt-pend'),cf=find('kt-coffee');
+ const setCtl=(ctl,sw,sub,d,txt)=>{$(ctl).classList.toggle('on',d.on);$(sw).classList.toggle('on',d.on);$(sub).textContent=txt};
+ setCtl('#bdLampCtl','#bdLampSw','#bdLampSub',bd,statusText(bd));
+ setCtl('#bdBlindCtl','#bdBlindSw','#bdBlindSub',bl,bl.on?`Opening · ${bl.bright}%`:'Closed');
+ setCtl('#ktPendCtl','#ktPendSw','#ktPendSub',kt,statusText(kt));
+ setCtl('#ktCoffeeCtl','#ktCoffeeSw','#ktCoffeeSub',cf,cf.on?'Brewing now':'Off · brews 6:45 weekdays');
+ const bs=$('#bdSlider'),ks=$('#ktSlider');
+ if(document.activeElement!==bs){bs.value=bd.bright||40;paintRange(bs)}
+ if(document.activeElement!==ks){ks.value=kt.bright||90;paintRange(ks)}
+ $('#bdVal').textContent=bd.on?`Lamp ${bd.bright}%`:'Lamp off';
+ $('#ktVal').textContent=kt.on?`Pendants ${kt.bright}%`:'Pendants off';
+ /* chapter photos respond to their room */
+ const map={bedroom:$('#bedroom .ph'),kitchen:$('#kitchen .ph'),living:$('#livingPh')};
+ Object.entries(map).forEach(([id,el])=>{if(el)el.dataset.glow=roomGlow(state.rooms.find(r=>r.id===id)).toFixed(2)});}
 function renderEnergy(){
-  const days=[['Mon',13.2],['Tue',14.8],['Wed',12.4],['Thu',15.1],['Fri',16.9],['Sat',18.3],['Today',12.4]];
-  const max=Math.max(...days.map(d=>d[1]));
-  $('#chart').innerHTML=days.map(([d,v])=>`
-    <div class="bar-wrap"><div class="bar ${d==='Today'?'today':''}" style="height:${Math.round(v/max*100)}%"></div>
-    <span class="${d==='Today'?'today':''}">${d}</span></div>`).join('');
-  const rows=[
-    ['thermo','#0A84FF','#E5F1FF','Heating','Thermostat + radiators','46.2 kWh','45%'],
-    ['bulb','#FF9F0A','#FFF3E0','Lighting','14 lights across 4 rooms','21.8 kWh','21%'],
-    ['tv','#BF5AF2','#F7E8FE','Entertainment','TV, speakers, office','19.4 kWh','19%'],
-    ['plug','#30D158','#E4F8EA','Appliances','Kitchen + laundry','15.7 kWh','15%']
-  ];
-  $('#energyRows').innerHTML=rows.map(r=>`
-    <div class="row"><span class="ic" style="background:${r[2]};color:${r[1]}">${icon(r[0],18)}</span>
-    <span><b>${r[3]}</b><small>${r[4]}</small></span>
-    <span class="val">${r[5]}<small>${r[6]}</small></span></div>`).join('');
-}
+ const days=[['Mon',13.2],['Tue',14.8],['Wed',12.4],['Thu',15.1],['Fri',16.9],['Sat',18.3],['Today',12.4]];
+ const max=Math.max(...days.map(d=>d[1]));
+ $('#chart').innerHTML=days.map(([d,v])=>`<div class="bar-w"><div class="bar ${d==='Today'?'today':''}" style="height:${Math.round(v/max*100)}%"></div><span class="${d==='Today'?'today':''}">${d}</span></div>`).join('');
+ const rows=[['thermo','Heating','Thermostat + radiators','46.2 kWh','45%'],['bulb','Lighting','14 lights across 4 rooms','21.8 kWh','21%'],['tv','Entertainment','TV, speakers, office','19.4 kWh','19%'],['plug','Appliances','Kitchen + laundry','15.7 kWh','15%']];
+ $('#energyRows').innerHTML=rows.map(r=>`<div class="rowline"><span class="ic">${icon(r[0],19)}</span><span class="tx"><b>${r[1]}</b><small>${r[2]}</small></span><span class="val">${r[3]}<small>${r[4]}</small></span></div>`).join('');}
 function renderAutos(){
-  const on=state.autos.filter(a=>a.on).length;
-  $('#autoSub').textContent=`${on} of ${state.autos.length} active`;
-  $('#autoList').innerHTML=state.autos.map((a,i)=>`
-    <div class="row"><span class="ic" style="background:${a.bg};color:${a.color}">${icon(a.icon,18)}</span>
-    <span><b>${a.name}</b><small>${a.sub}</small></span>
-    <button class="switch ${a.on?'on':''}" data-auto="${i}" aria-label="Toggle ${a.name}"></button></div>`).join('');
-  document.querySelectorAll('[data-auto]').forEach(b=>b.onclick=()=>{
-    const a=state.autos[+b.dataset.auto]; a.on=!a.on; renderAutos();
-    toast(`${a.name} ${a.on?'on':'off'}`);
-  });
-}
+ const on=state.autos.filter(a=>a.on).length;
+ $('#autoSub').textContent=`${on} of ${state.autos.length} active`;
+ $('#autoList').innerHTML=state.autos.map((a,i)=>`<div class="rowline"><span class="ic">${icon(a.icon,19)}</span><span class="tx"><b>${a.name}</b><small>${a.sub}</small></span><button class="switch ${a.on?'on':''}" data-auto="${i}" aria-label="Toggle ${a.name}"></button></div>`).join('');
+ $$('[data-auto]').forEach(b=>b.onclick=()=>{const a=state.autos[+b.dataset.auto];a.on=!a.on;renderAutos();toast(`${a.name} ${a.on?'on':'off'}`)});}
 const TABS=[['home','home','Home'],['energy','zap','Energy'],['auto','wand','Automations']];
-function renderTabs(active){
-  $('#tabbar').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${t[0]===active?'on':''}">${icon(t[1],25)}${t[2]}</button>`).join('');
-  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
-    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
-    $('#scr-'+b.dataset.tab).classList.add('on');
-    renderTabs(b.dataset.tab);
-    document.querySelector('main').scrollTop=0;
-  });
-}
-function renderAll(){renderPills();renderScenes();renderRooms();}
-function tickClock(){const d=new Date();const h=d.getHours()%12||12;$('#clock').textContent=`${h}:${String(d.getMinutes()).padStart(2,'0')}`;}
-tickClock();setInterval(tickClock,30000);
-renderAll();renderEnergy();renderAutos();renderTabs('home');
-</script>
-</body>
-</html>
+function renderTabs(active='home'){
+ $('#tabbar').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${t[0]===active?'on':''}">${icon(t[1],23)}${t[2]}</button>`).join('');
+ $$('[data-tab]').forEach(b=>b.onclick=()=>{
+  $$('.tabview').forEach(v=>v.classList.remove('on'));
+  $('#view-'+b.dataset.tab).classList.add('on');
+  renderTabs(b.dataset.tab);$('#appScroll').scrollTop=0;});}
+function renderAll(){renderPills();renderScenes();renderRoom();syncStory()}
+/* story control wiring */
+function storyToggle(id){const d=find(id);d.on=!d.on;if(d.on&&d.bright!=null&&!d.bright)d.bright=70;state.scene=null;renderAll();toast(`${d.name} ${statusText(d).toLowerCase()}`)}
+$('#bdLampSw').onclick=()=>storyToggle('bd-lamp');
+$('#bdBlindSw').onclick=()=>storyToggle('bd-blinds');
+$('#ktPendSw').onclick=()=>storyToggle('kt-pend');
+$('#ktCoffeeSw').onclick=()=>storyToggle('kt-coffee');
+[['#bdSlider','bd-lamp'],['#ktSlider','kt-pend']].forEach(([sel,id])=>{
+ const s=$(sel);paintRange(s);
+ s.addEventListener('input',()=>{const d=find(id);d.bright=+s.value;d.on=true;state.scene=null;paintRange(s);syncStory();renderScenes();renderPills();renderRoom()});});
+$('#gUp').onclick=()=>setTemp(state.temp+.5);
+$('#gDown').onclick=()=>setTemp(state.temp-.5);
+/* clock */
+/* the story is set at dawn — clock stays at first light */
+$('#navClock').textContent='06:42';$('#glassClock').textContent='06:42';$('#helloLine').textContent='Good morning';
+/* reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.18});
+$$('.reveal').forEach(el=>io.observe(el));
+/* scroll: dawn breaks + chapter illumination + parallax */
+const heroPh=$('#heroPh'),heroSun=$('#heroSun'),dawnbar=$('#dawnbar');
+const chapters=$$('.chapter').map(sec=>({sec,ph:sec.querySelector('.ph')}));
+let ticking=false;
+function onScroll(){
+ const y=scrollY,vh=innerHeight;
+ const doc=document.documentElement.scrollHeight-vh;
+ dawnbar.style.width=(doc>0?y/doc*100:0)+'%';
+ const hp=Math.min(1,Math.max(0,y/(vh*.85)));
+ heroPh.style.filter=`brightness(${(.42+hp*.62).toFixed(3)}) saturate(${(.85+hp*.25).toFixed(3)})`;
+ heroPh.style.transform=`scale(${1.06-hp*.05}) translateY(${hp*30}px)`;
+ heroSun.style.opacity=(.25+hp*.75).toFixed(2);
+ chapters.forEach(({sec,ph})=>{
+  const r=sec.getBoundingClientRect();
+  const p=Math.min(1,Math.max(0,(vh-r.top)/(vh+r.height)));
+  const glow=parseFloat(ph.dataset.glow||.9);
+  const base=.30+p*.55;
+  ph.style.filter=`brightness(${(base*glow+ (p>.55?(p-.55)*.35:0)).toFixed(3)}) saturate(${(0.8+p*.3).toFixed(3)})`;
+  ph.style.transform=`translateY(${((p-.5)*-56).toFixed(1)}px)`;});
+ ticking=false;}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+addEventListener('resize',onScroll);
+renderAll();renderEnergy();renderAutos();renderTabs('home');onScroll();
+</script></body></html>
