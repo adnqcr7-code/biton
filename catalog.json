@@ -1,5 +1,5 @@
 {
- "version": "0.38.0",
+ "version": "0.39.0",
  "sites": [
   {
    "slug": "wing-notes",
@@ -1687,6 +1687,60 @@
    ],
    "keywords": "audio visualization studio original synth oscilloscope orange mono",
    "path": "/sites/carrier.html"
+  },
+  {
+   "slug": "aurele",
+   "name": "Aurele",
+   "category": "Live websites",
+   "job": "Scroll through a fragrance from darkness to amber light, drag the scent rail, and check out.",
+   "cat": "Shopping",
+   "search": "aurele perfume fragrance luxury 3d blender bottle scroll drag rail cart live website",
+   "palette": [
+    "#E8A33D",
+    "#0A0908"
+   ],
+   "theme": "dark",
+   "eyebrow": "AURELE / FRAGRANCE HOUSE",
+   "headline": "Wear the hour before dawn.",
+   "sub": "A Blender-modelled glass bottle in real 3D.",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/aurele.jpg",
+    "alt": "Aurele fragrance homepage preview"
+   },
+   "path": "/sites/aurele/index.html",
+   "keywords": "perfume luxury 3d blender glb pinned scroll giant typography drag rail dark amber cart",
+   "assets": [
+    "sites/aurele/assets/aurele.glb",
+    "sites/aurele/assets/fonts/bodoni.woff2",
+    "sites/aurele/assets/fonts/manrope.woff2"
+   ]
+  },
+  {
+   "slug": "meridian-watch",
+   "name": "Meridian",
+   "category": "Live websites",
+   "job": "Scroll through a chronograph whose second hand sweeps your real time, then configure and reserve it.",
+   "cat": "Shopping",
+   "search": "meridian watch chronograph luxury 3d blender scroll configurator cart live website",
+   "palette": [
+    "#FF4A1C",
+    "#070708"
+   ],
+   "theme": "dark",
+   "eyebrow": "MERIDIAN / CHRONOGRAPH",
+   "headline": "One second, stretched.",
+   "sub": "A Blender-modelled chronograph in real 3D.",
+   "preview": {
+    "kind": "image",
+    "src": "/previews/meridian-watch.jpg",
+    "alt": "Meridian chronograph homepage preview"
+   },
+   "path": "/sites/meridian-watch/index.html",
+   "keywords": "luxury watch chronograph 3d blender glb macro dark orange scroll exploded configurator rail cart",
+   "assets": [
+    "sites/meridian-watch/assets/meridian.glb"
+   ]
   }
  ]
 }

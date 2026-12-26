@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AURELE — Wear the hour before dawn</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%279%27 y=%2710%27 width=%2714%27 height=%2718%27 rx=%273%27 fill=%27%23d9a84e%27/%3E%3Crect x=%2712%27 y=%274%27 width=%278%27 height=%276%27 rx=%271%27 fill=%27%23f2ead9%27/%3E%3C/svg%3E">
+<meta name="description" content="AURELE extrait de parfum. One bottle, three acts of light. NOIR, AMBRE, AUBE — 50 ml, made in Grasse.">
+<style>
+@font-face{font-family:"Bodoni";src:url("/sites/aurele/assets/fonts/bodoni.woff2") format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Manrope";src:url("/sites/aurele/assets/fonts/manrope.woff2") format("woff2");font-weight:200 800;font-display:swap}
+:root{
+  --bg:#0c0a08; --ink:#f2ead9; --mut:#b8ab93; --gold:#d9a84e; --line:rgba(242,234,217,.16);
+  --glow:232,163,61; --serif:"Bodoni",Didot,"Playfair Display",serif; --sans:"Manrope",system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--gold);color:#171106}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* ---------- header ---------- */
+header{position:fixed;inset:0 0 auto;z-index:60;display:flex;align-items:center;justify-content:space-between;
+  padding:18px clamp(18px,4vw,48px);mix-blend-mode:difference;color:#f2ead9}
+.logo{font-family:var(--serif);font-size:24px;letter-spacing:.42em;font-weight:600}
+nav{display:flex;gap:clamp(14px,3vw,36px);align-items:center}
+nav button{background:none;border:0;color:inherit;font-size:11px;letter-spacing:.28em;font-weight:600;padding:8px 2px;opacity:.85;transition:opacity .25s}
+nav button:hover,nav button.on{opacity:1;color:var(--gold)}
+#cartbtn{border:1px solid rgba(242,234,217,.45);border-radius:999px;padding:9px 16px}
+#cartbtn b{color:var(--gold);margin-left:6px}
+
+/* ---------- 3D scroll stage ---------- */
+#scrollwrap{height:580vh;position:relative}
+#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;
+  background:
+    radial-gradient(90% 65% at 50% 88%, rgba(var(--glow),.20), transparent 62%),
+    radial-gradient(70% 55% at 78% 12%, rgba(var(--glow),.10), transparent 60%),
+    radial-gradient(120% 100% at 50% 40%, #1a140d 0%, #0c0a08 58%, #070605 100%);
+  transition:background .8s}
+#giant{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1}
+#giant span{font-family:var(--serif);font-weight:700;font-size:clamp(120px,26vw,430px);letter-spacing:.04em;line-height:1;
+  color:transparent;-webkit-text-stroke:1.5px rgba(242,234,217,.20);white-space:nowrap;transform:translateY(-4vh)}
+#gl{position:absolute;inset:0;z-index:2;touch-action:pan-y;cursor:grab}
+#gl:active{cursor:grabbing}
+#gl canvas{display:block}
+#vignette{position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(115% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
+#grain{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.35}
+
+/* chapter copy */
+.panel{position:absolute;z-index:5;max-width:min(440px,86vw);opacity:0;pointer-events:none;will-change:transform,opacity}
+.panel .kick{font-size:11px;letter-spacing:.34em;color:var(--gold);font-weight:700;margin-bottom:16px}
+.panel h1,.panel h2{font-family:var(--serif);font-weight:500;font-size:clamp(42px,5.6vw,76px);line-height:1.02;letter-spacing:.01em}
+.panel p{margin-top:18px;font-size:16px;line-height:1.65;color:var(--mut);max-width:36ch}
+.panel .notes{margin-top:20px;font-size:11px;letter-spacing:.3em;color:var(--ink);opacity:.75}
+#p0{left:clamp(20px,6vw,90px);top:50%;transform:translateY(-50%)}
+#p1{left:clamp(20px,6vw,90px);bottom:14vh}
+#p2{right:clamp(20px,6vw,90px);bottom:14vh;text-align:right}
+#p2 p{margin-left:auto}
+#p3{left:clamp(20px,6vw,90px);bottom:14vh}
+#p4{left:50%;bottom:9vh;transform:translateX(-50%);text-align:center;max-width:min(620px,92vw)}
+#p4 .final{font-family:var(--serif);font-size:clamp(30px,4vw,52px);font-weight:500}
+#p4 .meta{margin-top:12px;font-size:11px;letter-spacing:.3em;color:var(--mut)}
+.buyrow{margin-top:24px;display:flex;gap:14px;justify-content:center;align-items:center;pointer-events:auto}
+.price{font-family:var(--serif);font-size:34px}
+.addbtn{background:var(--gold);color:#1a1206;border:0;border-radius:999px;padding:16px 34px;
+  font-size:12px;letter-spacing:.26em;font-weight:800;transition:transform .2s,background .2s}
+.addbtn:hover{background:#eec27a;transform:translateY(-2px)}
+.addbtn:active{transform:scale(.97)}
+
+/* stage chrome */
+#chapter{position:absolute;z-index:6;right:clamp(18px,4vw,48px);top:96px;text-align:right;font-size:11px;letter-spacing:.3em;color:var(--mut)}
+#chapter b{display:block;font-family:var(--serif);font-size:44px;letter-spacing:0;color:var(--ink);font-weight:500}
+#progress{position:absolute;z-index:6;left:clamp(18px,4vw,48px);top:50%;transform:translateY(-50%);width:2px;height:34vh;background:rgba(242,234,217,.14)}
+#progress i{display:block;width:100%;height:0;background:var(--gold)}
+#hint{position:absolute;z-index:6;left:50%;bottom:26px;transform:translateX(-50%);font-size:10px;letter-spacing:.38em;color:var(--mut);white-space:nowrap;transition:opacity .4s}
+#specs{position:absolute;z-index:6;left:clamp(18px,4vw,48px);bottom:26px;font-size:10px;letter-spacing:.26em;color:var(--mut);line-height:2}
+#dragtag{position:absolute;z-index:6;right:clamp(18px,4vw,48px);bottom:26px;font-size:10px;letter-spacing:.26em;color:var(--mut)}
+
+/* ---------- scent rail ---------- */
+#railsec{position:relative;padding:16vh 0 10vh;background:linear-gradient(#070605,#100c08 30%,#0c0a08);overflow:hidden}
+#railsec h2{font-family:var(--serif);font-weight:500;font-size:clamp(38px,5vw,68px);text-align:center;line-height:1.05}
+#railsec .sub{text-align:center;margin-top:16px;font-size:11px;letter-spacing:.32em;color:var(--mut)}
+#railwrap{margin-top:8vh;overflow:hidden;cursor:grab;touch-action:pan-y}
+#railwrap:active{cursor:grabbing}
+#railtrack{display:flex;gap:clamp(18px,3vw,40px);padding:10px 0 30px;will-change:transform;width:max-content}
+.railitem{width:min(340px,78vw);flex:none;border:1px solid var(--line);border-radius:22px;padding:34px 30px 28px;
+  background:linear-gradient(165deg,rgba(255,255,255,.045),rgba(255,255,255,.008));opacity:.45;transition:opacity .45s,border-color .45s;user-select:none}
+.railitem.sel{opacity:1;border-color:rgba(var(--glow),.55)}
+.railitem .orb{width:92px;height:92px;border-radius:50%;margin:6px auto 26px;position:relative;
+  box-shadow:inset -14px -18px 34px rgba(0,0,0,.55),inset 10px 12px 24px rgba(255,255,255,.35),0 24px 44px rgba(0,0,0,.5)}
+.railitem .orb::after{content:"";position:absolute;left:16%;top:10%;width:30%;height:20%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,255,255,.85),transparent);transform:rotate(-24deg)}
+.railitem .nm{font-family:var(--serif);font-size:40px;text-align:center;letter-spacing:.14em}
+.railitem .nt{text-align:center;margin-top:10px;font-size:10px;letter-spacing:.26em;color:var(--mut);line-height:2}
+.railitem .row{margin-top:26px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:20px}
+.railitem .pr{font-family:var(--serif);font-size:26px}
+.railitem .add{background:none;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:11px 20px;
+  font-size:11px;letter-spacing:.24em;font-weight:800;transition:background .2s,color .2s}
+.railitem .add:hover{background:var(--gold);color:#1a1206}
+
+#manifesto{padding:16vh clamp(20px,8vw,120px);text-align:center;background:#0c0a08}
+#manifesto p{font-family:var(--serif);font-size:clamp(30px,4.4vw,58px);line-height:1.25;font-weight:500;max-width:20ch;margin:0 auto}
+#manifesto em{color:var(--gold);font-style:italic}
+footer{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;padding:34px clamp(20px,4vw,48px);
+  border-top:1px solid var(--line);font-size:10px;letter-spacing:.28em;color:var(--mut)}
+
+/* ---------- cart drawer ---------- */
+#scrim{position:fixed;inset:0;background:rgba(4,3,2,.62);z-index:80;opacity:0;pointer-events:none;transition:opacity .35s}
+#scrim.open{opacity:1;pointer-events:auto;backdrop-filter:blur(4px)}
+#drawer{position:fixed;top:0;right:0;height:100dvh;width:min(430px,94vw);z-index:90;background:#14100b;
+  border-left:1px solid var(--line);transform:translateX(105%);transition:transform .5s cubic-bezier(.32,.72,.24,1);
+  display:flex;flex-direction:column;padding:30px 30px 26px}
+#drawer.open{transform:none}
+#drawer h3{font-family:var(--serif);font-size:32px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+#drawer h3 button{background:none;border:0;color:var(--mut);font-size:26px;line-height:1}
+#items{flex:1;overflow:auto;margin-top:26px}
+.empty{color:var(--mut);font-size:14px;line-height:1.7;padding-top:20px}
+.item{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);align-items:center}
+.item .dot{width:46px;height:46px;border-radius:50%;flex:none;box-shadow:inset -8px -10px 18px rgba(0,0,0,.5),inset 5px 6px 12px rgba(255,255,255,.3)}
+.item .nm{font-family:var(--serif);font-size:20px;letter-spacing:.1em}
+.item .nt{font-size:9px;letter-spacing:.24em;color:var(--mut);margin-top:4px}
+.qty{margin-left:auto;display:flex;align-items:center;gap:12px}
+.qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);font-size:16px}
+.qty button:hover{border-color:var(--gold);color:var(--gold)}
+.item .lp{width:96px;flex:none;text-align:right;font-family:var(--serif);font-size:17px;white-space:nowrap}
+.totals{border-top:1px solid var(--line);padding-top:20px;font-size:13px;letter-spacing:.14em}
+.totals div{display:flex;justify-content:space-between;padding:6px 0;color:var(--mut)}
+.totals .grand{color:var(--ink);font-size:16px;border-top:1px solid var(--line);margin-top:10px;padding-top:16px}
+.totals .grand b{font-family:var(--serif);font-size:26px;font-weight:500}
+#checkout{margin-top:22px;width:100%;background:var(--gold);color:#1a1206;border:0;border-radius:999px;padding:18px;
+  font-size:12px;letter-spacing:.28em;font-weight:800}
+#checkout:disabled{opacity:.35;cursor:not-allowed}
+.ship{text-align:center;margin-top:16px;font-size:9px;letter-spacing:.26em;color:var(--mut)}
+
+/* ---------- confirmation ---------- */
+#confirm{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(4,3,2,.72);padding:20px}
+#confirm.open{display:flex;backdrop-filter:blur(6px)}
+#confirm .card{background:#161209;border:1px solid rgba(var(--glow),.4);border-radius:26px;padding:48px 44px;max-width:480px;width:100%;text-align:center}
+#confirm .ring{width:74px;height:74px;margin:0 auto 24px;border-radius:50%;border:1px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--gold)}
+#confirm h3{font-family:var(--serif);font-size:36px;font-weight:500}
+#confirm p{color:var(--mut);line-height:1.7;margin-top:14px;font-size:14px}
+#confirm .ord{margin-top:20px;font-size:11px;letter-spacing:.3em;color:var(--gold)}
+#confirm button{margin-top:30px;background:none;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:14px 34px;font-size:11px;letter-spacing:.26em;font-weight:800}
+#toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,80px);z-index:95;background:#1d160c;border:1px solid rgba(var(--glow),.5);
+  color:var(--ink);border-radius:999px;padding:14px 26px;font-size:11px;letter-spacing:.24em;transition:transform .45s cubic-bezier(.32,.72,.24,1);white-space:nowrap}
+#toast.show{transform:translate(-50%,0)}
+
+@media (max-width:720px){
+  .logo{font-size:18px}
+  nav button:not(#cartbtn){display:none}
+  #p0{top:auto;bottom:15vh;transform:none}
+  #p1,#p2,#p3{bottom:13vh;text-align:left}
+  #p2 p{margin-left:0}
+  .panel h1,.panel h2{font-size:40px}
+  .panel p{font-size:14px}
+  #specs,#dragtag{display:none}
+  #chapter{top:78px}
+  #chapter b{font-size:32px}
+  #progress{display:none}
+  #giant span{font-size:34vw}
+  #p4{bottom:8vh}
+  .buyrow{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">AURELE</div>
+  <nav aria-label="Scents">
+    <button data-scent="noir" class="on">NOIR</button>
+    <button data-scent="ambre">AMBRE</button>
+    <button data-scent="aube">AUBE</button>
+    <button id="cartbtn" aria-label="Open cart">CART<b id="cartcount">0</b></button>
+  </nav>
+</header>
+
+<div id="scrollwrap">
+  <section id="stage" aria-label="AURELE 3D perfume experience">
+    <div id="giant" aria-hidden="true"><span id="giantword">NOIR</span></div>
+    <div id="gl" aria-label="3D perfume bottle. Drag sideways to rotate."></div>
+    <div id="vignette"></div>
+    <canvas id="grain" aria-hidden="true"></canvas>
+
+    <div class="panel" id="p0">
+      <div class="kick" id="p0kick">AURELE · NOIR</div>
+      <h1 id="p0h">Wear the hour<br>before dawn.</h1>
+      <p id="p0p">One bottle. Three acts of light. Scroll, and let it open on skin.</p>
+    </div>
+    <div class="panel" id="p1">
+      <div class="kick">I · TOP NOTES</div>
+      <h2 id="p1h"></h2><p id="p1p"></p><div class="notes" id="p1n"></div>
+    </div>
+    <div class="panel" id="p2">
+      <div class="kick">II · HEART</div>
+      <h2 id="p2h"></h2><p id="p2p"></p><div class="notes" id="p2n"></div>
+    </div>
+    <div class="panel" id="p3">
+      <div class="kick">III · BASE</div>
+      <h2 id="p3h"></h2><p id="p3p"></p><div class="notes" id="p3n"></div>
+    </div>
+    <div class="panel" id="p4">
+      <div class="meta" id="p4meta">AURELE NOIR · EXTRAIT DE PARFUM</div>
+      <div class="final" id="p4h">Darkness, bottled at dawn.</div>
+      <div class="buyrow">
+        <span class="price" id="p4price">CA$285</span>
+        <button class="addbtn" id="p4add">ADD TO CART</button>
+      </div>
+      <div class="meta">50 ML · GRASSE, FRANCE · 12H ON SKIN</div>
+    </div>
+
+    <div id="chapter"><b id="chnum">01</b><span id="chname">/ 05 — THE OPENING</span></div>
+    <div id="progress"><i id="progressfill"></i></div>
+    <div id="specs">EXTRAIT · 22% PARFUM<br>50 ML · GRASSE, FRANCE<br>12H ON SKIN</div>
+    <div id="dragtag">DRAG THE BOTTLE</div>
+    <div id="hint">SCROLL</div>
+  </section>
+</div>
+
+<section id="railsec">
+  <h2>Three hours of light</h2>
+  <div class="sub">EXTRAIT DE PARFUM · 50 ML · MADE IN GRASSE<br><br>DRAG THE RAIL — THE CENTRED SCENT IS YOURS</div>
+  <div id="railwrap"><div id="railtrack"></div></div>
+</section>
+
+<section id="manifesto">
+  <p>We do not make perfume for rooms. We make it for <em>the walk home after.</em></p>
+</section>
+
+<footer>
+  <span>AURELE PARIS — TORONTO</span>
+  <span>PRICES IN CAD · HST APPLIED AT CHECKOUT</span>
+  <span>© 2026 AURELE</span>
+</footer>
+
+<div id="scrim"></div>
+<aside id="drawer" aria-label="Cart">
+  <h3>Your cart <button id="closedrawer" aria-label="Close cart">×</button></h3>
+  <div id="items"></div>
+  <div class="totals">
+    <div><span>Subtotal</span><span id="subtotal">CA$0.00</span></div>
+    <div><span>HST (13%)</span><span id="hst">CA$0.00</span></div>
+    <div class="grand"><span>Total</span><b id="total">CA$0.00</b></div>
+  </div>
+  <button id="checkout" disabled>CHECKOUT</button>
+  <div class="ship">FREE SHIPPING IN CANADA · 30-DAY RETURNS</div>
+</aside>
+
+<div id="confirm" role="dialog" aria-modal="true" aria-label="Order confirmation">
+  <div class="card">
+    <div class="ring">✓</div>
+    <h3>It is yours.</h3>
+    <p id="confirmtext"></p>
+    <div class="ord" id="orderno"></div>
+    <button id="confirmclose">CONTINUE</button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script type="importmap">
+{"imports":{"three":"/sites/aurele/lib/three.module.js","three/addons/":"/sites/aurele/lib/addons/"}}
+</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+/* ================= data (carried from the photo concept) ================= */
+const SCENTS = {
+  noir:{name:"NOIR",price:28500,glow:"232,163,61",
+    liquid:0x4f2405,liquidHi:0xb96a1c,mood:0xffb45e,rim:0xff9a3c,orb:"radial-gradient(circle at 32% 28%,#f4c46a,#a35c14 55%,#3d2005)",
+    hero:"Wear the hour<br>before dawn.",sub:"One bottle. Three acts of light. Scroll, and let it open on skin.",
+    top:["First light,<br>bitten citrus.","Bergamot torn open at 5 a.m. — cold, bright, gone too soon. That is the point.","BERGAMOT · BLACK PEPPER · ALDEHYDE"],
+    heart:["A rose that<br>never saw noon.","Taif rose picked in darkness, petals still holding the night's water.","TAIF ROSE · SAFFRON · IRIS"],
+    base:["What remains<br>is amber.","Oud smoke and fossil resin. Twelve hours later, this is still on your coat.","OUD · AMBER RESIN · LEATHER"],
+    final:"Darkness, bottled at dawn.",cardNotes:"BERGAMOT · TAIF ROSE · OUD"},
+  ambre:{name:"AMBRE",price:26500,glow:"255,176,66",
+    liquid:0x74400a,liquidHi:0xf2a83c,mood:0xffc46b,rim:0xffb347,orb:"radial-gradient(circle at 32% 28%,#ffd98a,#c47a18 55%,#4d2c05)",
+    hero:"Golden hour,<br>held still.",sub:"The sun at its lowest, warmest angle — kept in glass for your skin.",
+    top:["Honey on<br>warm stone.","Blood orange and cardamom, the first heat of the evening.","BLOOD ORANGE · CARDAMOM"],
+    heart:["A rose dipped<br>in gold.","Rose absolute folded into saffron and spiced honey.","ROSE · SAFFRON · HONEY"],
+    base:["Amber, all<br>the way down.","Vanilla bourbon over amber resin. It glows, it does not shout.","AMBER · VANILLA BOURBON · TONKA"],
+    final:"The last light, worn first.",cardNotes:"BLOOD ORANGE · HONEY · AMBER"},
+  aube:{name:"AUBE",price:24000,glow:"240,199,168",
+    liquid:0x8f5f2c,liquidHi:0xf0c48d,mood:0xffe3c2,rim:0xf6c99b,orb:"radial-gradient(circle at 32% 28%,#ffe9cf,#dda76e 55%,#6e4a22)",
+    hero:"First light,<br>on skin.",sub:"Dawn before the city wakes — pale, clean, quietly electric.",
+    top:["Citrus at<br>daybreak.","Bergamot and neroli, cold air through an open window.","BERGAMOT · NEROLI · SEA SALT"],
+    heart:["Petals before<br>the heat.","White rose and iris, still cool from the night garden.","WHITE ROSE · IRIS · PEONY"],
+    base:["Clean wood,<br>soft amber.","Blond woods and a whisper of amber. Close to skin, all day.","BLOND WOOD · MUSK · PALE AMBER"],
+    final:"Morning, before anyone asks.",cardNotes:"NEROLI · WHITE ROSE · BLOND WOOD"}
+};
+const SLUGS = Object.keys(SCENTS);
+let current = "noir";
+const cart = new Map();
+const $ = s => document.querySelector(s);
+const fmt = c => "CA$" + (c/100).toLocaleString("en-CA",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtShort = c => "CA$" + (c/100).toLocaleString("en-CA");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ================= scent switching (copy + 3D mood) ================= */
+function applyCopy(slug){
+  const s = SCENTS[slug];
+  document.documentElement.style.setProperty("--glow", s.glow);
+  $("#giantword").textContent = s.name;
+  $("#p0kick").textContent = "AURELE · " + s.name;
+  $("#p0h").innerHTML = s.hero; $("#p0p").textContent = s.sub;
+  [["p1",s.top],["p2",s.heart],["p3",s.base]].forEach(([id,a])=>{
+    $("#"+id+"h").innerHTML=a[0]; $("#"+id+"p").textContent=a[1]; $("#"+id+"n").textContent=a[2];
+  });
+  $("#p4meta").textContent = "AURELE " + s.name + " · EXTRAIT DE PARFUM";
+  $("#p4h").textContent = s.final;
+  $("#p4price").textContent = fmtShort(s.price);
+  document.querySelectorAll("nav [data-scent]").forEach(b=>b.classList.toggle("on",b.dataset.scent===slug));
+  document.querySelectorAll(".railitem").forEach(el=>el.classList.toggle("sel",el.dataset.card===slug));
+}
+function setScent(slug, fromRail){
+  if(!SCENTS[slug]) return;
+  const changed = slug !== current;
+  current = slug;
+  applyCopy(slug);
+  moodTarget.liquid.set(SCENTS[slug].liquid);
+  moodTarget.liquidHi.set(SCENTS[slug].liquidHi);
+  moodTarget.mood.set(SCENTS[slug].mood);
+  moodTarget.rim.set(SCENTS[slug].rim);
+  drawLabel();
+  if(changed && !fromRail) goRail(SLUGS.indexOf(slug), false);
+}
+document.querySelectorAll("nav [data-scent]").forEach(b=>
+  b.addEventListener("click",()=>{ setScent(b.dataset.scent); scrollTo({top:0,behavior:reduced?"auto":"smooth"}); }));
+$("#p4add").addEventListener("click",()=>addToCart(current));
+
+/* ================= rail (drag / click, centred = selected) ================= */
+const railTrack=$("#railtrack"), railWrap=$("#railwrap");
+SLUGS.forEach(slug=>{
+  const s=SCENTS[slug], c=document.createElement("div");
+  c.className="railitem"+(slug===current?" sel":""); c.dataset.card=slug;
+  c.innerHTML=`<div class="orb" style="background:${s.orb}"></div>
+    <div class="nm">${s.name}</div><div class="nt">${s.cardNotes}<br>EXTRAIT DE PARFUM · 50 ML</div>
+    <div class="row"><div class="pr">${fmtShort(s.price)}</div>
+    <button class="add" data-add="${slug}">ADD +</button></div>`;
+  railTrack.appendChild(c);
+});
+let railX=0, railTarget=0, railIdx=0, railDrag=false, railStartX=0, railStartPos=0, railMoved=false;
+function railStep(){ const it=railTrack.children[0]; return it? it.offsetWidth+parseFloat(getComputedStyle(railTrack).gap||24):360; }
+function railCenter(){ return railWrap.clientWidth/2 - railTrack.children[0].offsetWidth/2; }
+function goRail(i, select=true){
+  railIdx=Math.max(0,Math.min(SLUGS.length-1,i));
+  railTarget=railCenter()-railIdx*railStep();
+  if(select) setScent(SLUGS[railIdx], true);
+}
+railWrap.addEventListener("pointerdown",e=>{
+  if(e.target.closest("button")) return; /* let ADD clicks land */
+  railDrag=true; railMoved=false; railStartX=e.clientX; railStartPos=railTarget;
+  railWrap.setPointerCapture(e.pointerId);
+});
+railWrap.addEventListener("pointermove",e=>{
+  if(!railDrag) return;
+  const dx=e.clientX-railStartX;
+  if(Math.abs(dx)>6) railMoved=true;
+  railTarget=railStartPos+dx;
+});
+function railEnd(){
+  if(!railDrag) return; railDrag=false;
+  if(railMoved) goRail(Math.round((railCenter()-railTarget)/railStep()));
+  setTimeout(()=>railMoved=false,60);
+}
+railWrap.addEventListener("pointerup",railEnd);
+railWrap.addEventListener("pointercancel",railEnd);
+railTrack.addEventListener("click",e=>{
+  const add=e.target.closest("[data-add]");
+  if(add){ addToCart(add.dataset.add); return; }
+  const item=e.target.closest(".railitem");
+  if(item && !railMoved) goRail(SLUGS.indexOf(item.dataset.card));
+});
+function railTick(){
+  railX += (railTarget-railX)*0.14;
+  railTrack.style.transform=`translateX(${railX}px)`;
+  requestAnimationFrame(railTick);
+}
+
+/* ================= cart + checkout (exact cents, HST 13%) ================= */
+const drawer=$("#drawer"), scrim=$("#scrim");
+function openCart(){ drawer.classList.add("open"); scrim.classList.add("open"); }
+function closeCart(){ drawer.classList.remove("open"); scrim.classList.remove("open"); }
+$("#cartbtn").addEventListener("click",openCart);
+$("#closedrawer").addEventListener("click",closeCart);
+scrim.addEventListener("click",closeCart);
+addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeCart(); $("#confirm").classList.remove("open"); }});
+
+let toastTimer;
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2400);
+}
+function addToCart(slug){
+  cart.set(slug,(cart.get(slug)||0)+1);
+  renderCart();
+  toast("AURELE "+SCENTS[slug].name+" — ADDED TO CART");
+  if(window.__aurele) window.__aurele.pulse();
+}
+function renderCart(){
+  const box=$("#items"); box.innerHTML="";
+  let subtotal=0, count=0;
+  if(cart.size===0) box.innerHTML='<div class="empty">Nothing yet. The hour before dawn is still available.</div>';
+  cart.forEach((qty,slug)=>{
+    const s=SCENTS[slug]; subtotal+=s.price*qty; count+=qty;
+    const el=document.createElement("div"); el.className="item";
+    el.innerHTML=`<div class="dot" style="background:${s.orb}"></div>
+      <div><div class="nm">${s.name}</div><div class="nt">EXTRAIT · 50 ML</div></div>
+      <div class="qty"><button data-dec="${slug}" aria-label="Remove one ${s.name}">−</button>
+      <span>${qty}</span><button data-inc="${slug}" aria-label="Add one ${s.name}">+</button></div>
+      <div class="lp">${fmt(s.price*qty)}</div>`;
+    box.appendChild(el);
+  });
+  const hst=Math.round(subtotal*0.13), total=subtotal+hst;
+  $("#subtotal").textContent=fmt(subtotal);
+  $("#hst").textContent=fmt(hst);
+  $("#total").textContent=fmt(total);
+  $("#cartcount").textContent=count;
+  $("#checkout").disabled = cart.size===0;
+  return {subtotal,hst,total,count};
+}
+$("#items").addEventListener("click",e=>{
+  const inc=e.target.closest("[data-inc]"), dec=e.target.closest("[data-dec]");
+  if(inc) cart.set(inc.dataset.inc, cart.get(inc.dataset.inc)+1);
+  if(dec){ const q=cart.get(dec.dataset.dec)-1; q<=0?cart.delete(dec.dataset.dec):cart.set(dec.dataset.dec,q); }
+  if(inc||dec) renderCart();
+});
+$("#checkout").addEventListener("click",()=>{
+  if(cart.size===0) return;
+  const {total}=renderCart();
+  const names=[...cart.entries()].map(([s,q])=>q+" × AURELE "+SCENTS[s].name).join(", ");
+  $("#confirmtext").textContent = names+" — "+fmt(total)+" including HST. A confirmation is on its way; your bottle ships from Toronto within two days.";
+  $("#orderno").textContent = "ORDER AUR-" + Math.random().toString(36).slice(2,8).toUpperCase();
+  closeCart();
+  $("#confirm").classList.add("open");
+  cart.clear(); renderCart();
+});
+$("#confirmclose").addEventListener("click",()=>$("#confirm").classList.remove("open"));
+
+/* film grain (static, cheap) */
+(function grain(){
+  const c=$("#grain"), x=c.getContext("2d");
+  c.width=256; c.height=256;
+  const img=x.createImageData(256,256);
+  for(let i=0;i<img.data.length;i+=4){ const v=Math.random()*255|0;
+    img.data[i]=img.data[i+1]=img.data[i+2]=v; img.data[i+3]=16; }
+  x.putImageData(img,0,0);
+  c.style.width="100%"; c.style.height="100%";
+})();
+
+/* ================= THREE — the bottle is the product ================= */
+const moodTarget = {
+  liquid:new THREE.Color(SCENTS.noir.liquid), liquidHi:new THREE.Color(SCENTS.noir.liquidHi),
+  mood:new THREE.Color(SCENTS.noir.mood), rim:new THREE.Color(SCENTS.noir.rim)
+};
+const glHost = $("#gl");
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:"high-performance"});
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;
+glHost.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(37, 1, 0.1, 80);
+camera.position.set(0, 0.75, 9.8);
+
+/* procedural studio environment: warm strip left, cool strip right, soft top box.
+   This is what makes glass + gold read as materials instead of plastic. */
+(function buildEnv(){
+  const env = new THREE.Scene();
+  env.background = new THREE.Color(0x0a0806);
+  const strip=(w,h,color,intensity,pos,lookAt)=>{
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+      new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
+    m.material.color.set(color).multiplyScalar(intensity);
+    m.position.copy(pos); m.lookAt(lookAt||new THREE.Vector3()); env.add(m);
+  };
+  strip(2.2,9,0xffd9a0,7,  new THREE.Vector3(-7,2.5,2));      // warm key strip
+  strip(1.1,9,0xdfeaff,5,  new THREE.Vector3(7,2,1));         // cool rim strip
+  strip(9,3.2,0xfff2df,4,  new THREE.Vector3(0,7.5,1));       // top softbox
+  strip(10,1.6,0xffb45e,2.4,new THREE.Vector3(0,-4.5,4));     // amber bounce floor
+  strip(1.4,6,0xffffff,3,  new THREE.Vector3(2.5,1,-7));      // back edge light
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(env, 0.06).texture;
+  pmrem.dispose();
+})();
+
+const keyLight = new THREE.DirectionalLight(0xffe2b8, 2.6);
+keyLight.position.set(-5,7,5);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024,1024);
+keyLight.shadow.camera.left=-5; keyLight.shadow.camera.right=5;
+keyLight.shadow.camera.top=6; keyLight.shadow.camera.bottom=-4;
+keyLight.shadow.bias=-0.0004; keyLight.shadow.radius=6;
+scene.add(keyLight);
+const rimLight = new THREE.PointLight(SCENTS.noir.rim, 60, 30, 1.8);
+rimLight.position.set(4.5,2.5,-4.5); scene.add(rimLight);
+const fillLight = new THREE.PointLight(0xbfd4ff, 14, 26, 1.9);
+fillLight.position.set(6,1,6); scene.add(fillLight);
+scene.add(new THREE.AmbientLight(0x40342a, 0.55));
+
+/* ---------- materials ---------- */
+const useTransmission = new URLSearchParams(location.search).get("glass")==="trans";
+const glassMat = useTransmission
+  ? new THREE.MeshPhysicalMaterial({transmission:1,thickness:0.55,roughness:0.05,ior:1.5,
+      clearcoat:1,clearcoatRoughness:0.06,envMapIntensity:1.3,
+      attenuationColor:new THREE.Color(0xf3d9ae),attenuationDistance:3.2,specularIntensity:1})
+  : new THREE.MeshPhysicalMaterial({transparent:true,opacity:0.22,roughness:0.04,metalness:0,
+      clearcoat:1,clearcoatRoughness:0.05,envMapIntensity:2.5,depthWrite:false,
+      color:0xf7ead2,specularIntensity:1.2});
+const glassEdgeMat = new THREE.ShaderMaterial({ /* fresnel rim shell */
+  transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.FrontSide,
+  uniforms:{c:{value:new THREE.Color(0xffd9a0)},p:{value:2.6},s:{value:0.85}},
+  vertexShader:`varying vec3 n; varying vec3 v;
+    void main(){ n=normalize(normalMatrix*normal);
+      vec4 mv=modelViewMatrix*vec4(position,1.0); v=normalize(-mv.xyz);
+      gl_Position=projectionMatrix*mv; }`,
+  fragmentShader:`uniform vec3 c; uniform float p; uniform float s; varying vec3 n; varying vec3 v;
+    void main(){ float f=pow(1.0-abs(dot(n,v)),p); gl_FragColor=vec4(c,f*s); }`
+});
+const liquidMat = new THREE.MeshPhysicalMaterial({color:SCENTS.noir.liquid,roughness:0.14,
+  clearcoat:1,clearcoatRoughness:0.12,envMapIntensity:0.9,
+  emissive:SCENTS.noir.liquid,emissiveIntensity:0.12});
+const liquidTopMat = new THREE.MeshPhysicalMaterial({color:SCENTS.noir.liquidHi,roughness:0.05,
+  clearcoat:1,envMapIntensity:1.5,emissive:SCENTS.noir.liquidHi,emissiveIntensity:0.4});
+const goldMat = new THREE.MeshPhysicalMaterial({color:0xc99846,metalness:1,roughness:0.3,envMapIntensity:1.5});
+const goldDarkMat = new THREE.MeshPhysicalMaterial({color:0x9a742f,metalness:1,roughness:0.42,envMapIntensity:1.25});
+const chromeMat = new THREE.MeshPhysicalMaterial({color:0xd8d8dc,metalness:1,roughness:0.16,envMapIntensity:1.4});
+
+/* ---------- bottle build ---------- */
+const bottle = new THREE.Group();          // scroll/drag transform
+const bottleInner = new THREE.Group();     // bob + pulse
+bottle.add(bottleInner); scene.add(bottle);
+const add=(geo,mat,x=0,y=0,z=0,parent=bottleInner)=>{
+  const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); parent.add(m); return m;
+};
+
+/* ---------- Blender model (aurele.glb, built by ../build_model.py) ----------
+   Named parts: GlassBody, GlassBase, Liquid, DipTube, PumpBody, Neck,
+   NeckRing, Collar, CollarRingTop/Bottom, SprayStem, SprayNozzle,
+   NozzleOrifice, Cap, CapFootRing, CapTopRing, CapMedallion,
+   CapMedallionRing, LabelFrame, Label, Orb_Bergamot, Orb_Rose, Orb_Oud.
+   Geometry + PBR materials come from Blender; glass/liquid/label materials
+   are tuned here for the web stage (transmission pass reads muddy over an
+   alpha canvas, so glass uses clearcoat + fresnel shell instead). */
+const labelCanvas = document.createElement("canvas"); labelCanvas.width=512; labelCanvas.height=576;
+const labelTex = new THREE.CanvasTexture(labelCanvas);
+labelTex.colorSpace = THREE.SRGBColorSpace; labelTex.anisotropy = 8;
+labelTex.flipY = false; /* glTF UV origin: canvas must not flip */
+const labelMat = new THREE.MeshPhysicalMaterial({map:labelTex,roughness:0.55,clearcoat:0.35,envMapIntensity:0.55});
+function drawLabel(){
+  const x=labelCanvas.getContext("2d"), s=SCENTS[current];
+  x.fillStyle="#efe4cd"; x.fillRect(0,0,512,576);
+  x.strokeStyle="#b08a3e"; x.lineWidth=3; x.strokeRect(24,24,464,528);
+  x.lineWidth=1; x.strokeRect(38,38,436,500);
+  x.fillStyle="#2a1d0e"; x.textAlign="center";
+  x.font="500 56px Bodoni, Didot, serif";
+  x.fillText("A U R E L E",256,138);
+  x.fillRect(176,168,160,2);
+  x.beginPath(); x.arc(256,169,4,0,7); x.fillStyle="#b08a3e"; x.fill();
+  x.fillStyle="#2a1d0e";
+  x.font="600 96px Bodoni, Didot, serif";
+  x.fillText(s.name.split("").join(" "),256,300);
+  x.font="600 21px Manrope, sans-serif"; x.fillStyle="#6b5326";
+  x.fillText("E X T R A I T   D E   P A R F U M",256,392);
+  x.font="600 20px Manrope, sans-serif";
+  x.fillText("5 0  M L   ·   G R A S S E",256,452);
+  labelTex.needsUpdate=true;
+}
+drawLabel();
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawLabel);
+
+/* inner glow so the juice lights its neighbours */
+const innerGlow = new THREE.PointLight(SCENTS.noir.mood, 9, 7, 1.8);
+innerGlow.position.set(0,0,0.4); bottleInner.add(innerGlow);
+
+let pulseT=0;
+const orbs=[new THREE.Group(),new THREE.Group(),new THREE.Group()];
+orbs.forEach(o=>scene.add(o));
+const namedParts = {};
+let modelReady = false;
+new GLTFLoader().load("/sites/aurele/assets/aurele.glb", gltf=>{
+  const root = gltf.scene;
+  root.traverse(o=>{ if(o.name) namedParts[o.name]=o; });
+  const bottleNode = namedParts["AureleBottle"] || root;
+  bottleInner.add(bottleNode);
+  /* orbs live in world space (they orbit), not in the bottle group */
+  ["Orb_Bergamot","Orb_Rose","Orb_Oud"].forEach((name,i)=>{
+    const orb = namedParts[name];
+    if(orb){ scene.add(orb); orbs[i]=orb; }
+  });
+  [bottleNode, ...orbs].forEach(node=>node.traverse(o=>{
+    if(!o.isMesh) return;
+    let n=o; while(n && !/^(Cap|Collar|Liquid|Orb_)/.test(n.name||"")) n=n.parent;
+    o.castShadow = !!n;
+    o.receiveShadow = false;
+    if(o.name==="GlassBase"){
+      o.material = new THREE.MeshPhysicalMaterial({color:0xd9b98a,transparent:true,opacity:0.42,
+        roughness:0.06,clearcoat:1,envMapIntensity:1.8,depthWrite:false});
+      o.renderOrder = 4;
+    } else if(o.name==="LabelFrame"){
+      o.material = new THREE.MeshPhysicalMaterial({color:0xb08a3e,metalness:0.85,
+        roughness:0.34,envMapIntensity:1.5});
+    } else if(/^(GlassBody|Neck)$/.test(o.name)){
+      o.material = glassMat; o.renderOrder = 4;
+    } else if(o.name==="Liquid"){
+      o.material = liquidMat;
+    } else if(o.name==="Label"){
+      o.material = labelMat;
+    } else if(o.material && "envMapIntensity" in o.material){
+      const mn = o.material.name || "";
+      if(mn.startsWith("Gold")){ o.material.color.set(mn==="GoldDark"?0x9a742f:0xc99846); o.material.metalness=1;
+        o.material.roughness = mn==="GoldPolished" ? 0.14 : 0.26; o.material.envMapIntensity = 1.9; }
+      else if(mn==="Chrome"){ o.material.roughness=0.18; o.material.envMapIntensity=1.7; }
+      else if(/Petal|Bergamot|Leaf|Oud|Amber/.test(mn)){ o.material.envMapIntensity = 0.65; }
+      else o.material.envMapIntensity = 1.45;
+      /* no transmission pass on the web stage: it re-renders the scene
+         into a target every frame and reads muddy over alpha anyway */
+      if(o.material.transmission) o.material.transmission = 0;
+    }
+  }));
+  /* fresnel rim shell over the glass body, same geometry, scent-tinted */
+  if(namedParts["GlassBody"]){
+    const shell = new THREE.Mesh(namedParts["GlassBody"].geometry, glassEdgeMat);
+    shell.scale.setScalar(1.004); shell.renderOrder = 5;
+    bottleNode.add(shell);
+  }
+  modelReady = true;
+  pulseT = 1;
+  if(window.__aurele) window.__aurele.ready = true;
+}, undefined, err=>{
+  console.error("AURELE GLB failed to load", err);
+  if(window.__aurele) window.__aurele.error = String(err);
+});
+
+/* ingredient orbs are Blender meshes, declared above, filled on GLB load */
+
+/* ---------- gold dust ---------- */
+const DUST=850, dustPos=new Float32Array(DUST*3);
+for(let i=0;i<DUST;i++){
+  const r=2.2+Math.random()*5.5, a=Math.random()*Math.PI*2;
+  dustPos[i*3]=Math.cos(a)*r; dustPos[i*3+1]=-1.6+Math.random()*5.6; dustPos[i*3+2]=Math.sin(a)*r-0.8;
+}
+const dustGeo=new THREE.BufferGeometry();
+dustGeo.setAttribute("position",new THREE.BufferAttribute(dustPos,3));
+const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xe8b45e,size:0.075,
+  map:radialTex("rgba(255,255,255,1)","rgba(255,255,255,0)"),
+  transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true}));
+scene.add(dust);
+
+/* ---------- floor: dark reflective disc + contact shadow + scent glow ---------- */
+const floorY=-1.52;
+const floor=new THREE.Mesh(new THREE.CircleGeometry(12,64),
+  new THREE.MeshStandardMaterial({color:0x0e0a07,roughness:0.62,metalness:0.08,envMapIntensity:0.22,
+    transparent:true,alphaMap:radialTex("rgb(255,255,255)","rgb(0,0,0)")}));
+floor.rotation.x=-Math.PI/2; floor.position.y=floorY; floor.receiveShadow=true; scene.add(floor);
+function radialTex(inner,outer){
+  const c=document.createElement("canvas"); c.width=c.height=256;
+  const x=c.getContext("2d"), g=x.createRadialGradient(128,128,4,128,128,128);
+  g.addColorStop(0,inner); g.addColorStop(1,outer); x.fillStyle=g; x.fillRect(0,0,256,256);
+  return new THREE.CanvasTexture(c);
+}
+const contact=new THREE.Mesh(new THREE.PlaneGeometry(4.6,2.6),
+  new THREE.MeshBasicMaterial({map:radialTex("rgba(0,0,0,0.72)","rgba(0,0,0,0)"),transparent:true,depthWrite:false}));
+contact.rotation.x=-Math.PI/2; contact.position.y=floorY+0.012; scene.add(contact);
+const floorGlowMat=new THREE.MeshBasicMaterial({map:radialTex("rgba(255,255,255,0.85)","rgba(255,255,255,0)"),
+  transparent:true,opacity:0.2,blending:THREE.AdditiveBlending,depthWrite:false,color:SCENTS.noir.mood});
+const floorGlow=new THREE.Mesh(new THREE.PlaneGeometry(8.5,5),floorGlowMat);
+floorGlow.rotation.x=-Math.PI/2; floorGlow.position.y=floorY+0.02; scene.add(floorGlow);
+
+/* ---------- scroll choreography: 5 chapters, one continuous orbit ---------- */
+const KEYS=[ /* cam xyz, bottleX, rotY, tilt, orbFocus(-1 none,0 top,1 heart,2 base) */
+  {cam:[0,0.8,10.4],   bx:1.05, rot:-0.38, tilt:0.02,  focus:-1},
+  {cam:[-1.7,1.5,9.1], bx:0.85, rot:0.55,  tilt:-0.05, focus:0},
+  {cam:[1.9,0.95,9.3], bx:-0.85,rot:1.25,  tilt:0.04,  focus:1},
+  {cam:[-1.3,0.1,9.6],bx:0.9,  rot:1.95,  tilt:-0.03, focus:2},
+  {cam:[0,0.85,10.1],   bx:0,    rot:6.05,  tilt:0,     focus:-1}
+];
+const CH_NAMES=["THE OPENING","TOP NOTES","THE HEART","THE BASE","YOURS"];
+const panels=[$("#p0"),$("#p1"),$("#p2"),$("#p3"),$("#p4")];
+let scrollP=0, smoothP=0;
+function readScroll(){
+  const wrap=$("#scrollwrap"), r=wrap.getBoundingClientRect();
+  const total=wrap.offsetHeight-innerHeight;
+  scrollP=THREE.MathUtils.clamp(-r.top/total,0,1)*4;
+}
+addEventListener("scroll",readScroll,{passive:true}); readScroll();
+const smooth=t=>t*t*(3-2*t);
+const lerp=THREE.MathUtils.lerp;
+function sampleKeys(p){
+  const i=Math.min(3,Math.floor(p)), t=smooth(THREE.MathUtils.clamp(p-i,0,1));
+  const a=KEYS[i], b=KEYS[i+1];
+  return {cam:[lerp(a.cam[0],b.cam[0],t),lerp(a.cam[1],b.cam[1],t),lerp(a.cam[2],b.cam[2],t)],
+    bx:lerp(a.bx,b.bx,t), rot:lerp(a.rot,b.rot,t), tilt:lerp(a.tilt,b.tilt,t)};
+}
+
+/* ---------- drag to rotate, with inertia ---------- */
+let userRot=0, userTilt=0, velY=0, velX=0, dragging=false, lastX=0, lastY=0, dragMoved=0;
+glHost.addEventListener("pointerdown",e=>{
+  dragging=true; dragMoved=0; lastX=e.clientX; lastY=e.clientY; velY=velX=0;
+  glHost.setPointerCapture(e.pointerId);
+});
+glHost.addEventListener("pointermove",e=>{
+  if(!dragging) return;
+  const dx=e.clientX-lastX, dy=e.clientY-lastY;
+  lastX=e.clientX; lastY=e.clientY; dragMoved+=Math.abs(dx);
+  userRot+=dx*0.009; userTilt=THREE.MathUtils.clamp(userTilt+dy*0.004,-0.45,0.45);
+  velY=dx*0.009; velX=dy*0.004;
+});
+const endDrag=()=>{ dragging=false; };
+glHost.addEventListener("pointerup",endDrag);
+glHost.addEventListener("pointercancel",endDrag);
+
+/* ---------- resize / perf / visibility ---------- */
+let isPhone=false;
+function resize(){
+  const w=glHost.clientWidth, h=glHost.clientHeight;
+  isPhone=w<720;
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1, isPhone?1.5:1.75));
+  renderer.setSize(w,h);
+  camera.aspect=w/h; camera.updateProjectionMatrix();
+  goRail(railIdx,false);
+}
+addEventListener("resize",resize);
+let stageVisible=true;
+new IntersectionObserver(en=>{ stageVisible=en[0].isIntersecting; },{threshold:0.02})
+  .observe($("#stage"));
+
+/* ---------- main loop ---------- */
+window.__aurele={ ready:false, error:null, parts:()=>Object.keys(namedParts), pulse(){ pulseT=1; }, seek(p){ scrollP=smoothP=p; },
+  state(){ return {scrollP, smoothP, userRot, current,
+    liquid:"#"+liquidMat.color.getHexString(), frames:frameCount}; } };
+let frameCount=0;
+const clock=new THREE.Clock();
+const tmpC=new THREE.Color();
+function tick(){
+  requestAnimationFrame(tick);
+  if(!stageVisible || document.hidden) return;
+  const dt=Math.min(clock.getDelta(),0.05), t=clock.elapsedTime;
+  frameCount++;
+
+  smoothP += (scrollP-smoothP)*(reduced?1:1-Math.exp(-dt*3.4));
+  if(Math.abs(scrollP-smoothP)<0.0004) smoothP=scrollP;
+  const k=sampleKeys(smoothP);
+
+  if(!dragging){ userRot+=velY; velY*=0.94; userTilt+=velX; velX*=0.94;
+    userTilt=THREE.MathUtils.clamp(userTilt,-0.45,0.45); }
+
+  const phoneScale=isPhone?0.22:1, camBack=isPhone?2.6:0;
+  camera.position.set(k.cam[0]*phoneScale, k.cam[1]+(isPhone?0.55:0), k.cam[2]+camBack);
+  camera.lookAt(k.bx*phoneScale*0.55, 0.85, 0);
+
+  pulseT=Math.max(0,pulseT-dt*1.6);
+  const pulse=1+Math.sin(pulseT*Math.PI)*0.045;
+  bottle.position.set(k.bx*phoneScale, isPhone?0.62:0.0, 0);
+  bottle.rotation.set(k.tilt+userTilt, k.rot+userRot, Math.sin(t*0.5)*0.008);
+  bottleInner.position.y = reduced?0:Math.sin(t*0.85)*0.032;
+  bottleInner.scale.setScalar(pulse);
+  floorGlow.position.x = bottle.position.x;
+  contact.position.x = bottle.position.x;
+  const glowPulse = 0.17+Math.sin(t*1.3)*0.03+pulseT*0.22;
+  floorGlowMat.opacity = glowPulse;
+
+  /* orbs: orbit the bottle; the chapter's ingredient comes forward */
+  orbs.forEach((orb,i)=>{
+    const focusW = Math.max(0, 1-Math.abs(smoothP-(i+1)));      // 1 at its chapter
+    const a = t*0.16 + i*(Math.PI*2/3) + smoothP*0.55;
+    const orbitR = lerp(3.0, 1.9, focusW) * (isPhone?0.72:1);
+    const frontZ = lerp(Math.sin(a)*0.9-1.25, 1.55, focusW);
+    const sideX = i===1 ? -1 : 1;                                // heart chapter: copy is right
+    const x = bottle.position.x + lerp(Math.cos(a)*orbitR, sideX*-1.85*(isPhone?0.62:1), focusW);
+    const y = lerp(1.15+Math.sin(t*0.7+i*2.1)*0.34+i*0.55, 0.55, focusW) + (isPhone?0.7:0);
+    orb.position.set(x,y,frontZ);
+    const s = lerp(0.58,1.28,focusW)*(isPhone?0.8:1);
+    orb.scale.setScalar(s);
+    orb.rotation.y += dt*(0.25+focusW*0.5);
+    orb.rotation.x = Math.sin(t*0.4+i)*0.18;
+  });
+  dust.rotation.y = t*0.014;
+  dust.position.y = Math.sin(t*0.22)*0.12;
+
+  /* mood colour easing */
+  const ease=1-Math.pow(0.0018,dt);
+  liquidMat.color.lerp(moodTarget.liquid,ease);
+  liquidMat.emissive.copy(liquidMat.color);
+  liquidTopMat.color.lerp(moodTarget.liquidHi,ease);
+  liquidTopMat.emissive.copy(liquidTopMat.color);
+  innerGlow.color.lerp(moodTarget.mood,ease);
+  rimLight.color.lerp(moodTarget.rim,ease);
+  floorGlowMat.color.lerp(moodTarget.mood,ease);
+  glassEdgeMat.uniforms.c.value.lerp(tmpC.copy(moodTarget.mood),ease);
+
+  /* DOM choreography */
+  panels.forEach((panel,i)=>{
+    const d=Math.abs(smoothP-i);
+    const o=THREE.MathUtils.clamp(1-d*1.7,0,1);
+    panel.style.opacity=o.toFixed(3);
+    panel.style.pointerEvents=(i===4&&o>0.6)?"auto":"none";
+    const shift=(smoothP-i)*46;
+    if(i===0) panel.style.transform=isPhone?`translateY(${shift}px)`:`translateY(calc(-50% + ${shift}px))`;
+    else if(i===4) panel.style.transform=`translate(-50%,${shift}px)`;
+    else panel.style.transform=`translateY(${shift}px)`;
+  });
+  const ch=Math.round(smoothP);
+  $("#chnum").textContent="0"+(ch+1);
+  $("#chname").textContent="/ 05 — "+CH_NAMES[ch];
+  $("#progressfill").style.height=(smoothP/4*100)+"%";
+  $("#hint").style.opacity=smoothP<0.25?1:0;
+  $("#giantword").style.transform=`translate(${(smoothP-2)*-3.2}vw,-4vh)`;
+
+  if(frameCount%3===0) renderer.shadowMap.needsUpdate = true;
+  renderer.render(scene,camera);
+}
+
+/* ---------- init ---------- */
+applyCopy(current);
+renderCart();
+resize();
+railX=railTarget=railCenter();
+railTick();
+tick();
+</script>
+</body>
+</html>

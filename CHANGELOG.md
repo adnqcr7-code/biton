@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.39.0
+
+- Added 2 new extra-premium 3D references modelled in Blender (73 total): Aurele, a luxury fragrance house with a glass bottle, scent rail and cart; and Meridian, a chronograph with real-time hands, exploded movement and configurator. Real working flows verified.
+
 ## 0.38.0
 
 - Premium scrolling-storytelling redesigns of 13 more references: Pinwall, Stringkit, Foundry, Apex Fitness, Streak, Field Notes, Cinder Forms, Orbit Studio, Palette Studio, Nest, Atlas Go, NxtGen AI and Haven Home (flat room replaced with photographic room frames). Real working flows preserved and verified; no flat illustrations, no mobile overlap.

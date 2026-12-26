@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en-CA"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MERIDIAN — Chronograph 41</title>
+<meta name="description" content="Meridian Chronograph 41 in real 3D. One second, stretched. Drag it, scroll it, configure dial and strap, reserve in CAD.">
+<style>
+:root{--bg:#070708;--panel:#101012;--ink:#ece9e2;--mut:#9a978e;--loud:#ff4a1c;--line:#26262a}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;overflow-x:hidden}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--loud);outline-offset:3px}
+nav{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;justify-content:space-between;align-items:center;padding:18px 34px;mix-blend-mode:difference;color:#fff}
+.logo{letter-spacing:.42em;font-size:13px;font-weight:600}
+.nav-r{display:flex;gap:26px;align-items:center;font-size:12px;letter-spacing:.18em}
+.nav-r a{color:#fff;text-decoration:none}
+#cartBtn{background:none;border:1px solid #fff;color:#fff;border-radius:999px;padding:7px 16px;letter-spacing:.14em;font-size:12px}
+#cartBtn b{color:var(--loud)}
+#progress{position:fixed;top:0;left:0;height:2px;background:var(--loud);z-index:61;width:0}
+#stageWrap{height:580vh;position:relative}
+#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(90% 70% at 66% 45%,#1a1a1f 0%,var(--bg) 66%)}
+#giant{position:absolute;z-index:1;left:52%;top:47%;transform:translate(-50%,-50%);font-family:Georgia,"Times New Roman",serif;font-size:15.2vw;line-height:1;letter-spacing:.01em;white-space:nowrap;color:#2a2a30;user-select:none;pointer-events:none}
+#giant b{font-weight:400;color:transparent;-webkit-text-stroke:1.5px #45454d}
+#giant i{font-style:normal;color:var(--loud)}
+#gl{position:absolute;inset:0;z-index:2;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#gl:active{cursor:grabbing}
+#heroTitle{position:absolute;left:4vw;top:23vh;z-index:3;pointer-events:none}
+#heroTitle small{display:block;font-size:12px;letter-spacing:.5em;color:var(--loud);margin-bottom:20px}
+#heroTitle h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(52px,6.4vw,104px);line-height:.98}
+#heroTitle h1 em{font-style:italic;color:transparent;-webkit-text-stroke:1px #7a776e}
+#heroSub{position:absolute;left:4.2vw;bottom:8vh;z-index:3;max-width:340px;color:var(--mut);font-size:15px;line-height:1.65;pointer-events:none}
+#heroSub b{color:var(--ink);font-weight:600}
+#liveClock{margin-top:16px;font-variant-numeric:tabular-nums;letter-spacing:.22em;font-size:13px;color:var(--ink)}
+#liveClock span{color:var(--loud)}
+#loadNote{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:3;font-size:11px;letter-spacing:.42em;color:var(--mut);transition:opacity .6s;pointer-events:none}
+body.model-ready #loadNote{opacity:0}
+#gl,#glCfg{opacity:0;transition:opacity .9s ease}
+body.model-ready #gl,body.model-ready #glCfg{opacity:1}
+#dragHint{position:absolute;right:34px;bottom:6vh;z-index:6;font-size:10.5px;letter-spacing:.4em;color:var(--mut);writing-mode:vertical-rl;pointer-events:none}
+.chip{position:absolute;z-index:4;background:rgba(13,13,15,.82);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:11px;letter-spacing:.24em;color:var(--ink);white-space:nowrap;pointer-events:none}
+.chip b{color:var(--loud);font-weight:700}
+.label{position:absolute;z-index:4;opacity:0;pointer-events:none;font-size:11px;letter-spacing:.26em;color:var(--ink);white-space:nowrap;background:rgba(10,10,12,.72);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.label::before{content:"";position:absolute;left:-72px;top:50%;width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--loud))}
+.label::after{content:"";position:absolute;left:-78px;top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:var(--loud)}
+.label span{display:block;color:var(--mut);letter-spacing:.14em;margin-top:5px;font-size:11.5px}
+.chapter{position:absolute;z-index:5;left:4.2vw;top:50%;transform:translateY(-50%);max-width:380px;opacity:0;pointer-events:none}
+.chapter .no{color:var(--loud);letter-spacing:.45em;font-size:12px;margin-bottom:18px}
+.chapter h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(40px,4.6vw,68px);line-height:1.02;margin-bottom:18px}
+.chapter p{color:var(--mut);line-height:1.7;font-size:15.5px;max-width:320px}
+.chapter .spec{margin-top:24px;display:flex;gap:34px}
+.chapter .spec div b{display:block;font-family:Georgia,serif;font-weight:400;font-size:26px}
+.chapter .spec div span{font-size:10.5px;letter-spacing:.28em;color:var(--mut)}
+#counter{position:absolute;left:4.2vw;bottom:5vh;z-index:6;font-size:11px;letter-spacing:.4em;color:var(--mut);opacity:0;pointer-events:none}
+#counter b{color:var(--loud)}
+#railDots{position:absolute;right:34px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:14px;align-items:center;pointer-events:none}
+#railDots i{width:5px;height:5px;border-radius:50%;background:#3a3a3e;display:block;transition:.3s}
+#railDots i.on{background:var(--loud);transform:scale(1.7)}
+#configure{position:relative;z-index:7;background:var(--bg);border-top:1px solid var(--line);padding:110px 4.2vw 90px}
+#configure .kick{color:var(--loud);letter-spacing:.5em;font-size:11.5px;margin-bottom:16px}
+#configure h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(42px,5.4vw,76px);margin-bottom:14px}
+#configure h2 em{font-style:italic;color:transparent;-webkit-text-stroke:1px #55534d}
+#configure .lede{color:var(--mut);margin-bottom:56px;font-size:15px}
+#configure .lede b{color:var(--loud);font-weight:600}
+.cfg>*{min-width:0}
+.cfg{display:grid;grid-template-columns:minmax(300px,500px) 1fr;gap:5vw;align-items:start;max-width:1420px}
+.preview{position:sticky;top:90px;background:radial-gradient(80% 70% at 50% 42%,#191920,#0b0b0c 75%);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.preview .ph{position:relative;aspect-ratio:4/5}
+#glCfg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#glCfg:active{cursor:grabbing}
+.preview .cap{display:flex;justify-content:space-between;padding:16px 20px;font-size:12px;letter-spacing:.2em;color:var(--mut);border-top:1px solid var(--line)}
+.preview .cap b{color:var(--ink);letter-spacing:.08em}
+.optGroup{margin-bottom:40px}
+.optGroup h3{font-size:11.5px;letter-spacing:.42em;color:var(--mut);font-weight:600;margin-bottom:6px}
+.optGroup h3 span{color:var(--loud);letter-spacing:.1em}
+.rail{position:relative;overflow:hidden;width:100%;padding:18px 0 8px;cursor:grab;touch-action:pan-y;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.rail:active{cursor:grabbing}
+.rail::before{content:"";position:absolute;left:0;right:0;top:26px;height:1px;background:var(--line)}
+.railTrack{display:flex;gap:18px;will-change:transform;width:max-content;padding:0 20px}
+.railCard{width:190px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:left;color:var(--ink);opacity:.45;transform:scale(.94);transition:opacity .3s,transform .3s,border-color .3s;position:relative}
+.railCard::before{content:"";position:absolute;top:-19px;left:50%;width:1px;height:14px;background:#3c3c40}
+.railCard[aria-pressed="true"]{opacity:1;transform:scale(1);border-color:var(--loud);box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.railCard .thumb{position:relative;height:128px;border-radius:12px;overflow:hidden;margin-bottom:12px;background:#000;display:grid;place-items:center}
+.railCard b{display:block;font-size:15px;margin-bottom:3px}
+.railCard span{color:var(--mut);font-size:13px}
+.railCard span.plus{color:var(--loud)}
+.swatch{width:104px;height:104px;border-radius:50%;border:7px solid #c9ccd2;box-shadow:inset 0 0 0 2px #555,0 14px 30px rgba(0,0,0,.6);position:relative}
+.swatch::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:40px;background:var(--loud);border-radius:3px;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(38deg)}
+.strapSw{width:74px;height:128px;border-radius:10px;position:relative;box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.strapSw.steel{background:repeating-linear-gradient(180deg,#d6d9de 0 14px,#7d8087 14px 16px,#b9bcc2 16px 30px,#6d7076 30px 32px)}
+.strapSw.steel::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:24px;transform:translateX(-50%);background:repeating-linear-gradient(180deg,#f0f2f5 0 14px,#9a9da4 14px 16px,#dfe2e7 16px 30px,#8b8e95 30px 32px)}
+.strapSw.gator{background:radial-gradient(ellipse 34px 20px at 50% 12%,#4a3220 96%,transparent),radial-gradient(ellipse 40px 24px at 50% 38%,#3d2a1a 96%,transparent),radial-gradient(ellipse 34px 20px at 50% 64%,#4a3220 96%,transparent),radial-gradient(ellipse 40px 24px at 50% 90%,#352416 96%,transparent),#241708}
+.strapSw.gator::before,.strapSw.gator::after{content:"";position:absolute;top:6px;bottom:6px;width:2px;background:repeating-linear-gradient(180deg,#e8dcc2 0 7px,transparent 7px 13px)}
+.strapSw.gator::before{left:7px}.strapSw.gator::after{right:7px}
+.check{display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;cursor:pointer;max-width:520px}
+.check input{width:20px;height:20px;accent-color:var(--loud);flex:none}
+.check b{display:block;font-size:15px}.check span{color:var(--mut);font-size:13px}
+#engraveText{display:none;margin-top:12px;width:100%;max-width:520px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 18px;color:var(--ink);font:inherit;letter-spacing:.18em;text-transform:uppercase}
+#engraveText.show{display:block}
+.priceBox{border-top:1px solid var(--line);padding-top:28px;max-width:520px}
+.priceBox .row{display:flex;justify-content:space-between;color:var(--mut);font-size:14.5px;padding:5px 0}
+.priceBox .row.total{color:var(--ink);font-size:19px;padding-top:14px}
+.priceBox .row.total b{font-family:Georgia,serif;font-weight:400;font-size:30px}
+#reserveBtn{margin-top:26px;width:100%;max-width:520px;background:var(--loud);color:#fff;border:0;border-radius:999px;padding:19px;font-size:14px;letter-spacing:.24em;font-weight:700;transition:.25s}
+#reserveBtn:hover{background:#ff5c33;transform:translateY(-1px)}
+.fine{color:#6d6a63;font-size:12.5px;margin-top:14px;line-height:1.6;max-width:520px}
+footer{padding:56px 4.2vw;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--mut);font-size:12px;letter-spacing:.24em}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:70;opacity:0;pointer-events:none;transition:.3s}
+#scrim.open{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100dvh;width:min(430px,94vw);background:#0e0e10;border-left:1px solid var(--line);z-index:71;transform:translateX(102%);transition:transform .42s cubic-bezier(.7,0,.2,1);padding:30px 28px;display:flex;flex-direction:column}
+#drawer.open{transform:none}
+#drawer h2{font-family:Georgia,serif;font-weight:400;font-size:32px}
+#closeCart{position:absolute;top:24px;right:24px;background:none;border:1px solid var(--line);color:var(--ink);width:38px;height:38px;border-radius:50%;font-size:16px}
+#cartItems{flex:1;overflow:auto;margin:26px 0}
+.empty{color:var(--mut);line-height:1.7;font-size:14.5px}
+.item{display:grid;grid-template-columns:74px 1fr auto;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.item .mini{width:74px;height:96px;border-radius:12px;background:radial-gradient(70% 60% at 50% 42%,#1c1c22,#0b0b0c);display:grid;place-items:center}
+.item .mini i{width:52px;height:52px;border-radius:50%;border:5px solid #c9ccd2;position:relative;display:block}
+.item .mini i::after{content:"";position:absolute;left:50%;top:50%;width:2px;height:20px;background:var(--loud);transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(38deg)}
+.item b{font-size:15px;display:block;margin-bottom:5px}
+.item p{color:var(--mut);font-size:13px;line-height:1.55}
+.qty{display:flex;align-items:center;gap:12px;margin-top:12px}
+.qty button{width:30px;height:30px;border-radius:50%;background:none;border:1px solid var(--line);color:var(--ink)}
+.qty b{font-variant-numeric:tabular-nums}
+.item .amt{text-align:right;font-variant-numeric:tabular-nums}
+#cartTotals{border-top:1px solid var(--line);padding-top:18px}
+#cartTotals .row{display:flex;justify-content:space-between;padding:5px 0;color:var(--mut);font-size:14.5px;font-variant-numeric:tabular-nums}
+#cartTotals .row.total{color:var(--ink);font-size:18px}
+#checkoutBtn{margin-top:20px;width:100%;background:var(--ink);color:#0a0a0b;border:0;border-radius:999px;padding:17px;letter-spacing:.22em;font-weight:700;font-size:13px}
+#checkoutBtn:disabled{opacity:.35;cursor:not-allowed}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,80px);background:var(--ink);color:#0a0a0b;padding:14px 24px;border-radius:999px;font-size:13.5px;font-weight:600;z-index:80;transition:.4s;max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+@media(max-width:760px){
+ nav{padding:16px 20px}.nav-r a{display:none}
+ #giant{font-size:23vw;top:34%;left:50%}
+ #heroTitle{left:20px;top:9svh}
+ #heroTitle small{margin-bottom:10px}
+ #heroTitle h1{font-size:44px}
+ #heroSub{left:20px;right:20px;bottom:4svh;max-width:none;background:rgba(7,7,8,.74);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:15px 17px;font-size:13.5px}
+ #liveClock{margin-top:7px}
+ .chapter{left:20px;right:20px;top:auto;bottom:4svh;transform:none;max-width:none;background:rgba(7,7,8,.82);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:19px}
+ .chapter h2{font-size:32px;margin-bottom:7px}.chapter p{font-size:13.5px;max-width:none}
+ .chapter .no{margin-bottom:7px}.chapter .spec{margin-top:13px;gap:22px}
+ .chapter .spec div b{font-size:19px}
+ #counter{left:20px;bottom:auto;top:11svh}
+ .label,.chip{display:none}
+ #railDots{right:14px}#loadNote{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:3;font-size:11px;letter-spacing:.42em;color:var(--mut);transition:opacity .6s;pointer-events:none}
+body.model-ready #loadNote{opacity:0}
+#gl,#glCfg{opacity:0;transition:opacity .9s ease}
+body.model-ready #gl,body.model-ready #glCfg{opacity:1}
+#dragHint{display:none}
+ #configure{padding:70px 20px 60px}
+ .cfg{grid-template-columns:1fr;gap:30px}
+ .preview{position:relative;top:0}
+ footer{padding:40px 20px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<div id="progress"></div>
+<nav><div class="logo">MERIDIAN</div><div class="nav-r">
+<a href="#configure">CONFIGURE</a><a href="#configure">RESERVE</a>
+<button id="cartBtn" aria-label="Open cart">CART <b id="cartCount">0</b></button></div></nav>
+
+<div id="stageWrap"><section id="stage" aria-label="Meridian Chronograph 41 in 3D">
+ <div id="giant" aria-hidden="true">MERI<b>DIAN</b><i>.</i></div>
+ <canvas id="gl" aria-label="3D Meridian Chronograph 41. Drag to rotate."></canvas>
+ <div id="loadNote">LOADING CALIBRE M-41</div>
+ <div id="heroTitle"><small>CHRONOGRAPH 41</small>
+  <h1>One second,<br><em>stretched.</em></h1></div>
+ <div class="chip" style="right:4.5vw;top:16vh">CALIBRE <b>M-41</b></div>
+ <div class="chip" style="right:4.5vw;top:23vh"><b>28,800</b> VPH · BLENDER-BUILT</div>
+ <div id="heroSub"><b>The hand is live.</b> A real 3D Chronograph 41, sweeping your actual seconds — drag it, then scroll and we take it apart around the hand.
+  <div id="liveClock">LOCAL TIME <span id="clockText">--:--:--</span></div></div>
+
+ <div class="label" data-lab="0" style="right:8vw;top:30vh">SCREW-DOWN CROWN<span>signed M, 100 m seal</span></div>
+ <div class="label" data-lab="1" style="right:8vw;top:62vh">ONE LOUD HAND<span>your real second, sweeping in 3D</span></div>
+ <div class="label" data-lab="2" style="right:8vw;top:30vh">ORANGE WHEEL<span>drives the second hand</span></div>
+ <div class="label" data-lab="3" style="right:8vw;top:62vh">HAND-STITCHED<span>alligator, saddle stitch</span></div>
+
+ <article class="chapter" data-ch="0"><div class="no">01 — CASE</div><h2>Steel,<br>brushed once.</h2>
+  <p>41&nbsp;mm of 904L, cut and brushed in a single direction so light travels around the case instead of scattering off it.</p>
+  <div class="spec"><div><b>41 mm</b><span>DIAMETER</span></div><div><b>11.8 mm</b><span>THICK</span></div><div><b>100 m</b><span>SEALED</span></div></div></article>
+ <article class="chapter" data-ch="1"><div class="no">02 — DIAL</div><h2>Read it<br>in the dark.</h2>
+  <p>Applied indices, a grained matte dial, and one loud hand. Everything else stays quiet so the second is impossible to miss.</p>
+  <div class="spec"><div><b>3</b><span>SUBDIALS</span></div><div><b>12 h</b><span>CHRONO</span></div><div><b id="dialSec">--</b><span>YOUR SECOND</span></div></div></article>
+ <article class="chapter" data-ch="2"><div class="no">03 — MOVEMENT</div><h2>312 parts.<br>One heartbeat.</h2>
+  <p>Calibre M-41, wound by your wrist, regulated to −2/+4 seconds a day. Watch it come apart — the orange wheel drives the hand.</p>
+  <div class="spec"><div><b>28,800</b><span>VPH</span></div><div><b>70 h</b><span>RESERVE</span></div><div><b>31</b><span>JEWELS</span></div></div></article>
+ <article class="chapter" data-ch="3"><div class="no">04 — STRAP</div><h2>Steel, or<br>alligator.</h2>
+  <p>Same watch, two temperaments. The bracelet for every day; hand-stitched alligator when the day deserves it.</p>
+  <div class="spec"><div><b>20 mm</b><span>LUGS</span></div><div><b>2</b><span>STRAPS</span></div><div><b>5 yr</b><span>WARRANTY</span></div></div></article>
+
+ <div id="counter"><b id="counterNow">00</b> / 04</div>
+ <div id="railDots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+ <div id="dragHint">DRAG TO ROTATE · SCROLL</div>
+</section></div>
+
+<section id="configure">
+ <div class="kick">MAKE IT YOURS</div>
+ <h2>Configure <em>yours.</em></h2>
+ <p class="lede">Drag the rail — <b>the 3D watch is yours.</b> Dial, strap and engraving change the model and the price, HST included, as you move.</p>
+ <div class="cfg">
+  <div class="preview"><div class="ph"><canvas id="glCfg" aria-label="Your configured Meridian in 3D. Drag to rotate."></canvas></div>
+   <div class="cap"><span id="cfgName">OBSIDIAN · STEEL</span><b id="cfgPriceCap">CA$8,450</b></div></div>
+  <div>
+   <div class="optGroup"><h3>DIAL <span>— drag</span></h3>
+    <div class="rail" id="dialRail"><div class="railTrack"></div></div></div>
+   <div class="optGroup"><h3>STRAP <span>— drag</span></h3>
+    <div class="rail" id="strapRail"><div class="railTrack"></div></div></div>
+   <div class="optGroup"><h3>FINISHING</h3>
+    <label class="check"><input type="checkbox" id="engrave">
+     <span><b>Caseback engraving</b><span>Up to 24 characters, cut by hand · +CA$120</span></span></label>
+    <input id="engraveText" maxlength="24" placeholder="YOUR WORDS — SEE THE CASEBACK" aria-label="Engraving text"></div>
+   <div class="priceBox" aria-live="polite">
+    <div class="row"><span>Chronograph 41</span><span id="pBase">CA$8,450.00</span></div>
+    <div class="row"><span id="pOptLabel">Options</span><span id="pOpts">CA$0.00</span></div>
+    <div class="row"><span>HST (13%, Ontario)</span><span id="pHst">CA$1,098.50</span></div>
+    <div class="row total"><span>Total</span><b id="pTotal">CA$9,548.50</b></div>
+   </div>
+   <button id="reserveBtn">RESERVE THIS WATCH</button>
+   <p class="fine">Reserve now, pay on delivery. Ships from Toronto in 3–5 business days, insured, signature required. 30-day returns, unworn.</p>
+  </div>
+ </div>
+</section>
+
+<footer><span>MERIDIAN — TORONTO</span><span>CHRONOGRAPH 41 · CALIBRE M-41</span><span>PRICES IN CAD</span></footer>
+
+<div id="scrim"></div>
+<aside id="drawer" aria-label="Cart">
+ <h2>Your reserve</h2><button id="closeCart" aria-label="Close cart">✕</button>
+ <div id="cartItems"><p class="empty">Nothing reserved yet.<br>Configure your Chronograph 41 and reserve it — no payment taken today.</p></div>
+ <div id="cartTotals">
+  <div class="row"><span>Subtotal</span><span id="cSub">CA$0.00</span></div>
+  <div class="row"><span>HST (13%)</span><span id="cHst">CA$0.00</span></div>
+  <div class="row total"><span>Total due on delivery</span><span id="cTotal">CA$0.00</span></div>
+  <button id="checkoutBtn" disabled>CONFIRM RESERVE</button>
+ </div>
+</aside>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const BASE=8450, HST=.13;
+const DIALS=[
+ {id:'obsidian',name:'Obsidian',price:0,base:'#232429',edge:'#0a0a0c',sw:'radial-gradient(circle at 38% 32%,#2c2e33,#0a0a0c 72%)'},
+ {id:'midnight',name:'Midnight',price:250,base:'#2a6ad4',edge:'#123f85',sw:'radial-gradient(circle at 38% 32%,#2a5cb0,#0a2450 72%)'},
+ {id:'racing',name:'Racing Green',price:250,base:'#1a9e6e',edge:'#0a5238',sw:'radial-gradient(circle at 38% 32%,#1d8a5f,#06301f 72%)'}];
+const STRAPS=[
+ {id:'steel',name:'Steel bracelet',price:0,cls:'steel'},
+ {id:'alligator',name:'Alligator leather',price:650,cls:'gator'}];
+const state={dial:DIALS[0],strap:STRAPS[0],engrave:false,engraveText:''};
+const cad=n=>'CA$'+n.toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});
+const cad0=n=>'CA$'+n.toLocaleString('en-CA');
+const unit=()=>BASE+state.dial.price+state.strap.price+(state.engrave?120:0);
+let onConfigChange=()=>{};
+
+function buildRail(railEl,items,key,thumbHTML){
+ const track=railEl.querySelector('.railTrack');
+ track.innerHTML=items.map((o,i)=>`<button class="railCard" data-i="${i}" aria-pressed="${i===0}">
+  <div class="thumb">${thumbHTML(o)}</div><b>${o.name}</b>
+  <span class="${o.price?'plus':''}">${o.price?'+'+cad0(o.price):'Included'}</span></button>`).join('');
+ const cards=[...track.children];let x=0,tx=0,drag=null,moved=false;
+ const pad=()=>{track.style.paddingLeft=track.style.paddingRight=Math.max(0,railEl.clientWidth/2-95)+'px';};
+ pad();addEventListener('resize',pad);
+ const cardW=()=>cards[0].offsetWidth+18;
+ const maxX=()=>(items.length-1)*cardW();
+ function apply(){track.style.transform=`translateX(${-x}px)`;
+  const sel=Math.max(0,Math.min(items.length-1,Math.round(x/cardW())));
+  cards.forEach((c,i)=>c.setAttribute('aria-pressed',i===sel));
+  if(state[key]!==items[sel]){state[key]=items[sel];render();}}
+ function snap(){tx=Math.round(x/cardW())*cardW();
+  const step=()=>{x+=(tx-x)*.22;if(Math.abs(tx-x)>.4){apply();requestAnimationFrame(step);}else{x=tx;apply();}};
+  requestAnimationFrame(step);}
+ railEl.addEventListener('pointerdown',e=>{drag={sx:e.clientX,x0:x};moved=false;railEl.setPointerCapture(e.pointerId);});
+ railEl.addEventListener('pointermove',e=>{if(!drag)return;
+  const dx=drag.sx-e.clientX;if(Math.abs(dx)>6)moved=true;
+  x=Math.min(maxX()+60,Math.max(-60,drag.x0+dx));apply();});
+ railEl.addEventListener('pointerup',()=>{drag=null;snap();});
+ railEl.addEventListener('click',e=>{if(moved){moved=false;return;}
+  const c=document.elementFromPoint(e.clientX,e.clientY)?.closest('.railCard');if(!c)return;
+  x=+c.dataset.i*cardW();apply();snap();});
+ railEl.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){
+  e.preventDefault();x=Math.min(maxX(),Math.max(0,x+e.deltaX));apply();
+  clearTimeout(railEl._wt);railEl._wt=setTimeout(snap,140);}},{passive:false});
+ apply();
+}
+buildRail($('#dialRail'),DIALS,'dial',o=>`<div class="swatch" style="background:${o.sw}"></div>`);
+buildRail($('#strapRail'),STRAPS,'strap',o=>`<div class="strapSw ${o.cls}"></div>`);
+$('#engrave').addEventListener('change',e=>{state.engrave=e.target.checked;
+ $('#engraveText').classList.toggle('show',state.engrave);
+ if(state.engrave)$('#engraveText').focus();render();});
+$('#engraveText').addEventListener('input',e=>{state.engraveText=e.target.value.slice(0,24);render();});
+
+function render(){
+ const u=unit(),opts=u-BASE,hst=Math.round(u*HST*100)/100;
+ $('#cfgName').textContent=(state.dial.name+' · '+state.strap.name.split(' ')[0]).toUpperCase();
+ $('#cfgPriceCap').textContent=cad0(u);
+ $('#pOpts').textContent=cad(opts);
+ $('#pOptLabel').textContent=`Options — ${state.dial.name}, ${state.strap.name.toLowerCase()}${state.engrave?', engraving':''}`;
+ $('#pHst').textContent=cad(hst); $('#pTotal').textContent=cad(u+hst);
+ onConfigChange();
+}
+render();
+
+let cart=[];
+function renderCart(){
+ $('#cartCount').textContent=cart.reduce((a,i)=>a+i.qty,0);
+ $('#cartItems').innerHTML=cart.length?cart.map((i,x)=>`<div class="item">
+   <div class="mini"><i style="background:${i.sw}"></i></div><div><b>Chronograph 41 — ${i.dial}</b>
+   <p>${i.strap}${i.engrave?' · engraved':''}<br>${cad(i.unit)} each</p>
+   <div class="qty"><button data-a="dec" data-x="${x}" aria-label="Decrease quantity">−</button>
+   <b>${i.qty}</b><button data-a="inc" data-x="${x}" aria-label="Increase quantity">+</button></div></div>
+   <div class="amt">${cad(i.unit*i.qty)}</div></div>`).join('')
+  :'<p class="empty">Nothing reserved yet.<br>Configure your Chronograph 41 and reserve it — no payment taken today.</p>';
+ const sub=cart.reduce((a,i)=>a+i.unit*i.qty,0),hst=Math.round(sub*HST*100)/100;
+ $('#cSub').textContent=cad(sub);$('#cHst').textContent=cad(hst);$('#cTotal').textContent=cad(sub+hst);
+ $('#checkoutBtn').disabled=!cart.length;
+}
+$('#cartItems').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ const i=cart[+b.dataset.x]; i.qty+=b.dataset.a==='inc'?1:-1;
+ if(i.qty<1)cart.splice(+b.dataset.x,1); renderCart();});
+const openCart=o=>{$('#drawer').classList.toggle('open',o);$('#scrim').classList.toggle('open',o);};
+$('#cartBtn').onclick=()=>openCart(true);
+$('#closeCart').onclick=()=>openCart(false);
+$('#scrim').onclick=()=>openCart(false);
+addEventListener('keydown',e=>{if(e.key==='Escape')openCart(false);});
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');
+ clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3400);}
+$('#reserveBtn').onclick=()=>{
+ const key=state.dial.id+'|'+state.strap.id+'|'+state.engrave+'|'+state.engraveText;
+ const ex=cart.find(i=>i.key===key);
+ if(ex)ex.qty++;else cart.push({key,qty:1,unit:unit(),dial:state.dial.name,sw:state.dial.sw,
+  strap:state.strap.name,engrave:state.engrave});
+ renderCart();openCart(true);toast('Reserved — '+state.dial.name+' on '+state.strap.name.toLowerCase()+'.');};
+$('#checkoutBtn').onclick=()=>{const total=$('#cTotal').textContent;
+ cart=[];renderCart();openCart(false);
+ toast('Reserve confirmed. '+total+' due on delivery — confirmation sent.');};
+renderCart();
+</script>
+<script type="importmap">{"imports":{"three":"/sites/meridian-watch/assets/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from '/sites/meridian-watch/assets/GLTFLoader.js';
+const phone=()=>innerWidth<=760;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>t*t*(3-2*t), seg=(p,a,b)=>clamp((p-a)/(b-a),0,1);
+
+/* ---------- renderers / scene ---------- */
+const stageCv=$('#gl'), cfgCv=$('#glCfg');
+function mkRenderer(cv){const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+ r.setPixelRatio(Math.min(devicePixelRatio,phone()?1.5:1.5));
+ r.shadowMap.autoUpdate=false;
+ r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.12;
+ r.outputColorSpace=THREE.SRGBColorSpace;
+ r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;return r;}
+const renderer=mkRenderer(stageCv), cfgRenderer=mkRenderer(cfgCv);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(36,1,.1,80);
+const cfgCamera=new THREE.PerspectiveCamera(34,4/5,.1,80);
+cfgCamera.position.set(1.15,.5,7.4);cfgCamera.lookAt(0,-.05,0);
+
+/* studio environment for metal reflections (procedural softboxes) */
+{const env=new THREE.Scene();env.background=new THREE.Color(0x050506);
+ const box=(w,h,x,y,z,r,g,b)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+   new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
+  m.material.color.setRGB(r,g,b);m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m);};
+ box(7,3.2,-5,4.5,3, 5.2,4.9,4.4);          /* key softbox */
+ box(1.4,9,6,1,1.5, 2.4,2.9,3.8);       /* cool strip right */
+ box(9,1.4,0,-5.5,2.5, 0.65,0.36,0.2);   /* warm floor bounce */
+ box(6,6,0,1.5,8, 1.25,1.25,1.35);          /* front fill */
+ box(1.0,7,-6.5,-1,-2, 3.8,3.8,4.0);    /* rim strip left */
+ box(8,1.2,0,6,1, 3.2,3.1,2.9);         /* top strip */
+ const pm=new THREE.PMREMGenerator(renderer);
+ scene.environment=pm.fromScene(env,.035).texture;pm.dispose();}
+
+const key=new THREE.DirectionalLight(0xfff2e2,3.0);
+key.position.set(2.5,4.5,8.5);key.castShadow=true;
+key.shadow.mapSize.set(1024,1024);
+Object.assign(key.shadow.camera,{left:-3.8,right:3.8,top:3.8,bottom:-3.8,near:1,far:22});
+key.shadow.bias=-.0004;scene.add(key);
+const rim=new THREE.PointLight(0xff4a1c,4,22);rim.position.set(-5,-2.5,3.5);scene.add(rim);
+const cool=new THREE.PointLight(0x9fc4ff,15,22);cool.position.set(5.5,2,-3);scene.add(cool);
+scene.add(new THREE.HemisphereLight(0x8a90a0,0x0a0a0c,.45));
+
+/* ---------- canvas textures (configurator swaps) ---------- */
+function ctex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+ t.flipY=false;t.anisotropy=8;
+ const redraw=()=>{draw(c.getContext('2d'),w,h);t.needsUpdate=true;};redraw();
+ return{tex:t,canvas:c,redraw};}
+const dialTex=ctex(1024,1024,(g)=>{
+ const d=state.dial,C=512,scale=C/0.845;
+ const grad=g.createRadialGradient(440,420,50,C,C,545);
+ grad.addColorStop(0,d.base);grad.addColorStop(1,d.edge);
+ g.fillStyle=grad;g.fillRect(0,0,1024,1024);
+ g.save();g.translate(C,C);
+ for(let i=0;i<720;i++){const a=i/720*Math.PI*2;
+  g.strokeStyle=`rgba(255,255,255,${i%2?.05:.015})`;g.lineWidth=1.6;
+  g.beginPath();g.moveTo(Math.cos(a)*26,Math.sin(a)*26);
+  g.lineTo(Math.cos(a)*512,Math.sin(a)*512);g.stroke();}
+ g.restore();
+ for(const deg of[90,180,270]){const a=deg*Math.PI/180;
+  const x=C+Math.sin(a)*.46*scale,y=C-Math.cos(a)*.46*scale;
+  g.beginPath();g.arc(x,y,.208*scale,0,7);g.fillStyle='rgba(0,0,0,.45)';g.fill();
+  g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;g.stroke();}
+ g.save();g.translate(C,C);
+ for(let i=0;i<60;i++){const a=i/60*Math.PI*2,big=i%5===0;
+  g.save();g.rotate(a);g.fillStyle=big?'#ece9e2':'rgba(236,233,226,.5)';
+  g.fillRect(big?-2.6:-1.1,-.812*scale,big?5.2:2.2,big?24:13);g.restore();}
+ g.fillStyle='rgba(236,233,226,.78)';g.font='700 27px Helvetica,Arial';g.textAlign='center';
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2;
+  g.fillText(String(i*5||60).padStart(2,'0'),Math.sin(a)*.725*scale,-Math.cos(a)*.725*scale+9);}
+ g.restore();
+ g.fillStyle='#ece9e2';g.textAlign='center';
+ g.font='46px Georgia,serif';g.fillText('M E R I D I A N',C,C-.335*scale+34);
+ g.fillStyle='#ff4a1c';g.fillRect(C-42,C-.335*scale+52,84,4);
+ g.fillStyle='rgba(236,233,226,.62)';g.font='600 22px Helvetica,Arial';
+ g.fillText('A U T O M A T I C · 1 0 0 M',C,C-.2*scale+28);
+ g.fillStyle='rgba(236,233,226,.88)';g.font='700 25px Helvetica,Arial';
+ g.fillText('C H R O N O G R A P H',C,C+.2*scale+26);});
+const casebackTex=ctex(1024,1024,(g)=>{
+ const C=512,grad=g.createRadialGradient(420,400,60,C,C,540);
+ grad.addColorStop(0,'#c3c7cd');grad.addColorStop(.75,'#9ba0a7');grad.addColorStop(1,'#767b83');
+ g.fillStyle=grad;g.fillRect(0,0,1024,1024);
+ g.strokeStyle='rgba(35,37,43,.5)';
+ for(const[r,w]of[[470,4],[392,3],[300,2]]){g.lineWidth=w;
+  g.beginPath();g.arc(C,C,r,0,7);g.stroke();}
+ g.fillStyle='rgba(30,32,38,.9)';g.textAlign='center';
+ g.font='700 36px Helvetica,Arial';g.fillText('M E R I D I A N · T O R O N T O',C,150);
+ g.font='700 250px Georgia,serif';g.fillText('M',C,C+72);
+ g.font='40px Georgia,serif';g.fillText('C H R O N O G R A P H 4 1',C,C+168);
+ g.font='700 34px Helvetica,Arial';g.fillText('904L · 100 M · No 0041',C,884);
+ const t=(state.engraveText||'').toUpperCase().trim();
+ if(state.engrave&&t){g.fillStyle='#1d1f24';g.font='600 44px Georgia,serif';
+  g.fillText(t,C,C+248);}});
+const dateTex=ctex(256,256,g=>{g.fillStyle='#eeebe4';g.fillRect(0,0,256,256);
+ g.fillStyle='#121214';g.font='700 150px Helvetica,Arial';g.textAlign='center';
+ g.fillText(String(new Date().getDate()),128,182);});
+const glowTex=ctex(256,256,g=>{const gr=g.createRadialGradient(128,128,4,128,128,128);
+ gr.addColorStop(0,'rgba(255,120,60,.5)');gr.addColorStop(.45,'rgba(255,74,28,.15)');
+ gr.addColorStop(1,'rgba(255,74,28,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);});
+glowTex.tex.flipY=true;
+
+/* ---------- load the Blender model ---------- */
+const watch=new THREE.Group();scene.add(watch);
+const N={};let modelReady=false;
+const LAYER_OFF={Sapphire:1.65,Bezel:1.08,Dial:.58,Movement:-.28,Caseback:-.95};
+const layerBase={};
+let gears=[],balance=null,rotor=null;
+const GEAR_SPEED={GearBarrel:.12,GearCenter:-.5,GearThird:.85,GearFourth:-1.25,
+ GearOrange:-1,GearEscape:2.4};   /* GearOrange: 1 rev / 60 s (matches second hand rate) */
+
+new GLTFLoader().load('/sites/meridian-watch/assets/meridian.glb',gltf=>{
+ const model=gltf.scene;watch.add(model);
+ model.traverse(o=>{if(o.name)N[o.name]=o;
+  if(o.isMesh){o.castShadow=true;o.receiveShadow=false;}});
+ for(const name of Object.keys(LAYER_OFF))layerBase[name]=N[name].position.clone();
+ layerBase.Crown=N.Crown.position.clone();
+ /* material tuning for web renderer */
+ const byMat={};
+ model.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];
+  ms.forEach(m=>byMat[m.name]=m);}});
+ Object.values(byMat).forEach(m=>{if('envMapIntensity'in m)m.envMapIntensity=1.05;});
+ const glass=byMat.SapphireGlass;
+ if(glass){glass.transmission=0;glass.transparent=true;glass.opacity=.07;
+  glass.roughness=.04;glass.metalness=0;glass.envMapIntensity=2.4;
+  glass.depthWrite=false;glass.side=THREE.DoubleSide;glass.needsUpdate=true;}
+ if(N.SapphireDome)N.SapphireDome.castShadow=false;
+ if(byMat.DialFace){byMat.DialFace.map=dialTex.tex;byMat.DialFace.roughness=.42;
+  byMat.DialFace.metalness=.22;byMat.DialFace.needsUpdate=true;}
+ if(byMat.CasebackFace){byMat.CasebackFace.map=casebackTex.tex;
+  byMat.CasebackFace.metalness=.65;byMat.CasebackFace.roughness=.42;
+  byMat.CasebackFace.needsUpdate=true;}
+ if(byMat.DateWheel){byMat.DateWheel.map=dateTex.tex;byMat.DateWheel.needsUpdate=true;}
+ if(byMat.AlligatorLeather){byMat.AlligatorLeather.roughness=.6;}
+ if(byMat.Lume){byMat.Lume.emissive=new THREE.Color(0xbfd8a8);
+  byMat.Lume.emissiveIntensity=.28;}
+ gears=Object.keys(GEAR_SPEED).filter(n=>N[n]).map(n=>({node:N[n],sp:GEAR_SPEED[n]}));
+ balance=N.BalanceWheel||null;rotor=N.Rotor||null;
+ modelReady=true;applyConfig();
+ document.body.classList.add('model-ready');
+},undefined,err=>{console.error('GLB load failed',err);
+ const el=$('#loadNote');if(el)el.textContent='3D MODEL FAILED TO LOAD';});
+
+/* atmosphere */
+const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex.tex,transparent:true,
+ opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending}));
+glow.scale.set(7,7,1);glow.position.set(1.1,0,-2.2);scene.add(glow);
+const catcher=new THREE.Mesh(new THREE.PlaneGeometry(36,36),
+ new THREE.ShadowMaterial({opacity:.2}));
+catcher.position.z=-3.4;catcher.receiveShadow=true;scene.add(catcher);
+const dustN=phone()?160:320,dustPos=new Float32Array(dustN*3);
+for(let i=0;i<dustN;i++){dustPos.set([(Math.random()-.5)*11,(Math.random()-.5)*7.5,-1.5+Math.random()*3.5],i*3);}
+const dustGeo=new THREE.BufferGeometry();
+dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
+const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffd9b0,size:.022,
+ transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));
+scene.add(dust);
+
+/* ---------- config -> 3D ---------- */
+let strapOverride=null;
+function applyConfig(){
+ dialTex.redraw();casebackTex.redraw();
+ if(!modelReady)return;
+ const id=strapOverride||state.strap.id;
+ N.Bracelet.visible=id==='steel';N.LeatherStrap.visible=id!=='steel';
+ /* tint subdial faces toward the chosen dial colour */
+ const tint={obsidian:0xffffff,midnight:0x9db9e8,racing:0x9fd8bc}[state.dial.id]||0xffffff;
+ for(const n of['SubdialMinFace','SubdialSecFace','SubdialHrFace'])
+  if(N[n])N[n].material.color.setHex(tint);
+}
+onConfigChange=applyConfig;
+
+/* ---------- explode (named layers along +Z) ---------- */
+let curExplode=0;
+function applyExplode(e){curExplode=e;if(!modelReady)return;
+ for(const[name,off]of Object.entries(LAYER_OFF))
+  N[name].position.z=layerBase[name].z+off*e;
+ N.Crown.position.x=layerBase.Crown.x+.55*e;}
+
+/* ---------- drag rotate with inertia ---------- */
+let userRY=0,userRX=0,velRY=0,velRX=0,dragging=null;
+function addDrag(cv){cv.addEventListener('pointerdown',e=>{
+  dragging={x:e.clientX,y:e.clientY,id:e.pointerId};velRY=velRX=0;
+  cv.setPointerCapture(e.pointerId);});
+ cv.addEventListener('pointermove',e=>{if(!dragging||e.pointerId!==dragging.id)return;
+  const dx=e.clientX-dragging.x,dy=e.clientY-dragging.y;
+  dragging.x=e.clientX;dragging.y=e.clientY;
+  userRY=clamp(userRY+dx*.008,-2.6,2.6);userRX=clamp(userRX+dy*.005,-.95,.95);
+  velRY=dx*.008;velRX=dy*.005;});
+ const end=e=>{if(dragging&&e.pointerId===dragging.id)dragging=null;};
+ cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);}
+addDrag(stageCv);addDrag(cfgCv);
+
+/* ---------- scroll story ---------- */
+const wrap=$('#stageWrap'),chapters=$$('.chapter'),dots=$$('#railDots i'),
+ labels=$$('.label'),heroBits=[$('#heroTitle'),$('#heroSub'),...$$('.chip')];
+/* [p, camZ, watchX, watchY, rotY, rotX, explode] */
+const KEYS=[
+ [0.00,8.1,1.22,0,-.42,.14,0],
+ [0.16,7.9,1.22,0,-.52,.16,0],
+ [0.30,5.9,1.34,.05,-1.1,.2,0],
+ [0.44,5.7,1.34,.05,-1.2,.22,0],
+ [0.56,3.9,.94,.08,-.15,.06,0],
+ [0.68,3.65,.94,.08,-.05,.04,0],
+ [0.80,6.6,1.14,0,.6,.24,1],
+ [0.89,6.4,1.14,0,.74,.26,1],
+ [1.00,7.2,1.1,.08,-.34,-.38,0]];
+const SPANS=[[.22,.46],[.48,.7],[.72,.9],[.92,1.01]];
+let scrollP=0;
+function onScroll(){
+ const r=wrap.getBoundingClientRect();
+ scrollP=clamp(-r.top/(wrap.offsetHeight-innerHeight),0,1);
+ const doc=document.documentElement;
+ $('#progress').style.width=(doc.scrollTop/Math.max(1,doc.scrollHeight-innerHeight)*100)+'%';
+ const heroO=1-seg(scrollP,.1,.18);
+ heroBits.forEach(el=>el.style.opacity=heroO);
+ let active=0;
+ chapters.forEach((c,i)=>{const[s,e]=SPANS[i];
+  const o=Math.min(seg(scrollP,s,s+.05),1-seg(scrollP,e-.04,e));
+  c.style.opacity=o;
+  c.style.transform=phone()?'none':`translateY(calc(-50% + ${(1-o)*26}px))`;
+  labels[i].style.opacity=o*(phone()?0:1);
+  if(o>.5)active=i+1;});
+ dots.forEach((d,i)=>d.classList.toggle('on',i===active));
+ $('#counter').style.opacity=seg(scrollP,.12,.2);
+ $('#counterNow').textContent=String(active).padStart(2,'0');
+ $('#dragHint').style.opacity=1-seg(scrollP,.02,.1);
+ const g=$('#giant');
+ g.style.transform=`translate(calc(-50% + ${-scrollP*8}vw),-50%) scale(${1+scrollP*.13})`;
+ g.style.opacity=1-seg(scrollP,.14,.34)*.7;
+ const ov=(scrollP>.9&&scrollP<.998)?'alligator':null;
+ if(ov!==strapOverride){strapOverride=ov;applyConfig();}
+}
+addEventListener('scroll',()=>requestAnimationFrame(onScroll),{passive:true});
+
+/* ---------- resize / visibility ---------- */
+function resize(){
+ const w=stageCv.clientWidth||innerWidth,h=stageCv.clientHeight||innerHeight;
+ renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+ const cw=cfgCv.clientWidth||400,ch=cfgCv.clientHeight||500;
+ cfgRenderer.setSize(cw,ch,false);cfgCamera.aspect=cw/ch;cfgCamera.updateProjectionMatrix();
+}
+addEventListener('resize',()=>{resize();onScroll();});resize();onScroll();
+let stageVis=true,cfgVis=false;
+new IntersectionObserver(es=>es.forEach(e=>{
+ if(e.target.id==='stage')stageVis=e.isIntersecting;else cfgVis=e.isIntersecting;
+}),{threshold:.02}).observe($('#stage'));
+new IntersectionObserver(es=>es.forEach(e=>cfgVis=e.isIntersecting),{threshold:.02})
+ .observe($('#configure'));
+
+/* ---------- main loop ---------- */
+let lastSec=-1,frames=0,lastT=0,handSetAt=0,cfgFlip=0;
+const clockEl=$('#clockText'),dialSecEl=$('#dialSec');
+function frame(tms){
+ requestAnimationFrame(frame);
+ const dt=lastT?Math.min(.1,(tms-lastT)/1000):.016;lastT=tms;
+ const t=tms/1000,now=new Date();
+ const s=now.getSeconds()+now.getMilliseconds()/1000;
+ const m=now.getMinutes()+s/60,h=(now.getHours()%12)+m/60;
+ if(modelReady){
+  N.SecondHand.rotation.set(0,0,-s/60*Math.PI*2);handSetAt=now.getTime();
+  N.MinuteHand.rotation.set(0,0,-m/60*Math.PI*2);
+  N.HourHand.rotation.set(0,0,-h/12*Math.PI*2);
+  N.SubdialSecHand.rotation.set(0,0,-s/60*Math.PI*2);
+  N.SubdialMinHand.rotation.set(0,0,-(m%30)/30*Math.PI*2);
+  N.SubdialHrHand.rotation.set(0,0,-h/12*Math.PI*2);
+  for(const g of gears)g.node.rotation.z+=g.sp*dt*(Math.PI*2/60)*(g.sp===-1?1:6);
+  if(balance)balance.rotation.z=reduced?0:Math.sin(t*Math.PI*5)*.85;
+  if(rotor)rotor.rotation.z+=dt*.05;
+ }
+ if(now.getSeconds()!==lastSec){lastSec=now.getSeconds();
+  clockEl.textContent=now.toLocaleTimeString('en-CA',{hour12:false});
+  dialSecEl.textContent=String(lastSec).padStart(2,'0');}
+ if(!dragging){userRY=clamp(userRY+velRY,-2.6,2.6);userRX=clamp(userRX+velRX,-.95,.95);
+  const dk=Math.exp(-dt*1.1);velRY*=Math.exp(-dt*3.5);velRX*=Math.exp(-dt*3.5);
+  userRY*=dk;userRX*=dk;}
+ if(!stageVis&&!cfgVis)return;
+ if(stageVis){
+  let a=KEYS[0],b=KEYS[KEYS.length-1];
+  for(let i=0;i<KEYS.length-1;i++)if(scrollP>=KEYS[i][0]&&scrollP<=KEYS[i+1][0]){a=KEYS[i];b=KEYS[i+1];break;}
+  const tt=smooth(seg(scrollP,a[0],b[0])),v=a.map((_,i)=>i?lerp(a[i],b[i],tt):0);
+  const ph=phone(),bob=reduced?0:Math.sin(t*1.1)*.045;
+  watch.position.set(ph?0:v[2],(ph?.32:v[3])+bob,0);
+  watch.rotation.set(v[5]+userRX,v[4]+userRY,reduced?0:Math.sin(t*.6)*.012);
+  applyExplode(v[6]);
+  camera.position.set(0,ph?.2:.12,v[1]*(ph?1.55:1));
+  camera.lookAt(ph?0:v[2]*.82,ph?.32:0,0);
+  glow.position.x=ph?0:v[2];
+  dust.rotation.z=t*.008;dust.position.y=Math.sin(t*.22)*.12;
+  if(frames%4===0)renderer.shadowMap.needsUpdate=true;
+  renderer.render(scene,camera);frames++;
+ }
+ if(cfgVis){
+  const save={p:watch.position.clone(),r:watch.rotation.clone(),e:curExplode,ov:strapOverride};
+  if(strapOverride){strapOverride=null;applyConfig();}
+  cfgFlip+= ((state.engrave?Math.PI:0)-cfgFlip)*Math.min(1,dt*6);
+  watch.position.set(0,.05,0);
+  watch.rotation.set(.12+userRX,-.38+userRY+cfgFlip,0);
+  applyExplode(0);catcher.visible=false;
+  cfgRenderer.render(scene,cfgCamera);
+  watch.position.copy(save.p);watch.rotation.copy(save.r);
+  applyExplode(save.e);catcher.visible=true;
+  if(save.ov!==strapOverride){strapOverride=save.ov;applyConfig();}
+ }
+}
+requestAnimationFrame(frame);
+window.__meridian={state,unit,get ready(){return modelReady},
+ nodes:()=>Object.keys(N).sort(),
+ secondDeg:()=>((new Date().getSeconds()+new Date().getMilliseconds()/1000)*6)%360,
+ handDeg:()=>modelReady?((-N.SecondHand.rotation.z)*180/Math.PI)%360:-1,
+ handSetAt:()=>handSetAt,
+ drag:()=>({ry:userRY,rx:userRX}),explode:()=>curExplode,frames:()=>frames,
+ scrollP:()=>scrollP,info:()=>renderer.info.render,applyConfig,scene,renderer,cfgRenderer,camera,watch};
+</script>
+</body></html>
