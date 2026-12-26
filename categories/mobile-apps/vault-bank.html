@@ -1,202 +1,729 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Money, handled. Send, freeze a card, watch it update. A real, working finance reference on BITON — open it and click through.">
-<title>Vault Bank — Mobile Banking</title>
+<title>Vault Bank — Money, handled</title>
 <style>
-:root{--green:#14532D;--green2:#166534;--cream:#F0FDF4;--accent:#16A34A;--ink:#111827;--muted:#6B7280;--line:#DCFCE7;--card:#FFFFFF;--red:#DC2626}
-*{box-sizing:border-box}
-body{margin:0;background:#E5E7EB;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink)}
-.phone{max-width:390px;margin:0 auto;min-height:100dvh;background:var(--cream);display:flex;flex-direction:column;position:relative}
-header{background:var(--green);color:#fff;padding:28px 20px 18px}
-header .row{display:flex;justify-content:space-between;align-items:center}
-.avatar{width:42px;height:42px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
-header h1{margin:0;font-size:15px;font-weight:600;opacity:.9}
-.balance{font-size:38px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px}
-.balance-label{font-size:13px;opacity:.85}
-main{flex:1;padding:18px 16px 96px;overflow-y:auto}
-.screen{display:none}
-.screen.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
-.card h2{margin:0 0 10px;font-size:15px}
-.quick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
-.quick button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 6px;font:inherit;font-weight:600;font-size:13px;cursor:pointer}
-.acct{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+@font-face{font-family:Manrope;src:url(/sites/vault-bank/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Bodoni;src:url(/sites/vault-bank/bodoni.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{
+  --bg:#070908; --panel:#0e110e; --panel2:#141814;
+  --ink:#eef3ea; --muted:#8b958a; --faint:#5c665c;
+  --loud:#c8f542; --deep:#123524; --deep2:#1a4a30;
+  --line:rgba(238,243,234,.09); --red:#ff6b5e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto}
+body{background:var(--bg);color:var(--ink);font-family:Manrope,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--loud);color:#0a0f05}
+.serif{font-family:Bodoni,Georgia,serif;font-style:italic;font-weight:500;letter-spacing:-.01em}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.5;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E")}
+
+/* ---------- chrome ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;
+  padding:22px 40px;mix-blend-mode:difference;color:#fff}
+.wordmark{font-weight:800;letter-spacing:.34em;font-size:15px;display:flex;align-items:center;gap:10px}
+.wordmark i{width:9px;height:9px;border-radius:50%;background:var(--loud);display:block;box-shadow:0 0 14px var(--loud)}
+nav .tag{font-size:11px;letter-spacing:.28em;font-weight:600;opacity:.75}
+#progress{position:fixed;top:0;left:0;height:2px;background:var(--loud);width:0;z-index:51;box-shadow:0 0 12px rgba(200,245,66,.8)}
+
+/* ---------- story stage ---------- */
+#story{height:580vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;
+  background:
+    radial-gradient(900px 600px at 78% 18%,rgba(26,74,48,.55),transparent 60%),
+    radial-gradient(700px 500px at 12% 88%,rgba(18,53,36,.5),transparent 60%),
+    var(--bg)}
+.stage::before{content:"";position:absolute;inset:0;
+  background:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:120px 120px;opacity:.35;
+  -webkit-mask-image:radial-gradient(80% 70% at 50% 45%,#000 30%,transparent 100%);
+          mask-image:radial-gradient(80% 70% at 50% 45%,#000 30%,transparent 100%)}
+.giant{position:absolute;top:50%;left:0;transform:translateY(-54%);font-size:27vw;font-weight:800;letter-spacing:-.02em;
+  color:transparent;-webkit-text-stroke:1px rgba(238,243,234,.13);white-space:nowrap;pointer-events:none;user-select:none;line-height:1}
+.moon{position:absolute;width:330px;height:330px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 36% 32%,#eef2dc,#c3d2ae 42%,#7f9a76 78%,#4c6a4c);
+  box-shadow:0 0 90px rgba(220,240,190,.28),0 0 220px rgba(160,210,150,.16),inset -34px -22px 70px rgba(30,60,40,.35)}
+.moon::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:.5;
+  background:radial-gradient(46px 46px at 62% 58%,rgba(90,115,85,.35),transparent 70%),
+             radial-gradient(28px 28px at 40% 70%,rgba(90,115,85,.3),transparent 70%),
+             radial-gradient(20px 20px at 72% 34%,rgba(90,115,85,.28),transparent 70%)}
+.halo{position:absolute;width:760px;height:760px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(200,245,66,.13),rgba(200,245,66,.04) 45%,transparent 68%)}
+
+/* chapters (left copy) */
+.chapters{position:absolute;left:7vw;top:50%;transform:translateY(-50%);width:min(560px,42vw);z-index:5}
+.chapter{position:absolute;top:50%;left:0;transform:translateY(-50%);opacity:0;pointer-events:none;width:100%}
+.chapter .kick{display:flex;align-items:center;gap:14px;font-size:12px;font-weight:700;letter-spacing:.34em;color:var(--loud);margin-bottom:26px}
+.chapter .kick::after{content:"";height:1px;width:64px;background:rgba(200,245,66,.5)}
+.chapter h2{font-size:clamp(54px,5.6vw,92px);line-height:.98;font-weight:800;letter-spacing:-.03em}
+.chapter h2 .serif{font-weight:500;color:var(--loud);letter-spacing:-.02em}
+.chapter p{margin-top:24px;font-size:19px;line-height:1.55;color:var(--muted);max-width:400px;font-weight:500}
+.chapter .stat{margin-top:34px;display:flex;gap:38px}
+.chapter .stat b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.chapter .stat span{font-size:11px;letter-spacing:.22em;color:var(--faint);font-weight:700}
+
+/* phone */
+.phone-wrap{position:absolute;right:11vw;top:50%;z-index:6;perspective:1600px}
+.phone{width:348px;height:712px;border-radius:52px;position:relative;transform-style:preserve-3d;
+  background:linear-gradient(150deg,#2a2f2a,#101310 40%,#1c201c);
+  padding:11px;box-shadow:0 60px 120px rgba(0,0,0,.65),0 24px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18)}
+.phone::before{content:"";position:absolute;right:-2.5px;top:170px;width:3px;height:92px;border-radius:2px;background:#333a33}
+.phone::after{content:"";position:absolute;left:-2.5px;top:150px;width:3px;height:56px;border-radius:2px;background:#333a33;box-shadow:0 68px 0 #333a33}
+.screen{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:#0a0d0a}
+.screen .notch{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:104px;height:27px;border-radius:16px;background:#000;z-index:20}
+.screen .glare{position:absolute;inset:0;z-index:19;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.09),transparent 34%)}
+.s-state{position:absolute;inset:0;padding:58px 24px 26px;opacity:0;display:flex;flex-direction:column;
+  background:radial-gradient(420px 300px at 85% -5%,rgba(26,74,48,.85),transparent 65%),linear-gradient(180deg,#0c120c,#080a08)}
+.s-state .hello{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.s-state .name{font-size:17px;font-weight:800;margin-top:2px}
+.s-state .bal-label{margin-top:34px;font-size:11px;letter-spacing:.26em;color:var(--faint);font-weight:700}
+.s-state .bal{font-size:52px;font-weight:800;letter-spacing:-.035em;margin-top:6px;font-variant-numeric:tabular-nums}
+.s-state .bal small{font-size:26px;color:var(--muted)}
+.s-state .delta{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:rgba(200,245,66,.13);
+  color:var(--loud);font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;width:max-content}
+.acct-row{margin-top:26px;background:rgba(238,243,234,.045);border:1px solid var(--line);border-radius:20px;padding:16px 18px;
+  display:flex;justify-content:space-between;align-items:center}
+.acct-row .a-name{font-weight:700;font-size:14.5px}
+.acct-row .a-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.acct-row .a-amt{font-weight:800;font-variant-numeric:tabular-nums}
+.mini-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.mini-actions div{background:rgba(238,243,234,.045);border:1px solid var(--line);border-radius:18px;padding:14px 0 11px;
+  text-align:center;font-size:12px;font-weight:700;color:var(--ink)}
+.mini-actions svg{display:block;margin:0 auto 7px}
+.mini-actions .hot{background:var(--loud);color:#10160a;border-color:var(--loud)}
+.txn-mini{margin-top:22px}
+.txn-mini .t{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--line)}
+.txn-mini .dot{width:36px;height:36px;border-radius:12px;background:rgba(200,245,66,.12);color:var(--loud);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:none}
+.txn-mini .t-name{font-weight:700;font-size:14px}
+.txn-mini .t-date{font-size:11.5px;color:var(--muted)}
+.txn-mini .t-amt{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;font-size:14px}
+.pos{color:var(--loud)} .neg{color:var(--ink)}
+/* send state */
+.send-to{display:flex;align-items:center;gap:14px;margin-top:30px;background:rgba(238,243,234,.045);
+  border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.avatar{width:46px;height:46px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:15px;background:linear-gradient(140deg,var(--deep2),var(--deep));color:#dff5c8;border:1px solid rgba(200,245,66,.35)}
+.send-amt{margin-top:38px;text-align:center}
+.send-amt .amt{font-size:72px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.send-amt .from{color:var(--muted);font-size:13.5px;margin-top:6px;font-weight:600}
+.send-amt .from b{color:var(--ink);font-variant-numeric:tabular-nums}
+.send-btn{margin-top:auto;background:var(--loud);color:#10160a;border-radius:999px;padding:17px;text-align:center;
+  font-weight:800;font-size:16px;position:relative;overflow:hidden}
+.send-btn .fill{position:absolute;inset:0;background:#eaffb0;transform-origin:left;transform:scaleX(0)}
+.send-btn span{position:relative;z-index:1}
+.sent-badge{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.4);opacity:0;z-index:15;
+  width:104px;height:104px;border-radius:50%;background:var(--loud);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 24px 60px rgba(200,245,66,.35)}
+/* card state */
+.bank-card{margin-top:30px;border-radius:24px;padding:24px 22px;position:relative;overflow:hidden;aspect-ratio:1.586;
+  background:linear-gradient(135deg,#1d5c38,#0e2c1b 55%,#081c10);border:1px solid rgba(200,245,66,.28);
+  box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.bank-card::before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;right:-110px;top:-140px;
+  background:radial-gradient(circle,rgba(200,245,66,.35),transparent 65%)}
+.bank-card .bc-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.3em;font-weight:800}
+.bank-card .chip{width:42px;height:31px;border-radius:7px;margin-top:20px;position:relative;
+  background:linear-gradient(140deg,#f4e7b8,#cbb26a);box-shadow:inset 0 0 0 1.5px rgba(90,70,20,.45)}
+.bank-card .chip::after{content:"";position:absolute;inset:8px 0;border-top:1.5px solid rgba(90,70,20,.45);border-bottom:1.5px solid rgba(90,70,20,.45)}
+.bank-card .bc-num{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:16.5px;letter-spacing:.1em;margin-top:16px;white-space:nowrap}
+.bank-card .bc-bot{display:flex;justify-content:space-between;margin-top:16px;font-size:12.5px;letter-spacing:.14em;font-weight:700;color:#cfe6c8}
+.frost{position:absolute;inset:0;opacity:0;pointer-events:none;
+  background:linear-gradient(160deg,rgba(220,240,255,.5),rgba(170,210,235,.28) 45%,rgba(230,245,255,.45));
+  backdrop-filter:blur(1.5px) saturate(.4)}
+.frost::after{content:"";position:absolute;inset:0;opacity:.8;
+  background:radial-gradient(120px 80px at 12% 8%,rgba(255,255,255,.85),transparent 70%),
+             radial-gradient(160px 100px at 92% 88%,rgba(255,255,255,.8),transparent 70%),
+             radial-gradient(90px 60px at 85% 12%,rgba(255,255,255,.6),transparent 70%)}
+.stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-9deg) scale(2.2);opacity:0;z-index:5;
+  border:3px solid #eaf6ff;color:#eaf6ff;font-weight:800;letter-spacing:.34em;font-size:19px;padding:9px 18px 9px 24px;border-radius:8px;
+  text-shadow:0 2px 14px rgba(120,180,230,.8);box-shadow:0 0 0 1px rgba(234,246,255,.25),inset 0 0 24px rgba(180,220,255,.25)}
+.card-state-row{margin-top:22px;display:flex;justify-content:space-between;align-items:center;
+  background:rgba(238,243,234,.045);border:1px solid var(--line);border-radius:20px;padding:17px 18px}
+.card-state-row .cs-name{font-weight:700;font-size:14.5px}
+.card-state-row .cs-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.switch{width:54px;height:31px;border-radius:999px;background:rgba(238,243,234,.14);position:relative;flex:none;transition:background .3s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;transition:transform .3s}
+.switch.on{background:#9fd4f2}
+.switch.on::after{transform:translateX(23px)}
+
+/* flying money + labels */
+.fly{position:absolute;z-index:8;background:var(--loud);color:#10160a;font-weight:800;font-size:16px;
+  padding:11px 18px;border-radius:999px;opacity:0;box-shadow:0 18px 44px rgba(200,245,66,.4);white-space:nowrap;pointer-events:none}
+.label{position:absolute;z-index:7;text-shadow:0 2px 12px rgba(0,0,0,.9);display:flex;align-items:center;gap:12px;opacity:0;pointer-events:none;
+  font-size:12px;font-weight:700;letter-spacing:.24em;color:var(--ink);white-space:nowrap}
+.label i{width:8px;height:8px;border-radius:50%;background:var(--loud);box-shadow:0 0 0 5px rgba(200,245,66,.18);flex:none}
+.label::before{content:"";width:52px;height:1px;background:linear-gradient(90deg,transparent,rgba(200,245,66,.7));order:-1}
+.rail{position:absolute;right:40px;top:50%;transform:translateY(-50%);z-index:7;display:flex;flex-direction:column;align-items:center;gap:16px}
+.rail .count{font-size:12px;font-weight:800;letter-spacing:.2em;color:var(--muted);writing-mode:vertical-rl}
+.rail .track{width:2px;height:180px;background:rgba(238,243,234,.14);border-radius:2px;overflow:hidden}
+.rail .track i{display:block;width:100%;background:var(--loud);height:0}
+.hint{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:7;text-align:center;
+  font-size:11px;letter-spacing:.34em;font-weight:700;color:var(--muted)}
+.hint::after{content:"";display:block;width:1px;height:44px;margin:12px auto 0;
+  background:linear-gradient(var(--loud),transparent);animation:drip 1.8s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}55%{transform:scaleY(1);transform-origin:top}56%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ---------- live app section ---------- */
+#live{position:relative;padding:150px 7vw 60px;
+  background:radial-gradient(900px 560px at 18% 0%,rgba(18,53,36,.55),transparent 60%),var(--bg)}
+#live .kick{display:flex;align-items:center;gap:14px;font-size:12px;font-weight:700;letter-spacing:.34em;color:var(--loud)}
+#live .kick::after{content:"";height:1px;width:64px;background:rgba(200,245,66,.5)}
+.live-grid{display:grid;grid-template-columns:1fr auto;gap:6vw;align-items:center;max-width:1460px;margin:0 auto}
+#live h2{font-size:clamp(48px,4.6vw,78px);line-height:1;font-weight:800;letter-spacing:-.03em;margin-top:24px}
+#live h2 .serif{color:var(--loud);font-weight:500}
+#live .lede{margin-top:22px;font-size:18px;line-height:1.6;color:var(--muted);max-width:460px;font-weight:500}
+.mirror{margin-top:48px;border-top:1px solid var(--line);max-width:520px}
+.mirror .row{display:flex;justify-content:space-between;align-items:baseline;padding:17px 2px;border-bottom:1px solid var(--line)}
+.mirror .row span{font-size:12px;letter-spacing:.24em;font-weight:700;color:var(--faint)}
+.mirror .row b{font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.mirror .row b.loud{color:var(--loud)}
+.try-list{margin-top:36px;display:flex;flex-wrap:wrap;gap:10px}
+.try-list span{border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;color:var(--muted)}
+.try-list span b{color:var(--loud)}
+
+/* working phone */
+.app-phone{width:382px;max-width:92vw;border-radius:52px;padding:11px;position:relative;
+  background:linear-gradient(150deg,#2a2f2a,#101310 40%,#1c201c);
+  box-shadow:0 70px 130px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.18)}
+.app-screen{border-radius:42px;overflow:hidden;background:#0a0d0a;height:780px;max-height:86vh;display:flex;flex-direction:column;position:relative}
+.app-screen::before{content:"";position:absolute;top:11px;left:50%;transform:translateX(-50%);width:104px;height:27px;border-radius:16px;background:#000;z-index:30}
+.app-head{padding:54px 24px 8px;background:radial-gradient(420px 280px at 88% -10%,rgba(26,74,48,.9),transparent 65%)}
+.app-head .row{display:flex;justify-content:space-between;align-items:center}
+.app-head .hello{font-size:13px;color:var(--muted);font-weight:600}
+.app-head .name{font-size:17px;font-weight:800}
+.app-head .bal-label{margin-top:26px;font-size:11px;letter-spacing:.26em;color:var(--faint);font-weight:700}
+.app-head .bal{font-size:50px;font-weight:800;letter-spacing:-.035em;margin-top:5px;font-variant-numeric:tabular-nums}
+.app-head .bal-note{font-size:13px;color:var(--muted);margin-top:4px;font-weight:600}
+.app-main{flex:1;overflow-y:auto;padding:18px 20px 22px;scrollbar-width:none}
+.app-main::-webkit-scrollbar{display:none}
+.a-screen{display:none;animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+.a-screen.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.quick button{border:1px solid var(--line);background:rgba(238,243,234,.045);color:var(--ink);border-radius:18px;
+  padding:15px 0 12px;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer;transition:transform .15s,background .2s}
+.quick button:hover{background:rgba(238,243,234,.09)}
+.quick button:active{transform:scale(.96)}
+.quick button.hot{background:var(--loud);color:#10160a;border-color:var(--loud)}
+.quick svg{display:block;margin:0 auto 7px}
+.panel{background:rgba(238,243,234,.04);border:1px solid var(--line);border-radius:22px;padding:19px;margin-bottom:14px}
+.panel h3{font-size:12px;letter-spacing:.24em;color:var(--faint);font-weight:800;margin-bottom:8px}
+.acct{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
 .acct:first-of-type{border-top:0}
-.acct .name{font-weight:600}
-.acct .sub{font-size:12px;color:var(--muted)}
-.acct .amt{font-weight:700}
+.acct .name{font-weight:700;font-size:14.5px}
+.acct .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.acct .amt{font-weight:800;font-variant-numeric:tabular-nums}
 .txn{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
 .txn:first-of-type{border-top:0}
-.dot{width:38px;height:38px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--green);flex:none}
-.txn .t-name{font-weight:600}
-.txn .t-date{font-size:12px;color:var(--muted)}
-.txn .t-amt{margin-left:auto;font-weight:700}
-.txn .t-amt.neg{color:var(--red)}
-.txn .t-amt.pos{color:var(--accent)}
-label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
-input,select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;background:#fff}
-.cta{width:100%;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:14px;font:inherit;font-weight:700;cursor:pointer;margin-top:16px}
-.cta:disabled{background:#9CA3AF;cursor:not-allowed}
-.note{font-size:13px;color:var(--muted);margin-top:10px}
-.ok{background:#DCFCE7;color:var(--green);border-radius:12px;padding:12px;font-weight:600;display:none;margin-top:12px}
-.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:390px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
-.tabbar button{border:0;background:none;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;padding:6px 0}
-.tabbar button.on{color:var(--green);font-weight:700}
-.tabbar .ic{display:block;font-size:20px;margin-bottom:2px}
-.cardnum{font-family:ui-monospace,monospace;letter-spacing:.08em}
+.txn .dot{width:38px;height:38px;border-radius:13px;background:rgba(200,245,66,.11);color:var(--loud);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:none}
+.txn .t-name{font-weight:700;font-size:14px}
+.txn .t-date{font-size:11.5px;color:var(--muted)}
+.txn .t-amt{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;font-size:14px}
+.txn.fresh{animation:fresh 1.2s ease}
+@keyframes fresh{0%{background:rgba(200,245,66,.16)}100%{background:transparent}}
+label{display:block;font-size:11px;letter-spacing:.22em;font-weight:800;color:var(--faint);margin:18px 0 9px}
+.people{display:flex;gap:10px}
+.people button{flex:1;border:1px solid var(--line);background:rgba(238,243,234,.04);color:var(--muted);border-radius:16px;
+  padding:12px 2px 10px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;transition:all .2s}
+.people button .avatar{width:38px;height:38px;font-size:13px;margin:0 auto 7px}
+.people button.on{border-color:var(--loud);color:var(--ink);background:rgba(200,245,66,.08)}
+.amount-wrap{display:flex;align-items:baseline;gap:4px;border-bottom:2px solid var(--line);padding-bottom:8px;transition:border-color .2s}
+.amount-wrap:focus-within{border-color:var(--loud)}
+.amount-wrap span{font-size:34px;font-weight:800;color:var(--muted)}
+.amount-wrap input{flex:1;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:44px;font-weight:800;
+  letter-spacing:-.03em;width:100%;font-variant-numeric:tabular-nums}
+.amount-wrap input::placeholder{color:#39413a}
+.chips{display:flex;gap:8px;margin-top:14px}
+.chips button{border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;padding:8px 16px;
+  font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s}
+.chips button:hover{border-color:var(--loud);color:var(--loud)}
+input.note{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:16px;font:inherit;
+  background:rgba(238,243,234,.04);color:var(--ink);outline:0}
+input.note:focus{border-color:rgba(200,245,66,.6)}
+.cta{width:100%;background:var(--loud);color:#10160a;border:0;border-radius:999px;padding:17px;font:inherit;
+  font-weight:800;font-size:16px;cursor:pointer;margin-top:22px;transition:transform .15s,box-shadow .2s;box-shadow:0 14px 34px rgba(200,245,66,.22)}
+.cta:hover{box-shadow:0 18px 44px rgba(200,245,66,.34)}
+.cta:active{transform:scale(.98)}
+.note-txt{font-size:13px;color:var(--muted);margin-top:14px;line-height:1.55;font-weight:500}
+.ok{display:none;margin-top:16px;border-radius:16px;padding:15px 17px;font-weight:700;font-size:14px;line-height:1.5;
+  background:rgba(200,245,66,.12);color:#e4ffb0;border:1px solid rgba(200,245,66,.35)}
+.ok.err{background:rgba(255,107,94,.1);color:#ffb3ab;border-color:rgba(255,107,94,.4)}
+.toggle-btn{border:1px solid var(--line);background:rgba(238,243,234,.05);color:var(--ink);border-radius:999px;
+  padding:9px 18px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;transition:all .2s;flex:none}
+.toggle-btn:hover{border-color:var(--loud);color:var(--loud)}
+.toggle-btn.active{background:#9fd4f2;border-color:#9fd4f2;color:#0a1a26}
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);
+  background:rgba(10,13,10,.92);backdrop-filter:blur(12px);padding:10px 8px 22px}
+.tabbar button{border:0;background:none;font:inherit;font-size:11px;font-weight:700;color:var(--faint);cursor:pointer;
+  padding:6px 0;border-radius:14px;transition:color .2s}
+.tabbar button svg{display:block;margin:0 auto 5px}
+.tabbar button.on{color:var(--loud)}
+footer{padding:70px 7vw 46px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  border-top:1px solid var(--line);color:var(--faint);font-size:12px;letter-spacing:.22em;font-weight:700}
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  nav{padding:18px 22px}
+  .chapters{left:6vw;width:88vw;top:16%;transform:none}
+  .chapter{top:0;transform:none}
+  .chapter h2{font-size:46px}
+  .chapter p{font-size:16px}
+  .chapter .stat{display:none}
+  .phone-wrap{right:50%;top:auto;bottom:-190px;transform:translateX(50%) scale(.72);transform-origin:bottom center}
+  .label,.rail{display:none}
+  .live-grid{grid-template-columns:1fr;justify-items:center}
+  #live{padding-top:90px}
+  .moon{width:200px;height:200px}
+}
+@media (prefers-reduced-motion:reduce){.hint::after{animation:none}.a-screen{animation:none}}
 </style>
 </head>
 <body>
-<div class="phone">
-  <header>
-    <div class="row">
-      <div><h1>Good morning</h1><div style="font-weight:700">Alex Morgan</div></div>
-      <div class="avatar">AM</div>
+<div class="grain"></div>
+<div id="progress"></div>
+<nav>
+  <div class="wordmark"><i></i>VAULT</div>
+  <div class="tag">BITON REFERENCE — PREVIEW</div>
+</nav>
+
+<!-- ============ SCROLL STORY ============ -->
+<section id="story">
+  <div class="stage" id="stage">
+    <div class="giant" id="giant">VAULT&nbsp;VAULT</div>
+    <div class="moon" id="moon"></div>
+    <div class="halo" id="halo"></div>
+
+    <div class="chapters">
+      <div class="chapter" data-ch="0">
+        <div class="kick">01 — BALANCE</div>
+        <h2>Money,<br><span class="serif">handled.</span></h2>
+        <p>Every dollar in sight, the second you open it. No digging, no guessing.</p>
+        <div class="stat"><div><b>$2,847.50</b><span>ACROSS 2 ACCOUNTS</span></div><div><b>Live</b><span>UPDATES INSTANTLY</span></div></div>
+      </div>
+      <div class="chapter" data-ch="1">
+        <div class="kick">02 — SEND</div>
+        <h2>Gone in<br><span class="serif">a tap.</span></h2>
+        <p>Pick a person, name the amount. It lands before the worry does.</p>
+        <div class="stat"><div><b>$120</b><span>TO SARA LEE</span></div><div><b>0 fees</b><span>EVER</span></div></div>
+      </div>
+      <div class="chapter" data-ch="2">
+        <div class="kick">03 — FREEZE</div>
+        <h2>Lost it?<br><span class="serif">Lock it.</span></h2>
+        <p>One tap and the card is ice. Unfreeze just as fast when it turns up.</p>
+        <div class="stat"><div><b>1 tap</b><span>TO FREEZE</span></div><div><b>•• 4821</b><span>VAULT DEBIT</span></div></div>
+      </div>
+      <div class="chapter" data-ch="3">
+        <div class="kick">04 — YOUR TURN</div>
+        <h2>Now<br><span class="serif">it's yours.</span></h2>
+        <p>Not a mockup. The real app is right below — send, freeze, watch it move.</p>
+        <div class="stat"><div><b>100%</b><span>WORKING</span></div><div><b>↓</b><span>KEEP SCROLLING</span></div></div>
+      </div>
     </div>
-    <div class="balance-label">Total balance</div>
-    <div class="balance" id="balance">$2,847.50</div>
-    <div class="balance-label" id="balanceNote">Across 2 accounts</div>
-  </header>
 
-  <main>
-    <!-- HOME -->
-    <section class="screen on" id="screen-home">
-      <div class="quick">
-        <button type="button" data-goto="send">Send</button>
-        <button type="button" data-goto="send">Request</button>
-        <button type="button" data-goto="activity">Activity</button>
+    <div class="phone-wrap" id="phoneWrap">
+      <div class="phone" id="phone">
+        <div class="screen">
+          <!-- state: home -->
+          <div class="s-state" id="s-home">
+            <div class="hello">Good morning</div>
+            <div class="name">Alex Morgan</div>
+            <div class="bal-label">TOTAL BALANCE</div>
+            <div class="bal" id="s-bal">$0<small>.00</small></div>
+            <div class="delta">▲ $1,153.60 this month</div>
+            <div class="acct-row"><div><div class="a-name">Everyday Checking</div><div class="a-sub">•• 4821</div></div><div class="a-amt" id="s-checking">$1,924.30</div></div>
+            <div class="acct-row" style="margin-top:10px"><div><div class="a-name">Savings</div><div class="a-sub">•• 7730</div></div><div class="a-amt">$923.20</div></div>
+            <div class="mini-actions">
+              <div class="hot"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>Send</div>
+              <div><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7L7 17M15 17H7V9"/></svg>Request</div>
+              <div><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Activity</div>
+            </div>
+            <div class="txn-mini">
+              <div class="t"><div class="dot">PN</div><div><div class="t-name">Payroll — Northwind</div><div class="t-date">Nov 3</div></div><div class="t-amt pos">+$1,240.00</div></div>
+              <div class="t"><div class="dot">GM</div><div><div class="t-name">Grocery Market</div><div class="t-date">Nov 4</div></div><div class="t-amt neg">−$86.20</div></div>
+            </div>
+          </div>
+          <!-- state: send -->
+          <div class="s-state" id="s-send">
+            <div class="hello">Send money</div>
+            <div class="name">Who's it for?</div>
+            <div class="send-to"><div class="avatar">SL</div><div><div style="font-weight:800">Sara Lee</div><div style="font-size:12px;color:var(--muted)">sara@vault.app</div></div>
+              <svg style="margin-left:auto" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c8f542" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+            <div class="send-amt">
+              <div class="amt">$120</div>
+              <div class="from">From Everyday Checking · <b id="s-send-bal">$1,924.30</b></div>
+              <div class="delta" style="margin:18px auto 0">Fee $0.00 · Arrives instantly</div>
+            </div>
+            <div class="send-btn"><div class="fill" id="s-send-fill"></div><span id="s-send-label">Send $120</span></div>
+          </div>
+          <!-- state: card -->
+          <div class="s-state" id="s-card">
+            <div class="hello">Cards</div>
+            <div class="name">Vault Debit</div>
+            <div class="bank-card">
+              <div class="bc-top"><span>VAULT</span><span style="color:var(--loud)">DEBIT</span></div>
+              <div class="chip"></div>
+              <div class="bc-num">•••• •••• •••• 4821</div>
+              <div class="bc-bot"><span>ALEX MORGAN</span><span>09/29</span></div>
+              <div class="frost" id="s-frost"></div>
+              <div class="stamp" id="s-stamp">FROZEN</div>
+            </div>
+            <div class="card-state-row">
+              <div><div class="cs-name">Freeze card</div><div class="cs-sub" id="s-freeze-sub">Card is active</div></div>
+              <div class="switch" id="s-switch"></div>
+            </div>
+            <div class="card-state-row" style="margin-top:10px">
+              <div><div class="cs-name">Online payments</div><div class="cs-sub">Allowed</div></div>
+              <div class="switch"></div>
+            </div>
+            <div class="txn-mini">
+              <div class="t"><div class="dot">CH</div><div><div class="t-name">Coffee House</div><div class="t-date">Nov 3 · Card •• 4821</div></div><div class="t-amt neg">−$6.40</div></div>
+              <div class="t"><div class="dot">GM</div><div><div class="t-name">Grocery Market</div><div class="t-date">Nov 4 · Card •• 4821</div></div><div class="t-amt neg">−$86.20</div></div>
+            </div>
+          </div>
+          <div class="sent-badge" id="s-badge">
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#10160a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <div class="glare"></div>
+          <div class="notch"></div>
+        </div>
       </div>
-      <div class="card">
-        <h2>Accounts</h2>
-        <div class="acct"><div><div class="name">Everyday Checking</div><div class="sub">•• 4821</div></div><div class="amt" id="checkingAmt">$1,924.30</div></div>
-        <div class="acct"><div><div class="name">Savings</div><div class="sub">•• 7730</div></div><div class="amt" id="savingsAmt">$923.20</div></div>
-      </div>
-      <div class="card">
-        <h2>Recent activity</h2>
-        <div id="recentList"></div>
-      </div>
-    </section>
+    </div>
 
-    <!-- SEND -->
-    <section class="screen" id="screen-send">
-      <div class="card">
-        <h2>Send money</h2>
-        <label for="recipient">To</label>
-        <select id="recipient">
-          <option>Sara Lee</option>
-          <option>Jordan Kim</option>
-          <option>Maya Patel</option>
-          <option>Tom Rivera</option>
-        </select>
-        <label for="amount">Amount ($)</label>
-        <input id="amount" type="number" min="1" max="1924" step="0.01" placeholder="0.00" inputmode="decimal" />
-        <label for="sendNote">Note (optional)</label>
-        <input id="sendNote" type="text" placeholder="Dinner, rent, thanks…" />
-        <button class="cta" id="sendBtn" type="button">Send money</button>
-        <div class="ok" id="sendOk"></div>
-        <p class="note">Sent from Everyday Checking. Your balance updates right away and the transfer appears in Activity.</p>
-      </div>
-    </section>
+    <div class="fly" id="fly">$120 → Sara</div>
+    <div class="label" id="label"><i></i><span id="label-txt">LIVE BALANCE</span></div>
 
-    <!-- ACTIVITY -->
-    <section class="screen" id="screen-activity">
-      <div class="card">
-        <h2>Transactions</h2>
-        <div id="txnList"></div>
-      </div>
-    </section>
+    <div class="rail">
+      <div class="count" id="rail-count">01 / 04</div>
+      <div class="track"><i id="rail-fill"></i></div>
+    </div>
+    <div class="hint" id="hint">SCROLL</div>
+  </div>
+</section>
 
-    <!-- CARDS -->
-    <section class="screen" id="screen-cards">
-      <div class="card" style="background:var(--green);color:#fff;border-color:var(--green)">
-        <div style="font-size:13px;opacity:.85">Vault Debit</div>
-        <div class="cardnum" style="font-size:20px;margin:12px 0">•••• •••• •••• 4821</div>
-        <div style="display:flex;justify-content:space-between;font-size:13px"><span>ALEX MORGAN</span><span>09/29</span></div>
+<!-- ============ LIVE APP ============ -->
+<section id="live">
+  <div class="live-grid">
+    <div>
+      <div class="kick reveal">THE REAL THING</div>
+      <h2 class="reveal">Try to<br><span class="serif">break it.</span></h2>
+      <p class="lede reveal">Send money and the balance drops. Freeze the card and it ices over. Everything on this phone works — that's the whole point of a BITON reference.</p>
+      <div class="mirror reveal">
+        <div class="row"><span>TOTAL BALANCE</span><b class="loud" id="m-total">$2,847.50</b></div>
+        <div class="row"><span>EVERYDAY CHECKING</span><b id="m-checking">$1,924.30</b></div>
+        <div class="row"><span>CARD •• 4821</span><b id="m-card">Active</b></div>
+        <div class="row"><span>TRANSACTIONS</span><b id="m-txns">5</b></div>
       </div>
-      <div class="card">
-        <h2>Card settings</h2>
-        <div class="acct"><div><div class="name">Freeze card</div><div class="sub" id="freezeState">Card is active</div></div><button class="cta" style="width:auto;margin:0;padding:8px 14px" id="freezeBtn" type="button">Freeze</button></div>
-        <div class="acct"><div><div class="name">Online payments</div><div class="sub" id="onlineState">Allowed</div></div><button class="cta" style="width:auto;margin:0;padding:8px 14px" id="onlineBtn" type="button">Block</button></div>
+      <div class="try-list reveal">
+        <span><b>1</b>&nbsp; Send $120 to Sara</span>
+        <span><b>2</b>&nbsp; Check Activity</span>
+        <span><b>3</b>&nbsp; Freeze the card</span>
       </div>
-    </section>
-  </main>
+    </div>
 
-  <nav class="tabbar" aria-label="Main navigation">
-    <button type="button" class="on" data-screen="home"><span class="ic">H</span>Home</button>
-    <button type="button" data-screen="send"><span class="ic">S</span>Send</button>
-    <button type="button" data-screen="activity"><span class="ic">A</span>Activity</button>
-    <button type="button" data-screen="cards"><span class="ic">C</span>Cards</button>
-  </nav>
-</div>
+    <div class="app-phone reveal">
+      <div class="app-screen">
+        <div class="app-head">
+          <div class="row">
+            <div><div class="hello">Good morning</div><div class="name">Alex Morgan</div></div>
+            <div class="avatar">AM</div>
+          </div>
+          <div class="bal-label">TOTAL BALANCE</div>
+          <div class="bal" id="a-balance">$2,847.50</div>
+          <div class="bal-note" id="a-balance-note">Across 2 accounts</div>
+        </div>
+
+        <div class="app-main">
+          <!-- HOME -->
+          <section class="a-screen on" id="screen-home">
+            <div class="quick">
+              <button type="button" class="hot" data-goto="send"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>Send</button>
+              <button type="button" data-goto="send"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7L7 17M15 17H7V9"/></svg>Request</button>
+              <button type="button" data-goto="activity"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Activity</button>
+            </div>
+            <div class="panel"><h3>ACCOUNTS</h3>
+              <div class="acct"><div><div class="name">Everyday Checking</div><div class="sub">•• 4821</div></div><div class="amt" id="a-checking">$1,924.30</div></div>
+              <div class="acct"><div><div class="name">Savings</div><div class="sub">•• 7730</div></div><div class="amt" id="a-savings">$923.20</div></div>
+            </div>
+            <div class="panel"><h3>RECENT ACTIVITY</h3><div id="a-recent"></div></div>
+          </section>
+
+          <!-- SEND -->
+          <section class="a-screen" id="screen-send">
+            <div class="panel">
+              <h3>SEND MONEY</h3>
+              <label>TO</label>
+              <div class="people" id="a-people">
+                <button type="button" class="on" data-name="Sara Lee"><span class="avatar">SL</span>Sara</button>
+                <button type="button" data-name="Jordan Kim"><span class="avatar">JK</span>Jordan</button>
+                <button type="button" data-name="Maya Patel"><span class="avatar">MP</span>Maya</button>
+                <button type="button" data-name="Tom Rivera"><span class="avatar">TR</span>Tom</button>
+              </div>
+              <label for="a-amount">AMOUNT</label>
+              <div class="amount-wrap"><span>$</span><input id="a-amount" type="number" min="1" step="0.01" placeholder="0" inputmode="decimal"></div>
+              <div class="chips">
+                <button type="button" data-amt="20">$20</button>
+                <button type="button" data-amt="50">$50</button>
+                <button type="button" data-amt="120">$120</button>
+              </div>
+              <label for="a-note">NOTE (OPTIONAL)</label>
+              <input class="note" id="a-note" type="text" placeholder="Dinner, rent, thanks…">
+              <button class="cta" id="a-send-btn" type="button">Send money</button>
+              <div class="ok" id="a-send-ok"></div>
+              <p class="note-txt">Sent from Everyday Checking. Your balance updates right away and the transfer appears in Activity.</p>
+            </div>
+          </section>
+
+          <!-- ACTIVITY -->
+          <section class="a-screen" id="screen-activity">
+            <div class="panel"><h3>TRANSACTIONS</h3><div id="a-txns"></div></div>
+          </section>
+
+          <!-- CARDS -->
+          <section class="a-screen" id="screen-cards">
+            <div class="bank-card" style="margin-top:4px">
+              <div class="bc-top"><span>VAULT</span><span style="color:var(--loud)">DEBIT</span></div>
+              <div class="chip"></div>
+              <div class="bc-num">•••• •••• •••• 4821</div>
+              <div class="bc-bot"><span>ALEX MORGAN</span><span>09/29</span></div>
+              <div class="frost" id="a-frost"></div>
+              <div class="stamp" id="a-stamp">FROZEN</div>
+            </div>
+            <div class="panel" style="margin-top:16px"><h3>CARD SETTINGS</h3>
+              <div class="acct"><div><div class="name">Freeze card</div><div class="sub" id="a-freeze-state">Card is active</div></div>
+                <button class="toggle-btn" id="a-freeze-btn" type="button">Freeze</button></div>
+              <div class="acct"><div><div class="name">Online payments</div><div class="sub" id="a-online-state">Allowed</div></div>
+                <button class="toggle-btn" id="a-online-btn" type="button">Block</button></div>
+            </div>
+          </section>
+        </div>
+
+        <nav class="tabbar" aria-label="Main navigation" style="position:static;mix-blend-mode:normal">
+          <button type="button" class="on" data-screen="home"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Home</button>
+          <button type="button" data-screen="send"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>Send</button>
+          <button type="button" data-screen="activity"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Activity</button>
+          <button type="button" data-screen="cards"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg>Cards</button>
+        </nav>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>VAULT BANK — A BITON REFERENCE</span>
+  <span>PREVIEW BUILD · NOT LIVE</span>
+</footer>
 
 <script>
-var checking = 1924.30, savings = 923.20;
-var txns = [
-  {name:"Grocery Market", date:"Nov 4", amt:-86.20, kind:"out"},
-  {name:"Payroll — Northwind", date:"Nov 3", amt:1240.00, kind:"in"},
-  {name:"Coffee House", date:"Nov 3", amt:-6.40, kind:"out"},
-  {name:"Transfer to Savings", date:"Nov 2", amt:-200.00, kind:"out"},
-  {name:"Refund — Bookstore", date:"Nov 1", amt:18.99, kind:"in"}
-];
-function money(n){ return "$" + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
-function render(){
-  document.getElementById("balance").textContent = money(checking + savings);
-  document.getElementById("checkingAmt").textContent = money(checking);
-  document.getElementById("savingsAmt").textContent = money(savings);
-  var html = "";
-  txns.forEach(function(t){
-    var init = t.name.split(" ").map(function(w){ return w[0]; }).join("").slice(0,2).toUpperCase();
-    html += '<div class="txn"><div class="dot">' + init + '</div><div><div class="t-name">' + t.name + '</div><div class="t-date">' + t.date + '</div></div><div class="t-amt ' + (t.kind === "in" ? "pos" : "neg") + '">' + (t.kind === "in" ? "+" : "−") + money(Math.abs(t.amt)).slice(0) + '</div></div>';
+"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const seg=(p,a,b)=>clamp((p-a)/(b-a),0,1);
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const money=n=>"$"+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",");
+
+/* ================= scroll story ================= */
+const story=$("story"),phone=$("phone"),moon=$("moon"),halo=$("halo"),giant=$("giant"),
+  chapters=[...document.querySelectorAll(".chapter")],
+  sHome=$("s-home"),sSend=$("s-send"),sCard=$("s-card"),
+  sBal=$("s-bal"),sChecking=$("s-checking"),sSendBal=$("s-send-bal"),
+  sFill=$("s-send-fill"),sSendLabel=$("s-send-label"),badge=$("s-badge"),
+  frost=$("s-frost"),stamp=$("s-stamp"),sw=$("s-switch"),freezeSub=$("s-freeze-sub"),
+  fly=$("fly"),label=$("label"),labelTxt=$("label-txt"),
+  railFill=$("rail-fill"),railCount=$("rail-count"),hint=$("hint"),progress=$("progress");
+const LABELS=["LIVE BALANCE","INSTANT SEND","ONE-TAP FREEZE","FULLY WORKING ↓"];
+let cur=0,target=0; const t0=performance.now();
+
+function frame(){
+  const rect=story.getBoundingClientRect();
+  const total=story.offsetHeight-innerHeight;
+  target=clamp(-rect.top/total,0,1);
+  cur+=(target-cur)*0.22;
+  if(Math.abs(target-cur)<0.0004)cur=target;
+  const p=cur, W=innerWidth, H=innerHeight;
+
+  /* page progress */
+  const doc=document.documentElement;
+  progress.style.width=(scrollY/(doc.scrollHeight-innerHeight)*100)+"%";
+  railFill.style.height=(p*100)+"%";
+  const chIdx=clamp(Math.floor(p*4),0,3);
+  railCount.textContent="0"+(chIdx+1)+" / 04";
+  hint.style.opacity=1-seg(p,0.01,0.06);
+
+  /* chapters: crossfade + rise, centred on each quarter */
+  chapters.forEach((el,i)=>{
+    const start=i/4, end=(i+1)/4;
+    const fin=i===0?1:seg(p,start-0.05,start+0.015);
+    const fout=i===3?1:1-seg(p,end-0.015,end+0.05);
+    const o=Math.min(fin,fout);
+    el.style.opacity=o;
+    el.style.transform=`translateY(calc(-50% + ${(p<(start+end)/2?1:-1)*(1-o)*46}px))`;
   });
-  document.getElementById("txnList").innerHTML = html;
-  document.getElementById("recentList").innerHTML = html;
-  var recent = document.getElementById("recentList");
-  recent.innerHTML = txns.slice(0,3).map(function(t){
-    var init = t.name.split(" ").map(function(w){ return w[0]; }).join("").slice(0,2).toUpperCase();
-    return '<div class="txn"><div class="dot">' + init + '</div><div><div class="t-name">' + t.name + '</div><div class="t-date">' + t.date + '</div></div><div class="t-amt ' + (t.kind === "in" ? "pos" : "neg") + '">' + (t.kind === "in" ? "+" : "−") + money(Math.abs(t.amt)) + '</div></div>';
-  }).join("");
+
+  /* giant word drifts left, moon gets "stolen" toward the phone */
+  giant.style.transform=`translate(${lerp(2,-38,p)}vw,-54%)`;
+  const moonK=[[0.80,0.10,1],[0.66,0.06,0.82],[0.625,0.28,0.52],[0.665,0.42,0.28]];
+  const mi=clamp(p*3,0,2.999), m0=Math.floor(mi), mf=ease(mi-m0);
+  const mx=lerp(moonK[m0][0],moonK[m0+1][0],mf), my=lerp(moonK[m0][1],moonK[m0+1][1],mf),
+        ms=lerp(moonK[m0][2],moonK[m0+1][2],mf);
+  moon.style.left=(mx*W-165)+"px"; moon.style.top=(my*H)+"px";
+  moon.style.transform=`scale(${ms})`;
+  moon.style.opacity=1-seg(p,0.86,0.99)*0.85;
+  halo.style.left=(mx*W-380)+"px"; halo.style.top=(my*H-215)+"px";
+  halo.style.opacity=0.55+0.45*Math.sin(p*Math.PI);
+
+  /* phone choreography per chapter */
+  const phoneK=[ /* rotY, rotX, x(px), y(px), scale */
+    [-16,5,0,26,0.97],[-7,2,-46,-8,1.0],[11,3,-20,10,1.0],[0,0,0,0,1.02]];
+  const pi=clamp(p*3,0,2.999), p0=Math.floor(pi), pf=ease(pi-p0);
+  const pk=phoneK[p0].map((v,i)=>lerp(v,phoneK[p0+1][i],pf));
+  phone.style.transform=`translate(${pk[2]}px,${pk[3]-356}px) rotateY(${pk[0]}deg) rotateX(${pk[1]}deg) scale(${pk[4]})`;
+
+  /* screen states */
+  const oHome=clamp(1-seg(p,0.235,0.30)+seg(p,0.735,0.81),0,1);
+  const oSend=seg(p,0.235,0.30)*(1-seg(p,0.485,0.555));
+  const oCard=seg(p,0.485,0.555)*(1-seg(p,0.735,0.81));
+  sHome.style.opacity=oHome; sHome.style.transform=`translateY(${(1-oHome)*-26}px) scale(${0.97+oHome*0.03})`;
+  sSend.style.opacity=oSend; sSend.style.transform=`translateY(${(1-oSend)*30}px) scale(${0.97+oSend*0.03})`;
+  sCard.style.opacity=oCard; sCard.style.transform=`translateY(${(1-oCard)*30}px) scale(${0.97+oCard*0.03})`;
+  sHome.style.zIndex=oHome>0.5?3:1; sSend.style.zIndex=oSend>0.5?3:1; sCard.style.zIndex=oCard>0.5?3:1;
+
+  /* ch1: balance counts up */
+  const loadT=ease(clamp((performance.now()-t0)/1500,0,1));
+  const counted=Math.max(loadT,ease(seg(p,0.015,0.19)))*2847.50;
+  const whole=Math.floor(counted), cents=Math.floor((counted-whole)*100);
+  sBal.innerHTML="$"+whole.toLocaleString("en-US")+"<small>."+String(cents).padStart(2,"0")+"</small>";
+
+  /* ch2: send fills, money flies, checking drops, badge pops */
+  const sendT=ease(seg(p,0.335,0.44));
+  sFill.style.transform=`scaleX(${sendT})`;
+  sSendLabel.textContent=sendT>=1?"Sent":"Sending…";
+  if(p<0.335)sSendLabel.textContent="Send $120";
+  const drop=ease(seg(p,0.375,0.46));
+  sSendBal.textContent=money(lerp(1924.30,1804.30,drop));
+  sChecking.textContent=money(lerp(1924.30,1804.30,drop));
+  const flyT=seg(p,0.36,0.475);
+  if(flyT>0&&flyT<1){
+    const fx=lerp(W*0.72,W*0.40,ease(flyT)), fy=lerp(H*0.66,H*0.30,ease(flyT))-Math.sin(flyT*Math.PI)*130;
+    fly.style.opacity=Math.min(flyT*6,(1-flyT)*6,1);
+    fly.style.transform=`translate(${fx}px,${fy}px) rotate(${lerp(6,-8,flyT)}deg) scale(${lerp(0.8,1.05,Math.sin(flyT*Math.PI))})`;
+  }else fly.style.opacity=0;
+  const badgeT=ease(seg(p,0.455,0.50))*(1-seg(p,0.52,0.56));
+  badge.style.opacity=badgeT;
+  badge.style.transform=`translate(-50%,-50%) scale(${0.4+badgeT*0.6})`;
+
+  /* ch3: frost spreads, stamp slams, switch flips */
+  const frostT=ease(seg(p,0.56,0.68));
+  frost.style.opacity=frostT;
+  const stampT=ease(seg(p,0.625,0.69));
+  stamp.style.opacity=stampT;
+  stamp.style.transform=`translate(-50%,-50%) rotate(-9deg) scale(${lerp(2.2,1,stampT)})`;
+  sw.classList.toggle("on",frostT>0.5);
+  freezeSub.textContent=frostT>0.5?"Card is frozen":"Card is active";
+
+  /* floating label follows the phone's left edge */
+  const labelO=Math.sin(clamp((p%0.25)/0.25,0,1)*Math.PI);
+  labelTxt.textContent=LABELS[chIdx];
+  label.style.opacity=clamp(labelO*1.6-0.25,0,1);
+  label.style.left=(W*0.52)+"px";
+  label.style.top=(H*0.30+Math.sin(p*Math.PI*4)*10)+"px";
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* reveal on scroll (live section) */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:0.18});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+
+/* ================= working app (original logic, preserved) ================= */
+let checking=1924.30, savings=923.20, frozen=false, onlineBlocked=false, recipient="Sara Lee";
+let txns=[
+  {name:"Grocery Market",date:"Nov 4",amt:-86.20,kind:"out"},
+  {name:"Payroll — Northwind",date:"Nov 3",amt:1240.00,kind:"in"},
+  {name:"Coffee House",date:"Nov 3",amt:-6.40,kind:"out"},
+  {name:"Transfer to Savings",date:"Nov 2",amt:-200.00,kind:"out"},
+  {name:"Refund — Bookstore",date:"Nov 1",amt:18.99,kind:"in"}
+];
+let shownTotal=checking+savings, tweenId=null;
+function tweenBalance(){
+  const from=shownTotal,to=checking+savings,t0=performance.now();
+  cancelAnimationFrame(tweenId);
+  (function step(t){
+    const k=ease(clamp((t-t0)/650,0,1));
+    shownTotal=lerp(from,to,k);
+    $("a-balance").textContent=money(shownTotal);
+    if(k<1)tweenId=requestAnimationFrame(step);
+  })(t0);
+}
+function txnHTML(t,fresh){
+  const init=t.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+  return `<div class="txn${fresh?" fresh":""}"><div class="dot">${init}</div><div><div class="t-name">${t.name}</div><div class="t-date">${t.date}</div></div><div class="t-amt ${t.kind==="in"?"pos":"neg"}">${t.kind==="in"?"+":"−"}${money(Math.abs(t.amt))}</div></div>`;
+}
+function render(freshFirst){
+  tweenBalance();
+  $("a-checking").textContent=money(checking);
+  $("a-savings").textContent=money(savings);
+  $("a-txns").innerHTML=txns.map((t,i)=>txnHTML(t,freshFirst&&i===0)).join("");
+  $("a-recent").innerHTML=txns.slice(0,3).map((t,i)=>txnHTML(t,freshFirst&&i===0)).join("");
+  $("m-total").textContent=money(checking+savings);
+  $("m-checking").textContent=money(checking);
+  $("m-card").textContent=frozen?"Frozen":"Active";
+  $("m-card").style.color=frozen?"#9fd4f2":"";
+  $("m-txns").textContent=txns.length;
 }
 function show(id){
-  document.querySelectorAll(".screen").forEach(function(s){ s.classList.remove("on"); });
-  document.getElementById("screen-" + id).classList.add("on");
-  document.querySelectorAll(".tabbar button").forEach(function(b){ b.classList.toggle("on", b.dataset.screen === id); });
-  window.scrollTo(0,0);
+  document.querySelectorAll(".a-screen").forEach(s=>s.classList.toggle("on",s.id==="screen-"+id));
+  document.querySelectorAll(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.screen===id));
+  document.querySelector(".app-main").scrollTop=0;
 }
-document.querySelectorAll(".tabbar button").forEach(function(b){
-  b.addEventListener("click", function(){ show(b.dataset.screen); });
+document.querySelectorAll(".tabbar button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.screen)));
+document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.goto)));
+document.querySelectorAll("#a-people button").forEach(b=>b.addEventListener("click",()=>{
+  recipient=b.dataset.name;
+  document.querySelectorAll("#a-people button").forEach(x=>x.classList.toggle("on",x===b));
+}));
+document.querySelectorAll(".chips button").forEach(b=>b.addEventListener("click",()=>{$("a-amount").value=b.dataset.amt;$("a-amount").focus();}));
+$("a-send-btn").addEventListener("click",()=>{
+  const amt=parseFloat($("a-amount").value), ok=$("a-send-ok");
+  ok.style.display="block";
+  if(!amt||amt<=0){ok.className="ok err";ok.textContent="Enter an amount above $0.";return;}
+  if(frozen){ok.className="ok err";ok.textContent="Your card is frozen — unfreeze it in Cards to send.";return;}
+  if(amt>checking){ok.className="ok err";ok.textContent="That is more than your checking balance of "+money(checking)+".";return;}
+  checking-=amt;
+  txns.unshift({name:"Sent to "+recipient,date:"Today",amt:amt,kind:"out"});
+  render(true);
+  ok.className="ok";
+  ok.textContent="Sent "+money(amt)+" to "+recipient+". New checking balance: "+money(checking)+".";
+  $("a-amount").value="";$("a-note").value="";
 });
-document.querySelectorAll("[data-goto]").forEach(function(b){
-  b.addEventListener("click", function(){ show(b.dataset.goto); });
+$("a-freeze-btn").addEventListener("click",function(){
+  frozen=!frozen;
+  $("a-freeze-state").textContent=frozen?"Card is frozen":"Card is active";
+  this.textContent=frozen?"Unfreeze":"Freeze";
+  this.classList.toggle("active",frozen);
+  $("a-frost").style.transition="opacity .7s ease";
+  $("a-frost").style.opacity=frozen?1:0;
+  const st=$("a-stamp");
+  st.style.transition="opacity .35s ease,transform .35s cubic-bezier(.2,1.6,.4,1)";
+  st.style.opacity=frozen?1:0;
+  st.style.transform=`translate(-50%,-50%) rotate(-9deg) scale(${frozen?1:2.2})`;
+  render(false);
 });
-document.getElementById("sendBtn").addEventListener("click", function(){
-  var amt = parseFloat(document.getElementById("amount").value);
-  var to = document.getElementById("recipient").value;
-  var ok = document.getElementById("sendOk");
-  if (!amt || amt <= 0) { ok.style.display = "block"; ok.textContent = "Enter an amount above $0."; return; }
-  if (amt > checking) { ok.style.display = "block"; ok.textContent = "That is more than your checking balance of " + money(checking) + "."; return; }
-  checking -= amt;
-  txns.unshift({name:"Sent to " + to, date:"Today", amt:amt, kind:"out"});
-  render();
-  ok.style.display = "block";
-  ok.textContent = "Sent " + money(amt) + " to " + to + ". New checking balance: " + money(checking) + ".";
-  document.getElementById("amount").value = "";
-  document.getElementById("sendNote").value = "";
+$("a-online-btn").addEventListener("click",function(){
+  onlineBlocked=!onlineBlocked;
+  $("a-online-state").textContent=onlineBlocked?"Blocked":"Allowed";
+  this.textContent=onlineBlocked?"Allow":"Block";
+  this.classList.toggle("active",onlineBlocked);
 });
-var frozen = false, onlineBlocked = false;
-document.getElementById("freezeBtn").addEventListener("click", function(){
-  frozen = !frozen;
-  document.getElementById("freezeState").textContent = frozen ? "Card is frozen" : "Card is active";
-  this.textContent = frozen ? "Unfreeze" : "Freeze";
-});
-document.getElementById("onlineBtn").addEventListener("click", function(){
-  onlineBlocked = !onlineBlocked;
-  document.getElementById("onlineState").textContent = onlineBlocked ? "Blocked" : "Allowed";
-  this.textContent = onlineBlocked ? "Allow" : "Block";
-});
-render();
+render(false);
 </script>
 </body>
 </html>

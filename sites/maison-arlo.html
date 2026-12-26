@@ -1,426 +1,468 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="Maison Arlo — a small clothing store. Coats, knitwear and tailoring in natural fibres, priced in CAD. Pick a size, fill the cart, check out." />
+<html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="description" content="Maison Arlo — coats, knitwear and tailoring in natural fibres, priced in CAD."/>
 <title>Maison Arlo — Clothes that outlast seasons</title>
 <style>
-:root{
-  --bg:#F4EFE7; --paper:#FBF8F2; --ink:#201A15; --muted:#7A6F62;
-  --accent:#A8502A; --accent-dark:#8C3F20; --line:rgba(32,26,21,.14);
-  --serif:Georgia,"Times New Roman",Times,serif;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
-}
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
-a{color:inherit;text-decoration:none}
-button{font:inherit;cursor:pointer;background:none;border:0;color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.wrap{width:min(1180px,calc(100% - 40px));margin:auto}
-.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:700}
-
+:root{--bone:#EFE7DA;--paper:#F7F1E6;--ink:#1D1712;--muted:#7A6C5C;--rust:#A8502A;--line:rgba(29,23,18,.16);
+--serif:Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:var(--bone);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;overflow-x:hidden}
+::selection{background:var(--rust);color:var(--paper)}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;background:none;border:0;color:inherit}
+:focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.05;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{width:min(1440px,calc(100% - 96px));margin:auto}
+.eyebrow{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--rust);font-weight:700}
+.eyebrow::before{content:"";display:inline-block;width:34px;height:1px;background:var(--rust);vertical-align:middle;margin-right:12px}
 /* header */
-header{position:sticky;top:0;z-index:30;background:rgba(244,239,231,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
-.brand{font-family:var(--serif);font-size:23px;letter-spacing:.14em;font-weight:700}
-.brand span{color:var(--accent)}
-.navlinks{display:flex;gap:30px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.navlinks a:hover{color:var(--ink)}
-.cart-btn{display:flex;align-items:center;gap:9px;border:1px solid var(--ink);border-radius:99px;padding:9px 16px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;transition:.2s}
-.cart-btn:hover{background:var(--ink);color:var(--bg)}
-.cart-count{background:var(--accent);color:#fff;border-radius:99px;min-width:20px;height:20px;display:grid;place-items:center;font-size:11px;padding:0 5px}
-
+header{position:fixed;inset:0 0 auto;z-index:60;transition:.35s}
+header.scrolled{background:rgba(239,231,218,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:76px}
+.brand{font-family:var(--serif);font-size:22px;letter-spacing:.22em;font-weight:700}.brand span{color:var(--rust)}
+.navlinks{display:flex;gap:38px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.navlinks a{position:relative;padding:6px 0}.navlinks a::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:0;background:var(--rust);transition:.3s}
+.navlinks a:hover{color:var(--ink)}.navlinks a:hover::after{width:100%}
+.cart-btn{display:flex;align-items:center;gap:10px;border:1px solid var(--ink);border-radius:99px;padding:10px 18px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;transition:.25s;background:rgba(239,231,218,.6)}
+.cart-btn:hover{background:var(--ink);color:var(--bone)}
+.cart-count{background:var(--rust);color:#fff;border-radius:99px;min-width:21px;height:21px;display:grid;place-items:center;font-size:11px;padding:0 5px}
+.cart-count.pulse{animation:pulse .45s}@keyframes pulse{40%{transform:scale(1.45)}}
 /* hero */
-.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:72px 0 60px}
-.hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(46px,6vw,78px);line-height:1.02;letter-spacing:-.015em;margin:18px 0 20px}
-.hero h1 em{font-style:italic;color:var(--accent)}
-.hero p{color:var(--muted);max-width:440px;font-size:16px}
-.hero-actions{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:13px 24px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;transition:.2s}
-.btn-solid{background:var(--ink);color:var(--bg)}
-.btn-solid:hover{background:var(--accent)}
-.btn-line{border:1px solid var(--line)}
-.btn-line:hover{border-color:var(--ink)}
-.hero-notes{display:flex;gap:26px;margin-top:38px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);flex-wrap:wrap}
-.hero-notes strong{display:block;color:var(--ink);font-family:var(--serif);font-size:15px;font-weight:600}
-.hero-art{position:relative}
-.arch{background:linear-gradient(180deg,#E9DFCE,#DFD0B8);border-radius:999px 999px 18px 18px;padding:44px 30px 0;overflow:hidden}
-.arch svg{display:block;width:100%;height:auto}
-.hero-tag{position:absolute;left:-14px;bottom:34px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;box-shadow:0 18px 40px rgba(32,26,21,.14)}
-.hero-tag small{display:block;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-.hero-tag strong{font-family:var(--serif);font-size:17px}
-.hero-tag .price{color:var(--accent);font-weight:700}
-
+.hero{position:relative;height:100svh;min-height:660px;display:grid;grid-template-columns:1.15fr .85fr;align-items:stretch;overflow:hidden}
+.hero-ghost{position:absolute;top:6vh;left:-1vw;font-family:var(--serif);font-size:24vw;line-height:.8;letter-spacing:.02em;color:transparent;-webkit-text-stroke:1px rgba(29,23,18,.14);pointer-events:none;white-space:nowrap;z-index:0}
+.hero-copy{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:110px 0 120px 48px}
+.hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(52px,6.1vw,98px);line-height:.98;letter-spacing:-.02em;margin:20px 0 20px}
+.hero h1 .line{display:block;overflow:hidden}.hero h1 .line>span{display:block;transform:translateY(110%);animation:rise 1.1s cubic-bezier(.19,1,.22,1) forwards}
+.hero h1 .line:nth-child(2)>span{animation-delay:.12s}.hero h1 .line:nth-child(3)>span{animation-delay:.24s}
+@keyframes rise{to{transform:none}}
+.hero h1 em{font-style:italic;color:var(--rust)}
+.hero p.lede{color:var(--muted);max-width:420px;font-size:16px;opacity:0;animation:fade 1s .55s forwards}
+@keyframes fade{to{opacity:1}}
+.hero-actions{display:flex;gap:14px;margin-top:36px;flex-wrap:wrap;opacity:0;animation:fade 1s .7s forwards}
+.btn{display:inline-flex;align-items:center;gap:10px;border-radius:99px;padding:16px 30px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;transition:.3s}
+.btn svg{transition:.3s}.btn:hover svg{transform:translateX(4px)}
+.btn-solid{background:var(--ink);color:var(--bone)}.btn-solid:hover{background:var(--rust)}
+.btn-line{border:1px solid var(--line)}.btn-line:hover{border-color:var(--ink);background:var(--paper)}
+.hero-img{position:relative;z-index:1;overflow:hidden;height:100%;clip-path:inset(0 0 100% 0);animation:unveil 1.3s .25s cubic-bezier(.77,0,.18,1) forwards}
+@keyframes unveil{to{clip-path:inset(0 0 0 0)}}
+.hero-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 18%;transform:scale(1.14);animation:settle 2.2s .25s cubic-bezier(.19,1,.22,1) forwards;display:block}
+@keyframes settle{to{transform:scale(1.02)}}
+.hero-tag{position:absolute;left:26px;bottom:118px;z-index:3;background:rgba(247,241,230,.92);backdrop-filter:blur(8px);border:1px solid var(--line);padding:16px 20px;box-shadow:0 24px 50px rgba(29,23,18,.18);opacity:0;animation:fade 1s 1.1s forwards}
+.hero-tag small{display:block;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.hero-tag strong{font-family:var(--serif);font-size:19px;font-weight:600}
+.hero-tag .price{color:var(--rust);font-weight:700}.hero-tag a{text-decoration:underline;text-underline-offset:3px}
+.hero-side{position:absolute;right:18px;top:50%;transform:rotate(90deg) translateX(-50%);transform-origin:right;font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:rgba(247,241,230,.9);z-index:3;white-space:nowrap}
+.hero-bar{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;justify-content:space-between;gap:24px;padding:20px 48px;border-top:1px solid var(--line);background:rgba(239,231,218,.82);backdrop-filter:blur(10px);font-size:12px;color:var(--muted);flex-wrap:wrap}
+.hero-bar strong{display:block;color:var(--ink);font-family:var(--serif);font-size:15px;font-weight:600}
+.scroll-cue{display:flex;align-items:center;gap:12px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink)}
+.scroll-cue i{display:block;width:1px;height:34px;background:var(--rust);transform-origin:top;animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0)}55%{transform:scaleY(1);transform-origin:top}56%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+/* marquee */
+.marquee{background:var(--ink);color:var(--bone);overflow:hidden;padding:18px 0}
+.marquee-track{display:flex;gap:0;width:max-content;animation:scroll 26s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee span{font-family:var(--serif);font-size:26px;letter-spacing:.14em;padding:0 26px;white-space:nowrap}
+.marquee b{color:var(--rust);font-weight:400}
+@keyframes scroll{to{transform:translateX(-50%)}}
+/* runway */
+.runway{position:relative;height:430vh;background:var(--ink);color:var(--bone)}
+.runway-sticky{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;place-items:center}
+.runway-ghost{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.runway-word{position:absolute;font-family:var(--serif);font-style:italic;font-size:19vw;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(239,231,218,.28);white-space:nowrap;will-change:transform,opacity}
+.runway-head{position:absolute;top:104px;left:48px;z-index:5}
+.runway-head .eyebrow{color:#E08A5F}.runway-head h2{font-family:var(--serif);font-weight:500;font-size:clamp(30px,3.4vw,50px);margin-top:12px}
+.runway-frame{position:relative;width:min(380px,72vw);height:min(66svh,600px);z-index:2;box-shadow:0 60px 120px rgba(0,0,0,.55)}
+.look{position:absolute;inset:0;overflow:hidden;will-change:clip-path,opacity}
+.look img{width:100%;height:100%;object-fit:cover;display:block;will-change:transform}
+.look::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 62%,rgba(20,14,10,.55))}
+.look-label{position:absolute;left:50%;transform:translateX(-50%);bottom:42px;z-index:6;text-align:center;width:min(680px,90vw);pointer-events:none}
+.look-label .no{font-size:11px;letter-spacing:.4em;color:#E08A5F;text-transform:uppercase;font-weight:700}
+.look-label h3{font-family:var(--serif);font-weight:500;font-size:clamp(34px,3.8vw,54px);white-space:nowrap;line-height:1.05;margin:8px 0 6px}
+.look-label p{color:rgba(239,231,218,.72);font-size:14px}
+.look-side{position:absolute;top:50%;transform:translateY(-50%);z-index:6;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:rgba(239,231,218,.6);writing-mode:vertical-rl}
+.look-side.l{left:48px}.look-side.r{right:48px;transform:translateY(-50%) rotate(180deg)}
+.look-add{position:absolute;right:48px;bottom:56px;z-index:7;border:1px solid rgba(239,231,218,.5);color:var(--bone);border-radius:99px;padding:15px 26px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;transition:.3s;background:rgba(29,23,18,.35);backdrop-filter:blur(6px)}
+.look-add:hover{background:var(--rust);border-color:var(--rust)}
+.runway-rail{position:absolute;left:48px;bottom:56px;z-index:6;display:flex;flex-direction:column;gap:10px}
+.runway-rail i{display:block;width:44px;height:2px;background:rgba(239,231,218,.25);position:relative;overflow:hidden}
+.runway-rail i b{position:absolute;inset:0;background:var(--rust);transform:scaleX(0);transform-origin:left;display:block}
+.runway-rail small{font-size:10px;letter-spacing:.3em;color:rgba(239,231,218,.55)}
+/* fabric */
+.fabric{position:relative;height:92svh;overflow:hidden;display:grid;place-items:center;text-align:center}
+.fabric img{position:absolute;left:0;top:-18%;width:100%;height:136%;object-fit:cover;will-change:transform}
+.fabric::after{content:"";position:absolute;inset:0;background:rgba(24,17,12,.38)}
+.fabric-copy{position:relative;z-index:2;color:var(--paper);padding:0 24px}
+.fabric-copy h2{font-family:var(--serif);font-weight:500;font-size:clamp(46px,7vw,104px);line-height:1.02;letter-spacing:-.015em}
+.fabric-copy h2 em{font-style:italic}
+.fabric-copy p{margin:20px auto 0;max-width:460px;color:rgba(247,241,230,.85)}
 /* shop */
-.shop{padding:26px 0 84px}
-.shop-head{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:8px}
-.shop-head h2{font-family:var(--serif);font-weight:500;font-size:clamp(32px,4vw,46px);letter-spacing:-.01em;margin-top:10px}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 28px}
-.filter{border:1px solid var(--line);border-radius:99px;padding:9px 18px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--muted);transition:.2s}
-.filter:hover{border-color:var(--ink);color:var(--ink)}
-.filter.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:.25s}
-.card:hover{transform:translateY(-4px);box-shadow:0 22px 44px rgba(32,26,21,.12)}
-.card-art{padding:26px 26px 6px}
-.card-art svg{display:block;width:100%;height:230px}
-.card-body{padding:16px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
-.card-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.card h3{font-family:var(--serif);font-size:19px;font-weight:600}
-.card .cat{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-.card .desc{font-size:13px;color:var(--muted)}
-.price{font-weight:700;color:var(--accent-dark);white-space:nowrap}
+.shop{padding:130px 0 110px}
+.shop-head{display:flex;align-items:end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.shop-head h2{font-family:var(--serif);font-weight:500;font-size:clamp(44px,5.6vw,80px);line-height:1.02;letter-spacing:-.015em;margin-top:16px}
+.shop-head h2 em{font-style:italic;color:var(--rust)}
+.shop-head p{color:var(--muted);max-width:300px;font-size:14px;padding-bottom:10px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:44px 0 14px;border-top:1px solid var(--line);padding-top:26px}
+.filter{border:1px solid var(--line);border-radius:99px;padding:10px 20px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--muted);transition:.25s}
+.filter:hover{border-color:var(--ink);color:var(--ink);transform:translateY(-1px)}
+.filter.on{background:var(--ink);border-color:var(--ink);color:var(--bone)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:34px 28px}
+.card{position:relative;display:flex;flex-direction:column;opacity:0;transform:translateY(44px);transition:opacity .9s cubic-bezier(.19,1,.22,1),transform .9s cubic-bezier(.19,1,.22,1)}
+.card.in{opacity:1;transform:none}
+@media(min-width:901px){.card:nth-child(3n+2){margin-top:64px}.card:nth-child(3n){margin-top:128px}}
+.card-art{position:relative;overflow:hidden;aspect-ratio:4/5}
+.card-art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.1s cubic-bezier(.19,1,.22,1)}
+.card:hover .card-art img{transform:scale(1.06)}
+.card-idx{position:absolute;top:16px;left:18px;z-index:2;font-family:var(--serif);font-style:italic;font-size:17px;color:var(--rust)}
+.card-cat{position:absolute;top:18px;right:18px;z-index:2;font-size:10px;letter-spacing:.24em;text-transform:uppercase;background:rgba(247,241,230,.88);padding:6px 11px;border-radius:99px}
+.card-body{padding:20px 2px 0;display:flex;flex-direction:column;gap:9px;flex:1}
+.card-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.card h3{font-family:var(--serif);font-size:23px;font-weight:600}
+.price{font-weight:700;color:var(--rust);white-space:nowrap;font-size:16px}
+.card .desc{font-size:13.5px;color:var(--muted);min-height:42px}
 .sizes{display:flex;gap:6px;align-items:center;margin-top:auto}
-.sizes span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-right:2px}
-.size{width:36px;height:36px;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:600;transition:.15s}
-.size:hover{border-color:var(--ink)}
-.size.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.add{margin-top:4px;background:var(--ink);color:var(--bg);border-radius:12px;padding:13px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;transition:.2s}
-.add:hover{background:var(--accent)}
-.add.added{background:var(--accent)}
-.empty{display:none;text-align:center;color:var(--muted);padding:60px 0;font-family:var(--serif);font-size:20px}
-
-/* story strip */
-.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:54px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
-.strip h3{font-family:var(--serif);font-size:21px;font-weight:600;margin:10px 0 8px}
-.strip p{color:var(--muted);font-size:14px}
-.strip .num{font-family:var(--serif);font-style:italic;color:var(--accent);font-size:18px}
-footer{padding:44px 0 54px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:13px}
-footer .brand{color:var(--ink);font-size:19px}
-
-/* cart drawer */
-.overlay{position:fixed;inset:0;background:rgba(32,26,21,.45);opacity:0;pointer-events:none;transition:.25s;z-index:40}
+.sizes span{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.size{min-width:38px;height:38px;padding:0 6px;border:1px solid var(--line);border-radius:99px;font-size:12px;font-weight:600;transition:.2s;background:transparent}
+.size:hover{border-color:var(--ink);transform:translateY(-1px)}
+.size.on{background:var(--ink);color:var(--bone);border-color:var(--ink)}
+.add{margin-top:6px;background:var(--ink);color:var(--bone);border-radius:99px;padding:15px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;transition:.3s;position:relative;overflow:hidden}
+.add:hover{background:var(--rust)}.add.added{background:var(--rust)}
+.empty{display:none;text-align:center;color:var(--muted);padding:70px 0;font-family:var(--serif);font-size:24px;font-style:italic}
+/* atelier */
+.atelier{background:var(--paper);border-top:1px solid var(--line);padding:110px 0}
+.atelier h2{font-family:var(--serif);font-weight:500;font-size:clamp(38px,4.6vw,64px);margin:16px 0 60px}
+.atelier h2 em{font-style:italic;color:var(--rust)}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:44px}
+.strip>div{border-top:2px solid var(--ink);padding-top:26px}
+.strip .num{font-family:var(--serif);font-style:italic;color:var(--rust);font-size:34px}
+.strip h3{font-family:var(--serif);font-size:24px;font-weight:600;margin:14px 0 10px}
+.strip p{color:var(--muted);font-size:14.5px;max-width:340px}
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .9s cubic-bezier(.19,1,.22,1),transform .9s cubic-bezier(.19,1,.22,1)}
+.reveal.in{opacity:1;transform:none}
+footer{background:var(--ink);color:var(--bone);padding:80px 0 0;overflow:hidden}
+.foot-top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;color:rgba(239,231,218,.65);font-size:13px;padding-bottom:60px}
+.foot-top .brand{color:var(--bone)}
+.foot-giant{font-family:var(--serif);font-size:11.5vw;line-height:.86;letter-spacing:.04em;text-align:center;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(239,231,218,.35);transform:translateY(14%)}
+.foot-giant b{color:var(--rust);-webkit-text-stroke:0;font-weight:500}
+/* drawer */
+.overlay{position:fixed;inset:0;background:rgba(24,17,12,.55);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:.3s;z-index:100}
 .overlay.open{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;height:100dvh;width:min(420px,100vw);background:var(--paper);z-index:50;transform:translateX(105%);transition:transform .3s ease;display:flex;flex-direction:column;box-shadow:-24px 0 60px rgba(32,26,21,.25)}
+.drawer{position:fixed;top:0;right:0;height:100dvh;width:min(440px,100vw);background:var(--paper);z-index:110;transform:translateX(105%);transition:transform .5s cubic-bezier(.77,0,.18,1);display:flex;flex-direction:column;box-shadow:-30px 0 70px rgba(24,17,12,.35)}
 .drawer.open{transform:none}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:22px 24px;border-bottom:1px solid var(--line)}
-.drawer-head h2{font-family:var(--serif);font-size:24px;font-weight:600}
-.close{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;font-size:17px;line-height:1}
-.close:hover{border-color:var(--ink)}
-.drawer-body{flex:1;overflow-y:auto;padding:10px 24px}
-.cart-empty{text-align:center;padding:70px 10px;color:var(--muted)}
-.cart-empty .big{font-family:var(--serif);font-size:24px;color:var(--ink);margin-bottom:8px}
-.line-item{display:grid;grid-template-columns:64px 1fr auto;gap:14px;padding:18px 0;border-bottom:1px solid var(--line);align-items:start}
-.thumb{width:64px;height:76px;border-radius:12px;display:grid;place-items:center;overflow:hidden}
-.thumb svg{width:46px;height:58px}
-.line-item h4{font-family:var(--serif);font-size:16px;font-weight:600}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:26px 28px;border-bottom:1px solid var(--line)}
+.drawer-head h2{font-family:var(--serif);font-size:27px;font-weight:600}
+.close{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;font-size:17px;transition:.25s}
+.close:hover{background:var(--ink);color:var(--bone);transform:rotate(90deg)}
+.drawer-body{flex:1;overflow-y:auto;padding:8px 28px}
+.cart-empty{text-align:center;padding:80px 10px;color:var(--muted)}
+.cart-empty .big{font-family:var(--serif);font-style:italic;font-size:27px;color:var(--ink);margin-bottom:10px}
+.line-item{display:grid;grid-template-columns:68px 1fr auto;gap:16px;padding:20px 0;border-bottom:1px solid var(--line);align-items:start;animation:fade .5s}
+.thumb{width:68px;height:84px;overflow:hidden;display:grid;place-items:center}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.line-item h4{font-family:var(--serif);font-size:17px;font-weight:600}
 .line-item .meta{font-size:12px;color:var(--muted)}
-.qty{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:99px;margin-top:9px}
-.qty button{width:28px;height:28px;font-size:15px}
-.qty b{min-width:22px;text-align:center;font-size:13px}
-.remove{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-decoration:underline;margin-left:10px}
-.remove:hover{color:var(--accent)}
-.line-total{font-weight:700}
-.drawer-foot{border-top:1px solid var(--line);padding:20px 24px 24px;background:var(--paper)}
-.totals{display:grid;gap:7px;font-size:14px;margin-bottom:16px}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;margin-top:10px}
+.qty button{width:30px;height:30px;font-size:15px}.qty b{min-width:24px;text-align:center;font-size:13px}
+.remove{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-decoration:underline;text-underline-offset:3px;margin-left:12px}
+.remove:hover{color:var(--rust)}.line-total{font-weight:700}
+.drawer-foot{border-top:1px solid var(--line);padding:22px 28px 28px;background:var(--paper)}
+.totals{display:grid;gap:8px;font-size:14px;margin-bottom:18px}
 .totals div{display:flex;justify-content:space-between;color:var(--muted)}
-.totals .grand{color:var(--ink);font-size:17px;font-weight:700;border-top:1px solid var(--line);padding-top:11px;margin-top:4px}
-.free-note{font-size:12px;color:var(--accent-dark);margin-bottom:12px}
-.checkout{width:100%;background:var(--accent);color:#fff;border-radius:14px;padding:16px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;transition:.2s}
-.checkout:hover{background:var(--accent-dark)}
-.checkout:disabled{background:#C9BBA6;cursor:not-allowed}
-/* confirmation */
-.confirm{text-align:center;padding:56px 8px}
-.confirm .seal{width:74px;height:74px;margin:0 auto 22px;border:1.5px solid var(--accent);border-radius:50%;display:grid;place-items:center;color:var(--accent);font-size:30px}
-.confirm h3{font-family:var(--serif);font-size:28px;font-weight:600;margin-bottom:10px}
+.totals .grand{color:var(--ink);font-size:18px;font-weight:700;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.free-note{font-size:12.5px;color:var(--rust);font-weight:600;margin-bottom:14px}
+.shipbar{height:3px;background:var(--line);margin-bottom:16px;overflow:hidden}
+.shipbar i{display:block;height:100%;background:var(--rust);transition:width .6s cubic-bezier(.19,1,.22,1)}
+.checkout{width:100%;background:var(--rust);color:#fff;border-radius:99px;padding:18px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;transition:.3s}
+.checkout:hover{background:var(--ink)}.checkout:disabled{background:#C9BBA6;cursor:not-allowed}
+.confirm{text-align:center;padding:60px 6px}
+.confirm .seal{width:78px;height:78px;margin:0 auto 24px;border:1.5px solid var(--rust);border-radius:50%;display:grid;place-items:center;color:var(--rust)}
+.confirm h3{font-family:var(--serif);font-style:italic;font-size:32px;font-weight:500;margin-bottom:12px}
 .confirm p{color:var(--muted);font-size:14px}
-.confirm .order{display:inline-block;margin:20px 0;padding:12px 20px;border:1px dashed var(--accent);border-radius:12px;font-family:var(--serif);font-size:17px}
-.confirm .sum{text-align:left;border-top:1px solid var(--line);margin-top:8px;padding-top:16px;display:grid;gap:6px;font-size:14px}
+.confirm .order{display:inline-block;margin:22px 0;padding:13px 22px;border:1px dashed var(--rust);border-radius:99px;font-family:var(--serif);font-size:17px}
+.confirm .sum{text-align:left;border-top:1px solid var(--line);margin-top:10px;padding-top:18px;display:grid;gap:7px;font-size:14px}
 .confirm .sum div{display:flex;justify-content:space-between;color:var(--muted)}
 .confirm .sum .grand{color:var(--ink);font-weight:700}
-
 @media(max-width:900px){
-  .hero{grid-template-columns:1fr;gap:36px;padding:48px 0 44px}
-  .grid{grid-template-columns:repeat(2,1fr)}
-  .strip{grid-template-columns:1fr;gap:26px}
-  .navlinks{display:none}
+ .wrap{width:calc(100% - 40px)}.navlinks{display:none}
+ .hero{grid-template-columns:1fr}.hero-copy{padding:120px 20px 40px}
+ .hero-img{height:62svh}.hero-tag{bottom:24px}.hero-side{display:none}
+ .hero-bar{position:static;padding:20px}
+ .runway-head{left:20px;top:96px}.look-side{display:none}
+ .runway-rail{left:20px;bottom:120px}.look-add{right:20px;bottom:120px}
+ .look-label{bottom:34px}.grid{grid-template-columns:repeat(2,1fr);gap:28px 18px}
+ .strip{grid-template-columns:1fr;gap:34px}.shop{padding:80px 0}
 }
-@media(max-width:560px){
-  .wrap{width:calc(100% - 32px)}
-  .grid{grid-template-columns:1fr}
-  .hero h1{font-size:46px}
-  .hero-tag{left:8px}
-  .card-art svg{height:210px}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-</style>
-</head>
+@media(max-width:560px){.grid{grid-template-columns:1fr}.hero h1{font-size:54px}.runway-frame{width:78vw;height:58svh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ .card,.reveal{opacity:1;transform:none}.hero h1 .line>span{transform:none}.hero-img{clip-path:none}}
+</style></head>
 <body>
+<header id="header"><div class="wrap nav">
+<a class="brand" href="#top">MAISON <span>ARLO</span></a>
+<nav class="navlinks" aria-label="Shop"><a href="#runway">Runway</a><a href="#shop">Shop</a><a href="#shop" data-jump="Coats">Coats</a><a href="#shop" data-jump="Knitwear">Knitwear</a><a href="#story">Atelier</a></nav>
+<button class="cart-btn" id="openCart" aria-label="Open cart">Cart <span class="cart-count" id="cartCount">0</span></button>
+</div></header>
 
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="#top">MAISON <span>ARLO</span></a>
-    <nav class="navlinks" aria-label="Shop">
-      <a href="#shop">Shop</a><a href="#shop" data-jump="Coats">Coats</a>
-      <a href="#shop" data-jump="Knitwear">Knitwear</a><a href="#story">Atelier</a>
-    </nav>
-    <button class="cart-btn" id="openCart" aria-label="Open cart">Cart <span class="cart-count" id="cartCount">0</span></button>
-  </div>
-</header>
+<main id="top">
+<section class="hero">
+<div class="hero-ghost" aria-hidden="true">ARLO</div>
+<div class="hero-copy">
+<p class="eyebrow">Autumn collection · Natural fibres</p>
+<h1><span class="line"><span>Clothes that</span></span><span class="line"><span><em>outlast</em></span></span><span class="line"><span>seasons.</span></span></h1>
+<p class="lede">Small runs of coats, knitwear and tailoring — wool, linen, silk and cotton that get better the longer you wear them. No logos shouting. No seasons chasing you.</p>
+<div class="hero-actions">
+<a class="btn btn-solid" href="#runway">Walk the runway <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 6h13M10 1l5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></a>
+<a class="btn btn-line" href="#shop">Shop nine pieces</a>
+</div></div>
+<div class="hero-img"><img src="/sites/maison-arlo/assets/coat.webp" alt="Model in profile wearing the long camel Arlo wool coat"/>
+<div class="hero-tag"><small>The signature piece</small><strong>Arlo Wool Coat</strong><br/><span class="price">CA$485</span> · <a href="#shop">shop it</a></div>
+<div class="hero-side">Double-faced Italian wool — Look 01</div></div>
+<div class="hero-bar">
+<div><strong>Free shipping</strong>on orders over CA$200</div>
+<div><strong>60-day returns</strong>worn or not, no questions</div>
+<div><strong>Repairs for life</strong>send it back, we mend it</div>
+<div class="scroll-cue">Scroll<i></i></div>
+</div></section>
 
-<main class="wrap" id="top">
-  <section class="hero">
-    <div>
-      <p class="eyebrow">Autumn collection · Natural fibres</p>
-      <h1>Clothes that <em>outlast</em> seasons.</h1>
-      <p>Small runs of coats, knitwear and tailoring, cut from wool, linen and cotton that get better the longer you wear them. No logos shouting. No seasons chasing you.</p>
-      <div class="hero-actions">
-        <a class="btn btn-solid" href="#shop">Shop the collection</a>
-        <a class="btn btn-line" href="#story">How it is made</a>
-      </div>
-      <div class="hero-notes">
-        <div><strong>Free shipping</strong>on orders over CA$200</div>
-        <div><strong>60-day returns</strong>worn or not, no questions</div>
-        <div><strong>Repairs for life</strong>send it back, we mend it</div>
-      </div>
-    </div>
-    <div class="hero-art">
-      <div class="arch" id="heroArt" aria-hidden="true"></div>
-      <div class="hero-tag">
-        <small>The signature piece</small>
-        <strong>Arlo Wool Coat</strong><br />
-        <span class="price">CA$485</span> · <a href="#shop" style="text-decoration:underline">shop it</a>
-      </div>
-    </div>
-  </section>
+<div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
 
-  <section class="shop" id="shop">
-    <div class="shop-head">
-      <div>
-        <p class="eyebrow">The collection</p>
-        <h2>Nine pieces, made properly.</h2>
-      </div>
-      <p style="color:var(--muted);max-width:320px;font-size:14px">Pick a size on any piece, add it to the cart, and check out. Prices in Canadian dollars.</p>
-    </div>
-    <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
-    <div class="grid" id="grid"></div>
-    <p class="empty" id="empty">Nothing in this category yet.</p>
-  </section>
+<section class="runway" id="runway" aria-label="The runway — three looks">
+<div class="runway-sticky">
+<div class="runway-ghost" id="runwayGhost"></div>
+<div class="runway-head"><p class="eyebrow">The runway</p><h2>Three looks.<br/>Keep scrolling.</h2></div>
+<div class="runway-frame" id="runwayFrame"></div>
+<div class="look-side l" id="lookSideL">Natural fibres only</div>
+<div class="look-side r" id="lookSideR">Cut to be kept</div>
+<div class="look-label" id="lookLabel"></div>
+<div class="runway-rail" id="runwayRail"><small id="railCount">01 / 03</small></div>
+<button class="look-add" id="lookAdd">Add look — M</button>
+</div></section>
 
-  <section class="strip" id="story">
-    <div><span class="num">01</span><h3>Natural fibres only</h3><p>Wool, linen, cotton and silk. Nothing synthetic against the skin, nothing that pills by February.</p></div>
-    <div><span class="num">02</span><h3>Cut to be kept</h3><p>Generous seams, real buttons, linings you can replace. Every piece is made to be altered, not discarded.</p></div>
-    <div><span class="num">03</span><h3>Mended, not replaced</h3><p>Loose button, worn cuff, torn pocket — send it back and the atelier repairs it free, for as long as you own it.</p></div>
-  </section>
+<section class="fabric" id="fabric">
+<img src="/sites/maison-arlo/assets/fabric.webp" alt="Folded camel wool, rust knit, cream linen and burgundy silk" id="fabricImg"/>
+<div class="fabric-copy reveal"><p class="eyebrow" style="color:#E8B08D">The cloth</p>
+<h2>Natural fibres <em>only.</em></h2>
+<p>Wool, linen, cotton and silk. Nothing synthetic against the skin, nothing that pills by February.</p></div>
+</section>
 
-  <footer>
-    <div><span class="brand">MAISON <span style="color:var(--accent)">ARLO</span></span><br />A small clothing store. Prices in CAD.</div>
-    <div>Free shipping over CA$200 · 60-day returns · Repairs for life</div>
-  </footer>
+<section class="shop" id="shop"><div class="wrap">
+<div class="shop-head reveal"><div><p class="eyebrow">The collection</p><h2>Nine pieces,<br/><em>made properly.</em></h2></div>
+<p>Pick a size on any piece, add it to the cart, and check out. Prices in Canadian dollars, HST at checkout.</p></div>
+<div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+<div class="grid" id="grid"></div>
+<p class="empty" id="empty">Nothing in this category yet.</p>
+</div></section>
+
+<section class="atelier" id="story"><div class="wrap">
+<p class="eyebrow reveal">The atelier</p>
+<h2 class="reveal">Made to be <em>kept,</em><br/>mended, handed down.</h2>
+<div class="strip">
+<div class="reveal"><span class="num">01</span><h3>Natural fibres only</h3><p>Wool, linen, cotton and silk. Nothing synthetic against the skin, nothing that pills by February.</p></div>
+<div class="reveal"><span class="num">02</span><h3>Cut to be kept</h3><p>Generous seams, real buttons, linings you can replace. Every piece is made to be altered, not discarded.</p></div>
+<div class="reveal"><span class="num">03</span><h3>Mended, not replaced</h3><p>Loose button, worn cuff, torn pocket — send it back and the atelier repairs it free, for as long as you own it.</p></div>
+</div></div></section>
+
+<footer><div class="wrap foot-top">
+<div><span class="brand">MAISON <span>ARLO</span></span><br/>A small clothing store. Prices in CAD.</div>
+<div>Free shipping over CA$200 · 60-day returns · Repairs for life</div>
+</div><div class="foot-giant" aria-hidden="true">MAISON <b>ARLO</b></div></footer>
 </main>
 
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer" aria-label="Shopping cart" aria-hidden="true">
-  <div class="drawer-head">
-    <h2 id="drawerTitle">Your cart</h2>
-    <button class="close" id="closeCart" aria-label="Close cart">×</button>
-  </div>
-  <div class="drawer-body" id="drawerBody"></div>
-  <div class="drawer-foot" id="drawerFoot"></div>
+<div class="drawer-head"><h2 id="drawerTitle">Your cart</h2><button class="close" id="closeCart" aria-label="Close cart">×</button></div>
+<div class="drawer-body" id="drawerBody"></div><div class="drawer-foot" id="drawerFoot"></div>
 </aside>
 
 <script>
-const money = n => "CA$" + n.toFixed(2).replace(/\.00$/, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const money=n=>"CA$"+n.toFixed(2).replace(/\.00$/,"").replace(/\B(?=(\d{3})+(?!\d))/g,",");
+const PRODUCTS=[
+{id:"arlo-coat",name:"Arlo Wool Coat",cat:"Coats",price:485,bg:"#E7D9C4",img:"/sites/maison-arlo/assets/coat.webp",pos:"62% 18%",desc:"Double-faced Italian wool, hand-finished collar, horn buttons."},
+{id:"maren-trench",name:"Maren Trench",cat:"Coats",price:420,bg:"#EDE3D0",img:"/sites/maison-arlo/assets/trench.webp",pos:"50% 34%",desc:"Bonded cotton gabardine with a belt you can actually tie."},
+{id:"sella-knit",name:"Sella Crew Knit",cat:"Knitwear",price:185,bg:"#EFDDD0",img:"/sites/maison-arlo/assets/knit.webp",pos:"50% 30%",desc:"Undyed lambswool, knitted in one piece. No side seams."},
+{id:"otto-cardigan",name:"Otto Cardigan",cat:"Knitwear",price:210,bg:"#E2E4D6",img:"/sites/maison-arlo/assets/cardigan.webp",pos:"50% 42%",desc:"Heavy moss stitch, corozo buttons, pockets that fit hands."},
+{id:"vera-blazer",name:"Vera Blazer",cat:"Tailoring",price:365,bg:"#DEE0E4",img:"/sites/maison-arlo/assets/blazer.webp",pos:"50% 38%",desc:"Half-canvassed, soft shoulder, cut close but never tight."},
+{id:"noor-trouser",name:"Noor Trouser",cat:"Tailoring",price:195,bg:"#E8DECE",img:"/sites/maison-arlo/assets/trouser.webp",pos:"50% 32%",desc:"High rise, tapered leg, wool twill that holds its crease."},
+{id:"ines-dress",name:"Inès Silk Dress",cat:"Dresses",price:340,bg:"#ECDAD8",img:"/sites/maison-arlo/assets/dress.webp",pos:"50% 22%",desc:"Bias-cut sandwashed silk. Falls like water, packs like a shirt."},
+{id:"clara-skirt",name:"Clara Pleat Skirt",cat:"Dresses",price:175,bg:"#DBE2EA",img:"/sites/maison-arlo/assets/skirt.webp",pos:"50% 42%",desc:"Knife pleats stitched down at the hip, midi length."},
+{id:"hugo-shirt",name:"Hugo Linen Shirt",cat:"Tailoring",price:145,bg:"#EFE8D8",img:"/sites/maison-arlo/assets/shirt.webp",pos:"50% 42%",desc:"European flax linen, mother-of-pearl buttons, pre-washed soft."}];
+const SIZES=["XS","S","M","L","XL"],FREE_OVER=200,SHIPPING=14,TAX=.13;
+let filter="All";const chosenSize={};PRODUCTS.forEach(p=>chosenSize[p.id]="M");
+let cart=[],lastOrder=null;
 
-/* Garment illustrations, drawn as SVG. c = main, d = shade/detail. */
-const art = {
-  coat:(c,d)=>`<path d="M70 30 L52 44 L40 210 L144 210 L132 44 L114 30 Q92 44 70 30Z" fill="${c}"/><path d="M70 30 L92 84 L114 30 L104 26 L92 58 L80 26Z" fill="${d}"/><path d="M92 84 L92 210" stroke="${d}" stroke-width="2.6"/><circle cx="99" cy="110" r="3.4" fill="${d}"/><circle cx="99" cy="136" r="3.4" fill="${d}"/><circle cx="99" cy="162" r="3.4" fill="${d}"/><path d="M46 196 L138 196" stroke="${d}" stroke-width="3"/>`,
-  sweater:(c,d)=>`<path d="M66 42 Q92 58 118 42 L150 66 L138 108 L126 98 L126 196 L58 196 L58 98 L46 108 L34 66Z" fill="${c}"/><path d="M66 42 Q92 58 118 42 L112 34 Q92 46 72 34Z" fill="${d}"/><path d="M58 182 L126 182 M58 190 L126 190" stroke="${d}" stroke-width="3"/><path d="M70 96 L114 96 M70 118 L114 118 M70 140 L114 140" stroke="${d}" stroke-width="2.4" opacity=".55"/>`,
-  blazer:(c,d)=>`<path d="M68 34 L50 46 L42 200 L142 200 L134 46 L116 34 L92 96Z" fill="${c}"/><path d="M92 96 L92 200" stroke="${d}" stroke-width="2.6"/><path d="M68 34 L92 96 L80 34Z M116 34 L92 96 L104 34Z" fill="${d}"/><rect x="56" y="158" width="24" height="5" fill="${d}"/><rect x="104" y="158" width="24" height="5" fill="${d}"/><circle cx="92" cy="128" r="3.4" fill="${d}"/>`,
-  dress:(c,d)=>`<path d="M74 30 Q92 42 110 30 L104 92 Q138 140 146 206 L38 206 Q46 140 80 92Z" fill="${c}"/><path d="M80 92 L104 92 L106 104 L78 104Z" fill="${d}"/><path d="M62 206 Q70 150 82 108 M92 206 L92 108 M122 206 Q114 150 102 108" stroke="${d}" stroke-width="2.4" fill="none" opacity=".6"/>`,
-  trousers:(c,d)=>`<path d="M58 36 L126 36 L134 208 L104 208 L92 92 L80 208 L50 208Z" fill="${c}"/><rect x="58" y="36" width="68" height="14" fill="${d}"/><path d="M92 50 L92 92" stroke="${d}" stroke-width="3"/><path d="M62 62 L78 62 M106 62 L122 62" stroke="${d}" stroke-width="3"/>`,
-  shirt:(c,d)=>`<path d="M70 38 L44 54 L32 104 L56 112 L56 198 L128 198 L128 112 L152 104 L140 54 L114 38 L92 62Z" fill="${c}"/><path d="M70 38 L92 62 L84 36Z M114 38 L92 62 L100 36Z" fill="${d}"/><path d="M92 62 L92 198" stroke="${d}" stroke-width="2.6"/><circle cx="92" cy="92" r="3" fill="${d}"/><circle cx="92" cy="120" r="3" fill="${d}"/><circle cx="92" cy="148" r="3" fill="${d}"/><circle cx="92" cy="176" r="3" fill="${d}"/>`,
-  skirt:(c,d)=>`<path d="M62 44 L122 44 L146 202 L38 202Z" fill="${c}"/><rect x="62" y="44" width="60" height="13" fill="${d}"/><path d="M74 57 L62 202 M92 57 L92 202 M110 57 L122 202" stroke="${d}" stroke-width="2.6" opacity=".65"/>`,
-  cardigan:(c,d)=>`<path d="M68 40 Q92 54 116 40 L148 64 L136 106 L124 96 L124 198 L60 198 L60 96 L48 106 L36 64Z" fill="${c}"/><path d="M92 60 L92 198" stroke="${d}" stroke-width="3"/><circle cx="99" cy="112" r="3" fill="${d}"/><circle cx="100" cy="140" r="3" fill="${d}"/><circle cx="101" cy="168" r="3" fill="${d}"/>`,
-  trench:(c,d)=>`<path d="M70 32 L52 46 L42 208 L142 208 L132 46 L114 32 L92 78Z" fill="${c}"/><path d="M92 78 L92 208" stroke="${d}" stroke-width="2.6"/><path d="M70 32 L92 78 L80 30Z M114 32 L92 78 L104 30Z" fill="${d}"/><rect x="48" y="126" width="88" height="11" fill="${d}"/><rect x="84" y="124" width="16" height="15" fill="none" stroke="${c}" stroke-width="3"/>`
-};
-const svgFor = (p, h) => `<svg viewBox="14 10 156 212" role="img" aria-label="${p.name} illustration">${art[p.art](p.colour, p.shade)}</svg>`;
+/* marquee */
+const words=["WOOL","LINEN","SILK","COTTON","MENDED, NOT REPLACED","NINE PIECES"];
+const seq=words.map(w=>`<span>${w} <b>·</b></span>`).join("");
+document.getElementById("marquee").innerHTML=seq+seq+seq+seq;
 
-const PRODUCTS = [
-  {id:"arlo-coat",   name:"Arlo Wool Coat",     cat:"Coats",     price:485, art:"coat",     colour:"#8A5A3B", shade:"#5E3B24", bg:"#EFE3D2", desc:"Double-faced Italian wool, hand-finished collar, horn buttons."},
-  {id:"maren-trench",name:"Maren Trench",       cat:"Coats",     price:420, art:"trench",   colour:"#C2A878", shade:"#8F7648", bg:"#F0E9DA", desc:"Bonded cotton gabardine with a belt you can actually tie."},
-  {id:"sella-knit",  name:"Sella Crew Knit",    cat:"Knitwear",  price:185, art:"sweater",  colour:"#A8502A", shade:"#7C3A1E", bg:"#F3E2D6", desc:"Undyed lambswool, knitted in one piece. No side seams."},
-  {id:"otto-cardigan",name:"Otto Cardigan",     cat:"Knitwear",  price:210, art:"cardigan", colour:"#5C6650", shade:"#3E4636", bg:"#E6E8DC", desc:"Heavy moss stitch, corozo buttons, pockets that fit hands."},
-  {id:"vera-blazer", name:"Vera Blazer",        cat:"Tailoring", price:365, art:"blazer",   colour:"#2E3138", shade:"#171A1F", bg:"#E2E4E8", desc:"Half-canvassed, soft shoulder, cut close but never tight."},
-  {id:"noor-trouser",name:"Noor Trouser",       cat:"Tailoring", price:195, art:"trousers", colour:"#6B5B49", shade:"#463B2E", bg:"#ECE4D8", desc:"High rise, tapered leg, wool twill that holds its crease."},
-  {id:"ines-dress",  name:"Inès Silk Dress",    cat:"Dresses",   price:340, art:"dress",    colour:"#7A2E35", shade:"#521E24", bg:"#F0DEDC", desc:"Bias-cut sandwashed silk. Falls like water, packs like a shirt."},
-  {id:"clara-skirt", name:"Clara Pleat Skirt",  cat:"Dresses",   price:175, art:"skirt",    colour:"#31435C", shade:"#1E2C3E", bg:"#DFE5EC", desc:"Knife pleats stitched down at the hip, midi length."},
-  {id:"hugo-shirt",  name:"Hugo Linen Shirt",   cat:"Tailoring", price:145, art:"shirt",    colour:"#E8E0CF", shade:"#B4A586", bg:"#F2ECDF", desc:"European flax linen, mother-of-pearl buttons, pre-washed soft."}
-];
-const SIZES = ["XS","S","M","L","XL"];
-const FREE_OVER = 200, SHIPPING = 14, TAX = 0.13;
+/* runway */
+const LOOKS=[
+{id:"arlo-coat",word:"Coat",img:"/sites/maison-arlo/assets/coat.webp",pos:"62% 16%",no:"Look 01 — Coats",note:"Double-faced Italian wool · horn buttons"},
+{id:"sella-knit",word:"Knit",img:"/sites/maison-arlo/assets/knit.webp",pos:"50% 28%",no:"Look 02 — Knitwear",note:"Undyed lambswool · knitted in one piece"},
+{id:"ines-dress",word:"Silk",img:"/sites/maison-arlo/assets/dress.webp",pos:"50% 20%",no:"Look 03 — Dresses",note:"Bias-cut sandwashed silk · falls like water"}];
+const frame=document.getElementById("runwayFrame"),ghost=document.getElementById("runwayGhost"),
+label=document.getElementById("lookLabel"),rail=document.getElementById("runwayRail"),
+lookAdd=document.getElementById("lookAdd");
+frame.innerHTML=LOOKS.map(l=>`<div class="look"><img src="${l.img}" alt="${l.word} look" style="object-position:${l.pos}"/></div>`).join("");
+ghost.innerHTML=LOOKS.map(l=>`<div class="runway-word">${l.word}</div>`).join("");
+rail.innerHTML=`<small id="railCount">01 / 03</small>`+LOOKS.map(()=>`<i><b></b></i>`).join("");
+const lookEls=[...frame.children],wordEls=[...ghost.children],railBars=[...rail.querySelectorAll("b")];
+let activeLook=-1;
+function setLabel(i){
+ if(i===activeLook)return;activeLook=i;const p=PRODUCTS.find(x=>x.id===LOOKS[i].id);
+ label.innerHTML=`<p class="no">${LOOKS[i].no}</p><h3>${p.name} — ${money(p.price)}</h3><p>${LOOKS[i].note}</p>`;
+ label.animate([{opacity:0,transform:"translate(-50%,26px)"},{opacity:1,transform:"translate(-50%,0)"}],{duration:650,easing:"cubic-bezier(.19,1,.22,1)"});
+ document.getElementById("railCount").textContent=`0${i+1} / 03`;
+ lookAdd.textContent=`Add ${p.name.split(" ")[0]} — M · ${money(p.price)}`;
+ document.getElementById("lookSideL").textContent=LOOKS[i].note.split("·")[0].trim();
+ document.getElementById("lookSideR").textContent=p.cat+" — Maison Arlo";
+}
+lookAdd.onclick=()=>{addToCart(LOOKS[activeLook].id,"M");
+ lookAdd.textContent="Added to cart ✓";setTimeout(()=>{const i=activeLook;activeLook=-1;setLabel(i)},1300);};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t;
+let runwayP=0,runwayTarget=0,lastT=performance.now();
+function runwayTick(now){
+ const dt=Math.min(.1,((now||performance.now())-lastT)/1000);lastT=now||performance.now();
+ const sec=document.getElementById("runway"),r=sec.getBoundingClientRect();
+ runwayTarget=clamp(-r.top/(sec.offsetHeight-innerHeight),0,1);
+ runwayP=lerp(runwayP,runwayTarget,1-Math.exp(-dt*5.5));if(Math.abs(runwayP-runwayTarget)<.0004)runwayP=runwayTarget;
+ const seg=runwayP*(LOOKS.length-1);
+ LOOKS.forEach((l,i)=>{
+  const t=seg-i; /* -1..1 around centre */
+  const enter=clamp(1-Math.max(0,-t)/.55,0,1); /* rises in */
+  const leave=clamp(Math.max(0,t)/.55,0,1);
+  const el=lookEls[i];
+  el.style.clipPath=`inset(${(1-enter)*100}% 0 ${leave*0}% 0)`;
+  el.style.opacity=t<-0.98||t>0.98?0:1;
+  el.style.zIndex=i;
+  el.firstElementChild.style.transform=`scale(${1.16-.14*enter+.1*leave}) translateY(${t*-26}px)`;
+  const w=wordEls[i];
+  w.style.transform=`translateX(${t*-38}vw)`;
+  w.style.opacity=clamp(1-Math.abs(t)*1.7,0,1);
+  railBars[i].style.transform=`scaleX(${clamp(seg-i+1,0,1)})`;
+ });
+ setLabel(clamp(Math.round(seg),0,2));
+ /* fabric parallax */
+ const f=document.getElementById("fabric"),fr=f.getBoundingClientRect();
+ if(fr.bottom>0&&fr.top<innerHeight){
+   const fp=(innerHeight-fr.top)/(innerHeight+fr.height);
+   document.getElementById("fabricImg").style.transform=`translateY(${(fp-.5)*-90}px)`;
+ }
+ document.getElementById("header").classList.toggle("scrolled",scrollY>40);
+ requestAnimationFrame(runwayTick);
+}
+requestAnimationFrame(runwayTick);
 
-let filter = "All";
-const chosenSize = {}; PRODUCTS.forEach(p => chosenSize[p.id] = "M");
-let cart = []; // {id, size, qty}
-let lastOrder = null;
-
-const grid = document.getElementById("grid");
-const filtersEl = document.getElementById("filters");
-const cats = ["All", ...new Set(PRODUCTS.map(p => p.cat))];
-filtersEl.innerHTML = cats.map(c =>
-  `<button class="filter${c===filter?" on":""}" data-filter="${c}">${c}</button>`).join("");
-
+/* shop */
+const grid=document.getElementById("grid"),filtersEl=document.getElementById("filters");
+const cats=["All",...new Set(PRODUCTS.map(p=>p.cat))];
+filtersEl.innerHTML=cats.map(c=>`<button class="filter${c===filter?" on":""}" data-filter="${c}">${c}</button>`).join("");
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
 function renderGrid(){
-  const list = PRODUCTS.filter(p => filter === "All" || p.cat === filter);
-  document.getElementById("empty").style.display = list.length ? "none" : "block";
-  grid.innerHTML = list.map(p => `
-    <article class="card">
-      <div class="card-art" style="background:${p.bg}">${svgFor(p)}</div>
-      <div class="card-body">
-        <div>
-          <div class="card-top"><h3>${p.name}</h3><span class="price">${money(p.price)}</span></div>
-          <span class="cat">${p.cat}</span>
-        </div>
-        <p class="desc">${p.desc}</p>
-        <div class="sizes" role="group" aria-label="Size for ${p.name}">
-          <span>Size</span>
-          ${SIZES.map(s => `<button class="size${chosenSize[p.id]===s?" on":""}" data-size="${s}" data-id="${p.id}" aria-pressed="${chosenSize[p.id]===s}">${s}</button>`).join("")}
-        </div>
-        <button class="add" data-add="${p.id}">Add to cart — ${chosenSize[p.id]}</button>
-      </div>
-    </article>`).join("");
+ const list=PRODUCTS.filter(p=>filter==="All"||p.cat===filter);
+ document.getElementById("empty").style.display=list.length?"none":"block";
+ grid.innerHTML=list.map(p=>{const idx=PRODUCTS.indexOf(p)+1;return `
+ <article class="card">
+  <div class="card-art" style="background:${p.bg}">
+   <span class="card-idx">N°${String(idx).padStart(2,"0")}</span><span class="card-cat">${p.cat}</span>
+   <img src="${p.img}" alt="${p.name}" style="object-position:${p.pos}" loading="lazy"/>
+  </div>
+  <div class="card-body">
+   <div class="card-top"><h3>${p.name}</h3><span class="price">${money(p.price)}</span></div>
+   <p class="desc">${p.desc}</p>
+   <div class="sizes" role="group" aria-label="Size for ${p.name}"><span>Size</span>
+   ${SIZES.map(s=>`<button class="size${chosenSize[p.id]===s?" on":""}" data-size="${s}" data-id="${p.id}" aria-pressed="${chosenSize[p.id]===s}">${s}</button>`).join("")}</div>
+   <button class="add" data-add="${p.id}">Add to cart — ${chosenSize[p.id]}</button>
+  </div></article>`}).join("");
+ grid.querySelectorAll(".card").forEach((c,i)=>{c.style.transitionDelay=(i%3)*90+"ms";io.observe(c)});
 }
-
 function totals(){
-  const subtotal = cart.reduce((sum, i) => sum + PRODUCTS.find(p=>p.id===i.id).price * i.qty, 0);
-  const shipping = subtotal === 0 || subtotal >= FREE_OVER ? 0 : SHIPPING;
-  const tax = (subtotal + shipping) * TAX;
-  return { subtotal, shipping, tax, total: subtotal + shipping + tax,
-           count: cart.reduce((n,i)=>n+i.qty,0) };
+ const subtotal=cart.reduce((s,i)=>s+PRODUCTS.find(p=>p.id===i.id).price*i.qty,0);
+ const shipping=subtotal===0||subtotal>=FREE_OVER?0:SHIPPING;
+ const tax=(subtotal+shipping)*TAX;
+ return{subtotal,shipping,tax,total:subtotal+shipping+tax,count:cart.reduce((n,i)=>n+i.qty,0)};
 }
-
-const drawer = document.getElementById("drawer"), overlay = document.getElementById("overlay");
-const drawerBody = document.getElementById("drawerBody"), drawerFoot = document.getElementById("drawerFoot");
-
+const drawer=document.getElementById("drawer"),overlay=document.getElementById("overlay"),
+drawerBody=document.getElementById("drawerBody"),drawerFoot=document.getElementById("drawerFoot");
+function addToCart(id,size){
+ const line=cart.find(i=>i.id===id&&i.size===size);
+ if(line)line.qty++;else cart.push({id,size,qty:1});
+ lastOrder=null;renderCart();
+ const cc=document.getElementById("cartCount");cc.classList.remove("pulse");void cc.offsetWidth;cc.classList.add("pulse");
+}
 function renderCart(){
-  const t = totals();
-  document.getElementById("cartCount").textContent = t.count;
-  document.getElementById("drawerTitle").textContent = lastOrder ? "Order confirmed" : "Your cart";
-  if (lastOrder){
-    drawerBody.innerHTML = `
-      <div class="confirm">
-        <div class="seal">✓</div>
-        <h3>Merci. It is yours.</h3>
-        <p>Your pieces are being prepared at the atelier.<br />A receipt is on its way to your inbox.</p>
-        <span class="order">Order ${lastOrder.number}</span>
-        <div class="sum">
-          ${lastOrder.items.map(i=>`<div><span>${i.name} · ${i.size} × ${i.qty}</span><span>${money(i.price*i.qty)}</span></div>`).join("")}
-          <div><span>Shipping</span><span>${lastOrder.shipping===0?"Free":money(lastOrder.shipping)}</span></div>
-          <div><span>HST (13%)</span><span>${money(lastOrder.tax)}</span></div>
-          <div class="grand"><span>Paid</span><span>${money(lastOrder.total)}</span></div>
-        </div>
-      </div>`;
-    drawerFoot.innerHTML = `<button class="checkout" id="continueBtn">Continue shopping</button>`;
-    document.getElementById("continueBtn").onclick = () => { lastOrder = null; closeDrawer(); renderCart(); };
-    return;
-  }
-  if (!cart.length){
-    drawerBody.innerHTML = `<div class="cart-empty"><p class="big">Your cart is empty.</p>
-      <p>Good clothes take a minute to choose.<br />Start with the coat.</p></div>`;
-    drawerFoot.innerHTML = `<button class="checkout" disabled>Checkout</button>`;
-    return;
-  }
-  drawerBody.innerHTML = cart.map((i, idx) => {
-    const p = PRODUCTS.find(x => x.id === i.id);
-    return `<div class="line-item">
-      <div class="thumb" style="background:${p.bg}">${svgFor(p)}</div>
-      <div>
-        <h4>${p.name}</h4>
-        <p class="meta">Size ${i.size} · ${money(p.price)} each</p>
-        <span class="qty">
-          <button data-qty="-1" data-idx="${idx}" aria-label="One fewer ${p.name}">−</button>
-          <b>${i.qty}</b>
-          <button data-qty="1" data-idx="${idx}" aria-label="One more ${p.name}">+</button>
-        </span>
-        <button class="remove" data-remove="${idx}">Remove</button>
-      </div>
-      <span class="line-total">${money(p.price*i.qty)}</span>
-    </div>`;
-  }).join("");
-  const away = FREE_OVER - t.subtotal;
-  drawerFoot.innerHTML = `
-    ${away > 0 ? `<p class="free-note">Add ${money(away)} more for free shipping.</p>` : `<p class="free-note">Shipping is free on this order.</p>`}
-    <div class="totals">
-      <div><span>Subtotal</span><span>${money(t.subtotal)}</span></div>
-      <div><span>Shipping</span><span>${t.shipping===0?"Free":money(t.shipping)}</span></div>
-      <div><span>HST (13%)</span><span>${money(t.tax)}</span></div>
-      <div class="grand"><span>Total (CAD)</span><span>${money(t.total)}</span></div>
-    </div>
-    <button class="checkout" id="checkoutBtn">Checkout — ${money(t.total)}</button>`;
-  document.getElementById("checkoutBtn").onclick = checkout;
+ const t=totals();
+ document.getElementById("cartCount").textContent=t.count;
+ document.getElementById("drawerTitle").textContent=lastOrder?"Order confirmed":"Your cart";
+ if(lastOrder){
+  drawerBody.innerHTML=`<div class="confirm">
+   <div class="seal"><svg width="30" height="24" viewBox="0 0 30 24" fill="none"><path d="M2 13l8 8L28 2" stroke="currentColor" stroke-width="2.4"/></svg></div>
+   <h3>Merci. It is yours.</h3>
+   <p>Your pieces are being prepared at the atelier.<br/>A receipt is on its way to your inbox.</p>
+   <span class="order">Order ${lastOrder.number}</span>
+   <div class="sum">
+   ${lastOrder.items.map(i=>`<div><span>${i.name} · ${i.size} × ${i.qty}</span><span>${money(i.price*i.qty)}</span></div>`).join("")}
+   <div><span>Shipping</span><span>${lastOrder.shipping===0?"Free":money(lastOrder.shipping)}</span></div>
+   <div><span>HST (13%)</span><span>${money(lastOrder.tax)}</span></div>
+   <div class="grand"><span>Paid</span><span>${money(lastOrder.total)}</span></div></div></div>`;
+  drawerFoot.innerHTML=`<button class="checkout" id="continueBtn">Continue shopping</button>`;
+  document.getElementById("continueBtn").onclick=()=>{lastOrder=null;closeDrawer();renderCart()};
+  return;
+ }
+ if(!cart.length){
+  drawerBody.innerHTML=`<div class="cart-empty"><p class="big">Your cart is empty.</p><p>Good clothes take a minute to choose.<br/>Start with the coat.</p></div>`;
+  drawerFoot.innerHTML=`<button class="checkout" disabled>Checkout</button>`;return;
+ }
+ drawerBody.innerHTML=cart.map((i,idx)=>{const p=PRODUCTS.find(x=>x.id===i.id);return `
+ <div class="line-item">
+  <div class="thumb" style="background:${p.bg}"><img src="${p.img}" alt="" style="object-position:${p.pos}"/></div>
+  <div><h4>${p.name}</h4><p class="meta">Size ${i.size} · ${money(p.price)} each</p>
+  <span class="qty"><button data-qty="-1" data-idx="${idx}" aria-label="One fewer ${p.name}">−</button><b>${i.qty}</b><button data-qty="1" data-idx="${idx}" aria-label="One more ${p.name}">+</button></span>
+  <button class="remove" data-remove="${idx}">Remove</button></div>
+  <span class="line-total">${money(p.price*i.qty)}</span></div>`}).join("");
+ const away=FREE_OVER-t.subtotal;
+ drawerFoot.innerHTML=`
+  ${away>0?`<p class="free-note">Add ${money(away)} more for free shipping.</p>`:`<p class="free-note">Shipping is free on this order.</p>`}
+  <div class="shipbar"><i style="width:${clamp(t.subtotal/FREE_OVER*100,0,100)}%"></i></div>
+  <div class="totals">
+   <div><span>Subtotal</span><span>${money(t.subtotal)}</span></div>
+   <div><span>Shipping</span><span>${t.shipping===0?"Free":money(t.shipping)}</span></div>
+   <div><span>HST (13%)</span><span>${money(t.tax)}</span></div>
+   <div class="grand"><span>Total (CAD)</span><span>${money(t.total)}</span></div></div>
+  <button class="checkout" id="checkoutBtn">Checkout — ${money(t.total)}</button>`;
+ document.getElementById("checkoutBtn").onclick=checkout;
 }
-
 function checkout(){
-  const t = totals();
-  if (!cart.length) return;
-  lastOrder = {
-    number: "MA-" + Math.floor(1000 + Math.random()*9000),
-    items: cart.map(i => { const p = PRODUCTS.find(x=>x.id===i.id);
-      return { name:p.name, size:i.size, qty:i.qty, price:p.price }; }),
-    shipping: t.shipping, tax: t.tax, total: t.total
-  };
-  cart = [];
-  renderCart();
+ const t=totals();if(!cart.length)return;
+ lastOrder={number:"MA-"+Math.floor(1000+Math.random()*9000),
+  items:cart.map(i=>{const p=PRODUCTS.find(x=>x.id===i.id);return{name:p.name,size:i.size,qty:i.qty,price:p.price}}),
+  shipping:t.shipping,tax:t.tax,total:t.total};
+ cart=[];renderCart();
 }
-
-function openDrawer(){ drawer.classList.add("open"); overlay.classList.add("open");
-  drawer.setAttribute("aria-hidden","false"); }
-function closeDrawer(){ drawer.classList.remove("open"); overlay.classList.remove("open");
-  drawer.setAttribute("aria-hidden","true"); }
-document.getElementById("openCart").onclick = () => { renderCart(); openDrawer(); };
-document.getElementById("closeCart").onclick = closeDrawer;
-overlay.onclick = closeDrawer;
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
-
-filtersEl.addEventListener("click", e => {
-  const b = e.target.closest("[data-filter]"); if (!b) return;
-  filter = b.dataset.filter;
-  filtersEl.querySelectorAll(".filter").forEach(f => f.classList.toggle("on", f.dataset.filter === filter));
-  renderGrid();
+function openDrawer(){drawer.classList.add("open");overlay.classList.add("open");drawer.setAttribute("aria-hidden","false")}
+function closeDrawer(){drawer.classList.remove("open");overlay.classList.remove("open");drawer.setAttribute("aria-hidden","true")}
+document.getElementById("openCart").onclick=()=>{renderCart();openDrawer()};
+document.getElementById("closeCart").onclick=closeDrawer;
+overlay.onclick=closeDrawer;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
+function setFilter(f){filter=f;filtersEl.querySelectorAll(".filter").forEach(x=>x.classList.toggle("on",x.dataset.filter===filter));renderGrid()}
+filtersEl.addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(b)setFilter(b.dataset.filter)});
+document.querySelectorAll("[data-jump]").forEach(a=>a.addEventListener("click",()=>setFilter(a.dataset.jump)));
+grid.addEventListener("click",e=>{
+ const sb=e.target.closest("[data-size]");
+ if(sb){chosenSize[sb.dataset.id]=sb.dataset.size;renderGrid();
+  grid.querySelectorAll(".card").forEach(c=>c.classList.add("in"));return}
+ const ab=e.target.closest("[data-add]");
+ if(ab){addToCart(ab.dataset.add,chosenSize[ab.dataset.add]);
+  ab.textContent="Added ✓";ab.classList.add("added");
+  setTimeout(()=>{ab.textContent=`Add to cart — ${chosenSize[ab.dataset.add]}`;ab.classList.remove("added")},1200)}
 });
-document.querySelectorAll("[data-jump]").forEach(a => a.addEventListener("click", () => {
-  filter = a.dataset.jump;
-  filtersEl.querySelectorAll(".filter").forEach(f => f.classList.toggle("on", f.dataset.filter === filter));
-  renderGrid();
-}));
-
-grid.addEventListener("click", e => {
-  const sizeBtn = e.target.closest("[data-size]");
-  if (sizeBtn){
-    chosenSize[sizeBtn.dataset.id] = sizeBtn.dataset.size;
-    renderGrid(); return;
-  }
-  const addBtn = e.target.closest("[data-add]");
-  if (addBtn){
-    const id = addBtn.dataset.add, size = chosenSize[id];
-    const line = cart.find(i => i.id === id && i.size === size);
-    if (line) line.qty++; else cart.push({ id, size, qty: 1 });
-    lastOrder = null;
-    renderCart();
-    addBtn.textContent = "Added ✓";
-    addBtn.classList.add("added");
-    setTimeout(() => { addBtn.textContent = `Add to cart — ${chosenSize[id]}`; addBtn.classList.remove("added"); }, 1200);
-  }
+drawerBody.addEventListener("click",e=>{
+ const q=e.target.closest("[data-qty]");
+ if(q){const i=cart[+q.dataset.idx];i.qty+=+q.dataset.qty;if(i.qty<1)cart.splice(+q.dataset.idx,1);renderCart();return}
+ const r=e.target.closest("[data-remove]");
+ if(r){cart.splice(+r.dataset.remove,1);renderCart()}
 });
-
-drawerBody.addEventListener("click", e => {
-  const q = e.target.closest("[data-qty]");
-  if (q){
-    const i = cart[+q.dataset.idx];
-    i.qty += +q.dataset.qty;
-    if (i.qty < 1) cart.splice(+q.dataset.idx, 1);
-    renderCart(); return;
-  }
-  const r = e.target.closest("[data-remove]");
-  if (r){ cart.splice(+r.dataset.remove, 1); renderCart(); }
-});
-
-document.getElementById("heroArt").innerHTML = svgFor(PRODUCTS[0]);
-renderGrid();
-renderCart();
-</script>
-</body>
-</html>
+renderGrid();renderCart();
+</script></body></html>

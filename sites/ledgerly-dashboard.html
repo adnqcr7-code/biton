@@ -1,340 +1,480 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Your money, in focus. Small-business finance at a glance. A real, working finance reference on BITON — open it and click through.">
-<title>Ledgerly — Small-business finance dashboard</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Ledgerly — small-business finance at a glance. Rivera Bakery sample dashboard.">
+<title>Ledgerly — Rivera Bakery, October</title>
 <style>
-  :root {
-    --bg: #EEF4F2;
-    --surface: #FFFFFF;
-    --text: #0F1E2E;
-    --muted: #475569;
-    --border: #D3DEE6;
-    --primary: #0F766E;
-    --ink-soft: #DCEBE5;
-    --radius: 14px;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-    font-size: 16px;
-    line-height: 1.5;
-    overflow-x: hidden;
-  }
-  a { color: var(--primary); }
-  .layout {
-    display: grid;
-    grid-template-columns: 248px minmax(0, 1fr);
-    min-height: 100vh;
-  }
-  /* Sidebar nav */
-  .sidebar {
-    background: var(--surface);
-    border-right: 1px solid var(--border);
-    padding: 24px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 32px;
-    position: sticky;
-    top: 0;
-    height: 100vh;
-  }
-  .logo { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
-  .logo span { color: var(--muted); font-size: 14px; font-weight: 600; display: block; }
-  .nav { display: flex; flex-direction: column; gap: 8px; }
-  .nav a {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 8px 16px;
-    border-radius: var(--radius);
-    color: var(--text);
-    text-decoration: none;
-    font-weight: 600;
-    transition: transform 250ms ease, opacity 250ms ease;
-  }
-  .nav a:hover { transform: translateX(4px); opacity: 0.9; }
-  .nav a[aria-current="page"] { background: var(--bg); border: 1px solid var(--border); }
-  .sidebar-footer { margin-top: auto; }
-  .sidebar-footer a {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 8px 16px;
-    border-radius: var(--radius);
-    color: var(--muted);
-    text-decoration: none;
-    font-weight: 600;
-    transition: transform 250ms ease, opacity 250ms ease;
-  }
-  .sidebar-footer a:hover { transform: translateX(4px); opacity: 0.9; }
-  /* Main */
-  main { padding: 32px; background:linear-gradient(135deg,rgba(220,235,229,.32),transparent 28%); max-width: 1120px; width: 100%; margin: 0 auto; }
-  section { margin-bottom: 64px; }
-  section:last-of-type { margin-bottom: 32px; }
-  .topbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 32px;
-  }
-  h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.02em; }
-  h2 { font-size: 24px; margin: 0 0 8px; letter-spacing: -0.01em; }
-  p { color: var(--muted); margin: 0 0 16px; max-width: 64ch; }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    min-width: 44px;
-    padding: 8px 24px;
-    border: 0;
-    border-radius: var(--radius);
-    background: var(--primary);
-    color: var(--surface);
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 250ms ease, opacity 250ms ease;
-  }
-  .btn:hover { transform: translateY(-2px); opacity: 0.92; }
-  :focus-visible{outline:3px solid #F2B84B;outline-offset:3px}
-  .btn-secondary {
-    background: var(--surface);
-    color: var(--text);
-    border: 1px solid var(--border);
-  }
-  .proof-rail{display:grid;grid-template-columns:1.2fr .8fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:38px}.proof-rail article{background:var(--surface);padding:18px 20px}.proof-rail strong{display:block;font-size:20px;letter-spacing:-.03em}.proof-rail span{display:block;color:var(--muted);font-size:13px;margin-top:4px}.export-status{min-height:20px;color:var(--primary);font-size:13px;margin:10px 0 0}
-  /* Stats cards */
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-  }
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px;
-    transition: transform 250ms ease, opacity 250ms ease;
-  }
-  .card:hover { transform: translateY(-2px); opacity: 1; }
-  .card .label { color: var(--muted); font-size: 14px; font-weight: 600; margin: 0 0 8px; }
-  .card .value { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 28px; font-weight: 700; margin: 0 0 8px; }
-  .card .delta { color: var(--muted); font-size: 14px; margin: 0; }
-  /* Chart area */
-  .chart-wrap {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px;
-  }
-  .chart-wrap svg { width: 100%; height: auto; display: block; }
-  .chart-legend { display: flex; gap: 24px; flex-wrap: wrap; color: var(--muted); font-size: 14px; margin: 0 0 16px; }
-  .chart-legend span::before { content: "● "; color: var(--primary); }
-  .chart-legend span:nth-child(2)::before { color: var(--muted); }
-  /* Transactions table */
-  .table-wrap {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow-x: auto;
-  }
-  table { width: 100%; border-collapse: collapse; min-width: 560px; }
-  th, td { text-align: left; padding: 16px; border-bottom: 1px solid var(--border); }
-  th { color: var(--muted); font-size: 14px; }
-  td { font-size: 15px; }
-  tr:last-child td { border-bottom: 0; }
-  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    min-height: 32px;
-    padding: 4px 8px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    color: var(--muted);
-    font-size: 14px;
-  }
-  footer {
-    border-top: 1px solid var(--border);
-    padding: 24px 0 8px;
-    color: var(--muted);
-    font-size: 14px;
-  }
-  /* Responsive: single column at phone width, sidebar collapses */
-  @media (max-width: 640px) {
-    .proof-rail{grid-template-columns:1fr}.proof-rail article{padding:14px 16px}
-    .layout { grid-template-columns: minmax(0, 1fr); }
-    .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border); padding: 16px; gap: 16px; }
-    .nav { flex-direction: row; flex-wrap: wrap; }
-    .nav a { flex: 1 1 auto; justify-content: center; }
-    .sidebar-footer { margin-top: 0; }
-    main { padding: 24px 16px; }
-    section { margin-bottom: 64px; }
-    .stats { grid-template-columns: minmax(0, 1fr); }
-    h1 { font-size: 28px; }
-    table { min-width: 0; }
-    th, td { padding: 8px; }
-  }
-</style>
-</head>
+:root{--bg:#080d0c;--panel:#101716;--panel2:#151e1c;--line:#24302d;--ink:#edf3f0;--mut:#93a39d;--loud:#2ee6a8;--loud-dim:#123c30;--amber:#f2b84b;--red:#ff7a6b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+::selection{background:var(--loud);color:#06231a}
+a{color:inherit}.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.serif{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400}
+/* grain + glow */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;gap:34px;padding:20px 42px;background:linear-gradient(180deg,rgba(8,13,12,.94),rgba(8,13,12,.55) 70%,rgba(8,13,12,0));backdrop-filter:blur(6px)}
+.logo{font-size:21px;font-weight:800;letter-spacing:-.03em;display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo svg{display:block}.logo small{color:var(--mut);font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-left:2px}
+nav .links{display:flex;gap:28px;margin-left:auto}nav .links a{color:var(--mut);text-decoration:none;font-size:14px;font-weight:600;transition:color .2s}nav .links a:hover{color:var(--ink)}
+.sample{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--loud);border:1px solid var(--loud-dim);background:rgba(46,230,168,.07);padding:6px 11px;border-radius:99px;font-weight:700}
+/* ---------- STORY ---------- */
+#story{height:460vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;grid-template-columns:minmax(380px,42%) 1fr;align-items:center;padding:84px 42px 26px;gap:20px}
+.stage::before{content:"";position:absolute;width:900px;height:900px;right:-260px;top:-320px;border-radius:50%;background:radial-gradient(circle,rgba(46,230,168,.16),transparent 62%);pointer-events:none}
+.stage::after{content:"OCT";position:absolute;left:-30px;bottom:-150px;font-size:320px;font-weight:900;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px rgba(237,243,240,.05);pointer-events:none;line-height:1}
+.chapters{position:relative;height:560px;z-index:2}
+.chapter{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0;pointer-events:none;will-change:transform,opacity}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--loud);font-weight:800;display:flex;align-items:center;gap:12px;margin:0 0 22px}
+.kicker::before{content:"";width:34px;height:1px;background:var(--loud)}
+.chapter h1,.chapter h2{font-size:clamp(52px,5.4vw,88px);line-height:.98;letter-spacing:-.045em;margin:0;font-weight:850}
+.chapter h1 .serif,.chapter h2 .serif{color:var(--loud);letter-spacing:-.02em}
+.chapter p{color:var(--mut);font-size:18px;line-height:1.55;max-width:42ch;margin:24px 0 0}
+.bigstat{margin-top:34px;display:flex;align-items:baseline;gap:16px}
+.bigstat b{font-size:54px;letter-spacing:-.04em;font-weight:850;font-family:Inter,system-ui,sans-serif}
+.bigstat span{color:var(--mut);font-size:14px;max-width:18ch;line-height:1.4}
+.scrollhint{position:absolute;left:42px;bottom:34px;color:var(--mut);font-size:12px;letter-spacing:.2em;text-transform:uppercase;display:flex;align-items:center;gap:12px;z-index:3}
+.scrollhint i{display:block;width:1px;height:44px;background:linear-gradient(var(--loud),transparent);animation:drip 1.8s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}55%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+/* dashboard panel */
+.scene{perspective:1600px;z-index:2;display:flex;justify-content:center}
+.panel{width:min(880px,100%);padding-top:22px;background:linear-gradient(160deg,#16201d,#0d1412 60%);border:1px solid #2b3a36;border-radius:24px;padding:22px 30px 18px;box-shadow:0 60px 120px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.02) inset,0 24px 70px rgba(46,230,168,.07);will-change:transform}
+.p-head{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.avatar{width:42px;height:42px;border-radius:12px;background:var(--loud);color:#06231a;display:grid;place-items:center;font-weight:900;font-size:17px}
+.p-head b{font-size:17px;letter-spacing:-.01em;display:block}.p-head span{color:var(--mut);font-size:13px}
+.p-head .right{margin-left:auto;text-align:right}.p-head .right b{color:var(--loud)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 4px}
+.kpi{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:16px;padding:13px 16px 11px;transition:border-color .3s,background .3s}
+.kpi.hot{border-color:rgba(46,230,168,.55);background:rgba(46,230,168,.06)}
+.kpi label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:700;display:block}
+.kpi b{font-size:27px;letter-spacing:-.03em;font-family:Inter,system-ui,sans-serif;font-weight:850;display:block;margin:7px 0 3px}
+.kpi span{font-size:12.5px;color:var(--mut)}.kpi span.up{color:var(--loud)}
+.chartbox{position:relative;margin-top:8px}
+.chartbox canvas{width:100%;height:228px;display:block}
+.legend{display:flex;gap:22px;font-size:12.5px;color:var(--mut);padding:2px 2px 0}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}
+.ledger{margin-top:14px;border-top:1px solid var(--line)}
+.lrow{display:grid;grid-template-columns:64px 1fr auto auto;gap:16px;align-items:center;padding:8.5px 4px;border-bottom:1px solid rgba(36,48,45,.6);font-size:14.5px;opacity:0;transform:translateY(14px)}
+.lrow:last-child{border-bottom:0}.lrow time{color:var(--mut);font-size:13px}
+.tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:4px 10px}
+.pos{color:var(--loud)}.neg{color:#c8d4cf}
+.p-foot{display:flex;align-items:center;gap:14px;margin-top:13px}
+.invoice{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:9px 16px 9px 10px;transition:border-color .3s,color .3s}
+.invoice.hot{border-color:var(--amber);color:var(--ink)}
+.invoice .dot{width:26px;height:26px;border-radius:50%;background:rgba(242,184,75,.14);color:var(--amber);display:grid;place-items:center;font-weight:800;font-size:13px}
+.btn{margin-left:auto;background:var(--loud);color:#06231a;border:0;font:inherit;font-weight:800;font-size:15px;padding:14px 24px;border-radius:14px;cursor:pointer;display:inline-flex;gap:9px;align-items:center;transition:transform .18s,box-shadow .18s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(46,230,168,.28)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);margin-left:0}.btn.ghost:hover{box-shadow:none;border-color:var(--loud)}
+/* progress rail */
+.rail{position:absolute;right:26px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:14px}
+.rail .track{width:2px;height:180px;background:var(--line);border-radius:2px;overflow:hidden}.rail .fill{width:100%;background:var(--loud);height:0%}
+.rail span{writing-mode:vertical-rl;font-size:11px;letter-spacing:.24em;color:var(--mut);text-transform:uppercase}
+/* ---------- WORKBENCH ---------- */
+#work{padding:130px 42px 40px;max-width:1460px;margin:0 auto}
+#work h2{font-size:clamp(40px,4vw,64px);letter-spacing:-.04em;margin:0;line-height:1}
+#work h2 .serif{color:var(--loud)}
+#work .sub{color:var(--mut);font-size:17px;margin:16px 0 40px}
+.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:28px;flex-wrap:wrap}
+.tab{background:none;border:0;color:var(--mut);font:inherit;font-weight:700;font-size:16px;padding:14px 20px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .2s}
+.tab:hover{color:var(--ink)}.tab[aria-selected="true"]{color:var(--loud);border-color:var(--loud)}
+.view{display:none}.view.on{display:block;animation:vin .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes vin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:1.65fr 1fr;gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px}
+.card h3{margin:0 0 4px;font-size:19px;letter-spacing:-.01em}.card .hint{color:var(--mut);font-size:14px;margin:0 0 18px}
+#hoverChart{width:100%;height:320px;display:block;cursor:crosshair}
+.readout{display:flex;gap:30px;margin-top:14px;border-top:1px solid var(--line);padding-top:16px}
+.readout div b{font-size:22px;display:block;letter-spacing:-.02em;font-family:Inter,system-ui,sans-serif;font-weight:850}.readout div span{color:var(--mut);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.donutwrap{display:flex;align-items:center;gap:24px}#donut{width:190px;height:190px;flex:none}
+.dlegend{font-size:14.5px;display:grid;gap:12px}.dlegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:9px}
+.dlegend span{color:var(--mut);margin-left:6px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.chip{background:var(--panel);border:1px solid var(--line);color:var(--mut);font:inherit;font-weight:700;font-size:14px;padding:10px 18px;border-radius:99px;cursor:pointer;transition:all .2s}
+.chip:hover{color:var(--ink)}.chip.on{background:var(--loud);color:#06231a;border-color:var(--loud)}
+.search{margin-left:auto;background:var(--panel);border:1px solid var(--line);border-radius:99px;color:var(--ink);font:inherit;font-size:14.5px;padding:11px 20px;width:270px;outline:none}
+.search:focus{border-color:var(--loud)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;color:var(--mut);font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:14px 16px;border-bottom:1px solid var(--line)}
+td{padding:17px 16px;border-bottom:1px solid rgba(36,48,45,.6);font-size:15.5px}
+tbody tr{transition:background .15s}tbody tr:hover{background:rgba(46,230,168,.04)}
+td.amt,th.amt{text-align:right}
+.totals{display:flex;gap:44px;padding:20px 16px 4px;flex-wrap:wrap}
+.totals div b{font-size:26px;display:block;letter-spacing:-.02em;font-family:Inter,system-ui,sans-serif;font-weight:850}.totals div span{color:var(--mut);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.empty{color:var(--mut);padding:34px 16px;text-align:center}
+.catbar{display:grid;grid-template-columns:130px 1fr 110px;gap:18px;align-items:center;padding:15px 0;border-bottom:1px solid rgba(36,48,45,.6);font-size:15px}
+.catbar .bar{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden}.catbar .bar i{display:block;height:100%;border-radius:99px;background:var(--loud);width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.catbar .bar i.out{background:#5b6f68}
+.status{color:var(--loud);font-size:14px;min-height:20px;margin:14px 0 0}
+footer{border-top:1px solid var(--line);margin:90px 42px 0;padding:34px 0 46px;color:var(--mut);font-size:14px;display:flex;gap:20px;flex-wrap:wrap}
+footer b{color:var(--ink)}
+:focus-visible{outline:2px solid var(--loud);outline-offset:3px}
+@media(max-width:980px){
+ nav{padding:16px 20px;gap:12px}nav .links{display:none}.logo small{display:none}
+ .sample{margin-left:auto;white-space:nowrap;font-size:10px;padding:5px 9px}
+ .ledger{display:none}.kpi b{font-size:22px}.chartbox canvas{height:160px}
+ .chapters{height:272px}.bigstat{margin-top:18px}.chapter p{margin-top:14px}
+ .stage{grid-template-columns:1fr;padding:92px 20px 30px;align-content:start;gap:8px}
+ .chapters{height:300px}.chapter h1,.chapter h2{font-size:44px}.chapter p{font-size:16px}.bigstat b{font-size:38px}
+ .panel{padding:18px}.kpis{grid-template-columns:1fr 1fr}.chartbox canvas{height:210px}
+ .lrow{grid-template-columns:52px 1fr auto}.lrow .tag{display:none}
+ .rail{display:none}.scrollhint{display:none}
+ #work{padding:80px 20px 20px}.grid{grid-template-columns:1fr}.search{margin-left:0;width:100%}
+ footer{margin:60px 20px 0}.stage::after{font-size:170px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
 <body>
-<div class="layout">
-  <aside class="sidebar" aria-label="Main navigation">
-    <p class="logo">Ledgerly<span>Small-business finance</span></p>
-    <nav class="nav" aria-label="Dashboard sections">
-      <a href="#overview" aria-current="page">Overview</a>
-      <a href="#transactions">Transactions</a>
-      <a href="#reports">Reports</a>
-    </nav>
-    <div class="sidebar-footer">
-      <a href="#settings">Settings</a>
+<nav>
+ <a class="logo" href="#story"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect width="26" height="26" rx="7" fill="#2ee6a8"/><path d="M7 18V8m6 10V5m6 13v-7" stroke="#06231a" stroke-width="2.6" stroke-linecap="round"/></svg>Ledgerly<small>Finance</small></a>
+ <div class="links"><a href="#story">October</a><a href="#work">Dashboard</a><a href="#work" data-goto="transactions">Transactions</a><a href="#work" data-goto="reports">Reports</a></div>
+ <span class="sample">Sample data</span>
+</nav>
+
+<section id="story" aria-label="Rivera Bakery October story">
+ <div class="stage">
+  <div class="chapters">
+   <article class="chapter" data-ch="0">
+     <p class="kicker">Rivera Bakery · October close</p>
+     <h1>The month,<br><span class="serif">in focus.</span></h1>
+     <p>What came in, what went out, what is still owed — one scroll, no spreadsheet.</p>
+     <div class="bigstat"><b class="mono" id="heroNet">$0</b><span>kept in October, after every expense</span></div>
+   </article>
+   <article class="chapter" data-ch="1">
+     <p class="kicker">01 · Cash flow</p>
+     <h2>Six months<br><span class="serif">climbing.</span></h2>
+     <p>Revenue beat expenses every single month. October opened the widest gap yet.</p>
+     <div class="bigstat"><b class="mono">+12%</b><span>revenue vs September — expenses down 4%</span></div>
+   </article>
+   <article class="chapter" data-ch="2">
+     <p class="kicker">02 · The ledger</p>
+     <h2>Every dollar,<br><span class="serif">accounted.</span></h2>
+     <p>A catering invoice, the market stall, flour, rent. Five moves that made the month.</p>
+     <div class="bigstat"><b class="mono">+$1,993.50</b><span>net across these five transactions</span></div>
+   </article>
+   <article class="chapter" data-ch="3">
+     <p class="kicker">03 · Still owed</p>
+     <h2>Three invoices<br><span class="serif">to chase.</span></h2>
+     <p>$2,340 is still out there. Export the month, send the reminders, close the book.</p>
+     <div class="bigstat"><b class="mono">$2,340</b><span>outstanding across 3 invoices</span></div>
+   </article>
+  </div>
+
+  <div class="scene"><div class="panel" id="panel">
+    <div class="p-head">
+      <div class="avatar">R</div>
+      <div><b>Rivera Bakery</b><span>October · sample figures</span></div>
+      <div class="right"><b class="mono" id="headNet">$0</b><span>net this month</span></div>
     </div>
-  </aside>
-
-  <main>
-    <div class="topbar">
-      <div>
-        <h1>Rivera Bakery — finance at a glance</h1>
-        <p>Your money at a glance — what came in, what went out, and what is still owed.</p>
-      </div>
-      <div><button class="btn" type="button" id="exportBtn">Export report</button><div class="export-status" id="exportStatus" role="status" aria-live="polite"></div></div>
+    <div class="kpis">
+      <div class="kpi" data-kpi="0"><label>Revenue</label><b class="mono" data-count="18420">$0</b><span class="up">↑ 12% vs Sep</span></div>
+      <div class="kpi" data-kpi="1"><label>Expenses</label><b class="mono" data-count="9860">$0</b><span>↓ 4% vs Sep</span></div>
+      <div class="kpi" data-kpi="2"><label>Net</label><b class="mono" data-count="8560">$0</b><span>healthy margin</span></div>
+      <div class="kpi" data-kpi="3"><label>Owed to you</label><b class="mono" data-count="2340">$0</b><span>3 invoices open</span></div>
     </div>
+    <div class="chartbox">
+      <canvas id="storyChart" role="img" aria-label="Chart: revenue above expenses May to October, widest gap in October"></canvas>
+      <div class="legend"><span><i style="background:#2ee6a8"></i>Revenue</span><span><i style="background:#5b6f68"></i>Expenses</span><span id="chartNote" style="margin-left:auto" class="mono"></span></div>
+    </div>
+    <div class="ledger" id="storyLedger"></div>
+    <div class="p-foot">
+      <div class="invoice" id="invoicePill"><span class="dot">3</span> invoices still owed · <b class="mono" style="color:var(--ink)">$2,340</b></div>
+      <button class="btn" id="exportBtn" type="button">Export report
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg></button>
+    </div>
+  </div></div>
 
-    <div class="proof-rail" aria-label="October close summary"><article><strong>October close</strong><span>5 transactions need a glance</span></article><article><strong>$8,560</strong><span>net after expenses</span></article><article><strong>3 open</strong><span>invoices still owed</span></article></div>
+  <div class="scrollhint"><i></i>Scroll the month</div>
+  <div class="rail"><span id="railLabel">October</span><div class="track"><div class="fill" id="railFill"></div></div><span class="mono" id="railPct">0%</span></div>
+ </div>
+</section>
 
-    <section id="overview" aria-labelledby="overview-heading">
-      <h2 id="overview-heading">Overview</h2>
-      <p>October at a glance. Start here, then check the transactions below.</p>
-      <div class="stats">
-        <article class="card">
-          <p class="label">Revenue this month</p>
-          <p class="value">$18,420</p>
-          <p class="delta">Up 12% vs September</p>
-        </article>
-        <article class="card">
-          <p class="label">Expenses this month</p>
-          <p class="value">$9,860</p>
-          <p class="delta">Down 4% vs September</p>
-        </article>
-        <article class="card">
-          <p class="label">Net this month</p>
-          <p class="value">$8,560</p>
-          <p class="delta">Healthy margin for a small shop</p>
-        </article>
-        <article class="card">
-          <p class="label">Outstanding invoices</p>
-          <p class="value">$2,340</p>
-          <p class="delta">3 invoices awaiting payment</p>
-        </article>
-      </div>
-    </section>
+<main id="work">
+ <p class="kicker">The working dashboard</p>
+ <h2>Now <span class="serif">poke at it.</span></h2>
+ <p class="sub">Same sample month, fully clickable — hover the chart, filter the ledger, export the CSV.</p>
 
-    <section aria-labelledby="chart-heading">
-      <h2 id="chart-heading">Cash flow</h2>
-      <p>Income against expenses across the last six months.</p>
-      <div class="chart-wrap" role="img" aria-label="Bar chart: revenue higher than expenses in each of the last six months, with the widest gap in October.">
-        <p class="chart-legend"><span>Revenue</span><span>Expenses</span></p>
-        <svg viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <g stroke="var(--border)" stroke-width="1">
-            <line x1="0" y1="40" x2="720" y2="40"></line>
-            <line x1="0" y1="110" x2="720" y2="110"></line>
-            <line x1="0" y1="180" x2="720" y2="180"></line>
-          </g>
-          <g fill="var(--primary)" opacity="0.9">
-            <rect x="30" y="90" width="36" height="130" rx="6"></rect>
-            <rect x="150" y="70" width="36" height="150" rx="6"></rect>
-            <rect x="270" y="80" width="36" height="140" rx="6"></rect>
-            <rect x="390" y="55" width="36" height="165" rx="6"></rect>
-            <rect x="510" y="65" width="36" height="155" rx="6"></rect>
-            <rect x="630" y="35" width="36" height="185" rx="6"></rect>
-          </g>
-          <g fill="var(--muted)" opacity="0.65">
-            <rect x="74" y="140" width="36" height="80" rx="6"></rect>
-            <rect x="194" y="130" width="36" height="90" rx="6"></rect>
-            <rect x="314" y="145" width="36" height="75" rx="6"></rect>
-            <rect x="434" y="125" width="36" height="95" rx="6"></rect>
-            <rect x="554" y="135" width="36" height="85" rx="6"></rect>
-            <rect x="674" y="120" width="36" height="100" rx="6"></rect>
-          </g>
-          <g fill="var(--muted)" font-size="13" font-family="Inter, sans-serif">
-            <text x="30" y="245">May</text>
-            <text x="150" y="245">Jun</text>
-            <text x="270" y="245">Jul</text>
-            <text x="390" y="245">Aug</text>
-            <text x="510" y="245">Sep</text>
-            <text x="630" y="245">Oct</text>
-          </g>
-        </svg>
-      </div>
-    </section>
+ <div class="tabs" role="tablist">
+   <button class="tab" role="tab" aria-selected="true" data-view="overview">Overview</button>
+   <button class="tab" role="tab" aria-selected="false" data-view="transactions">Transactions</button>
+   <button class="tab" role="tab" aria-selected="false" data-view="reports">Reports</button>
+   <button class="tab" role="tab" aria-selected="false" data-view="settings">Settings</button>
+ </div>
 
-    <section id="transactions" aria-labelledby="transactions-heading">
-      <h2 id="transactions-heading">Recent transactions</h2>
-      <p>Check the latest money in and out before you export.</p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Amount</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Oct 30</td><td>Wholesale order — Corner Cafe</td><td><span class="tag">Sales</span></td><td class="mono">+$1,240.00</td></tr>
-            <tr><td>Oct 28</td><td>Flour and supplies</td><td><span class="tag">Supplies</span></td><td class="mono">−$486.50</td></tr>
-            <tr><td>Oct 26</td><td>Weekend market stall</td><td><span class="tag">Sales</span></td><td class="mono">+$890.00</td></tr>
-            <tr><td>Oct 24</td><td>Rent</td><td><span class="tag">Overhead</span></td><td class="mono">−$1,800.00</td></tr>
-            <tr><td>Oct 21</td><td>Catering invoice paid</td><td><span class="tag">Sales</span></td><td class="mono">+$2,150.00</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+ <section class="view on" id="view-overview">
+  <div class="grid">
+   <div class="card">
+     <h3>Cash flow — May to October</h3><p class="hint">Hover or tap a month. Sample figures.</p>
+     <canvas id="hoverChart" role="img" aria-label="Interactive cash flow chart, May to October"></canvas>
+     <div class="readout">
+       <div><span id="roMonth">October</span><b class="mono" id="roNet">$8,560</b></div>
+       <div><span>Revenue</span><b class="mono pos" id="roRev">$18,420</b></div>
+       <div><span>Expenses</span><b class="mono" id="roExp">$9,860</b></div>
+     </div>
+   </div>
+   <div class="card">
+     <h3>Where October went</h3><p class="hint">Expenses by category, sample split.</p>
+     <div class="donutwrap">
+       <canvas id="donut" role="img" aria-label="Donut chart of October expenses by category"></canvas>
+       <div class="dlegend" id="donutLegend"></div>
+     </div>
+     <div class="readout"><div><span>Margin</span><b class="mono pos">46.5%</b></div><div><span>Kept</span><b class="mono">$8,560</b></div></div>
+   </div>
+  </div>
+ </section>
 
-    <section id="reports" aria-labelledby="reports-heading">
-      <h2 id="reports-heading">Export report</h2>
-      <p>Download the transactions above as a CSV for your records or your accountant.</p>
-      <button class="btn btn-secondary" type="button" id="exportBtn2">Export report (CSV)</button>
-    </section>
+ <section class="view" id="view-transactions">
+  <div class="filters" id="filters">
+    <button class="chip on" data-f="All">All</button><button class="chip" data-f="Sales">Sales</button>
+    <button class="chip" data-f="Supplies">Supplies</button><button class="chip" data-f="Overhead">Overhead</button>
+    <input class="search" id="search" type="search" placeholder="Search transactions…" aria-label="Search transactions">
+  </div>
+  <div class="card" style="padding:8px 10px 18px">
+    <table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="amt">Amount</th></tr></thead>
+    <tbody id="tbody"></tbody></table>
+    <div class="empty" id="empty" hidden>Nothing matches — clear the search or pick another category.</div>
+    <div class="totals">
+      <div><span>Showing</span><b class="mono" id="tCount">5</b></div>
+      <div><span>Money in</span><b class="mono pos" id="tIn">$4,280.00</b></div>
+      <div><span>Money out</span><b class="mono" id="tOut">−$2,286.50</b></div>
+      <div><span>Net shown</span><b class="mono" id="tNet">+$1,993.50</b></div>
+    </div>
+  </div>
+ </section>
 
-    <section id="settings" aria-labelledby="settings-heading">
-      <h2 id="settings-heading">Settings</h2>
-      <p>Business name, currency, and report preferences live here in the full product. This demo page keeps settings as a single landing section.</p>
-      <a class="btn btn-secondary" href="#overview">Back to overview</a>
-    </section>
+ <section class="view" id="view-reports">
+  <div class="grid">
+   <div class="card">
+     <h3>October by category</h3><p class="hint">From the five sample transactions below the fold of the month.</p>
+     <div id="catBars"></div>
+   </div>
+   <div class="card">
+     <h3>Export for your accountant</h3>
+     <p class="hint">Downloads the five sample transactions as a CSV — same file the original Ledgerly produced.</p>
+     <button class="btn" id="exportBtn2" type="button" style="margin-left:0">Export report (CSV)
+       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg></button>
+     <p class="status" id="exportStatus" role="status" aria-live="polite"></p>
+     <div class="readout"><div><span>October net</span><b class="mono pos">$8,560</b></div><div><span>Still owed</span><b class="mono">$2,340</b></div></div>
+   </div>
+  </div>
+ </section>
 
-    <footer>
-      <p>Ledgerly demo · Rivera Bakery · sample figures for interface exploration.</p>
-    </footer>
-  </main>
-</div>
+ <section class="view" id="view-settings">
+  <div class="card" style="max-width:640px">
+    <h3>Settings</h3>
+    <p class="hint">Business name, currency, and report preferences live here in the full product. This demo keeps settings as a single landing section.</p>
+    <button class="btn ghost" id="backBtn" type="button">Back to overview</button>
+  </div>
+ </section>
+</main>
+
+<footer><span><b>Ledgerly</b> demo</span><span>Rivera Bakery</span><span>Sample figures for interface exploration — not real accounts.</span><span style="margin-left:auto">BITON reference · preview build</span></footer>
+
 <script>
-  function downloadReport() {
-    var rows = [
-      ["Date", "Description", "Category", "Amount"],
-      ["Oct 30", "Wholesale order - Corner Cafe", "Sales", "1240.00"],
-      ["Oct 28", "Flour and supplies", "Supplies", "-486.50"],
-      ["Oct 26", "Weekend market stall", "Sales", "890.00"],
-      ["Oct 24", "Rent", "Overhead", "-1800.00"],
-      ["Oct 21", "Catering invoice paid", "Sales", "2150.00"]
-    ];
-    var csv = rows.map(function (r) { return r.map(function (cell) { return /[",\n]/.test(cell) ? "\"" + cell.replace(/\"/g, "\"\"") + "\"" : cell; }).join(","); }).join("\n");
-    var blob = new Blob([csv], { type: "text/csv" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "ledgerly-report.csv";
-    a.click();
-    document.getElementById("exportStatus").textContent = "CSV ready — your sample report downloaded.";
-    URL.revokeObjectURL(a.href);
-  }
-  document.getElementById("exportBtn").addEventListener("click", downloadReport);
-  document.getElementById("exportBtn2").addEventListener("click", downloadReport);
-</script>
-</body>
-</html>
+const MONTHS=["May","Jun","Jul","Aug","Sep","Oct"];
+const REV=[12950,14940,13940,16430,15440,18420];
+const EXP=[7890,8870,7400,9370,8380,9860];
+const TX=[
+ {d:"Oct 30",desc:"Wholesale order — Corner Cafe",cat:"Sales",amt:1240},
+ {d:"Oct 28",desc:"Flour and supplies",cat:"Supplies",amt:-486.50},
+ {d:"Oct 26",desc:"Weekend market stall",cat:"Sales",amt:890},
+ {d:"Oct 24",desc:"Rent",cat:"Overhead",amt:-1800},
+ {d:"Oct 21",desc:"Catering invoice paid",cat:"Sales",amt:2150}];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const money=n=>(n<0?"−$":"$")+Math.abs(n).toLocaleString("en-US",{maximumFractionDigits:0});
+const money2=n=>(n<0?"−$":"+$")+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const seg=(p,a,b)=>clamp((p-a)/(b-a));
+const ease=t=>1-Math.pow(1-t,3);
+
+/* story ledger rows */
+$("#storyLedger").innerHTML=TX.map(t=>
+ `<div class="lrow"><time class="mono">${t.d}</time><span>${t.desc}</span><span class="tag">${t.cat}</span><b class="mono ${t.amt>0?"pos":"neg"}">${money2(t.amt)}</b></div>`).join("");
+const rows=$$("#storyLedger .lrow"), chapters=$$(".chapter"), kpis=$$(".kpi");
+
+/* ---------- story chart ---------- */
+const sc=$("#storyChart"), sctx=sc.getContext("2d");
+function fit(cv){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+ cv.width=r.width*d;cv.height=r.height*d;const c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);return{w:r.width,h:r.height,c}}
+function drawStory(p){
+ const{w,h,c}=fit(sc); if(!w)return;
+ const padL=36,padR=16,padT=26,padB=34,W=w-padL-padR,H=h-padT-padB,max=20000;
+ const X=i=>padL+W*i/5, Y=v=>padT+H*(1-v/max);
+ c.clearRect(0,0,w,h);
+ /* grid */
+ c.strokeStyle="rgba(237,243,240,.07)";c.lineWidth=1;c.fillStyle="#93a39d";c.font="11px ui-monospace,monospace";
+ [0,10000,20000].forEach(v=>{c.beginPath();c.moveTo(padL,Y(v));c.lineTo(w-padR,Y(v));c.stroke();
+   c.fillText(v?"$"+v/1000+"k":"$0",padL+2,Y(v)-6)});
+ /* bars phase */
+ const barP=ease(seg(p,.30,.52));
+ if(barP>0){const bw=Math.min(34,W/5*.30);
+  MONTHS.forEach((m,i)=>{const g=ease(clamp(barP*1.6-i*.11));
+   c.fillStyle=i===5?"rgba(46,230,168,.85)":"rgba(46,230,168,.28)";
+   roundRect(c,X(i)-bw-3,Y(REV[i]*g),bw,H*REV[i]/max*g,5);c.fill();
+   c.fillStyle="rgba(147,163,157,.55)";
+   roundRect(c,X(i)+3,Y(EXP[i]*g),bw,H*EXP[i]/max*g,5);c.fill();});}
+ /* line phase */
+ const lineP=ease(seg(p,0,.15));
+ const pts=REV.map((v,i)=>[X(i),Y(v)]), epts=EXP.map((v,i)=>[X(i),Y(v)]);
+ const upto=lineP*5, full=Math.floor(upto), frac=upto-full;
+ function partial(P){const out=P.slice(0,full+1);
+   if(full<5&&frac>0)out.push([P[full][0]+(P[full+1][0]-P[full][0])*frac,P[full][1]+(P[full+1][1]-P[full][1])*frac]);return out}
+ const rp=partial(pts), ep=partial(epts);
+ if(rp.length>1){ /* area */
+   const grad=c.createLinearGradient(0,padT,0,h-padB);
+   grad.addColorStop(0,"rgba(46,230,168,.30)");grad.addColorStop(1,"rgba(46,230,168,0)");
+   c.beginPath();rp.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));
+   c.lineTo(rp[rp.length-1][0],Y(0));c.lineTo(rp[0][0],Y(0));c.closePath();c.fillStyle=grad;c.fill();
+   strokePath(c,ep,"rgba(147,163,157,.8)",2);
+   strokePath(c,rp,"#2ee6a8",3.5);
+   rp.forEach((q,i)=>{if(i<=full){c.beginPath();c.arc(q[0],q[1],i===5?6:4,0,7);c.fillStyle="#080d0c";c.fill();c.strokeStyle="#2ee6a8";c.lineWidth=2.5;c.stroke()}});
+   const tip=rp[rp.length-1];
+   c.beginPath();c.arc(tip[0],tip[1],11,0,7);c.fillStyle="rgba(46,230,168,.18)";c.fill();
+ }
+ /* month labels appear with the line */
+ c.font="600 12.5px Inter,system-ui,sans-serif";c.textAlign="center";
+ MONTHS.forEach((m,i)=>{const a=clamp(lineP*6-i);
+   c.fillStyle=i===5?`rgba(46,230,168,${a})`:`rgba(147,163,157,${a})`;
+   c.fillText(m,X(i),h-10)});
+ c.textAlign="left";
+ /* Oct callout */
+ const call=ease(seg(p,.46,.56));
+ if(call>0){const x=X(5),y=Y(REV[5]);
+   c.globalAlpha=call;c.fillStyle="#edf3f0";c.font="800 17px Inter,system-ui,sans-serif";c.textAlign="right";
+   c.fillText("$18,420",x-16,y-14);c.fillStyle="#93a39d";c.font="600 12px Inter,system-ui,sans-serif";
+   c.fillText("best month yet",x-16,y+4);c.globalAlpha=1;c.textAlign="left"}
+ $("#chartNote").textContent = p<.10 ? "drawing May → Oct…" : p<.55 ? "gap widest in Oct" : "net +$8,560";
+}
+function strokePath(c,P,col,lw){c.beginPath();P.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));
+ c.strokeStyle=col;c.lineWidth=lw;c.lineJoin="round";c.lineCap="round";c.stroke()}
+function roundRect(c,x,y,w,h,r){r=Math.min(r,w/2,Math.max(h,0)/2||0);c.beginPath();
+ c.moveTo(x,y+h);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.lineTo(x+w-r,y);
+ c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h);c.closePath()}
+
+/* ---------- scroll engine ---------- */
+const story=$("#story"),panel=$("#panel");
+const CENTERS=[.04,.36,.62,.88], LABELS=["October","Cash flow","The ledger","Still owed"];
+let ticking=false;
+function render(){
+ ticking=false;
+ const r=story.getBoundingClientRect();
+ const p=clamp(-r.top/(r.height-innerHeight));
+ const ep=Math.max(p,intro);
+ /* chapters */
+ chapters.forEach((ch,i)=>{
+   const d=p-CENTERS[i], a=clamp(1-Math.abs(d)/.19);
+   ch.style.opacity=a*a*(3-2*a);
+   ch.style.transform=`translateY(${d*-260}px)`;
+   ch.style.pointerEvents=a>.6?"auto":"none";});
+ const active=CENTERS.reduce((b,c,i)=>Math.abs(p-c)<Math.abs(p-CENTERS[b])?i:b,0);
+ $("#railLabel").textContent=LABELS[active];
+ $("#railFill").style.height=(p*100)+"%";
+ $("#railPct").textContent=Math.round(p*100)+"%";
+ /* panel settle */
+ const settle=ease(seg(ep,0,.30)), lift=ease(seg(ep,.80,1));
+ panel.style.transform=`rotateY(${(1-settle)*-7}deg) rotateX(${(1-settle)*4}deg) translateY(${(1-settle)*46-lift*10}px) scale(${.965+settle*.035})`;
+ /* counters */
+ const cp=ease(seg(ep,0,.12));
+ $$("[data-count]").forEach(el=>el.textContent=money(+el.dataset.count*cp));
+ $("#heroNet").textContent=money(8560*cp);
+ $("#headNet").textContent=money(8560*cp);
+ kpis.forEach((k,i)=>k.classList.toggle("hot",
+   (active===0&&i===2)||(active===1&&i<2)||(active===3&&i===3)));
+ /* ledger rows */
+ rows.forEach((row,i)=>{const t=ease(seg(ep,.54+i*.045,.62+i*.045));
+   row.style.opacity=.13+.87*t;row.style.transform=`translateY(${(1-t)*16}px)`;});
+ $("#invoicePill").classList.toggle("hot",ep>.82);
+ drawStory(ep);
+}
+let intro=0;const t0=performance.now();
+(function introTick(now){const t=clamp((now-t0)/1600);intro=.12*ease(t);render();
+ if(t<1&&scrollY<40)requestAnimationFrame(introTick)})(t0);
+addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(render)}},{passive:true});
+addEventListener("resize",render);render();
+
+/* ---------- tabs ---------- */
+function showView(name){
+ $$(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.view===name));
+ $$(".view").forEach(v=>v.classList.toggle("on",v.id==="view-"+name));
+ if(name==="overview"){drawHover(hoverIdx);drawDonut()}
+ if(name==="reports")requestAnimationFrame(()=>$$("#catBars .bar i").forEach(b=>b.style.width=b.dataset.w+"%"));
+}
+$$(".tab").forEach(t=>t.addEventListener("click",()=>showView(t.dataset.view)));
+$$("[data-goto]").forEach(a=>a.addEventListener("click",()=>showView(a.dataset.goto)));
+$("#backBtn").addEventListener("click",()=>showView("overview"));
+
+/* ---------- hover chart ---------- */
+const hc=$("#hoverChart");let hoverIdx=5;
+function drawHover(idx){
+ hoverIdx=idx;const{w,h,c}=fit(hc);if(!w)return;
+ const padL=36,padR=16,padT=30,padB=36,W=w-padL-padR,H=h-padT-padB,max=20000;
+ const X=i=>padL+W*i/5,Y=v=>padT+H*(1-v/max);
+ c.clearRect(0,0,w,h);
+ c.strokeStyle="rgba(237,243,240,.07)";c.fillStyle="#93a39d";c.font="11px ui-monospace,monospace";
+ [0,10000,20000].forEach(v=>{c.beginPath();c.moveTo(padL,Y(v));c.lineTo(w-padR,Y(v));c.stroke();c.fillText(v?"$"+v/1000+"k":"$0",padL+2,Y(v)-6)});
+ const bw=Math.min(40,W/5*.32);
+ MONTHS.forEach((m,i)=>{const on=i===idx;
+   c.fillStyle=on?"#2ee6a8":"rgba(46,230,168,.30)";roundRect(c,X(i)-bw-3,Y(REV[i]),bw,H*REV[i]/max,6);c.fill();
+   c.fillStyle=on?"#93a39d":"rgba(147,163,157,.45)";roundRect(c,X(i)+3,Y(EXP[i]),bw,H*EXP[i]/max,6);c.fill();
+   c.fillStyle=on?"#edf3f0":"#93a39d";c.font=(on?"800 ":"600 ")+"13px Inter,system-ui,sans-serif";c.textAlign="center";
+   c.fillText(m,X(i),h-12);c.textAlign="left";});
+ strokePath(c,REV.map((v,i)=>[X(i),Y(v)]),"rgba(46,230,168,.9)",2.5);
+ const names=["May","June","July","August","September","October"];
+ $("#roMonth").textContent=names[idx]+" net";
+ $("#roNet").textContent=money(REV[idx]-EXP[idx]);
+ $("#roRev").textContent=money(REV[idx]);$("#roExp").textContent=money(EXP[idx]);
+}
+function hoverPick(e){const r=hc.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+ const i=clamp(Math.round((x-8)/(r.width-22)*5),0,5);if(i!==hoverIdx)drawHover(i)}
+hc.addEventListener("pointermove",hoverPick);hc.addEventListener("click",hoverPick);
+
+/* ---------- donut ---------- */
+const SPLIT=[["Rent & overhead",1800,"#2ee6a8"],["Ingredients",3210,"#7ee8c3"],["Staff",3650,"#3d5a50"],["Utilities & other",1200,"#93a39d"]];
+$("#donutLegend").innerHTML=SPLIT.map(s=>`<div><i style="background:${s[2]}"></i>${s[0]}<span class="mono">${money(s[1])}</span></div>`).join("");
+function drawDonut(){const cv=$("#donut"),{w,h,c}=fit(cv);if(!w)return;
+ const cx=w/2,cy=h/2,R=Math.min(w,h)/2-8,total=SPLIT.reduce((a,s)=>a+s[1],0);let a=-Math.PI/2;
+ SPLIT.forEach(s=>{const sw=s[1]/total*Math.PI*2;
+   c.beginPath();c.arc(cx,cy,R,a+.02,a+sw-.02);c.strokeStyle=s[2];c.lineWidth=30;c.stroke();a+=sw});
+ c.fillStyle="#edf3f0";c.font="850 26px Inter,system-ui,sans-serif";c.textAlign="center";c.fillText("$9,860",cx,cy+2);
+ c.fillStyle="#93a39d";c.font="600 12px Inter,system-ui,sans-serif";c.fillText("expenses",cx,cy+22);c.textAlign="left"}
+
+/* ---------- transactions ---------- */
+let filter="All";
+function renderTx(){
+ const q=$("#search").value.trim().toLowerCase();
+ const list=TX.filter(t=>(filter==="All"||t.cat===filter)&&(!q||(t.desc+" "+t.cat+" "+t.d).toLowerCase().includes(q)));
+ $("#tbody").innerHTML=list.map(t=>`<tr><td class="mono" style="color:var(--mut)">${t.d}</td><td>${t.desc}</td><td><span class="tag">${t.cat}</span></td><td class="amt mono ${t.amt>0?"pos":""}"><b>${money2(t.amt)}</b></td></tr>`).join("");
+ $("#empty").hidden=list.length>0;
+ const inn=list.filter(t=>t.amt>0).reduce((a,t)=>a+t.amt,0), out=list.filter(t=>t.amt<0).reduce((a,t)=>a+t.amt,0);
+ $("#tCount").textContent=list.length;
+ $("#tIn").textContent=money2(inn).replace("+","");
+ $("#tOut").textContent=out?money2(out).replace("+",""):"$0.00";
+ $("#tNet").textContent=money2(inn+out);
+ $("#tNet").className="mono "+(inn+out>=0?"pos":"");
+}
+$$("#filters .chip").forEach(ch=>ch.addEventListener("click",()=>{
+ $$("#filters .chip").forEach(c=>c.classList.toggle("on",c===ch));filter=ch.dataset.f;renderTx()}));
+$("#search").addEventListener("input",renderTx);renderTx();
+
+/* ---------- reports bars ---------- */
+const cats={};TX.forEach(t=>cats[t.cat]=(cats[t.cat]||0)+t.amt);
+const maxCat=Math.max(...Object.values(cats).map(Math.abs));
+$("#catBars").innerHTML=Object.entries(cats).map(([k,v])=>
+ `<div class="catbar"><span>${k}</span><div class="bar"><i class="${v<0?"out":""}" data-w="${Math.abs(v)/maxCat*100}"></i></div><b class="mono ${v>0?"pos":""}" style="text-align:right">${money2(v)}</b></div>`).join("");
+
+/* ---------- export (preserved) ---------- */
+function downloadReport(){
+ const rows=[["Date","Description","Category","Amount"],
+  ["Oct 30","Wholesale order - Corner Cafe","Sales","1240.00"],
+  ["Oct 28","Flour and supplies","Supplies","-486.50"],
+  ["Oct 26","Weekend market stall","Sales","890.00"],
+  ["Oct 24","Rent","Overhead","-1800.00"],
+  ["Oct 21","Catering invoice paid","Sales","2150.00"]];
+ const csv=rows.map(r=>r.map(cell=>/[",\n]/.test(cell)?'"'+cell.replace(/"/g,'""')+'"':cell).join(",")).join("\n");
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+ a.download="ledgerly-report.csv";a.click();URL.revokeObjectURL(a.href);
+ $("#exportStatus").textContent="CSV ready — your sample report downloaded.";
+}
+$("#exportBtn").addEventListener("click",downloadReport);
+$("#exportBtn2").addEventListener("click",downloadReport);
+
+drawHover(5);drawDonut();
+</script></body></html>

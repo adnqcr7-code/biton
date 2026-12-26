@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.37.0
+
+- Premium scrolling-storytelling redesigns of 12 references: Vault Bank, Crave, Ledgerly, Ember & Oak, Maison Arlo, June Park, Lingua Loop, Clearcast, Atlas Coast, Saffron Kitchen, Haven Home and Wanderlust Travel. Real working flows preserved; Maison Arlo products are now real photography; Atlas Coast mobile layout de-overlapped.
+
 ## 0.36.0
 
 - Added 20 interactive references for a total of 71, including original Three.js models, local classification, synthesis and drawing tools.

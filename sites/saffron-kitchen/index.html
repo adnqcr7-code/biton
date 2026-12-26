@@ -3,305 +3,462 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Real saffron. Real comfort. At your door. A real, working food &amp; drink reference on BITON — open it and click through.">
+<meta name="description" content="Real saffron. Slow fire. At your door in ~30 minutes.">
 <title>Saffron Kitchen — Food Delivery</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23f2760a'/%3E%3C/svg%3E">
 <style>
-  :root {
-    --bg: #fff6e6;
-    --surface: #FFFFFF;
-    --text: #5c1015;
-    --muted: #563732;
-    --border: #ead5b9;
-    --primary: #84131a;
-    --primary-text: #FFFFFF;
-    --radius: 16px;
-    --section-gap: 64px;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: auto; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: Inter, system-ui, sans-serif;
-    font-size: 16px;
-    line-height: 1.6;
-    overflow-x: hidden;
-  }
-  a { color: var(--primary); }
-  .wrap { max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; width: 100%; }
-  /* Nav */
-  .nav {
-    position: sticky; top: 0; z-index: 20;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-  }
-  .nav-inner {
-    max-width: 1120px; margin: 0 auto; padding: 16px 24px;
-    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-  }
-  .logo { font-family: Georgia, serif; font-size: 28px; line-height: 1.2; color: var(--text); text-decoration: none; min-height: 44px; display: flex; align-items: center; }
-  .logo span { color: var(--primary); }
-  .nav-links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .nav-links a {
-    color: var(--text); text-decoration: none; font-weight: 600;
-    min-height: 44px; padding: 8px 16px; display: flex; align-items: center; border-radius: var(--radius);
-    transition: transform 250ms ease, opacity 250ms ease;
-  }
-  .nav-links a:hover { transform: translateY(-2px); }
-  button { font-family: inherit; font-size: 16px; cursor: pointer; }
-  .btn {
-    min-height: 44px; padding: 8px 24px; border-radius: var(--radius);
-    border: 1px solid var(--primary); background: var(--primary); color: var(--primary-text);
-    font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    transition: transform 250ms ease, opacity 250ms ease;
-  }
-  .btn:hover { transform: translateY(-2px); opacity: 0.92; }
-  .btn:active { transform: scale(0.98); }
-  .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
-  .btn-secondary:hover { transform: translateY(-2px); opacity: 0.92; }
-  .cart-count {
-    display: inline-flex; align-items: center; justify-content: center;
-    min-width: 24px; min-height: 24px; padding: 0 8px; border-radius: var(--radius);
-    background: var(--primary-text); color: var(--primary); font-size: 14px; font-weight: 700;
-  }
-  /* Sections */
-  section { padding-top: var(--section-gap); padding-bottom: var(--section-gap); }
-  section + section { padding-top: 0; }
-  h1, h2, h3 { font-family: Georgia, serif; line-height: 1.15; margin: 0 0 16px 0; }
-  h1 { font-size: 56px; }
-  h2 { font-size: 40px; }
-  h3 { font-size: 24px; }
-  p { margin: 0 0 16px 0; }
-  .muted { color: var(--muted); }
-  .eyebrow { font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 14px; color: var(--primary); margin-bottom: 16px; }
-  /* Hero */
-  .hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px; align-items: center; }
-  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 24px; }
-  .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; }
-  .meta-row span { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 16px; min-height: 44px; display: inline-flex; align-items: center; background: var(--surface); }
-  /* Menu */
-  .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 32px; }
-  .dish {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px;
-    display: flex; flex-direction: column; gap: 8px;
-    transition: transform 250ms ease, opacity 250ms ease;
-  }
-  .dish:hover { transform: translateY(-4px); }
-  .dish-top { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
-  .price { font-weight: 700; font-size: 18px; white-space: nowrap; }
-  .tag { font-size: 14px; font-weight: 600; color: var(--muted); }
-  .dish .btn { margin-top: 16px; width: 100%; }
-  /* Cart drawer */
-  .backdrop {
-    position: fixed; inset: 0; z-index: 30; background: var(--text); opacity: 0;
-    pointer-events: none; transition: opacity 250ms ease;
-  }
-  .backdrop.open { opacity: 0.45; pointer-events: auto; }
-  .drawer {
-    position: fixed; top: 0; right: 0; z-index: 31; height: 100%; width: 420px; max-width: 100%;
-    background: var(--surface); border-left: 1px solid var(--border);
-    border-radius: var(--radius) 0 0 var(--radius); padding: 24px;
-    transform: translateX(100%); opacity: 0.98;
-    transition: transform 250ms ease, opacity 250ms ease;
-    display: flex; flex-direction: column; overflow-y: auto;
-  }
-  .drawer.open { transform: translateX(0); opacity: 1; }
-  .drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
-  .drawer-head h2 { margin: 0; font-size: 32px; }
-  .icon-btn { min-width: 44px; min-height: 44px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 20px; transition: transform 250ms ease, opacity 250ms ease; }
-  .icon-btn:hover { transform: translateY(-2px); opacity: 0.92; }
-  .cart-item { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-top: 1px solid var(--border); }
-  .qty { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
-  .qty button { min-width: 44px; min-height: 44px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); transition: transform 250ms ease, opacity 250ms ease; }
-  .qty button:hover { transform: translateY(-2px); }
-  .total-row { display: flex; justify-content: space-between; font-weight: 700; font-size: 18px; padding: 16px 0; border-top: 1px solid var(--border); margin-top: 16px; }
-  .checkout-box { border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-top: 16px; }
-  .checkout-box label { display: block; font-weight: 600; margin: 16px 0 8px 0; }
-  .checkout-box input, .checkout-box select {
-    width: 100%; min-height: 44px; padding: 8px 16px; border-radius: var(--radius);
-    border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit;
-  }
-  .confirmation { display: none; border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-top: 16px; }
-  .confirmation.show { display: block; }
-  /* Footer */
-  footer { border-top: 1px solid var(--border); background: var(--surface); padding: 32px 0; }
-  footer p { margin-bottom: 8px; }
-  /* Responsive: two columns on tablets, single column at phone width */
-  @media (max-width: 900px) {
-    .menu-grid { grid-template-columns: repeat(2, 1fr); }
-    .hero-grid { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 640px) {
-    h1 { font-size: 40px; }
-    h2 { font-size: 32px; }
-    .wrap { padding-left: 16px; padding-right: 16px; }
-    .nav-inner { padding: 16px; }
-    .hero-grid, .menu-grid { grid-template-columns: 1fr; }
-    .drawer { width: 100%; border-radius: 0; }
-    .hero-actions .btn { width: 100%; }
-  }
+:root{
+  --ink:#171008;          /* boring 1: warm near-black */
+  --ink2:#211610;
+  --cream:#f4ead3;        /* boring 2: cream */
+  --cream-dim:#c9b896;
+  --saffron:#f2760a;      /* the loud one */
+  --line:rgba(244,234,211,.16);
+  --serif:Georgia,'Times New Roman',serif;
+  --sans:system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--cream);font-family:var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--saffron);color:var(--ink)}
+button{font-family:inherit;cursor:pointer}
+img{display:block}
+a{color:inherit}
 
-  @font-face{font-family:Manrope;src:url(/fonts/manrope.woff2);font-display:swap}
-  body,button,input,select,textarea,.btn{font-family:Manrope,system-ui,sans-serif}
-  html{scroll-padding-top:78px}
-  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+/* film grain + vignette */
+body::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E")}
 
-  .nav{background:var(--bg)}
-  .logo{font-weight:bold;letter-spacing:-.055em}
-  .logo:before{content:"✽";color:#dc570a;font-size:34px;margin-right:8px}
-  .btn{border-radius:99px}
-  main>section:first-child{padding:44px 0 55px;background:radial-gradient(circle at 78% 54%,#ffca80,transparent 40%)}
-  .hero-grid{grid-template-columns:1fr 1fr;gap:20px}
-  h1{font:700 clamp(58px,6.95vw,92px)/.97 Georgia,serif;letter-spacing:-.065em;margin-bottom:24px}
-  h1 em{color:#c34705;font-weight:normal}
-  .hero-grid .muted{font-size:18px;max-width:420px}
-  .hero-actions .btn:first-child{background:#ba4000;color:white}
-  .btn-secondary{background:transparent;border:1px solid var(--primary);color:var(--primary)}
-  .special{position:relative;text-align:center}
-  .special img,.dish img{display:block;width:100%;height:auto;mix-blend-mode:multiply;border-radius:50%;transition:transform .5s}
-  .special:hover img,.dish:hover img{transform:rotate(5deg)}
-  .special button{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fffaf1;color:var(--text);box-shadow:0 8px 26px #5b100f33}
-  .special button:hover{transform:translate(-50%,-2px);background:white}
-  .meta-row{justify-content:center;gap:5vw;margin:0;background:var(--text);padding:12px}
-  .meta-row span{background:none;border:none;color:#fff4d9;font-weight:700;padding:0;font-size:15px}
-  .meta-row span:before{content:'✳';color:#ffb04c;margin-right:12px;font-size:23px}
-  #menu{padding-top:44px}
-  h2{letter-spacing:-.04em}
-  .filters{display:flex;gap:8px;flex-wrap:wrap}
-  .filters button{cursor:pointer;background:none;border:1px solid var(--border);color:var(--text);font-weight:700;border-radius:40px;padding:10px 21px;min-height:44px}
-  .filters [aria-pressed=true]{background:var(--primary);color:white}
-  .dish{background:#fff0d8;border:none;border-radius:24px}
-  .dish[hidden]{display:none}
-  .dish img{width:88%;margin:0 auto 20px}
-  .dish .btn{margin-top:auto}
-  @media(max-width:800px){
-    .hero-grid{grid-template-columns:1fr;text-align:center}
-    .hero-grid .muted,.special{margin:auto}
-    .special{max-width:365px}
-    .hero-actions{justify-content:center;gap:8px}
-    .hero-actions .btn{width:auto;padding:0 16px}
-    .meta-row{gap:6px;flex-wrap:nowrap;text-align:center}
-    .meta-row span{font-size:13px;flex:1;display:block}
-    .meta-row span:before{display:block;margin:0}
-    .nav-links a{display:none}
-    .nav-inner{flex-wrap:nowrap;gap:4px}
-    .logo{font-size:22px}
-    .logo:before{font-size:24px}
-    .filters button{padding:8px 14px}
-    h1{font-size:clamp(44px,13vw,76px)}
-    .special button{font-size:14px}
-  }
+/* ---------- nav ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:18px clamp(20px,4vw,56px);mix-blend-mode:normal;
+  background:linear-gradient(to bottom,rgba(23,16,8,.88),rgba(23,16,8,0))}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:var(--serif);font-size:23px;letter-spacing:-.02em}
+.logo svg{width:26px;height:26px;color:var(--saffron)}
+.logo em{font-style:italic;color:var(--saffron)}
+.nav-right{display:flex;align-items:center;gap:26px}
+.nav-right a{text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cream-dim);transition:color .25s}
+.nav-right a:hover{color:var(--cream)}
+.cart-btn{display:inline-flex;align-items:center;gap:10px;background:var(--cream);color:var(--ink);border:none;
+  border-radius:99px;padding:11px 20px;font-weight:800;font-size:14px;transition:transform .25s,background .25s}
+.cart-btn:hover{background:var(--saffron);transform:translateY(-2px)}
+.cart-count{background:var(--ink);color:var(--cream);border-radius:99px;min-width:24px;height:24px;
+  display:inline-flex;align-items:center;justify-content:center;font-size:13px;padding:0 6px}
+.cart-count.bump{animation:bump .45s cubic-bezier(.2,2.4,.4,1)}
+@keyframes bump{40%{transform:scale(1.45)}}
 
+/* ---------- pinned hero story ---------- */
+.story{height:340vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;
+  background:radial-gradient(ellipse 70% 60% at 72% 52%,rgba(242,118,10,.20),transparent 65%),
+             radial-gradient(ellipse 50% 45% at 15% 85%,rgba(132,19,26,.28),transparent 70%),var(--ink)}
+.stage::before{content:"";position:absolute;inset:0;
+  background:repeating-radial-gradient(circle at 72% 52%,transparent 0 118px,rgba(244,234,211,.045) 118px 119px)}
+.giant-word{position:absolute;left:50%;top:50%;transform:translate(-50%,-54%);font-family:var(--serif);font-style:italic;
+  font-size:clamp(180px,26vw,430px);line-height:1;color:transparent;-webkit-text-stroke:1px rgba(244,234,211,.13);
+  white-space:nowrap;pointer-events:none;user-select:none}
+.plate-wrap{position:absolute;right:clamp(-40px,4vw,90px);top:50%;width:min(64vh,54vw);aspect-ratio:1;
+  transform:translateY(-50%)}
+.plate-shadow{position:absolute;inset:6% 2% -4% 2%;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.75),transparent 68%);filter:blur(18px)}
+.plate{position:absolute;inset:0;border-radius:50%;overflow:hidden;will-change:transform;
+  box-shadow:0 40px 90px rgba(0,0,0,.65),0 0 0 1px rgba(244,234,211,.14),0 0 120px rgba(242,118,10,.22)}
+.plate img{width:100%;height:100%;object-fit:cover;transform:scale(1.12)}
+#steam{position:absolute;left:8%;right:8%;top:-34%;height:52%;width:84%;pointer-events:none;z-index:3}
+
+/* annotation labels with leader lines */
+.label{position:absolute;z-index:4;display:flex;align-items:center;gap:0;opacity:0;transform:translateY(10px);
+  transition:opacity .6s ease,transform .6s cubic-bezier(.2,.9,.3,1);pointer-events:none}
+.label.on{opacity:1;transform:none}
+.label .dot{width:9px;height:9px;border-radius:50%;background:var(--saffron);box-shadow:0 0 0 5px rgba(242,118,10,.22);flex:none}
+.label .stem{height:1px;width:52px;background:linear-gradient(to right,rgba(242,118,10,.9),rgba(244,234,211,.35));flex:none}
+.label .chip{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;
+  background:rgba(23,16,8,.72);border:1px solid var(--line);border-radius:99px;padding:8px 14px;backdrop-filter:blur(6px)}
+.label.flip{flex-direction:row-reverse}
+.label.flip .stem{background:linear-gradient(to left,rgba(242,118,10,.9),rgba(244,234,211,.35))}
+.lab-1{left:-16%;top:16%} .lab-2{right:-9%;top:8%} .lab-3{left:-20%;bottom:20%} .lab-4{right:-7%;bottom:12%}
+
+.hero-copy{position:absolute;left:clamp(20px,5.5vw,88px);top:50%;transform:translateY(-52%);max-width:560px;z-index:5}
+.eyebrow{display:flex;align-items:center;gap:14px;font-size:12px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--saffron);margin-bottom:26px}
+.eyebrow::before{content:"";width:44px;height:1px;background:var(--saffron)}
+.phase{position:absolute;left:0;top:44px;width:100%;opacity:0;transform:translateY(26px);pointer-events:none;
+  transition:opacity .55s ease,transform .55s cubic-bezier(.2,.9,.3,1)}
+.phase.on{opacity:1;transform:none;pointer-events:auto;position:relative;top:0}
+.phase h1{font-family:var(--serif);font-weight:400;font-size:clamp(64px,7.6vw,124px);line-height:.98;letter-spacing:-.03em}
+.phase h1 em{font-style:italic;color:var(--saffron)}
+.phase p{margin-top:22px;font-size:18px;line-height:1.55;color:var(--cream-dim);max-width:400px}
+.hero-cta{margin-top:36px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;border-radius:99px;padding:16px 28px;font-weight:800;font-size:15px;
+  text-decoration:none;border:1px solid transparent;transition:transform .25s,background .25s,color .25s,border-color .25s}
+.btn-loud{background:var(--saffron);color:var(--ink)}
+.btn-loud:hover{transform:translateY(-3px);background:var(--cream)}
+.btn-ghost{background:transparent;color:var(--cream);border-color:rgba(244,234,211,.35)}
+.btn-ghost:hover{transform:translateY(-3px);border-color:var(--cream)}
+.btn svg{width:16px;height:16px}
+
+/* progress rail */
+.rail{position:absolute;left:clamp(20px,5.5vw,88px);bottom:42px;z-index:5;display:flex;gap:34px}
+.rail div{font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:rgba(244,234,211,.35);transition:color .4s}
+.rail div b{display:block;font-family:var(--serif);font-style:italic;font-size:21px;letter-spacing:0;margin-bottom:5px;font-weight:400}
+.rail div.on{color:var(--cream)}
+.rail div.on b{color:var(--saffron)}
+.scroll-hint{position:absolute;right:clamp(20px,4vw,56px);bottom:42px;z-index:5;display:flex;align-items:center;gap:12px;
+  font-size:11px;font-weight:800;letter-spacing:.26em;text-transform:uppercase;color:var(--cream-dim)}
+.scroll-hint svg{width:15px;height:22px;color:var(--saffron);animation:dip 1.8s ease-in-out infinite}
+@keyframes dip{50%{transform:translateY(6px)}}
+.hero-chip{position:absolute;left:50%;bottom:34px;transform:translate(-50%,90px);z-index:6;opacity:0;
+  transition:transform .6s cubic-bezier(.2,.9,.3,1),opacity .6s}
+.hero-chip.on{transform:translate(-50%,0);opacity:1}
+.hero-chip button{display:flex;align-items:center;gap:16px;background:var(--cream);color:var(--ink);border:none;border-radius:99px;
+  padding:10px 12px 10px 24px;font-weight:800;font-size:15px;box-shadow:0 24px 50px rgba(0,0,0,.55);transition:transform .25s}
+.hero-chip button:hover{transform:translateY(-3px)}
+.hero-chip .plus{background:var(--saffron);color:var(--ink);width:38px;height:38px;border-radius:50%;display:grid;place-items:center}
+.hero-chip .plus svg{width:17px;height:17px}
+
+/* ---------- marquee ---------- */
+.marquee{background:var(--saffron);color:var(--ink);overflow:hidden;padding:15px 0;transform:rotate(-1.1deg) scale(1.02);
+  position:relative;z-index:7;margin-top:-26px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.marquee-track{display:flex;gap:0;width:max-content;animation:slide 26s linear infinite}
+.marquee span{display:flex;align-items:center;gap:34px;padding-right:34px;font-family:var(--serif);font-style:italic;
+  font-size:21px;white-space:nowrap}
+.marquee svg{width:15px;height:15px;flex:none}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ---------- chapters ---------- */
+.chapters{position:relative;padding:clamp(90px,13vh,150px) clamp(20px,5.5vw,88px) 40px;max-width:1600px;margin:0 auto}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;margin-bottom:70px;flex-wrap:wrap}
+.sec-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(46px,5.6vw,84px);line-height:1;letter-spacing:-.025em}
+.sec-head h2 em{font-style:italic;color:var(--saffron)}
+.sec-head p{color:var(--cream-dim);max-width:320px;line-height:1.6;font-size:16px}
+.chapter{display:grid;grid-template-columns:120px 1fr 1fr;gap:clamp(24px,4vw,70px);align-items:center;
+  padding:52px 0;border-top:1px solid var(--line);position:relative}
+.chapter:last-child{border-bottom:1px solid var(--line)}
+.chapter .num{font-family:var(--serif);font-style:italic;font-size:clamp(56px,6vw,92px);color:transparent;
+  -webkit-text-stroke:1.5px rgba(242,118,10,.75);line-height:1}
+.chapter h3{font-family:var(--serif);font-weight:400;font-size:clamp(32px,3.4vw,50px);letter-spacing:-.02em;margin-bottom:14px}
+.chapter h3 em{font-style:italic;color:var(--saffron)}
+.chapter p{color:var(--cream-dim);line-height:1.65;max-width:420px;font-size:16.5px}
+.chapter .dish-shot{justify-self:end;width:min(300px,30vw);aspect-ratio:1;border-radius:50%;overflow:hidden;position:relative;
+  box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px var(--line)}
+.chapter .dish-shot img{width:100%;height:100%;object-fit:cover;transform:scale(1.12)}
+.chapter:nth-of-type(even) .dish-shot{justify-self:start;order:-1}
+.chapter:nth-of-type(even){grid-template-columns:120px 1fr 1fr}
+.reveal{opacity:0;transform:translateY(44px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.9,.3,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- menu ---------- */
+.menu-sec{padding:clamp(80px,12vh,140px) clamp(20px,5.5vw,88px);max-width:1600px;margin:0 auto;position:relative}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.filters button{background:transparent;border:1px solid rgba(244,234,211,.3);color:var(--cream-dim);border-radius:99px;
+  padding:11px 22px;font-weight:800;font-size:13.5px;letter-spacing:.06em;transition:all .25s;min-height:44px}
+.filters button:hover{border-color:var(--cream);color:var(--cream);transform:translateY(-2px)}
+.filters button[aria-pressed="true"]{background:var(--saffron);border-color:var(--saffron);color:var(--ink)}
+.row{display:grid;grid-template-columns:74px 150px 1fr auto;gap:clamp(18px,3vw,44px);align-items:center;
+  padding:30px 14px;border-top:1px solid var(--line);position:relative;transition:background .35s;border-radius:6px}
+.row:last-of-type{border-bottom:1px solid var(--line)}
+.row:hover{background:rgba(244,234,211,.045)}
+.row[hidden]{display:none}
+.row .idx{font-family:var(--serif);font-style:italic;font-size:26px;color:var(--cream-dim)}
+.row .thumb{width:150px;height:150px;border-radius:50%;overflow:hidden;box-shadow:0 22px 44px rgba(0,0,0,.55),0 0 0 1px var(--line);
+  transition:transform .7s cubic-bezier(.2,.9,.3,1)}
+.row:hover .thumb{transform:rotate(38deg) scale(1.06)}
+.row .thumb img{width:100%;height:100%;object-fit:cover;transform:scale(1.12)}
+.row h3{font-family:var(--serif);font-weight:400;font-size:clamp(30px,3.6vw,52px);letter-spacing:-.02em;line-height:1.05}
+.row h3 .tag{display:inline-block;vertical-align:middle;margin-left:16px;font-family:var(--sans);font-size:11px;font-weight:800;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--saffron);border:1px solid rgba(242,118,10,.5);
+  border-radius:99px;padding:6px 12px;transform:translateY(-6px)}
+.row p{color:var(--cream-dim);margin-top:10px;font-size:16px;line-height:1.55;max-width:480px}
+.row .buy{display:flex;flex-direction:column;align-items:flex-end;gap:14px}
+.row .price{font-family:var(--serif);font-style:italic;font-size:32px}
+.add-btn{display:inline-flex;align-items:center;gap:9px;background:transparent;color:var(--cream);
+  border:1px solid rgba(244,234,211,.4);border-radius:99px;padding:13px 24px;font-weight:800;font-size:14px;transition:all .25s;min-height:48px}
+.add-btn svg{width:15px;height:15px}
+.add-btn:hover{background:var(--saffron);border-color:var(--saffron);color:var(--ink);transform:translateY(-3px)}
+.add-btn:active{transform:scale(.96)}
+
+/* ---------- cart story / finale ---------- */
+.finale{position:relative;padding:clamp(90px,14vh,160px) clamp(20px,5.5vw,88px);overflow:hidden;text-align:center;
+  background:radial-gradient(ellipse 60% 55% at 50% 108%,rgba(242,118,10,.28),transparent 70%),var(--ink2);
+  border-top:1px solid var(--line)}
+.finale .plate-mini{width:min(300px,58vw);aspect-ratio:1;margin:0 auto 44px;border-radius:50%;overflow:hidden;position:relative;
+  box-shadow:0 36px 80px rgba(0,0,0,.6),0 0 90px rgba(242,118,10,.25),0 0 0 1px var(--line)}
+.finale .plate-mini img{width:100%;height:100%;object-fit:cover;transform:scale(1.12)}
+.finale h2{font-family:var(--serif);font-weight:400;font-size:clamp(48px,6.4vw,96px);line-height:1;letter-spacing:-.025em}
+.finale h2 em{font-style:italic;color:var(--saffron)}
+.finale p{color:var(--cream-dim);margin:22px auto 0;max-width:440px;line-height:1.65;font-size:17px}
+.freebar{max-width:520px;margin:40px auto 0;text-align:left}
+.freebar .fb-label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--cream-dim);margin-bottom:12px}
+.freebar .fb-label b{color:var(--saffron)}
+.fb-track{height:8px;border-radius:99px;background:rgba(244,234,211,.13);overflow:hidden}
+.fb-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(to right,#b34d00,var(--saffron));
+  transition:width .8s cubic-bezier(.2,.9,.3,1)}
+.finale .btn{margin-top:40px}
+footer{padding:44px clamp(20px,5.5vw,88px);display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;
+  border-top:1px solid var(--line);color:var(--cream-dim);font-size:14px;background:var(--ink)}
+footer .f-logo{font-family:var(--serif);font-size:20px;color:var(--cream)}
+footer .f-logo em{font-style:italic;color:var(--saffron)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,120px);z-index:70;background:var(--cream);color:var(--ink);
+  border-radius:99px;padding:14px 26px;font-weight:800;font-size:14.5px;display:flex;gap:12px;align-items:center;
+  box-shadow:0 24px 50px rgba(0,0,0,.55);transition:transform .55s cubic-bezier(.2,1.2,.3,1);max-width:92vw}
+.toast.show{transform:translate(-50%,0)}
+.toast svg{width:17px;height:17px;color:#b34d00;flex:none}
+
+/* ---------- cart drawer ---------- */
+.backdrop{position:fixed;inset:0;z-index:80;background:rgba(10,6,2,.66);backdrop-filter:blur(4px);
+  opacity:0;pointer-events:none;transition:opacity .35s}
+.backdrop.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;z-index:81;height:100dvh;width:440px;max-width:100vw;background:#1e130a;
+  border-left:1px solid var(--line);padding:30px 30px 40px;transform:translateX(105%);
+  transition:transform .55s cubic-bezier(.2,.9,.25,1);display:flex;flex-direction:column;overflow-y:auto}
+.drawer.open{transform:none}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.drawer-head h2{font-family:var(--serif);font-weight:400;font-size:38px;letter-spacing:-.02em}
+.drawer-head h2 em{font-style:italic;color:var(--saffron)}
+.icon-btn{width:46px;height:46px;border-radius:50%;border:1px solid rgba(244,234,211,.3);background:transparent;color:var(--cream);
+  display:grid;place-items:center;transition:all .25s}
+.icon-btn:hover{border-color:var(--saffron);color:var(--saffron);transform:rotate(90deg)}
+.icon-btn svg{width:17px;height:17px}
+.cart-item{display:flex;gap:16px;padding:20px 0;border-top:1px solid var(--line);align-items:center}
+.cart-item img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;transform:scale(1.12);box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.cart-item .ci-main{flex:1;min-width:0}
+.cart-item strong{font-family:var(--serif);font-weight:400;font-size:20px;display:block;line-height:1.2}
+.cart-item .each{color:var(--cream-dim);font-size:13.5px;margin-top:3px}
+.qty{display:inline-flex;align-items:center;gap:4px;margin-top:10px;border:1px solid rgba(244,234,211,.28);border-radius:99px;padding:3px}
+.qty button{width:34px;height:34px;border-radius:50%;border:none;background:transparent;color:var(--cream);font-size:17px;
+  display:grid;place-items:center;transition:background .2s,color .2s}
+.qty button:hover{background:var(--saffron);color:var(--ink)}
+.qty span{min-width:26px;text-align:center;font-weight:800}
+.ci-line{font-family:var(--serif);font-style:italic;font-size:21px;white-space:nowrap}
+.empty-note{color:var(--cream-dim);line-height:1.6;padding:26px 0;border-top:1px solid var(--line)}
+.total-row{display:flex;justify-content:space-between;align-items:baseline;padding:22px 0 4px;border-top:1px solid var(--line);margin-top:6px}
+.total-row span:first-child{font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--cream-dim)}
+.total-row span:last-child{font-family:var(--serif);font-style:italic;font-size:36px}
+.drawer .freebar{margin:18px 0 4px;max-width:none}
+.checkout-box{margin-top:26px;border-top:1px solid var(--line);padding-top:26px}
+.checkout-box h3{font-family:var(--serif);font-weight:400;font-size:27px;margin-bottom:6px}
+.checkout-box label{display:block;font-size:11.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--cream-dim);margin:20px 0 9px}
+.checkout-box input,.checkout-box select{width:100%;min-height:52px;padding:13px 18px;border-radius:14px;
+  border:1px solid rgba(244,234,211,.25);background:rgba(244,234,211,.05);color:var(--cream);font:inherit;font-size:16px;outline:none;transition:border-color .25s}
+.checkout-box input:focus,.checkout-box select:focus{border-color:var(--saffron)}
+.checkout-box select option{color:#171008}
+.checkout-box .fine{color:var(--cream-dim);font-size:13.5px;line-height:1.55;margin-top:18px}
+#checkout-btn{width:100%;justify-content:center;margin-top:22px;border:none}
+.confirmation{display:none;margin-top:26px;border:1px solid rgba(242,118,10,.55);border-radius:20px;padding:26px;
+  background:rgba(242,118,10,.08);text-align:center}
+.confirmation.show{display:block;animation:pop .6s cubic-bezier(.2,1.4,.3,1)}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.confirmation svg{width:44px;height:44px;color:var(--saffron);margin:0 auto 14px}
+.confirmation h3{font-family:var(--serif);font-weight:400;font-size:28px;margin-bottom:8px}
+.confirmation p{color:var(--cream-dim);line-height:1.6;font-size:15px}
+
+/* ---------- phone ---------- */
+@media(max-width:900px){
+  .nav-right a{display:none}
+  .plate-wrap{right:50%;top:30%;width:min(74vw,44vh);transform:translate(50%,-50%)}
+  .hero-copy{left:22px;right:22px;top:auto;bottom:118px;transform:none;max-width:none}
+  .phase h1{font-size:clamp(52px,14.5vw,76px)}
+  .phase p{font-size:16px;max-width:340px}
+  .eyebrow{margin-bottom:16px}
+  .hero-cta{margin-top:24px}
+  .btn{padding:14px 22px}
+  .rail{left:22px;bottom:34px;gap:22px}
+  .scroll-hint{display:none}
+  .hero-chip{bottom:96px}
+  .label .stem{width:26px}
+  .label .chip{font-size:10.5px;padding:6px 10px}
+  .lab-1{left:-4%;top:6%}.lab-2{right:-2%;top:0}.lab-3{left:-6%;bottom:8%}.lab-4{right:-2%;bottom:2%}
+  .giant-word{font-size:44vw;top:30%}
+  .chapter{grid-template-columns:1fr;gap:20px;padding:42px 0}
+  .chapter .dish-shot{justify-self:start;width:min(240px,62vw)}
+  .chapter:nth-of-type(even) .dish-shot{order:0}
+  .row{grid-template-columns:104px 1fr;gap:18px;padding:26px 4px}
+  .row .idx{display:none}
+  .row .thumb{width:104px;height:104px}
+  .row h3{font-size:29px}
+  .row h3 .tag{display:none}
+  .row .buy{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between}
+  .row .price{font-size:25px}
+  .drawer{width:100vw;padding:24px 20px 36px}
+  .logo{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
 </style>
 </head>
 <body>
+
 <header class="nav">
-  <div class="nav-inner">
-    <a class="logo" href="#top">Saffron <span>&nbsp;Kitchen</span></a>
-    <nav class="nav-links" aria-label="Main navigation">
-      <a href="#menu">Menu</a>
-      <button class="btn" type="button" id="open-cart" aria-label="Open cart">Cart <span class="cart-count" id="cart-count" aria-live="polite">0</span></button>
-    </nav>
+  <a class="logo" href="#top" aria-label="Saffron Kitchen home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg>
+    Saffron&nbsp;<em>Kitchen</em>
+  </a>
+  <div class="nav-right">
+    <a href="#story">Story</a>
+    <a href="#menu">Menu</a>
+    <button class="cart-btn" type="button" id="open-cart" aria-label="Open cart">
+      Cart <span class="cart-count" id="cart-count" aria-live="polite">0</span>
+    </button>
   </div>
 </header>
 
 <main id="top">
-  <section>
-    <div class="wrap hero-grid">
-      <div>
-        <p class="eyebrow">Indian kitchen &nbsp; / &nbsp; 11am–10pm</p>
-        <h1>Real saffron.<br>Real comfort.<br><em>At your door.</em></h1>
-        <p class="muted">Slow-cooked curries, fragrant biryanis and warm garlic naan, made to order.</p>
-        <div class="hero-actions">
-          <a class="btn" href="#menu">Explore menu ↓</a>
-          <button class="btn btn-secondary" type="button" id="hero-cart">View cart</button>
+  <!-- pinned scroll story -->
+  <section class="story" id="story" aria-label="Our story">
+    <div class="stage" id="stage">
+      <div class="giant-word" id="giant-word" aria-hidden="true">saffron</div>
+
+      <div class="plate-wrap" id="plate-wrap">
+        <div class="plate-shadow"></div>
+        <div class="plate" id="plate"><img src="/sites/saffron-kitchen/assets/dish-0.webp" alt="Chicken biryani with fried onions and lemon, seen from above"></div>
+        <canvas id="steam" aria-hidden="true"></canvas>
+        <div class="label lab-1" data-lab="0"><span class="chip">Saffron rice</span><span class="stem"></span><span class="dot"></span></div>
+        <div class="label flip lab-2" data-lab="1"><span class="chip">Charred chicken</span><span class="stem"></span><span class="dot"></span></div>
+        <div class="label lab-3" data-lab="2"><span class="chip">Fried onions</span><span class="stem"></span><span class="dot"></span></div>
+        <div class="label flip lab-4" data-lab="3"><span class="chip">Lemon, squeezed last</span><span class="stem"></span><span class="dot"></span></div>
+      </div>
+
+      <div class="hero-copy">
+        <p class="eyebrow">Indian kitchen · 11am–10pm</p>
+        <div class="phase on" data-phase="0">
+          <h1>Real<br><em>saffron.</em></h1>
+          <p>Threads steeped in warm milk until the rice turns gold. Nothing from a packet, ever.</p>
+        </div>
+        <div class="phase" data-phase="1">
+          <h1>Slow<br><em>fire.</em></h1>
+          <p>Sealed, steamed, never rushed. The pot does the work — we just refuse to hurry it.</p>
+        </div>
+        <div class="phase" data-phase="2">
+          <h1>At your<br><em>door.</em></h1>
+          <p>About 30 minutes, still steaming. Free delivery over $35.</p>
+          <div class="hero-cta">
+            <a class="btn btn-loud" href="#menu">Explore the menu
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v16m0 0l-6-6m6 6l6-6"/></svg></a>
+            <button class="btn btn-ghost" type="button" id="hero-cart">View cart</button>
+          </div>
         </div>
       </div>
-      <div class="special">
-        <img src="/sites/saffron-kitchen/dish-0.webp" alt="Chicken biryani with fried onions and lemon" width="504" height="504">
-        <button class="btn" type="button" data-add="Chicken Biryani" data-price="16.50" aria-label="Add Chicken Biryani to cart for $16.50">Chicken Biryani · $16.50 &nbsp; ＋</button>
+
+      <div class="rail" aria-hidden="true">
+        <div class="on" data-rail="0"><b>01</b>The spice</div>
+        <div data-rail="1"><b>02</b>The fire</div>
+        <div data-rail="2"><b>03</b>The door</div>
       </div>
-    </div>
-  </section>
-  <div class="meta-row" aria-label="Delivery details">
-    <span>Delivery in ~30 min</span><span>Free delivery over $35</span><span>Halal options</span>
-  </div>
-  <section id="menu">
-    <div class="wrap">
-      <h2>Our menu</h2>
-      <div class="filters" role="group" aria-label="Filter dishes">
-        <button aria-pressed="true">All dishes</button>
-        <button aria-pressed="false">Curries</button>
-        <button aria-pressed="false">Biryani</button>
-        <button aria-pressed="false">Vegetarian</button>
-        <button aria-pressed="false">Bread</button>
+      <div class="scroll-hint">Scroll
+        <svg viewBox="0 0 24 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="2" width="18" height="32" rx="9"/><path d="M12 9v7"/></svg>
       </div>
-      <div class="menu-grid">
-        <article class="dish" data-tags="Curries">
-          <img loading="lazy" src="/sites/saffron-kitchen/dish-1.webp" width="504" height="504" alt="">
-          <div class="dish-top"><h3>Butter Chicken</h3><span class="price">$17.00</span></div>
-          <p class="muted">Tomato, cream, and butter sauce with tender chicken. Served with rice.</p>
-          <p class="tag">Mild &middot; Gluten-free option</p>
-          <button class="btn" type="button" data-add="Butter Chicken" data-price="17.00">Add to cart</button>
-        </article>
-        <article class="dish" data-tags="Biryani">
-          <img loading="lazy" src="/sites/saffron-kitchen/dish-0.webp" width="504" height="504" alt="">
-          <div class="dish-top"><h3>Chicken Biryani</h3><span class="price">$16.50</span></div>
-          <p class="muted">Saffron rice layered with spiced chicken, herbs, and fried onions.</p>
-          <p class="tag">Medium spice &middot; With raita</p>
-          <button class="btn" type="button" data-add="Chicken Biryani" data-price="16.50">Add to cart</button>
-        </article>
-        <article class="dish" data-tags="Vegetarian">
-          <img loading="lazy" src="/sites/saffron-kitchen/dish-2.webp" width="504" height="504" alt="">
-          <div class="dish-top"><h3>Paneer Tikka</h3><span class="price">$14.00</span></div>
-          <p class="muted">Char-grilled paneer, peppers, and onions with mint chutney.</p>
-          <p class="tag">Vegetarian &middot; Starter</p>
-          <button class="btn" type="button" data-add="Paneer Tikka" data-price="14.00">Add to cart</button>
-        </article>
-        <article class="dish" data-tags="Vegetarian Curries">
-          <img loading="lazy" src="/sites/saffron-kitchen/dish-3.webp" width="504" height="504" alt="">
-          <div class="dish-top"><h3>Vegetable Korma</h3><span class="price">$13.50</span></div>
-          <p class="muted">Creamy cashew sauce with seasonal vegetables. Served with rice.</p>
-          <p class="tag">Vegetarian &middot; Mild</p>
-          <button class="btn" type="button" data-add="Vegetable Korma" data-price="13.50">Add to cart</button>
-        </article>
-        <article class="dish" data-tags="Curries">
-          <img loading="lazy" src="/sites/saffron-kitchen/dish-4.webp" width="504" height="504" alt="">
-          <div class="dish-top"><h3>Lamb Rogan Josh</h3><span class="price">$19.00</span></div>
-          <p class="muted">Slow-braised lamb in a rich, warming Kashmiri-style sauce.</p>
-          <p class="tag">Medium-hot &middot; Fan favourite</p>
-          <button class="btn" type="button" data-add="Lamb Rogan Josh" data-price="19.00">Add to cart</button>
-        </article>
-        <article class="dish" data-tags="Bread Vegetarian">
-          <img loading="lazy" src="/sites/saffron-kitchen/dish-5.webp" width="504" height="504" alt="">
-          <div class="dish-top"><h3>Garlic Naan</h3><span class="price">$4.50</span></div>
-          <p class="muted">Fresh from the tandoor, brushed with garlic butter.</p>
-          <p class="tag">Vegetarian &middot; Baked to order</p>
-          <button class="btn" type="button" data-add="Garlic Naan" data-price="4.50">Add to cart</button>
-        </article>
+      <div class="hero-chip" id="hero-chip">
+        <button type="button" data-add="Chicken Biryani" data-price="16.50" data-img="/sites/saffron-kitchen/assets/dish-0.webp"
+          aria-label="Add Chicken Biryani to cart for $16.50">
+          Chicken Biryani · $16.50
+          <span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+        </button>
       </div>
     </div>
   </section>
 
+  <div class="marquee" aria-label="Delivery details">
+    <div class="marquee-track" id="marquee-track"></div>
+  </div>
+
+  <!-- spice → fire → door chapters -->
+  <section class="chapters">
+    <div class="sec-head reveal">
+      <h2>From spice<br>to <em>your table.</em></h2>
+      <p>Three things we refuse to shortcut. Everything else is just dinner.</p>
+    </div>
+
+    <article class="chapter reveal">
+      <div class="num">01</div>
+      <div>
+        <h3>The <em>spice</em> is ground here</h3>
+        <p>Whole cardamom, Kashmiri chilli, real saffron threads. Ground in small batches so the aroma hits before the first bite does.</p>
+      </div>
+      <div class="dish-shot" data-spin><img src="/sites/saffron-kitchen/assets/dish-4.webp" alt="Lamb rogan josh in a patterned bowl" loading="lazy"></div>
+    </article>
+
+    <article class="chapter reveal">
+      <div class="num">02</div>
+      <div>
+        <h3>The <em>fire</em> is patient</h3>
+        <p>Curries braise low and slow. Naan blisters in the tandoor to order — never before you ask, never reheated.</p>
+      </div>
+      <div class="dish-shot" data-spin><img src="/sites/saffron-kitchen/assets/dish-5.webp" alt="Garlic naan stacked in a patterned bowl" loading="lazy"></div>
+    </article>
+
+    <article class="chapter reveal">
+      <div class="num">03</div>
+      <div>
+        <h3>The <em>door</em> is close</h3>
+        <p>Sealed hot, driven straight out. About 30 minutes door to door, and delivery is free on orders over $35.</p>
+      </div>
+      <div class="dish-shot" data-spin><img src="/sites/saffron-kitchen/assets/dish-1.webp" alt="Butter chicken with cream swirl in a patterned bowl" loading="lazy"></div>
+    </article>
+  </section>
+
+  <!-- menu -->
+  <section class="menu-sec" id="menu">
+    <div class="sec-head reveal">
+      <h2>Tonight's<br><em>menu.</em></h2>
+      <p>Six dishes, done properly. Prices in CAD. Halal options available.</p>
+    </div>
+    <div class="filters" role="group" aria-label="Filter dishes">
+      <button aria-pressed="true">All dishes</button>
+      <button aria-pressed="false">Curries</button>
+      <button aria-pressed="false">Biryani</button>
+      <button aria-pressed="false">Vegetarian</button>
+      <button aria-pressed="false">Bread</button>
+    </div>
+    <div id="menu-rows"></div>
+  </section>
+
+  <!-- cart story finale -->
+  <section class="finale">
+    <div class="plate-mini reveal" data-spin><img src="/sites/saffron-kitchen/assets/dish-2.webp" alt="Paneer tikka in a patterned bowl" loading="lazy"></div>
+    <h2 class="reveal">Your table is<br><em>already set.</em></h2>
+    <p class="reveal" id="finale-note">Add a dish or two — we will handle the fire, the sealing, and the drive.</p>
+    <div class="freebar reveal" aria-live="polite">
+      <div class="fb-label"><span id="fb-text">Free delivery over $35</span><b id="fb-amt">$0.00 / $35</b></div>
+      <div class="fb-track"><div class="fb-fill" id="fb-fill"></div></div>
+    </div>
+    <button class="btn btn-loud reveal" type="button" id="finale-cart">Open your cart
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12h16m0 0l-6-6m6 6l-6 6"/></svg>
+    </button>
+  </section>
 </main>
 
 <footer>
-  <div class="wrap">
-    <p><strong>Saffron Kitchen</strong> &middot; Food delivery, made with care.</p>
-    <p class="muted">Open daily 11:00am &ndash; 10:00pm &middot; Delivery in ~30 minutes &middot; Free delivery over $35.</p>
-    <p>Demo menu · Prices in CAD</p>
+  <div>
+    <p class="f-logo">Saffron <em>Kitchen</em></p>
+    <p style="margin-top:8px">Food delivery, made with care.</p>
   </div>
+  <p>Open daily 11:00am – 10:00pm · Delivery in ~30 minutes · Free delivery over $35</p>
+  <p>Demo menu · Prices in CAD</p>
 </footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+  <span id="toast-text">Added to cart</span>
+</div>
 
 <div class="backdrop" id="backdrop" aria-hidden="true"></div>
 <aside class="drawer" id="drawer" aria-label="Cart" aria-hidden="true">
   <div class="drawer-head">
-    <h2>Your cart</h2>
-    <button class="icon-btn" type="button" id="close-cart" aria-label="Close cart">&times;</button>
+    <h2>Your <em>cart</em></h2>
+    <button class="icon-btn" type="button" id="close-cart" aria-label="Close cart">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
   </div>
   <div id="cart-items" aria-live="polite"></div>
   <div class="total-row"><span>Total</span><span id="cart-total">$0.00</span></div>
+  <div class="freebar" aria-live="polite">
+    <div class="fb-label"><span id="fb-text-2">Free delivery over $35</span><b id="fb-amt-2">$0.00 / $35</b></div>
+    <div class="fb-track"><div class="fb-fill" id="fb-fill-2"></div></div>
+  </div>
   <div class="checkout-box">
     <h3>Checkout</h3>
     <label for="cust-name">Name</label>
@@ -313,89 +470,241 @@
       <option>Card on delivery</option>
       <option>Cash on delivery</option>
     </select>
-    <p class="muted" style="margin-top: 16px;">This demo checkout confirms your order on this page. No payment is taken here.</p>
-    <button class="btn" type="button" id="checkout-btn" style="width: 100%; margin-top: 16px;">Place order</button>
+    <p class="fine">This demo checkout confirms your order on this page. No payment is taken here.</p>
+    <button class="btn btn-loud" type="button" id="checkout-btn">Place order</button>
   </div>
   <div class="confirmation" id="confirmation" role="status">
-    <h3>Order confirmed &mdash; thank you!</h3>
-    <p class="muted">Your Saffron Kitchen order is being prepared. Estimated delivery: about 30 minutes.</p>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>
+    <h3>Order confirmed — thank you!</h3>
+    <p>Your Saffron Kitchen order is being prepared. Estimated delivery: about 30 minutes.</p>
   </div>
 </aside>
 
 <script>
+'use strict';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- menu data (preserved from source) ---------- */
+const MENU = [
+  {name:'Butter Chicken', price:17.00, img:'/sites/saffron-kitchen/assets/dish-1.webp', tags:'Curries',
+   desc:'Tomato, cream, and butter sauce with tender chicken. Served with rice.', tag:'Mild · Gluten-free option'},
+  {name:'Chicken Biryani', price:16.50, img:'/sites/saffron-kitchen/assets/dish-0.webp', tags:'Biryani',
+   desc:'Saffron rice layered with spiced chicken, herbs, and fried onions.', tag:'Medium spice · With raita'},
+  {name:'Paneer Tikka', price:14.00, img:'/sites/saffron-kitchen/assets/dish-2.webp', tags:'Vegetarian',
+   desc:'Char-grilled paneer, peppers, and onions with mint chutney.', tag:'Vegetarian · Starter'},
+  {name:'Vegetable Korma', price:13.50, img:'/sites/saffron-kitchen/assets/dish-3.webp', tags:'Vegetarian Curries',
+   desc:'Creamy cashew sauce with seasonal vegetables. Served with rice.', tag:'Vegetarian · Mild'},
+  {name:'Lamb Rogan Josh', price:19.00, img:'/sites/saffron-kitchen/assets/dish-4.webp', tags:'Curries',
+   desc:'Slow-braised lamb in a rich, warming Kashmiri-style sauce.', tag:'Medium-hot · Fan favourite'},
+  {name:'Garlic Naan', price:4.50, img:'/sites/saffron-kitchen/assets/dish-5.webp', tags:'Bread Vegetarian',
+   desc:'Fresh from the tandoor, brushed with garlic butter.', tag:'Vegetarian · Baked to order'}
+];
+const plusSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+document.getElementById('menu-rows').innerHTML = MENU.map((d,i)=>`
+  <article class="row reveal" data-tags="${d.tags}">
+    <div class="idx">0${i+1}</div>
+    <div class="thumb"><img src="${d.img}" alt="${d.name}" loading="lazy"></div>
+    <div>
+      <h3>${d.name}<span class="tag">${d.tag}</span></h3>
+      <p>${d.desc}</p>
+    </div>
+    <div class="buy">
+      <span class="price">$${d.price.toFixed(2)}</span>
+      <button class="add-btn" type="button" data-add="${d.name}" data-price="${d.price.toFixed(2)}" data-img="${d.img}"
+        aria-label="Add ${d.name} to cart for $${d.price.toFixed(2)}">${plusSvg} Add to cart</button>
+    </div>
+  </article>`).join('');
+
+/* ---------- marquee ---------- */
+const star = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>';
+const facts = ['Delivery in ~30 min','Free delivery over $35','Halal options','Real saffron, ground here','Naan baked to order'];
+const half = facts.concat(facts).map(f=>`<span>${f} ${star}</span>`).join('');
+document.getElementById('marquee-track').innerHTML = half + half;
+
+/* ---------- filters ---------- */
 const filters = document.querySelectorAll('.filters button');
-filters.forEach((filter,index) => {
-  filter.addEventListener('click', () => {
-    filters.forEach(button => button.setAttribute('aria-pressed', button === filter));
-    document.querySelectorAll('.dish').forEach(dish => {
-      dish.hidden = index !== 0 && !dish.dataset.tags.split(' ').includes(filter.textContent);
+filters.forEach((filter,index)=>{
+  filter.addEventListener('click',()=>{
+    filters.forEach(b=>b.setAttribute('aria-pressed', b===filter));
+    document.querySelectorAll('.row').forEach(row=>{
+      row.hidden = index!==0 && !row.dataset.tags.split(' ').includes(filter.textContent);
     });
   });
 });
 
-  const cart = new Map();
-  const countEl = document.getElementById('cart-count');
-  const itemsEl = document.getElementById('cart-items');
-  const totalEl = document.getElementById('cart-total');
-  const drawer = document.getElementById('drawer');
-  const backdrop = document.getElementById('backdrop');
-  const confirmation = document.getElementById('confirmation');
+/* ---------- cart (logic + totals preserved) ---------- */
+const cart = new Map();
+const $ = id => document.getElementById(id);
+const money = n => '$' + n.toFixed(2);
+let toastTimer;
+function toast(msg){
+  $('toast-text').textContent = msg;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>$('toast').classList.remove('show'), 2400);
+}
+function render(){
+  let count=0, total=0, html='';
+  if(cart.size===0) html = '<p class="empty-note">Your cart is empty. Browse the menu and add something tasty.</p>';
+  cart.forEach((item,name)=>{
+    count += item.qty; total += item.qty*item.price;
+    html += `<div class="cart-item">
+      <img src="${item.img}" alt="">
+      <div class="ci-main"><strong>${name}</strong><p class="each">${money(item.price)} each</p>
+        <div class="qty">
+          <button type="button" aria-label="Decrease quantity of ${name}" data-dec="${name}">−</button>
+          <span>${item.qty}</span>
+          <button type="button" aria-label="Increase quantity of ${name}" data-inc="${name}">+</button>
+        </div></div>
+      <span class="ci-line">${money(item.qty*item.price)}</span></div>`;
+  });
+  $('cart-items').innerHTML = html;
+  $('cart-count').textContent = count;
+  $('cart-total').textContent = money(total);
+  /* free-delivery progress (display only — totals unchanged) */
+  const pct = Math.min(100, total/35*100);
+  const label = total>=35 ? 'Free delivery unlocked' :
+    total>0 ? money(35-total)+' away from free delivery' : 'Free delivery over $35';
+  [['fb-fill','fb-text','fb-amt'],['fb-fill-2','fb-text-2','fb-amt-2']].forEach(([f,t,a])=>{
+    $(f).style.width = pct+'%'; $(t).textContent = label; $(a).textContent = money(total)+' / $35';
+  });
+  $('finale-note').textContent = count===0
+    ? 'Add a dish or two — we will handle the fire, the sealing, and the drive.'
+    : count + (count===1?' dish':' dishes') + ' in your cart · ' + money(total) + ' total. Still steaming in about 30 minutes.';
+  $('cart-items').querySelectorAll('[data-inc]').forEach(b=>b.addEventListener('click',()=>{
+    cart.get(b.dataset.inc).qty++; render();
+  }));
+  $('cart-items').querySelectorAll('[data-dec]').forEach(b=>b.addEventListener('click',()=>{
+    const it = cart.get(b.dataset.dec); it.qty--;
+    if(it.qty<=0) cart.delete(b.dataset.dec);
+    render();
+  }));
+}
+let opener;
+const drawer=$('drawer'), backdrop=$('backdrop');
+drawer.inert = true;
+function openCart(){
+  opener=document.activeElement; drawer.inert=false;
+  drawer.classList.add('open'); backdrop.classList.add('open');
+  drawer.setAttribute('aria-hidden','false'); $('close-cart').focus();
+}
+function closeCart(){
+  drawer.inert=true; if(opener) opener.focus();
+  drawer.classList.remove('open'); backdrop.classList.remove('open');
+  drawer.setAttribute('aria-hidden','true');
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !drawer.inert) closeCart(); });
+$('open-cart').addEventListener('click',openCart);
+$('hero-cart').addEventListener('click',openCart);
+$('finale-cart').addEventListener('click',openCart);
+$('close-cart').addEventListener('click',closeCart);
+backdrop.addEventListener('click',closeCart);
+document.querySelectorAll('[data-add]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const name=btn.dataset.add, price=parseFloat(btn.dataset.price), img=btn.dataset.img;
+    const ex=cart.get(name);
+    if(ex) ex.qty++; else cart.set(name,{price,qty:1,img});
+    $('confirmation').classList.remove('show');
+    render();
+    const c=$('cart-count'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
+    toast(name+' added — '+money(price));
+    openCart();
+  });
+});
+$('checkout-btn').addEventListener('click',()=>{
+  if(cart.size===0){ toast('Your cart is empty. Add a dish first.'); return; }
+  $('confirmation').classList.add('show');
+  cart.clear(); render();
+  $('confirmation').scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});
+});
+render();
 
-  function money(n) { return '$' + n.toFixed(2); }
-  function render() {
-    let count = 0, total = 0, html = '';
-    if (cart.size === 0) {
-      html = '<p class="muted">Your cart is empty. Browse the menu and add something tasty.</p>';
-    }
-    cart.forEach(function(item, name) {
-      count += item.qty; total += item.qty * item.price;
-      html += '<div class="cart-item"><div><strong>' + name + '</strong><p class="muted">' + money(item.price) + ' each</p>'
-        + '<div class="qty"><button type="button" aria-label="Decrease quantity" data-dec="' + name + '">&minus;</button>'
-        + '<span>' + item.qty + '</span>'
-        + '<button type="button" aria-label="Increase quantity" data-inc="' + name + '">+</button></div></div>'
-        + '<strong>' + money(item.qty * item.price) + '</strong></div>';
-    });
-    itemsEl.innerHTML = html;
-    countEl.textContent = count;
-    totalEl.textContent = money(total);
-    itemsEl.querySelectorAll('[data-inc]').forEach(function(b) {
-      b.addEventListener('click', function() { const it = cart.get(b.getAttribute('data-inc')); it.qty++; render(); });
-    });
-    itemsEl.querySelectorAll('[data-dec]').forEach(function(b) {
-      b.addEventListener('click', function() {
-        const name = b.getAttribute('data-dec'); const it = cart.get(name); it.qty--;
-        if (it.qty <= 0) { cart.delete(name); }
-        render();
-      });
-    });
+/* ---------- pinned hero scroll story ---------- */
+const story=$('story'), plate=$('plate'), plateWrap=$('plate-wrap'), giant=$('giant-word');
+const phases=[...document.querySelectorAll('.phase')];
+const rails=[...document.querySelectorAll('[data-rail]')];
+const labels=[...document.querySelectorAll('.label')];
+const words=['saffron','slow fire','steaming'];
+let curPhase=-1, ticking=false;
+function heroScroll(){
+  ticking=false;
+  const rect=story.getBoundingClientRect();
+  const total=story.offsetHeight-innerHeight;
+  const p=Math.min(1,Math.max(0,-rect.top/total));
+  if(rect.bottom<0 || rect.top>innerHeight) return;
+  const rot = reduced?0:p*150;
+  const scale = 1 + Math.sin(p*Math.PI)*0.07 - p*0.04;
+  plate.style.transform=`rotate(${rot}deg) scale(${scale})`;
+  plateWrap.style.transform = innerWidth<=900
+    ? `translate(50%,calc(-50% + ${p*-26}px))`
+    : `translateY(calc(-50% + ${p*-30}px))`;
+  giant.style.transform=`translate(calc(-50% + ${p*-90}px),-54%)`;
+  const phase = p<0.34?0 : p<0.68?1 : 2;
+  if(phase!==curPhase){
+    curPhase=phase;
+    phases.forEach((el,i)=>el.classList.toggle('on',i===phase));
+    rails.forEach((el,i)=>el.classList.toggle('on',i===phase));
+    giant.textContent=words[phase];
   }
-  let opener;
-  drawer.inert = true;
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !drawer.inert) closeCart();
+  const labelAt=[0.06,0.22,0.42,0.6];
+  labels.forEach((el,i)=>el.classList.toggle('on',p>=labelAt[i] && p<0.94));
+  $('hero-chip').classList.toggle('on',p>=0.55);
+}
+addEventListener('scroll',()=>{ if(!ticking){ticking=true;requestAnimationFrame(heroScroll);} },{passive:true});
+addEventListener('resize',heroScroll);
+heroScroll();
+
+/* ---------- steam canvas ---------- */
+const cv=$('steam'), ctx=cv.getContext('2d');
+let wisps=[];
+function sizeSteam(){
+  const r=cv.getBoundingClientRect(), d=Math.min(2,devicePixelRatio||1);
+  cv.width=r.width*d; cv.height=r.height*d; ctx.setTransform(d,0,0,d,0,0);
+}
+function spawn(){
+  const w=cv.getBoundingClientRect().width;
+  wisps.push({x:w*(0.22+Math.random()*0.56),y:cv.getBoundingClientRect().height,
+    r:14+Math.random()*26,vy:-(0.35+Math.random()*0.5),vx:(Math.random()-0.5)*0.25,
+    life:0,max:190+Math.random()*120,ph:Math.random()*6.28});
+}
+function steamLoop(){
+  const r=cv.getBoundingClientRect();
+  if(r.bottom>0 && r.top<innerHeight && !document.hidden){
+    ctx.clearRect(0,0,r.width,r.height);
+    if(wisps.length<26 && Math.random()<0.5) spawn();
+    wisps=wisps.filter(w=>w.life<w.max);
+    for(const w of wisps){
+      w.life++; w.y+=w.vy; w.x+=w.vx+Math.sin(w.ph+w.life*0.02)*0.35; w.r+=0.16;
+      const t=w.life/w.max, a=Math.sin(t*Math.PI)*0.24;
+      const g=ctx.createRadialGradient(w.x,w.y,0,w.x,w.y,w.r);
+      g.addColorStop(0,`rgba(255,248,232,${a})`); g.addColorStop(1,'rgba(255,248,232,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(w.x,w.y,w.r,0,6.29); ctx.fill();
+    }
+  }
+  requestAnimationFrame(steamLoop);
+}
+sizeSteam(); addEventListener('resize',sizeSteam);
+if(!reduced) steamLoop();
+
+/* ---------- reveals + slow parallax spin ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+}),{threshold:0.16});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+const spinners=[...document.querySelectorAll('[data-spin] img')];
+let spinTick=false;
+addEventListener('scroll',()=>{
+  if(spinTick||reduced) return; spinTick=true;
+  requestAnimationFrame(()=>{
+    spinTick=false;
+    for(const img of spinners){
+      const r=img.getBoundingClientRect();
+      if(r.bottom<0||r.top>innerHeight) continue;
+      const t=(r.top+r.height/2-innerHeight/2)/innerHeight;
+      img.style.transform=`scale(1.12) rotate(${t*-24}deg)`;
+    }
   });
-  function openCart() { opener=document.activeElement; drawer.inert=false; drawer.classList.add('open'); backdrop.classList.add('open'); drawer.setAttribute('aria-hidden', 'false'); document.getElementById('close-cart').focus(); }
-  function closeCart() { drawer.inert=true; opener?.focus(); drawer.classList.remove('open'); backdrop.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); }
-  document.getElementById('open-cart').addEventListener('click', openCart);
-  document.getElementById('hero-cart').addEventListener('click', openCart);
-  document.getElementById('close-cart').addEventListener('click', closeCart);
-  backdrop.addEventListener('click', closeCart);
-  document.querySelectorAll('[data-add]').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      const name = btn.getAttribute('data-add');
-      const price = parseFloat(btn.getAttribute('data-price'));
-      const existing = cart.get(name);
-      if (existing) { existing.qty++; } else { cart.set(name, { price: price, qty: 1 }); }
-      confirmation.classList.remove('show');
-      render(); openCart();
-    });
-  });
-  document.getElementById('checkout-btn').addEventListener('click', function() {
-    if (cart.size === 0) { alert('Your cart is empty. Add a dish first.'); return; }
-    confirmation.classList.add('show');
-    cart.clear(); render();
-  });
-  render();
+},{passive:true});
 </script>
 </body>
 </html>

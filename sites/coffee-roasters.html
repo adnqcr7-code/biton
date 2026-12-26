@@ -4,362 +4,566 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ember &amp; Oak Coffee Roasters</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'%3E%3Cpath d='M3 14a10 10 0 0 1 20 0' fill='none' stroke='%23e4571d' stroke-width='2'/%3E%3C/svg%3E">
 <meta name="description" content="Small-batch coffee beans and a flexible subscription from Ember and Oak Coffee Roasters.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/*
-DIRECTION: A warm, craft roastery shop that feels like a quiet morning kitchen, not a generic storefront.
-PALETTE: bg, surface, text, muted, border, primary (see :root below, the only place colour values appear).
-TYPE ROLES: display = Fraunces, body = Inter, mono = none.
-LAYOUT: single column at phone width, 1120px max, 3-column product grid on desktop.
-MOTION: transform and opacity only, 200-300ms, or none.
-ONE THING TO AVOID: generic template gloss, purple gradients, glassmorphism, fake screenshots, second accent.
-*/
-:root {
-  --color-bg: #F7F1E8;
-  --color-surface: #FFFDF8;
-  --color-text: #241A12;
-  --color-muted: #6E5F52;
-  --color-border: #DDD0BE;
-  --color-primary: #9A4A1F;
-  --font-display: "Fraunces", Georgia, serif;
-  --font-body: "Inter", system-ui, sans-serif;
-  --radius: 16px;
-  --section-gap: 64px;
+:root{
+  --ink:#1a1108;          /* boring 1: espresso */
+  --paper:#efe4d2;        /* boring 2: plaster cream */
+  --paper2:#e6d7bf;
+  --ember:#e4571d;        /* loud */
+  --muted:#8a7660;
+  --line:rgba(26,17,8,.16);
+  --line-l:rgba(239,228,210,.18);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
 }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-body);
-  line-height: 1.6;
-}
-a { color: inherit; }
-.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
-button, .choice {
-  font: inherit;
-  min-height: 44px;
-  cursor: pointer;
-  border-radius: 12px;
-  transition: transform 200ms ease, opacity 200ms ease;
-}
-button:focus-visible, .choice:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--paper);font-family:var(--sans);line-height:1.55;overflow-x:hidden}
+::selection{background:var(--ember);color:#fff}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+/* film grain */
+body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-/* NAV */
-.nav { border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
-.nav-inner {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 16px; padding: 16px 0; flex-wrap: wrap;
-}
-.brand { font-family: var(--font-display); font-size: 24px; font-weight: 700; text-decoration: none; }
-.brand span { color: var(--color-primary); }
-.nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
-.nav-links a {
-  text-decoration: none; font-weight: 600; min-height: 44px;
-  display: inline-flex; align-items: center; padding: 0 12px; border-radius: 12px;
-}
-.nav-links a:hover { background: var(--color-bg); }
-.btn {
-  border: 0; background: var(--color-primary); color: var(--color-surface);
-  font-weight: 700; padding: 0 20px; display: inline-flex; align-items: center; justify-content: center;
-}
-.btn:hover { transform: translateY(-1px); opacity: 0.94; }
-.btn-secondary {
-  background: transparent; color: var(--color-text);
-  border: 1px solid var(--color-border);
-}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--ember)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;
+  border:1px solid transparent;background:var(--ember);color:#fff;font-weight:700;font-size:15px;
+  transition:transform .25s cubic-bezier(.2,.9,.3,1.4),background .25s}
+.btn svg{transition:transform .25s}
+.btn:hover{transform:translateY(-2px)}
+.btn:hover svg{transform:translateX(4px)}
+.btn.ghost{background:transparent;border-color:var(--line-l);color:var(--paper)}
+.btn.ghost:hover{border-color:var(--paper)}
 
-/* HERO */
-.hero { padding: var(--section-gap) 0; }
-.hero-grid { display: grid; grid-template-columns: 1fr; gap: 32px; align-items: center; }
-.eyebrow { color: var(--color-primary); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 13px; margin: 0 0 8px; }
-h1 { font-family: var(--font-display); font-size: clamp(40px, 8vw, 64px); line-height: 1.05; margin: 0 0 16px; }
-.lede { color: var(--color-muted); font-size: 18px; margin: 0 0 24px; max-width: 560px; }
-.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
-.hero-card {
-  background: var(--color-surface); border: 1px solid var(--color-border);
-  border-radius: var(--radius); padding: 24px;
-}
-.hero-card h2 { font-family: var(--font-display); margin: 0 0 8px; font-size: 24px; }
-.hero-card p { color: var(--color-muted); margin: 0 0 16px; }
-.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 24px 0 0; padding: 0; list-style: none; }
-.facts li { border-top: 1px solid var(--color-border); padding-top: 12px; }
-.facts strong { display: block; font-family: var(--font-display); font-size: 22px; }
-.facts span { color: var(--color-muted); font-size: 14px; }
+/* ---------- NAV ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;justify-content:space-between;
+  padding:18px clamp(20px,4vw,56px);color:#f3e9d7;transition:color .45s}
+.brand{font-family:var(--serif);font-size:23px;font-weight:700;letter-spacing:.01em;display:flex;align-items:center;gap:10px}
+.brand svg{color:var(--ember)}
+.nav nav{display:flex;gap:30px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.nav nav a{opacity:.85;transition:opacity .2s}.nav nav a:hover{opacity:1}
+.nav.on-light{color:#1a1108}
+.nav.on-light .cart-pill{border-color:rgba(26,17,8,.45)}
+.cart-pill{display:inline-flex;transition:border-color .45s;align-items:center;gap:8px;border:1px solid rgba(243,233,215,.5);
+  border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;letter-spacing:.06em}
+.cart-pill b{color:var(--ember)}
+@media(max-width:760px){.nav nav{display:none}}
 
-/* SECTIONS / GRID */
-.section { padding: 0 0 var(--section-gap); }
-.section-head { max-width: 640px; margin-bottom: 24px; }
-.section-head h2 { font-family: var(--font-display); font-size: 32px; line-height: 1.15; margin: 0 0 8px; }
-.section-head p { color: var(--color-muted); margin: 0; }
-.grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
-.card {
-  background: var(--color-surface); border: 1px solid var(--color-border);
-  border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; gap: 8px;
-}
-.bag-mark {
-  width: 56px; height: 56px; border-radius: 50%; background: var(--color-bg);
-  border: 1px solid var(--color-border); display: grid; place-items: center;
-  font-family: var(--font-display); font-weight: 700; color: var(--color-primary); font-size: 20px;
-}
-.card h3 { font-family: var(--font-display); margin: 8px 0 0; font-size: 24px; }
-.card .notes { color: var(--color-muted); margin: 0; }
-.meta { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
-.tag { border: 1px solid var(--color-border); border-radius: 999px; padding: 6px 10px; font-size: 13px; font-weight: 600; }
-.price-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--color-border); }
-.price { font-weight: 700; font-size: 18px; }
-.card .btn { width: 100%; margin-top: 8px; }
-
-/* SUBSCRIPTION PICKER */
-.picker {
-  background: var(--color-surface); border: 1px solid var(--color-border);
-  border-radius: var(--radius); padding: 24px; display: grid; gap: 24px;
-}
-.picker h3 { font-family: var(--font-display); margin: 0 0 12px; font-size: 20px; }
-.choices { display: grid; grid-template-columns: 1fr; gap: 8px; }
-.choice {
-  background: transparent; border: 1px solid var(--color-border); color: var(--color-text);
-  padding: 10px 14px; text-align: left; display: flex; justify-content: space-between; gap: 12px; align-items: center;
-}
-.choice[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-bg); font-weight: 700; }
-.choice small { color: var(--color-muted); font-weight: 400; }
-.summary {
-  border-top: 1px solid var(--color-border); padding-top: 20px;
-  display: grid; gap: 8px;
-}
-.summary p { margin: 0; color: var(--color-muted); }
-.summary .total { color: var(--color-text); font-size: 22px; font-weight: 700; }
-.confirm {
-  display: none; border: 1px solid var(--color-border); border-radius: 12px;
-  padding: 16px; background: var(--color-bg);
-}
-.confirm.visible { display: block; }
-.confirm p { margin: 0 0 8px; }
-.note { color: var(--color-muted); font-size: 14px; }
-
-/* FOOTER */
-.footer { border-top: 1px solid var(--color-border); padding: 32px 0 40px; }
-.footer-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
-.footer p { color: var(--color-muted); margin: 0; }
-.footer strong { color: var(--color-text); }
-
-@media (min-width: 640px) {
-  .grid { grid-template-columns: 1fr 1fr; }
-  .choices { grid-template-columns: 1fr 1fr; }
-  .footer-grid { grid-template-columns: 1.5fr 1fr; }
-}
-@media (min-width: 900px) {
-  .hero-grid { grid-template-columns: 1.2fr 0.8fr; }
-  .grid { grid-template-columns: 1fr 1fr 1fr; }
-  .picker { grid-template-columns: 1fr 1fr; }
-  .picker .summary-col { border-left: 1px solid var(--color-border); padding-left: 24px; }
+/* ---------- HERO ---------- */
+.hero{position:relative;min-height:100svh;display:grid;grid-template-columns:minmax(420px,46%) 1fr}
+.hero-copy{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;
+  padding:120px clamp(24px,4.5vw,72px) 90px}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(64px,7.4vw,124px);line-height:.98;letter-spacing:-.02em;margin:22px 0 26px}
+.hero h1 em{font-style:italic;color:var(--ember)}
+.hero h1 .row{display:block;overflow:hidden}
+.hero h1 .row span{display:inline-block;animation:rise 1s cubic-bezier(.16,1,.3,1) both}
+.hero h1 .row:nth-child(2) span{animation-delay:.12s}
+@keyframes rise{from{transform:translateY(110%)}to{transform:none}}
+.lede{color:#c9b69c;font-size:18px;max-width:400px;margin-bottom:36px}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap}
+.hero-facts{position:absolute;left:clamp(24px,4.5vw,72px);right:24px;bottom:34px;display:flex;gap:44px;
+  border-top:1px solid var(--line-l);padding-top:18px}
+.hero-facts div b{font-family:var(--serif);font-size:22px;display:block;font-weight:600}
+.hero-facts div span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.hero-media{position:relative;overflow:hidden}
+.hero-media img{width:100%;height:112%;object-fit:cover;object-position:50% 42%;will-change:transform}
+.hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ink) 0%,transparent 22%)}
+.steam{position:absolute;z-index:3;pointer-events:none;filter:blur(3px)}
+.steam path{fill:none;stroke:rgba(255,250,240,.85);stroke-width:5;stroke-linecap:round;opacity:0;
+  animation:steam 4.6s ease-in-out infinite}
+.steam path:nth-child(2){animation-delay:-1.6s}.steam path:nth-child(3){animation-delay:-3.1s}
+@keyframes steam{0%{opacity:0;transform:translateY(14px)}35%{opacity:.55}100%{opacity:0;transform:translate(10px,-34px)}}
+.scroll-hint{position:absolute;z-index:4;right:28px;bottom:30px;display:flex;align-items:center;gap:10px;
+  font-size:11px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:#f3e9d7}
+.scroll-hint i{display:block;width:1px;height:44px;background:linear-gradient(#f3e9d7,transparent);
+  animation:drip 1.8s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%,100%{transform:scaleY(.4);opacity:.4}50%{transform:scaleY(1);opacity:1}}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .hero-media{order:-1;height:52svh}.hero-media img{height:100%}
+  .hero-media::after{background:linear-gradient(0deg,var(--ink),transparent 35%)}
+  .hero-copy{padding:28px 22px 110px}.hero h1{font-size:clamp(52px,15vw,76px)}
+  .scroll-hint{display:none}
 }
 
-.roast{position:relative;margin:0;border-radius:48% 48% 8px 8px;overflow:hidden;isolation:isolate}
-.roast img,.roast svg{display:block;width:100%}
-.roast svg{position:absolute;inset:0;pointer-events:none}
-.roast path{opacity:0}
-.hero h1{font-size:clamp(54px,7.2vw,98px);font-weight:600;letter-spacing:-.055em;line-height:1}
-.hero em{color:var(--color-primary)}
-.hero .lede{max-width:420px;line-height:1.65}
-.hero .eyebrow{letter-spacing:.19em;font-size:11px}
-.hero .btn{border-radius:8px}
-#beans{border-top:1px solid var(--color-border)}
-@media(min-width:800px){.hero-grid{grid-template-columns:1fr 1fr;gap:5vw}}
-@media(prefers-reduced-motion:no-preference){
- .roast path{animation:rise 4.8s ease-out infinite}
- .roast path:nth-child(2){animation-delay:-1.7s}
- .roast path:nth-child(3){animation-delay:-3.2s}
- @keyframes rise{0%{transform:translateY(0)}32%{opacity:.36}100%{transform:translate(2px,-16px);opacity:0}}
+/* ---------- MARQUEE ---------- */
+.marquee{background:var(--ember);color:#fff;overflow:hidden;padding:13px 0;transform:rotate(-1.1deg) scale(1.02);
+  position:relative;z-index:5;margin:-16px 0}
+.marquee-track{display:flex;gap:0;width:max-content;animation:marq 26s linear infinite;
+  font-family:var(--serif);font-style:italic;font-size:19px;white-space:nowrap}
+.marquee-track span{padding:0 26px;display:flex;align-items:center;gap:52px}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* ---------- PINNED JOURNEY ---------- */
+.journey{position:relative;height:440vh;background:var(--paper)}
+.journey-sticky{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;place-items:center}
+.journey-bg{position:absolute;inset:0;background:var(--paper);transition:none}
+.journey-word{position:absolute;top:50%;left:50%;transform:translate(-50%,-54%);z-index:1;
+  font-family:var(--serif);font-weight:700;font-size:clamp(120px,21vw,330px);letter-spacing:.01em;line-height:1;
+  color:transparent;-webkit-text-stroke:1.5px rgba(26,17,8,.28);white-space:nowrap;will-change:transform,opacity}
+.journey-word.light{-webkit-text-stroke-color:rgba(239,228,210,.32)}
+.stage{background:#2a1a0c;position:relative;z-index:2;width:min(430px,72vw);aspect-ratio:4/5.1;border-radius:999px 999px 18px 18px;
+  overflow:hidden;box-shadow:0 50px 90px rgba(20,10,2,.45);will-change:transform}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform,clip-path,opacity}
+.stage .steam{left:50%;top:16%;width:130px;height:170px;transform:translateX(-50%)}
+.chapter{position:absolute;z-index:3;left:clamp(22px,6vw,96px);bottom:9vh;max-width:330px;color:var(--ink)}
+.chapter .num{font-family:var(--serif);font-style:italic;font-size:20px;color:var(--ember)}
+.chapter h2{font-family:var(--serif);font-weight:600;font-size:clamp(38px,4.4vw,62px);line-height:1.02;margin:8px 0 12px}
+.chapter p{color:#5d4c39;font-size:16px;max-width:290px}
+.chapter .swap{will-change:transform,opacity}
+.temp{position:absolute;z-index:3;right:clamp(22px,6vw,96px);top:13vh;text-align:right;color:var(--ink)}
+.temp b{font-family:var(--serif);font-weight:600;font-size:clamp(44px,5vw,76px);line-height:1;display:block;font-variant-numeric:tabular-nums}
+.temp span{font-size:11px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;opacity:.65}
+.rail{position:absolute;z-index:3;right:clamp(22px,6vw,96px);bottom:9vh;display:flex;flex-direction:column;gap:14px;align-items:flex-end}
+.rail button{background:none;border:0;color:inherit;display:flex;align-items:center;gap:12px;
+  font-size:11px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;opacity:.5;transition:opacity .3s;padding:2px 0}
+.rail button i{display:block;height:2px;width:26px;background:currentColor;transition:width .4s cubic-bezier(.2,.9,.3,1)}
+.rail button.on{opacity:1;color:var(--ember)}
+.rail button.on i{width:56px}
+.progress{position:absolute;z-index:3;left:0;bottom:0;height:4px;background:var(--ember);width:0}
+.journey-head{position:absolute;z-index:3;top:96px;left:clamp(22px,6vw,96px);color:var(--ember)}
+@media(max-width:900px){
+  .stage{width:min(320px,76vw);margin-bottom:24vh}
+  .chapter{bottom:6vh;left:22px;max-width:78vw}.chapter p{display:none}
+  .temp{top:84px;right:22px}.rail{display:none}.journey-head{top:78px;left:22px}
+  .journey-word{font-size:34vw}
+}
+
+/* ---------- BEANS ---------- */
+.beans{background:var(--ink);padding:130px clamp(22px,5vw,72px) 120px;position:relative}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;flex-wrap:wrap;margin-bottom:56px}
+.sec-head h2{font-family:var(--serif);font-weight:600;font-size:clamp(44px,5.6vw,80px);line-height:1.02;margin-top:16px}
+.sec-head h2 em{font-style:italic;color:var(--ember)}
+.sec-head p{color:#b7a487;max-width:340px}
+.sec-head .eyebrow{color:var(--ember)}
+.bean-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.bean-card{background:#221709;border:1px solid var(--line-l);border-radius:22px;overflow:hidden;
+  display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),border-color .35s}
+.bean-card:hover{transform:translateY(-8px);border-color:rgba(228,87,29,.55)}
+.bean-media{position:relative;height:270px;overflow:hidden}
+.bean-media img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.16,1,.3,1)}
+.bean-card:hover .bean-media img{transform:scale(1.07)}
+.bean-media .badge{position:absolute;top:16px;left:16px;background:rgba(26,17,8,.82);color:var(--paper);
+  font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;padding:8px 13px;border-radius:999px}
+.bean-media .price-chip{position:absolute;right:16px;bottom:16px;background:var(--paper);color:var(--ink);
+  font-family:var(--serif);font-weight:700;font-size:19px;padding:7px 15px;border-radius:999px}
+.bean-body{padding:26px 26px 28px;display:flex;flex-direction:column;gap:12px;flex:1}
+.bean-body h3{font-family:var(--serif);font-weight:600;font-size:31px;line-height:1.1}
+.notes{color:#b7a487;font-size:15px}
+.meter{display:flex;align-items:center;gap:12px;margin-top:4px}
+.meter span{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);width:86px}
+.meter .track{flex:1;height:4px;border-radius:99px;background:rgba(239,228,210,.14);overflow:hidden}
+.meter .fill{height:100%;background:var(--ember);border-radius:99px;width:0;transition:width 1.1s cubic-bezier(.16,1,.3,1)}
+.bean-body .btn{margin-top:auto;justify-content:center;width:100%}
+.bean-body .btn.picked{background:var(--paper);color:var(--ink)}
+@media(max-width:980px){.bean-grid{grid-template-columns:1fr}.bean-media{height:230px}}
+
+/* ---------- SUBSCRIBE ---------- */
+.subscribe{background:var(--paper);color:var(--ink);padding:130px clamp(22px,5vw,72px) 130px;position:relative;overflow:hidden}
+.subscribe::before{content:"Subscribe";position:absolute;right:-30px;top:26px;font-family:var(--serif);font-style:italic;
+  font-size:clamp(90px,13vw,200px);color:transparent;-webkit-text-stroke:1px rgba(26,17,8,.14);pointer-events:none}
+.subscribe .sec-head p{color:#6b5844}
+.picker{display:grid;grid-template-columns:1.25fr .85fr;gap:56px;position:relative;z-index:1}
+.step{margin-bottom:38px}
+.step h3{font-size:12px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:#6b5844;margin-bottom:16px}
+.step h3 b{color:var(--ember)}
+.choices{display:flex;flex-wrap:wrap;gap:10px}
+.choice{border:1.5px solid rgba(26,17,8,.25);background:transparent;color:var(--ink);border-radius:999px;
+  min-height:52px;padding:10px 22px;font-weight:600;font-size:15px;display:inline-flex;gap:10px;align-items:center;
+  transition:all .22s}
+.choice small{color:#8a7660;font-weight:500}
+.choice:hover{border-color:var(--ink);transform:translateY(-1px)}
+.choice[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.choice[aria-pressed="true"] small{color:#c9b69c}
+.summary-card{background:var(--ink);color:var(--paper);border-radius:26px;overflow:hidden;align-self:start;
+  position:sticky;top:96px;box-shadow:0 40px 70px rgba(20,10,2,.35)}
+.summary-card .sum-media{height:190px;overflow:hidden;position:relative}
+.summary-card .sum-media img{width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+.summary-card .sum-media span{position:absolute;left:22px;bottom:16px;font-size:11px;font-weight:700;
+  letter-spacing:.28em;text-transform:uppercase;background:rgba(26,17,8,.8);padding:7px 12px;border-radius:999px}
+.sum-body{padding:28px}
+.sum-body h3{font-family:var(--serif);font-weight:600;font-size:27px;margin-bottom:6px}
+#summary-line{color:#c9b69c;margin-bottom:22px}
+.total-row{display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid var(--line-l);
+  padding-top:20px;margin-bottom:8px}
+.total-row span{font-size:11px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:var(--muted)}
+#summary-total{font-family:var(--serif);font-size:46px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0;color:var(--paper)}
+.per{color:var(--muted);font-size:13px;margin-bottom:24px}
+#checkout-btn{width:100%;justify-content:center;min-height:58px;font-size:16px}
+.fine{color:#8a7660;font-size:12.5px;margin-top:16px;line-height:1.6}
+.confirm{display:none;margin-top:18px;border:1px solid rgba(228,87,29,.6);border-radius:16px;padding:18px;background:rgba(228,87,29,.1)}
+.confirm.visible{display:block;animation:pop .45s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.confirm strong{font-family:var(--serif);font-size:19px}
+.confirm p{color:#c9b69c;font-size:14px;margin-top:4px}
+@media(max-width:980px){.picker{grid-template-columns:1fr}.summary-card{position:static}}
+
+/* ---------- FOOTER ---------- */
+.footer{background:var(--ink);padding:90px clamp(22px,5vw,72px) 44px;overflow:hidden}
+.footer-big{font-family:var(--serif);font-weight:700;font-size:clamp(56px,10.5vw,168px);line-height:.95;
+  white-space:nowrap;color:transparent;-webkit-text-stroke:1.5px rgba(239,228,210,.4)}
+.footer-big em{font-style:italic;-webkit-text-stroke-color:var(--ember)}
+.footer-row{display:flex;justify-content:space-between;gap:26px;flex-wrap:wrap;margin-top:44px;
+  border-top:1px solid var(--line-l);padding-top:26px;color:#a08b6f;font-size:14px}
+.footer-row b{color:var(--paper)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,90px);z-index:80;background:var(--paper);
+  color:var(--ink);font-weight:700;font-size:14px;padding:15px 24px;border-radius:999px;
+  box-shadow:0 24px 50px rgba(0,0,0,.4);transition:transform .45s cubic-bezier(.2,.9,.3,1.25);display:flex;gap:10px;align-items:center}
+.toast.show{transform:translate(-50%,0)}
+.toast i{width:9px;height:9px;border-radius:50%;background:var(--ember)}
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .9s ease,transform .9s cubic-bezier(.16,1,.3,1)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  .marquee-track,.steam path,.scroll-hint i{animation:none}
+  html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}
 }
 </style>
 </head>
 <body>
 
 <header class="nav">
-  <div class="wrap nav-inner">
-    <a class="brand" href="#">Ember <span>&amp;</span> Oak</a>
-    <nav class="nav-links" aria-label="Main">
-      <a href="#beans">Beans</a>
-      <a href="#subscribe">Subscribe</a>
-      <a href="#checkout">Checkout</a>
-    </nav>
-    <a class="btn" href="#subscribe" style="text-decoration:none; min-height:44px;">Start a subscription</a>
-  </div>
+  <a class="brand" href="#top" aria-label="Ember and Oak home">
+    <svg width="26" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 14a10 10 0 0 1 20 0"/><path d="M13 1v4M5 4l2.4 3M21 4l-2.4 3M1 14h24"/></svg>
+    Ember &amp; Oak
+  </a>
+  <nav aria-label="Main">
+    <a href="#journey">The roast</a><a href="#beans">Beans</a><a href="#subscribe">Subscribe</a>
+  </nav>
+  <a class="cart-pill" href="#checkout" aria-label="Your subscription total">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg>
+    <b id="cart-total">$22.00</b>
+  </a>
 </header>
 
-<main>
-  <!-- HERO: Land -->
+<main id="top">
+  <!-- HERO -->
   <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <p class="eyebrow">Small-batch roasters</p>
-        <h1>Slow roast.<br><em>Fresh start.</em></h1>
-        <p class="lede">We roast in small batches every week. Choose your beans and set your own delivery rhythm.</p>
-        <div class="hero-actions">
-          <a class="btn" href="#beans" style="text-decoration:none; min-height:44px;">Browse the beans</a>
-          <a class="btn btn-secondary" href="#subscribe" style="text-decoration:none; min-height:44px;">Subscribe from $22</a>
-        </div>
-        <ul class="facts">
-          <li><strong>Weekly</strong><span>small-batch roasts</span></li>
-          <li><strong>48 hrs</strong><span>roast to dispatch, typical</span></li>
-        </ul>
+    <div class="hero-copy">
+      <p class="eyebrow">Small-batch roasters — roasted weekly</p>
+      <h1><span class="row"><span>Slow roast.</span></span><span class="row"><span><em>Fresh start.</em></span></span></h1>
+      <p class="lede">One bag, roasted this week, at your door before it ever goes stale. Pick your beans, set your rhythm.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#beans">Browse the beans
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a>
+        <a class="btn ghost" href="#subscribe">Subscribe from $22</a>
       </div>
-      <figure class="roast">
-        <img src="/previews/ember.jpg" alt="Ember &amp; Oak coffee beside a speckled cup">
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <defs><filter id="mist"><feGaussianBlur stdDeviation="0.78"/></filter></defs>
-          <g fill="none" stroke="white" stroke-width="1.2" filter="url(#mist)">
-            <path d="M71 68 Q68 64 72 60 T70 50"/>
-            <path d="M75 68 Q78 63 74 59 T76 48"/>
-            <path d="M79 68 Q76 62 80 58 T78 50"/>
-          </g>
+      <div class="hero-facts">
+        <div><b>Weekly</b><span>Small batches</span></div>
+        <div><b>48 hrs</b><span>Roast to dispatch</span></div>
+        <div><b>Pause</b><span>Any time</span></div>
+      </div>
+    </div>
+    <div class="hero-media">
+      <img id="hero-img" src="/sites/coffee-roasters/assets/bag-cup.jpg" alt="A rust-coloured Ember and Oak coffee bag beside a speckled ceramic cup">
+      <svg class="steam" style="right:12.5%;bottom:25%;width:100px;height:150px" viewBox="0 0 90 130" aria-hidden="true">
+        <path d="M25 125 Q15 95 28 70 T24 18"/><path d="M46 125 Q56 95 43 68 T48 12"/><path d="M66 125 Q56 98 69 72 T64 22"/>
+      </svg>
+      <div class="scroll-hint">Scroll the roast <i></i></div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+
+  <!-- PINNED ROAST JOURNEY -->
+  <section class="journey" id="journey" aria-label="From green bean to your cup">
+    <div class="journey-sticky" id="journey-sticky">
+      <div class="journey-bg" id="journey-bg"></div>
+      <div class="journey-word" id="journey-word">GREEN</div>
+      <p class="eyebrow journey-head" id="journey-head">The roast journey</p>
+      <figure class="stage" id="stage">
+        <img data-phase="0" src="/sites/coffee-roasters/assets/bean.webp" alt="Pale green unroasted coffee beans in a wooden scoop">
+        <img data-phase="1" src="/sites/coffee-roasters/assets/roast.webp" alt="Freshly roasted beans cascading from the roaster, steaming">
+        <img data-phase="2" src="/sites/coffee-roasters/assets/pour.webp" alt="Hot water spiralling over coffee grounds in a pour-over dripper">
+        <img data-phase="3" src="/sites/coffee-roasters/assets/bag-cup.jpg" alt="The Ember and Oak bag beside a full cup">
+        <svg class="steam" id="stage-steam" viewBox="0 0 130 170" aria-hidden="true">
+          <path d="M38 165 Q26 125 42 92 T36 22"/><path d="M66 165 Q80 125 62 90 T70 14"/><path d="M94 165 Q82 128 98 94 T92 28"/>
         </svg>
       </figure>
+      <div class="chapter" id="chapter">
+        <div class="swap" id="chapter-swap">
+          <span class="num" id="ch-num">01 / 04</span>
+          <h2 id="ch-title">It starts green.</h2>
+          <p id="ch-body">Dense, pale, quiet. We buy small lots and cup every one before it earns the bag.</p>
+        </div>
+      </div>
+      <div class="temp" id="temp"><b id="temp-num">20°C</b><span id="temp-label">Green bean</span></div>
+      <div class="rail" id="rail" role="group" aria-label="Roast journey chapters"></div>
+      <div class="progress" id="progress"></div>
     </div>
   </section>
 
-  <!-- PRODUCT GRID: Browse beans -->
-  <section class="section" id="beans">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Browse the beans</h2>
-        <p>Four current roasts. Every bag lists its tasting notes and roast level plainly, so you know what you are buying before you subscribe.</p>
-      </div>
-      <div class="grid">
-        <article class="card">
-          <div class="bag-mark" aria-hidden="true">HE</div>
+  <!-- BEANS -->
+  <section class="beans" id="beans">
+    <div class="sec-head reveal">
+      <div><p class="eyebrow">This week's roast</p><h2>Three beans.<br><em>No wrong answer.</em></h2></div>
+      <p>Every bag lists its notes and roast level plainly. Choose one and it drops straight into your subscription below.</p>
+    </div>
+    <div class="bean-grid">
+      <article class="bean-card reveal">
+        <div class="bean-media"><img src="/sites/coffee-roasters/assets/roast.webp" alt="Roasted beans pouring from the roaster" style="object-position:50% 78%">
+          <span class="badge">Bestseller</span><span class="price-chip">$22</span></div>
+        <div class="bean-body">
           <h3>Highland Ember</h3>
           <p class="notes">Dark chocolate, toasted hazelnut, molasses.</p>
-          <div class="meta"><span class="tag">Medium-dark</span><span class="tag">Filter / Press</span></div>
-          <div class="price-row"><span class="price">$22 / 250g</span><span class="note">Bestseller</span></div>
-          <button type="button" class="btn" data-pick-bean="Highland Ember" data-pick-price="22">Choose Highland Ember</button>
-        </article>
-        <article class="card">
-          <div class="bag-mark" aria-hidden="true">OM</div>
+          <div class="meter"><span>Med-dark</span><div class="track"><div class="fill" data-fill="72"></div></div></div>
+          <p class="notes">Filter / Press · 250g</p>
+          <button type="button" class="btn" data-pick-bean="Highland Ember">Choose Highland Ember</button>
+        </div>
+      </article>
+      <article class="bean-card reveal">
+        <div class="bean-media"><img src="/sites/coffee-roasters/assets/pour.webp" alt="Pour-over coffee blooming under a spiral of water" style="object-position:50% 30%;filter:brightness(1.12) saturate(.92)">
+          <span class="badge">Bright &amp; clean</span><span class="price-chip">$24</span></div>
+        <div class="bean-body">
           <h3>Orchard Morning</h3>
           <p class="notes">Red apple, honey, soft citrus.</p>
-          <div class="meta"><span class="tag">Light</span><span class="tag">Filter / Pour-over</span></div>
-          <div class="price-row"><span class="price">$24 / 250g</span><span class="note">Bright &amp; clean</span></div>
-          <button type="button" class="btn" data-pick-bean="Orchard Morning" data-pick-price="24">Choose Orchard Morning</button>
-        </article>
-        <article class="card">
-          <div class="bag-mark" aria-hidden="true">ON</div>
+          <div class="meter"><span>Light</span><div class="track"><div class="fill" data-fill="30"></div></div></div>
+          <p class="notes">Filter / Pour-over · 250g</p>
+          <button type="button" class="btn" data-pick-bean="Orchard Morning">Choose Orchard Morning</button>
+        </div>
+      </article>
+      <article class="bean-card reveal">
+        <div class="bean-media"><img src="/sites/coffee-roasters/assets/bag-cup.jpg" alt="Ember and Oak bag and cup in hard window light" style="object-position:38% 60%;filter:brightness(.82) contrast(1.08)">
+          <span class="badge">Bold</span><span class="price-chip">$23</span></div>
+        <div class="bean-body">
           <h3>Oak &amp; Night</h3>
           <p class="notes">Cocoa, oak smoke, black cherry.</p>
-          <div class="meta"><span class="tag">Dark</span><span class="tag">Espresso / Moka pot</span></div>
-          <div class="price-row"><span class="price">$23 / 250g</span><span class="note">Bold</span></div>
-          <button type="button" class="btn" data-pick-bean="Oak &amp; Night" data-pick-price="23">Choose Oak &amp; Night</button>
-        </article>
-      </div>
+          <div class="meter"><span>Dark</span><div class="track"><div class="fill" data-fill="94"></div></div></div>
+          <p class="notes">Espresso / Moka pot · 250g</p>
+          <button type="button" class="btn" data-pick-bean="Oak &amp; Night">Choose Oak &amp; Night</button>
+        </div>
+      </article>
     </div>
   </section>
 
-  <!-- SUBSCRIPTION PICKER: Pick subscription, then Checkout -->
-  <section class="section" id="subscribe">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Pick your subscription</h2>
-        <p>Choose a bean, a bag size, and how often it arrives. The price updates as you choose. Checkout below confirms your selection on this page.</p>
-      </div>
-      <div class="picker">
-        <div>
-          <h3>1. Bean</h3>
+  <!-- SUBSCRIBE -->
+  <section class="subscribe" id="subscribe">
+    <div class="sec-head reveal">
+      <div><p class="eyebrow">Subscription</p><h2>Your rhythm,<br><em>your roast.</em></h2></div>
+      <p>Bean, bag size, frequency. The price updates as you choose — pause or cancel any time.</p>
+    </div>
+    <div class="picker">
+      <div>
+        <div class="step reveal"><h3><b>01</b>&nbsp; Bean</h3>
           <div class="choices" role="group" aria-label="Choose a bean">
             <button type="button" class="choice" data-bean="Highland Ember" data-price="22" aria-pressed="true">Highland Ember <small>$22 / 250g</small></button>
             <button type="button" class="choice" data-bean="Orchard Morning" data-price="24" aria-pressed="false">Orchard Morning <small>$24 / 250g</small></button>
             <button type="button" class="choice" data-bean="Oak &amp; Night" data-price="23" aria-pressed="false">Oak &amp; Night <small>$23 / 250g</small></button>
-          </div>
-          <h3 style="margin-top:24px;">2. Bag size</h3>
+          </div></div>
+        <div class="step reveal"><h3><b>02</b>&nbsp; Bag size</h3>
           <div class="choices" role="group" aria-label="Choose a bag size">
             <button type="button" class="choice" data-size="250g" data-mult="1" aria-pressed="true">250g <small>Base price</small></button>
-            <button type="button" class="choice" data-size="500g" data-mult="1.8" aria-pressed="false">500g <small>Save vs two small bags</small></button>
+            <button type="button" class="choice" data-size="500g" data-mult="1.8" aria-pressed="false">500g <small>Save vs two small</small></button>
             <button type="button" class="choice" data-size="1kg" data-mult="3.4" aria-pressed="false">1kg <small>Best value</small></button>
-          </div>
-          <h3 style="margin-top:24px;">3. How often?</h3>
+          </div></div>
+        <div class="step reveal"><h3><b>03</b>&nbsp; How often</h3>
           <div class="choices" role="group" aria-label="Choose delivery frequency">
             <button type="button" class="choice" data-freq="Every week" data-discount="0" aria-pressed="true">Every week <small>Full price</small></button>
             <button type="button" class="choice" data-freq="Every 2 weeks" data-discount="0.05" aria-pressed="false">Every 2 weeks <small>Save 5%</small></button>
             <button type="button" class="choice" data-freq="Every month" data-discount="0.10" aria-pressed="false">Every month <small>Save 10%</small></button>
-          </div>
-        </div>
-        <div class="summary-col" id="checkout">
-          <div class="summary" aria-live="polite">
-            <h3>Your subscription</h3>
-            <p id="summary-line">Highland Ember, 250g, every week.</p>
-            <p class="total" id="summary-total">Total per delivery: $22.00</p>
-            <p class="note">Prices shown per delivery, before any delivery fee at real checkout. This page is a standalone demo: pressing checkout confirms your selection here and does not charge a card or place a real order.</p>
-            <button type="button" class="btn" id="checkout-btn">Checkout — confirm this subscription</button>
-          </div>
-          <div class="confirm" id="confirm-box">
-            <p><strong>Selection confirmed.</strong></p>
-            <p id="confirm-line"></p>
-            <p class="note">No payment was taken. In a live shop, this step would hand your confirmed selection to secure checkout.</p>
-          </div>
-        </div>
+          </div></div>
       </div>
+      <aside class="summary-card reveal" id="checkout" aria-live="polite">
+        <div class="sum-media"><img src="/sites/coffee-roasters/assets/bag-cup.jpg" alt=""><span>Roasted this week</span></div>
+        <div class="sum-body">
+          <h3>Your subscription</h3>
+          <p id="summary-line">Highland Ember, 250g, every week.</p>
+          <div class="total-row"><span>Per delivery</span><span id="summary-total">$22.00</span></div>
+          <p class="per" id="summary-per">Before any delivery fee at real checkout.</p>
+          <button type="button" class="btn" id="checkout-btn">Checkout — confirm subscription
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button>
+          <div class="confirm" id="confirm-box">
+            <strong>Selection confirmed.</strong>
+            <p id="confirm-line"></p>
+            <p>No payment was taken — this standalone preview confirms your selection on the page. A live shop would hand it to secure checkout.</p>
+          </div>
+          <p class="fine">Pause, skip or cancel any time. Beans ship within 48 hours of roasting, typical.</p>
+        </div>
+      </aside>
     </div>
   </section>
 </main>
 
 <footer class="footer">
-  <div class="wrap footer-grid">
-    <div>
-      <p><strong>Ember &amp; Oak Coffee Roasters</strong></p>
-      <p>Small-batch coffee, roasted weekly. Pause or cancel any time.</p>
-    </div>
-    <div>
-      <p>Built with skill A BITON Frontend Skill, for website Ember &amp; Oak Coffee Roasters. Palette: bg F7F1E8, surface FFFDF8, text 241A12, muted 6E5F52, border DDD0BE, primary 9A4A1F. MCP not live yet — built from the supplied spec.</p>
-    </div>
+  <div class="footer-big">Ember <em>&amp;</em> Oak</div>
+  <div class="footer-row">
+    <p><b>Ember &amp; Oak Coffee Roasters</b><br>Small-batch coffee, roasted weekly.</p>
+    <p>Beans · Subscribe · Checkout<br>Pause or cancel any time.</p>
+    <p>Preview build — not live.<br>Prices per delivery as shown.</p>
   </div>
 </footer>
 
+<div class="toast" id="toast" role="status"><i></i><span id="toast-text"></span></div>
+
 <script>
-(function () {
-  var state = { bean: "Highland Ember", price: 22, size: "250g", mult: 1, freq: "Every week", discount: 0 };
-  var summaryLine = document.getElementById("summary-line");
-  var summaryTotal = document.getElementById("summary-total");
-  function money(n) { return "$" + n.toFixed(2); }
-  function render() {
-    var total = state.price * state.mult * (1 - state.discount);
-    summaryLine.textContent = state.bean + ", " + state.size + ", " + state.freq.toLowerCase() + ".";
-    summaryTotal.textContent = "Total per delivery: " + money(total);
-  }
-  function bind(selector, key, numKey, extra) {
-    var btns = document.querySelectorAll(selector);
-    btns.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        btns.forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
-        btn.setAttribute("aria-pressed", "true");
-        state[key] = btn.getAttribute(extra);
-        state[numKey] = parseFloat(btn.getAttribute("data-" + (key === "bean" ? "price" : key === "size" ? "mult" : "discount")));
-        if (key === "bean") { state.price = parseFloat(btn.getAttribute("data-price")); }
-        render();
-      });
-    });
-  }
-  bind("[data-bean]", "bean", "price", "data-bean");
-  bind("[data-size]", "size", "mult", "data-size");
-  bind("[data-freq]", "freq", "discount", "data-freq");
-  document.querySelectorAll("[data-pick-bean]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var name = btn.getAttribute("data-pick-bean");
-      var target = document.querySelector('[data-bean="' + name + '"]');
-      if (target) { target.click(); }
-      document.getElementById("subscribe").scrollIntoView({ behavior: "smooth" });
-    });
+(function(){
+"use strict";
+var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+var clamp=function(v,a,b){return Math.min(b,Math.max(a,v))};
+var lerp=function(a,b,t){return a+(b-a)*t};
+var smooth=function(t){t=clamp(t,0,1);return t*t*(3-2*t)};
+
+/* marquee */
+var words=["Roasted this week","48 hrs roast to dispatch","Pause any time","Small lots, cupped first","From $22 a bag"];
+var half=words.map(function(w){return "<span>"+w+"<svg width='18' height='12' viewBox='0 0 26 16' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M3 14a10 10 0 0 1 20 0'/><path d='M13 1v4M1 14h24'/></svg></span>"}).join("");
+document.getElementById("marquee").innerHTML=half+half;
+
+/* ---------- pinned roast journey ---------- */
+var CHAPTERS=[
+ {word:"GREEN", title:"It starts green.", body:"Dense, pale, quiet. We buy small lots and cup every one before it earns the bag.", temp:20,  label:"Green bean",   bg:[239,228,210], dark:false, steam:0},
+ {word:"ROAST", title:"Fire does the talking.", body:"Nine to twelve minutes in the drum. First crack, then we pull it by ear — never by timer alone.", temp:205, label:"In the drum", bg:[26,17,8], dark:true, steam:.55},
+ {word:"POUR",  title:"Water, just off the boil.", body:"Ninety-three degrees, a slow spiral, thirty seconds to bloom. Sweetness lives here.", temp:93, label:"The pour", bg:[230,215,191], dark:false, steam:1},
+ {word:"YOURS", title:"Then it's yours.", body:"Sealed within hours, dispatched within forty-eight. Subscribe and the next bag is already on the drum.", temp:62, label:"In your cup", bg:[239,228,210], dark:false, steam:.8}
+];
+var journey=document.getElementById("journey"), bg=document.getElementById("journey-bg"),
+    word=document.getElementById("journey-word"), stage=document.getElementById("stage"),
+    imgs=[].slice.call(stage.querySelectorAll("img")), steam=document.getElementById("stage-steam"),
+    chNum=document.getElementById("ch-num"), chTitle=document.getElementById("ch-title"),
+    chBody=document.getElementById("ch-body"), swap=document.getElementById("chapter-swap"),
+    chapterEl=document.getElementById("chapter"), tempEl=document.getElementById("temp"),
+    tempNum=document.getElementById("temp-num"), tempLabel=document.getElementById("temp-label"),
+    head=document.getElementById("journey-head"), progress=document.getElementById("progress"),
+    rail=document.getElementById("rail");
+CHAPTERS.forEach(function(c,i){
+  var b=document.createElement("button"); b.type="button";
+  b.innerHTML=c.word+"<i></i>"; b.setAttribute("aria-label","Go to chapter "+c.word);
+  b.addEventListener("click",function(){
+    var top=journey.offsetTop, span=journey.offsetHeight-innerHeight;
+    scrollTo({top:top+span*(i/ (CHAPTERS.length-1))*.999,behavior:reduced?"auto":"smooth"});
   });
-  document.getElementById("checkout-btn").addEventListener("click", function () {
-    var box = document.getElementById("confirm-box");
-    document.getElementById("confirm-line").textContent = summaryLine.textContent + " " + summaryTotal.textContent;
-    box.classList.add("visible");
-    box.scrollIntoView({ behavior: "smooth", block: "center" });
+  rail.appendChild(b);
+});
+var railBtns=[].slice.call(rail.children), shownChapter=-1, target=0, current=0;
+
+function journeyProgress(){
+  var r=journey.getBoundingClientRect(), span=journey.offsetHeight-innerHeight;
+  return clamp(-r.top/span,0,1);
+}
+function renderJourney(p){
+  var seg=p*(CHAPTERS.length-1), i=Math.min(CHAPTERS.length-2,Math.floor(seg)), f=smooth(seg-i);
+  var A=CHAPTERS[i], B=CHAPTERS[i+1];
+  /* background colour morph */
+  var c=[0,1,2].map(function(k){return Math.round(lerp(A.bg[k],B.bg[k],f))});
+  bg.style.background="rgb("+c.join(",")+")";
+  var dark = (c[0]*.299+c[1]*.587+c[2]*.114) < 110;
+  [chapterEl,tempEl,rail].forEach(function(el){el.style.color=dark?"#efe4d2":"#1a1108"});
+  chBody.style.color=dark?"#c9b69c":"#5d4c39";
+  word.classList.toggle("light",dark);
+  /* images: clip-wipe + parallax scale, pinned stage breathes */
+  imgs.forEach(function(img,k){
+    var local=clamp(seg-(k-1),0,1);               /* 0 before, 1 fully in */
+    var wipe=smooth(clamp((local-.55)/.45,0,1));
+    img.style.opacity = k===0 ? 1 : (local>0?1:0);
+    img.style.clipPath = k===0 ? "none" : "inset("+((1-wipe)*100)+"% 0 0 0)";
+    var drift=lerp(1.16,1.02,smooth(clamp(seg-k+1,0,1)));
+    img.style.transform="scale("+drift+") translateY("+lerp(14,-14,clamp(seg-k+1,0,1))+"px)";
+    img.style.zIndex=k;
   });
-  render();
+  stage.style.transform="rotate("+lerp(-1.6,1.6,p)+"deg) translateY("+Math.sin(p*Math.PI*2)*10+"px)";
+  steam.style.opacity=lerp(A.steam,B.steam,f).toFixed(2);
+  /* giant word slides + swaps at midpoint */
+  var near=Math.round(seg), frac=seg-near;
+  word.textContent=CHAPTERS[near].word;
+  word.style.transform="translate(calc(-50% + "+(frac*-160)+"px),-54%)";
+  word.style.opacity=(1-Math.abs(frac)*1.15).toFixed(2);
+  /* chapter label */
+  if(near!==shownChapter){
+    shownChapter=near;
+    chNum.textContent="0"+(near+1)+" / 04";
+    chTitle.textContent=CHAPTERS[near].title;
+    chBody.textContent=CHAPTERS[near].body;
+    tempLabel.textContent=CHAPTERS[near].label;
+    railBtns.forEach(function(b,k){b.classList.toggle("on",k===near)});
+  }
+  swap.style.opacity=(1-Math.abs(frac)*1.6).toFixed(2);
+  swap.style.transform="translateY("+(frac*-26)+"px)";
+  tempNum.textContent=Math.round(lerp(A.temp,B.temp,f))+"°C";
+  progress.style.width=(p*100)+"%";
+}
+function tick(){
+  target=journeyProgress();
+  current += (target-current)*(reduced?1:.16);
+  if(Math.abs(target-current)<.0004) current=target;
+  renderJourney(current);
+  /* nav theme: light sections get ink nav */
+  var navEl=document.querySelector(".nav"), jr=journey.getBoundingClientRect(),
+      sub=document.getElementById("subscribe").getBoundingClientRect(), light=false;
+  if(jr.top<70&&jr.bottom>70){var m=bg.style.background.match(/\d+/g);light=m&&(m[0]*.299+m[1]*.587+m[2]*.114)>110}
+  if(sub.top<70&&sub.bottom>70)light=true;
+  navEl.classList.toggle("on-light",light);
+  /* hero parallax */
+  var y=scrollY;
+  if(y<innerHeight*1.2){
+    document.getElementById("hero-img").style.transform="translateY("+(y*.14)+"px) scale(1.06)";
+  }
+  requestAnimationFrame(tick);
+}
+renderJourney(0); requestAnimationFrame(tick);
+
+/* reveal + roast meters */
+var io=new IntersectionObserver(function(es){es.forEach(function(e){
+  if(e.isIntersecting){e.target.classList.add("in");
+    e.target.querySelectorAll(".fill").forEach(function(f){f.style.width=f.dataset.fill+"%"});
+    io.unobserve(e.target);}
+})},{threshold:.18});
+document.querySelectorAll(".reveal").forEach(function(el){io.observe(el)});
+
+/* ---------- subscription / cart (preserved flow) ---------- */
+var state={bean:"Highland Ember",price:22,size:"250g",mult:1,freq:"Every week",discount:0};
+var summaryLine=document.getElementById("summary-line"), summaryTotal=document.getElementById("summary-total"),
+    cartTotal=document.getElementById("cart-total"), shownTotal=22, animId=null;
+function money(n){return "$"+n.toFixed(2)}
+function total(){return state.price*state.mult*(1-state.discount)}
+function render(animate){
+  summaryLine.textContent=state.bean+", "+state.size+", "+state.freq.toLowerCase()+".";
+  var end=total();
+  if(!animate||reduced){shownTotal=end;summaryTotal.textContent=money(end);cartTotal.textContent=money(end);return}
+  cancelAnimationFrame(animId);
+  var start=shownTotal,t0=performance.now();
+  (function step(t){var k=smooth((t-t0)/450);shownTotal=lerp(start,end,k);
+    summaryTotal.textContent=money(shownTotal);cartTotal.textContent=money(shownTotal);
+    if(k<1)animId=requestAnimationFrame(step)})(t0);
+}
+function bind(selector,apply){
+  var btns=document.querySelectorAll(selector);
+  btns.forEach(function(btn){btn.addEventListener("click",function(){
+    btns.forEach(function(b){b.setAttribute("aria-pressed","false")});
+    btn.setAttribute("aria-pressed","true"); apply(btn); render(true);
+  })});
+}
+bind("[data-bean]",function(b){state.bean=b.dataset.bean;state.price=parseFloat(b.dataset.price)});
+bind("[data-size]",function(b){state.size=b.dataset.size;state.mult=parseFloat(b.dataset.mult)});
+bind("[data-freq]",function(b){state.freq=b.dataset.freq;state.discount=parseFloat(b.dataset.discount)});
+
+var toast=document.getElementById("toast"),toastText=document.getElementById("toast-text"),toastTimer=null;
+function showToast(msg){toastText.textContent=msg;toast.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.classList.remove("show")},2600)}
+
+document.querySelectorAll("[data-pick-bean]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var name=btn.dataset.pickBean;
+    var target=document.querySelector('[data-bean="'+name+'"]');
+    if(target)target.click();
+    document.querySelectorAll("[data-pick-bean]").forEach(function(b){
+      b.classList.toggle("picked",b===btn);
+      b.textContent=(b===btn?"In your subscription — ":"Choose ")+b.dataset.pickBean;
+    });
+    showToast(name+" added — "+money(total())+" per delivery");
+    document.getElementById("subscribe").scrollIntoView({behavior:reduced?"auto":"smooth"});
+  });
+});
+document.getElementById("checkout-btn").addEventListener("click",function(){
+  var box=document.getElementById("confirm-box");
+  document.getElementById("confirm-line").textContent=summaryLine.textContent+" Total per delivery: "+money(total())+".";
+  box.classList.add("visible");
+  showToast("Subscription confirmed — no payment taken");
+  box.scrollIntoView({behavior:reduced?"auto":"smooth",block:"center"});
+});
+render(false);
 })();
 </script>
 </body>
